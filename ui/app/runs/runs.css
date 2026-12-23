@@ -1,0 +1,386 @@
+/* The runs area. Class names start with runs-. Colors and fonts come from ui/theme.css only. */
+.runs-sessions,
+.runs-memory,
+.runs-activity,
+.runs-dialog-body {
+  min-width: 0;
+  user-select: text;
+}
+.runs-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 12px;
+}
+.runs-note {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.runs-dim {
+  color: var(--muted);
+}
+.runs-unavailable {
+  padding: 12px;
+}
+.runs-outcome {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--strong-line);
+  border-left-width: 3px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.runs-damaged {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runs-info {
+  border-left-color: var(--accent);
+}
+.runs-warn {
+  border-left-color: var(--warn);
+}
+.runs-error {
+  border-left-color: var(--fail);
+}
+.runs-callout {
+  padding: 6px 10px;
+  border: 1px solid var(--strong-line);
+  border-left-width: 3px;
+  border-radius: 4px;
+  background: var(--raised);
+}
+.runs-callout p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.runs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--strong-line);
+  border-radius: 3px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.runs-tag-warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+/* The mark and the word of a run state */
+.runs-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-weight: 600;
+}
+.runs-state-approved,
+.runs-state-verified {
+  color: var(--mint);
+}
+.runs-state-blocked,
+.runs-state-interrupted,
+.runs-state-cancelling,
+.runs-state-pausing {
+  color: var(--warn);
+}
+.runs-state-rejected,
+.runs-state-cancelled {
+  color: var(--fail);
+}
+
+/* The list of runs */
+.runs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  max-height: 220px;
+  overflow: auto;
+}
+.runs-list li + li {
+  border-top: 1px solid var(--line);
+}
+.runs-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  text-align: left;
+  color: var(--soft);
+}
+.runs-row:hover {
+  background: var(--raised);
+}
+.runs-row[aria-current="true"] {
+  background: var(--select);
+  color: var(--text);
+}
+.runs-row-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* One run */
+.runs-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.runs-detail-head,
+.runs-task-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.runs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.runs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.runs-form label,
+.runs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--soft);
+}
+.runs-form textarea {
+  resize: vertical;
+}
+.runs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.runs-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.runs-sub {
+  margin: 8px 0 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.runs-plain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runs-task,
+.runs-attempt,
+.runs-side {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.runs-check {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.values.runs-values {
+  margin-top: 0;
+}
+.runs-values dd {
+  min-width: 0;
+}
+
+/* Packets */
+.runs-packet {
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.runs-ids,
+.runs-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runs-ids li {
+  padding: 1px 0;
+}
+.runs-body {
+  max-height: 180px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.runs-note-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 1px 0;
+}
+.runs-note-row input {
+  flex: none;
+  padding: 0;
+}
+
+/* Dispatch dialog */
+.dialog.runs-dialog {
+  width: min(680px, calc(100vw - 32px));
+  top: 8%;
+  max-height: 86vh;
+}
+.runs-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 16px;
+}
+.runs-fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.runs-fieldset legend {
+  padding: 0 4px;
+  color: var(--soft);
+}
+.runs-fieldset > :not(.runs-field):not(legend) {
+  grid-column: 1 / -1;
+}
+
+/* Memory */
+.runs-memory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 6px 10px;
+}
+.runs-memory-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.runs-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.runs-role {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 4px;
+  color: var(--soft);
+}
+.runs-role:hover {
+  background: var(--raised);
+}
+.runs-role[aria-selected="true"],
+.runs-role[aria-pressed="true"] {
+  background: var(--select);
+  color: var(--text);
+}
+.runs-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+}
+.runs-budget {
+  width: 90px;
+}
+.runs-memory-body {
+  display: grid;
+  grid-template-columns: minmax(160px, 38%) minmax(0, 1fr);
+  flex: 1 1 0;
+  gap: 10px;
+  min-height: 0;
+}
+.runs-memory-side,
+.runs-memory-main {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.runs-memory-main .runs-body {
+  max-height: none;
+  min-height: 60px;
+}
+.runs-summary {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+/* Activity */
+.runs-activity {
+  height: 100%;
+  min-height: 0;
+}
+.runs-events {
+  height: 100%;
+  margin: 0;
+  padding: 4px 0;
+  overflow: auto;
+  list-style: none;
+}
+.runs-event {
+  display: grid;
+  grid-template-columns: 3em 6em minmax(0, 11em) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 1px 12px;
+}
+.runs-event:hover {
+  background: var(--raised);
+}
+.runs-seq {
+  text-align: right;
+  color: var(--muted);
+}
+.runs-kind {
+  color: var(--soft);
+}
+
+/* The role and the state of a task or attempt stay whole. Only the assignee gives way. */
+.runs-task-head > strong,
+.runs-task-head > span:not(.clip) {
+  flex: none;
+  white-space: nowrap;
+}

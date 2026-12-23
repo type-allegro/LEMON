@@ -1,0 +1,744 @@
+/* Run tab and New Run form (docs/extension.md section 14.7): theme variables and codicons only. */
+
+.rn-root,
+.rn-form {
+  --rn-muted: var(--vscode-descriptionForeground);
+  --rn-border: var(
+    --vscode-widget-border,
+    var(--vscode-contrastBorder, var(--vscode-panel-border))
+  );
+  /* What says done or passed, an icon as well as its words: 4.5:1 or more in Dark Modern, Light
+     Modern and High Contrast. testing.iconPassed is a mint of 1.89:1 on a light editor. */
+  --rn-ok: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-foreground));
+  --rn-err: var(
+    --vscode-errorForeground,
+    var(--vscode-testing-iconFailed, var(--vscode-foreground))
+  );
+  --rn-warn: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+  /* What runs is the blue of the mockups. progressBar.background is gray in the newest themes, so
+     that a Run at work looked like one that ended. */
+  --rn-run: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  --rn-raised: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  --rn-code: var(--vscode-textCodeBlock-background, var(--rn-raised));
+  --rn-add: var(--vscode-gitDecoration-addedResourceForeground, var(--rn-ok));
+  /* gitDecoration.deletedResourceForeground is a brown of 4.03:1 on a card in High Contrast. */
+  --rn-del: var(--rn-err);
+
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-size: calc(var(--vscode-font-size, 13px) * 13 / 13);
+}
+
+.rn-root {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+}
+
+.rn-spacer {
+  flex: 1;
+}
+
+.rn-muted,
+.rn-kind {
+  color: var(--rn-muted);
+}
+
+/* Words between file names set in the editor's font. */
+.rn-kind {
+  font-family: var(--vscode-font-family);
+}
+
+.rn-mono,
+.rn-code {
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size, 12px);
+}
+
+.rn-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rn-header {
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--rn-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rn-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.rn-title-icon {
+  --beside: calc(var(--vscode-font-size, 13px) * 16 / 13);
+}
+
+.rn-title {
+  font-size: calc(var(--vscode-font-size, 13px) * 16 / 13);
+  font-weight: 600;
+  margin: 0;
+}
+
+.rn-line {
+  margin: 0;
+  color: var(--rn-muted);
+}
+
+.rn-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rn-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rn-muted);
+  white-space: nowrap;
+}
+
+/* The stages are numbered circles on one line: a finished stage holds a check, a failed one an
+   error mark, the current one is bold. A thin line joins a stage to the next. */
+.rn-stage-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  line-height: 1;
+}
+
+.rn-stage-dot .codicon {
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.rn-stage:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  margin-left: 6px;
+  border-top: 1px solid var(--rn-border);
+}
+
+.rn-stage-done {
+  color: var(--rn-ok);
+}
+
+.rn-stage-current {
+  color: var(--vscode-foreground);
+  font-weight: 600;
+}
+
+.rn-stage-failed {
+  color: var(--rn-err);
+}
+
+.rn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  white-space: nowrap;
+}
+
+.rn-running {
+  color: var(--rn-run);
+}
+
+.rn-ok {
+  color: var(--rn-ok);
+}
+
+.rn-error,
+.rn-err {
+  color: var(--rn-err);
+}
+
+.rn-warn {
+  color: var(--rn-warn);
+}
+
+.rn-muted.rn-chip {
+  color: var(--rn-muted);
+}
+
+.rn-main {
+  overflow: auto;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rn-cards {
+  display: grid;
+  /* In a tab narrower than a card and its margins the card takes the width there is. */
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}
+
+.rn-card,
+.rn-box {
+  border: 1px solid var(--rn-border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--vscode-editor-background);
+}
+
+/* The agent's color stands in its mark alone. The card has a plain edge, never a status color:
+   yellow says a warning and green a pass. */
+.rn-card {
+  background: var(--rn-raised);
+}
+
+.rn-card-head,
+.rn-card-foot,
+.rn-box-title,
+.rn-conflict-actions,
+.rn-side-head,
+.rn-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rn-box-title,
+.rn-result {
+  align-items: baseline;
+}
+
+.rn-card-foot,
+.rn-conflict-actions,
+.rn-side-head,
+.rn-result {
+  flex-wrap: wrap;
+}
+
+/* The buttons of the header, a card and the footer are one group each: when the line is too short
+   the group moves under the rest as a whole, and a button keeps its words on one line. */
+.rn-head-actions,
+.rn-card-actions,
+.rn-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* A long title or notice beside them wraps; it does not push the buttons into a column. */
+.rn-head-actions,
+.rn-footer-actions {
+  flex-shrink: 0;
+}
+
+.rn-tool-icon.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-weight: 700;
+  /* Outlined in the tool's color, as in the lists, the map and Changes (G8-DESIGN-7 P2-18). */
+  background: color-mix(in srgb, var(--actor) 26%, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  border: 1px solid var(--actor);
+}
+
+.rn-tool-icon.small {
+  width: 16px;
+  height: 16px;
+  font-size: calc(var(--vscode-font-size, 13px) * 10 / 13);
+}
+
+.rn-model {
+  color: var(--rn-muted);
+}
+
+.rn-now,
+.rn-files,
+.rn-plan-left,
+.rn-box p {
+  margin: 0;
+}
+
+/* Two rows at most, whatever the agent runs; the whole text is the line's tooltip. */
+.rn-now {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* What the agent said and did is above the line, what it changed below it. */
+.rn-card .rn-files {
+  padding-top: 8px;
+  border-top: 1px solid var(--rn-border);
+}
+
+.rn-command {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--rn-code);
+  color: inherit;
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size, 12px);
+  overflow-wrap: anywhere;
+}
+
+.rn-banner {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+
+.rn-banner span:last-child {
+  color: var(--vscode-foreground);
+}
+
+/* The card's plan and steps are the timeline's components (steps/StepList.tsx, steps.css); the card
+   keeps its own spacing and gives each kind the color of run-running-*.png. */
+.rn-card .lm-agent-steps {
+  gap: 8px;
+}
+
+.rn-card .lm-plan-bar {
+  background: color-mix(in srgb, var(--vscode-foreground) 20%, var(--vscode-editor-background));
+}
+
+.rn-card .lm-agent-list [data-kind="cause"] .lm-step-kind,
+.rn-card .lm-agent-list [data-kind="blocked"] .lm-step-kind {
+  color: var(--rn-err);
+}
+
+/* A VERIFY line takes the color of how its check came out, never of its kind: a passed check is
+   green with $(pass), a failed one red with $(error) (section 6.4, run-conflict-*.png). */
+.rn-card .lm-agent-list [data-outcome="failed"] .lm-step-kind {
+  color: var(--rn-err);
+}
+
+.rn-card .lm-agent-list [data-outcome="failed"] .lm-step-mark {
+  color: var(--rn-err);
+}
+
+.rn-card .lm-agent-list [data-outcome="passed"] .lm-step-kind,
+.rn-card .lm-agent-list [data-outcome="passed"] .lm-step-mark {
+  color: var(--rn-ok);
+}
+
+.rn-card .lm-agent-list [data-kind="decision"] .lm-step-kind {
+  color: var(--rn-warn);
+}
+
+.rn-card .lm-agent-list [data-kind="fixed"] .lm-step-kind,
+.rn-card .lm-agent-list [data-kind="done"] .lm-step-kind {
+  color: var(--rn-ok);
+}
+
+.rn-add {
+  color: var(--rn-add);
+}
+
+.rn-del {
+  color: var(--rn-del);
+}
+
+.rn-box-title {
+  margin: 0;
+}
+
+/* The count at the right of a box title is a sentence (`1 conflict`), not a heading word. */
+.rn-box-title .rn-box-count {
+  font-weight: 400;
+  text-transform: none;
+}
+
+.rn-plan-list,
+.rn-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rn-plan-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+/* One column of marks, one of times and one of texts for all lines, so that the texts line up. */
+.rn-timeline {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 6px 8px;
+}
+
+.rn-timeline li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.rn-plan-list .codicon-pass,
+.rn-timeline .codicon-pass {
+  color: var(--rn-ok);
+}
+
+.rn-timeline .codicon-warning {
+  color: var(--rn-warn);
+}
+
+.rn-plan-list .codicon-sync {
+  color: var(--rn-run);
+}
+
+.rn-time {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rn-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rn-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+
+.rn-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+/* The target of a link can be a long path without a place to break. */
+.rn-side-kind {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rn-code {
+  margin: 0;
+  padding: 6px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--rn-border);
+  border-radius: 3px;
+  background: var(--rn-code);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.rn-output {
+  border-color: var(--rn-err);
+  max-height: 200px;
+}
+
+.rn-side-code {
+  background: color-mix(in srgb, var(--rn-add) 8%, var(--vscode-editor-background));
+}
+
+.rn-line-number {
+  display: inline-block;
+  min-width: 3ch;
+  color: var(--rn-muted);
+  text-align: right;
+}
+
+.rn-line-sign {
+  padding: 0 1ch;
+}
+
+.rn-place {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.rn-set-verify {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rn-border);
+}
+
+.rn-set-verify-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.rn-set-verify label {
+  display: flex;
+  flex: 0 1 420px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rn-result {
+  border: 1px solid var(--rn-ok);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.rn-result-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* A sentence with its icon: in a row that wraps the two go to the next line together. */
+.rn-says {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rn-footer {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--rn-border);
+  background: var(--rn-raised);
+}
+
+.rn-err-text {
+  color: var(--rn-err);
+}
+
+.rn-notice {
+  color: var(--rn-warn);
+}
+
+.rn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  /* The border's color at rest (and the 2 px ring of the primary button in High Contrast) is the
+     shared rule of webview.css: nothing here sets it, so nothing here can win over it. Its width
+     and style are set here: a button's own border is 2 px outset, which High Contrast draws in two
+     tones, bright on the top and left and nearly gone on the right and bottom. */
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 2px;
+  white-space: nowrap;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rn-btn:hover:not(:disabled) {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.rn-btn.secondary {
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  background: var(--vscode-button-secondaryBackground, transparent);
+}
+
+.rn-btn.secondary:hover:not(:disabled) {
+  background: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-list-hoverBackground, transparent)
+  );
+}
+
+.rn-btn.danger {
+  color: var(--rn-err);
+  background: transparent;
+  border-color: var(--rn-err);
+}
+
+.rn-btn.link {
+  color: var(--vscode-textLink-foreground);
+  background: transparent;
+  border-color: transparent;
+}
+
+.rn-btn:disabled {
+  cursor: default;
+  background: transparent;
+  color: var(--vscode-disabledForeground, var(--rn-muted));
+  border: 1px dashed var(--vscode-disabledForeground, var(--rn-muted));
+}
+
+.rn-btn:focus-visible,
+.rn-form input:focus-visible,
+.rn-set-verify input:focus-visible,
+.rn-form textarea:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.rn-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.rn-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A field is as wide as its column, whatever its longest option or a fieldset's content asks for. */
+.rn-form :is(input, select, textarea, fieldset) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A select's look is the one rule of webview.css for every <select> (N-P2-16). */
+.rn-form input,
+.rn-form textarea,
+.rn-set-verify input {
+  font: inherit;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--rn-border));
+  padding: 3px 6px;
+}
+
+/* The box of webview.css's select, so that the labels and the fields of a row line up. */
+.rn-form input,
+.rn-set-verify input {
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+
+.rn-form-agent {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+/* Too narrow for four columns, where the labels ran into each other: each field has a row, and
+   Remove stands at the end of the agent's label, above its field. */
+@media (max-width: 520px) {
+  .rn-form-agent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rn-form-agent > label:first-child {
+    grid-area: 1 / 1;
+  }
+
+  .rn-form-agent > label:first-child > span {
+    display: flex;
+    align-items: center;
+    min-height: 26px;
+    padding-inline-end: 36px;
+  }
+
+  .rn-form-agent > button {
+    grid-area: 1 / 1;
+    place-self: start end;
+  }
+}
+
+.rn-form-error {
+  color: var(--rn-err);
+}
+
+.rn-form-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* A narrow tab (run-narrow-*): the header's and the footer's buttons take a line of their own under
+   the title and the message, and the six stages stand in two rows of three without their
+   connectors, so no stage is left alone on a second line. */
+@media (max-width: 860px) {
+  .rn-stages {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    gap: 6px clamp(8px, 3vw, 18px);
+  }
+
+  .rn-stage:not(:last-child)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .rn-title-row,
+  .rn-footer {
+    flex-wrap: wrap;
+  }
+
+  .rn-title {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .rn-title-row .rn-spacer,
+  .rn-footer .rn-spacer {
+    display: none;
+  }
+
+  .rn-head-actions,
+  .rn-footer-actions {
+    flex-basis: 100%;
+  }
+
+  .rn-head-actions {
+    justify-content: flex-start;
+  }
+}

@@ -1,0 +1,427 @@
+.blueprint-canvas {
+  --bc-grid: color-mix(in srgb, var(--strong-line) 34%, var(--bg));
+  --bc-blue: color-mix(in srgb, var(--accent) 78%, #42a7ff);
+  --bc-border: color-mix(in srgb, var(--strong-line) 45%, var(--line));
+  --bc-face: color-mix(in srgb, var(--bar) 86%, var(--raised));
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.3 var(--body);
+  isolation: isolate;
+  &:focus-visible {
+    outline: 1px solid var(--strong-line);
+    outline-offset: -1px;
+  }
+  .react-flow {
+    --xy-connectionline-stroke: var(--accent);
+    --xy-connectionline-stroke-width: 1.55;
+    --xy-attribution-background-color: transparent;
+  }
+  .react-flow__attribution a {
+    color: var(--muted);
+  }
+  .bc-items,
+  .bc-source {
+    --bc-color: var(--bc-blue);
+  }
+  .bc-groups,
+  .bc-gallery {
+    --bc-color: var(--mint);
+  }
+  .bc-issues,
+  .bc-check {
+    --bc-color: var(--fail);
+  }
+  .bc-resolver {
+    --bc-color: var(--purple);
+  }
+  .bc-value,
+  .bc-feature {
+    --bc-color: var(--accent);
+  }
+  .react-flow__edge {
+    --xy-edge-stroke: var(--bc-color);
+    --xy-edge-stroke-width: 1.55;
+    --xy-edge-stroke-selected: var(--bc-color);
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      --xy-edge-stroke-width: 2.5;
+    }
+    &.selected {
+      --xy-edge-stroke-width: 3;
+      filter: drop-shadow(0 0 3px var(--bc-color));
+    }
+  }
+  .bc-disconnect {
+    pointer-events: all;
+    position: absolute;
+    background: var(--raised);
+    color: var(--fail);
+    border: 1px solid var(--strong-line);
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    &:hover {
+      border-color: currentColor;
+    }
+  }
+  .bc-guide {
+    position: absolute;
+    background: var(--accent);
+    pointer-events: none;
+  }
+  .react-flow__node:focus-visible {
+    outline-offset: 3px;
+  }
+  .bc-card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: var(--bc-face);
+    border-radius: 3px;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--bc-border);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    &:hover::after {
+      border-color: var(--strong-line);
+    }
+  }
+  /* The selected card is drawn above the other cards, as React Flow's own z-index 1000 did. It is
+     the card, not the node, that has the context: the node has none (see cardStyle), so the ports
+     of every other card (z-index 2, below) stay above it. Only in a project of at most `lifted`
+     cards (index.tsx): in a view of a thousand a context that comes and goes with each selection
+     costs several milliseconds of it. */
+  &.bc-lift .react-flow__node.selected .bc-card {
+    z-index: 1;
+  }
+  .react-flow__node.selected {
+    .bc-card::after {
+      border-color: var(--accent);
+    }
+    .bc-heading {
+      background: var(--select);
+    }
+  }
+  .bc-heading {
+    height: 30px;
+    padding: 0 6px 0 10px;
+    border-radius: 3px 3px 0 0;
+    background: var(--raised);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    svg {
+      flex: none;
+    }
+    > svg {
+      color: var(--bc-color);
+    }
+    strong {
+      flex: 1;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    button {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 3px;
+      color: var(--muted);
+      &:hover {
+        color: var(--text);
+        background: var(--line);
+      }
+    }
+  }
+  .bc-heading strong,
+  .bc-line > *,
+  .bc-folded > * {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .bc-body,
+  .bc-folded {
+    padding: 0 12px;
+  }
+  .bc-line,
+  .bc-folded {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    color: var(--soft);
+    font-size: 12px;
+  }
+  .bc-folded {
+    height: 50px;
+  }
+  .bc-line b {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .bc-port-line,
+  .bc-streams .bc-line {
+    font: 12px var(--mono);
+    color: var(--muted);
+    b {
+      font-size: 13px;
+    }
+  }
+  .bc-port-line {
+    height: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bc-list {
+    padding-top: 4px;
+    color: var(--muted);
+    font: 12px/20px var(--mono);
+    .bc-line {
+      height: 20px;
+      justify-content: flex-start;
+      gap: 0;
+      b {
+        color: inherit;
+        max-width: 50%;
+        flex: none;
+      }
+      small {
+        margin-left: 6px;
+        color: var(--muted);
+        flex: none;
+      }
+      &:has(.bc-dot) {
+        color: var(--text);
+      }
+    }
+  }
+  .bc-dot {
+    margin-left: auto;
+    flex: none;
+    background: var(--fail);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .bc-streams {
+    padding: 4px 1px 3px;
+    border-bottom: 1px solid var(--line);
+    .bc-line {
+      height: 22px;
+      color: var(--text);
+      > :first-child {
+        font-size: 13px;
+      }
+      > :last-child {
+        flex: none;
+      }
+    }
+  }
+  .bc-rules {
+    padding-top: 2px;
+    .bc-line {
+      height: 23px;
+    }
+    .bc-line > :first-child {
+      flex: none;
+      max-width: 88%;
+    }
+    button {
+      width: 100%;
+      color: var(--text);
+      &:hover:not(:disabled) {
+        color: var(--accent);
+      }
+      &:hover .bc-switch {
+        border-color: var(--accent);
+      }
+      &[aria-checked="true"] .bc-switch {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+    }
+  }
+  .bc-switch {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 1px solid var(--muted);
+    border-radius: 3px;
+    background: var(--panel);
+  }
+  .bc-choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    select {
+      appearance: none;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      text-align: right;
+      cursor: pointer;
+      width: 100%;
+      height: 22px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 16px 0 4px;
+      outline-offset: -1px;
+      &:hover {
+        background: var(--select);
+      }
+      option {
+        background: var(--panel);
+        color: var(--text);
+      }
+    }
+    svg {
+      pointer-events: none;
+      position: absolute;
+      right: 0;
+      color: var(--muted);
+    }
+  }
+  .bc-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 2px 0 6px;
+    > div {
+      height: 27px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: var(--panel);
+      box-shadow: inset 0 0 0 1px var(--line);
+      svg {
+        display: block;
+      }
+    }
+  }
+  .bc-summary {
+    height: 20px;
+  }
+  .bc-gallery .bc-port-line {
+    border: 0;
+  }
+  .bc-empty {
+    padding-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .bc-check .bc-check {
+    padding-top: 4px;
+  }
+  .bc-check .bc-line:not(.bc-port-line) {
+    height: 20px;
+  }
+  .bc-fail,
+  .bc-pass {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .bc-fail {
+    color: var(--fail);
+  }
+  .bc-pass {
+    color: var(--mint);
+  }
+  .bc-detail {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font: 12px/17px var(--body);
+    margin-top: 5px;
+  }
+  .bc-port {
+    /* Above every card, the selected one (z-index 1) included. */
+    z-index: 2;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--panel);
+    border-radius: 50%;
+    background: var(--bc-color);
+    /* The hit area: a disc around the centre of the dot whose screen radius never drops below
+       6.5px. --bc-reach is its diameter in canvas pixels, which the canvas keeps at 13 screen px
+       divided by the zoom. Where the discs of two ports overlap, --bc-cell cuts each one at the
+       line half way, so a point belongs to the nearer port (hits.ts). */
+    &::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--bc-reach, 13px);
+      height: var(--bc-reach, 13px);
+      margin: calc(var(--bc-reach, 13px) / -2) 0 0 calc(var(--bc-reach, 13px) / -2);
+      border-radius: 50%;
+      clip-path: var(--bc-cell, none);
+    }
+    &.bc-spare {
+      border-color: var(--bc-color);
+      background: var(--panel);
+    }
+    &:hover,
+    &.connectingfrom,
+    &.connectingto {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bc-color) 30%, transparent);
+      background: var(--bc-color);
+    }
+    &.connectingto:not(.valid) {
+      --bc-color: var(--fail);
+      cursor: not-allowed;
+    }
+    &.connectingto.valid {
+      --bc-color: var(--mint);
+    }
+  }
+  .bc-small {
+    .bc-heading {
+      height: 100%;
+      border-radius: inherit;
+      border-bottom: 0;
+      padding-left: 14px;
+    }
+    strong {
+      font-size: 17px;
+    }
+    .bc-folded {
+      display: none;
+    }
+  }
+  /* Below the smallest level only the shape is drawn: no text, no thumbnails. */
+  .bc-tiny {
+    /* A shadow, not a border: a border would move the padding box that the ports are placed
+       against, and every input port would sit 8px inside the card, away from where hits.ts
+       puts its hit area. */
+    box-shadow: inset 8px 0 0 var(--bc-color);
+    background: var(--raised);
+  }
+  .react-flow__node.selected .bc-tiny {
+    background: var(--select);
+  }
+}

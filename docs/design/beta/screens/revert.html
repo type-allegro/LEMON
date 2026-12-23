@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-states="preview refused">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON revert preview</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/changes.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb no-sidebar">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item"><i class="i i-lemon"></i><span class="badge warn">1</span></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab"
+            ><i class="i i-diff sm"></i><span class="name">Changes</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab active"
+            ><i class="i i-discard sm"></i><span class="name">Revert #14</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="lemon revert">
+            <header class="rv-head">
+              <div class="rv-title">
+                <i class="i i-discard lg"></i>
+                <h1>Revert episode #14: Add monthly budget limits</h1>
+              </div>
+              <p class="muted small">
+                <span class="mark sm a-claude">C</span> Claude Code · ended 14:12 · 5 files in
+                expense-cli on main · opened from Changes
+              </p>
+              <div data-when="preview">
+                <div class="pipeline">
+                  <span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Preview: nothing has
+                    changed</span
+                  ><span class="bar"></span>
+                  <span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Base recheck passed
+                    14:31:07</span
+                  ><span class="bar"></span>
+                  <span class="st now"><span class="num">3</span>Apply once</span>
+                </div>
+              </div>
+              <div data-when="refused">
+                <div class="pipeline">
+                  <span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Preview</span
+                  ><span class="bar"></span>
+                  <span class="st bad"
+                    ><span class="num"><i class="i i-close sm"></i></span>Base recheck refused
+                    14:32:40</span
+                  ><span class="bar"></span>
+                  <span class="st"><span class="num">3</span>Apply once: not run</span>
+                </div>
+              </div>
+            </header>
+
+            <div class="rv-banner danger-box" data-when="refused" role="alert">
+              <i class="i i-error lg err"></i>
+              <div>
+                <p class="strong">Refused: src/commands/add.ts changed after episode #14</p>
+                <p class="small">
+                  You saved lines 30–31 at 14:25. Reverting the file now would also remove your
+                  edit, so LEMON stopped before writing anything.
+                  <span class="strong">Nothing was changed.</span>
+                </p>
+              </div>
+            </div>
+            <div class="rv-banner ok-box" data-when="preview">
+              <i class="i i-pass lg ok"></i>
+              <div>
+                <p class="strong">All 5 files still look the way episode #14 left them</p>
+                <p class="small">
+                  Checked against the journal and git at 14:31:07. LEMON checks again the moment you
+                  press Revert, and refuses if anything moved.
+                </p>
+              </div>
+            </div>
+
+            <div class="rv-body">
+              <section class="rv-list" aria-label="What will change">
+                <div class="sec-h" data-when="preview">
+                  What will change <span class="aside muted">5 files</span>
+                </div>
+                <div class="sec-h" data-when="refused">
+                  What the revert covers <span class="aside muted">5 files</span>
+                </div>
+                <ul data-when="preview">
+                  <li class="rv-item">
+                    <span class="rv-act del">Delete</span
+                    ><span class="mono">src/budget/limits.ts</span
+                    ><span class="muted small rv-detail">created by #14</span>
+                  </li>
+                  <li class="rv-item sel is-focused inset">
+                    <span class="rv-act restore">Restore</span
+                    ><span class="mono">src/commands/add.ts</span
+                    ><span class="muted small rv-detail">removes 5 lines, restores 1</span>
+                  </li>
+                  <li class="rv-item">
+                    <span class="rv-act del">Delete</span
+                    ><span class="mono">test/budget.test.ts</span
+                    ><span class="muted small rv-detail">created by #14</span>
+                  </li>
+                  <li class="rv-item">
+                    <span class="rv-act restore">Restore</span><span class="mono">package.json</span
+                    ><span class="muted small rv-detail">date-fns removed</span>
+                  </li>
+                  <li class="rv-item">
+                    <span class="rv-act restore">Restore</span
+                    ><span class="mono">package-lock.json</span
+                    ><span class="muted small rv-detail">12 lines removed</span>
+                  </li>
+                </ul>
+                <ul data-when="refused">
+                  <li class="rv-item">
+                    <span class="rv-act del">Delete</span
+                    ><span class="mono">src/budget/limits.ts</span
+                    ><span class="muted small rv-detail">created by #14</span>
+                  </li>
+                  <li class="rv-item sel is-focused inset bad">
+                    <span class="rv-act restore">Refused</span
+                    ><span class="mono">src/commands/add.ts</span
+                    ><span class="muted small rv-detail">you changed it at 14:25</span>
+                  </li>
+                  <li class="rv-item">
+                    <span class="rv-act del">Delete</span
+                    ><span class="mono">test/budget.test.ts</span
+                    ><span class="muted small rv-detail">created by #14</span>
+                  </li>
+                  <li class="rv-item">
+                    <span class="rv-act restore">Restore</span><span class="mono">package.json</span
+                    ><span class="muted small rv-detail">date-fns removed</span>
+                  </li>
+                  <li class="rv-item">
+                    <span class="rv-act restore">Restore</span
+                    ><span class="mono">package-lock.json</span
+                    ><span class="muted small rv-detail">12 lines removed</span>
+                  </li>
+                </ul>
+                <div class="rv-side">
+                  <div class="sec-h">Also</div>
+                  <p class="small rv-check">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span></span
+                    >Retire the assumption made in #14: “Limits reset on the 1st, local time”
+                  </p>
+                  <p class="small rv-check">
+                    <i class="i i-info sm muted"></i>node_modules/date-fns stays installed until you
+                    run <code>npm install</code>.
+                  </p>
+                  <p class="small rv-check">
+                    <i class="i i-info sm muted"></i>The revert is recorded as your change, linked
+                    to #14, so it can be reverted too.
+                  </p>
+                </div>
+              </section>
+              <section class="rv-diff" aria-label="Preview of src/commands/add.ts">
+                <div data-when="preview">
+                  <div class="d-head">
+                    <span class="mono strong">src/commands/add.ts</span
+                    ><span class="muted small">after the revert, compared to now</span
+                    ><span class="d-actions"><span class="link">Open side by side</span></span>
+                  </div>
+                  <div class="diff">
+                    <div class="hunk"><span>lines 27–33</span></div>
+                    <div class="dl">
+                      <span class="n">27</span><span class="sg"> </span>
+                      <pre>  const entry = await ledger.add({ amount, category, note });</pre>
+                    </div>
+                    <div class="dl del">
+                      <span class="n">28</span><span class="sg">−</span>
+                      <pre>  print(`Added ${cents(entry.amount)} to ${category}`);</pre>
+                    </div>
+                    <div class="dl del">
+                      <span class="n">29</span><span class="sg">−</span>
+                      <pre>  const status = checkLimit(entry, await loadLimits());</pre>
+                    </div>
+                    <div class="dl del">
+                      <span class="n">30</span><span class="sg">−</span>
+                      <pre>  if (status.over) warn(overMessage(category, status));</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">28</span><span class="sg">+</span>
+                      <pre>  print(`Added ${cents(entry.amount)}`);</pre>
+                    </div>
+                    <div class="dl">
+                      <span class="n">31</span><span class="sg"> </span>
+                      <pre>  return entry;</pre>
+                    </div>
+                    <div class="hunk"><span>line 3</span></div>
+                    <div class="dl del">
+                      <span class="n">3</span><span class="sg">−</span>
+                      <pre>import { checkLimit, loadLimits } from "../budget/limits";</pre>
+                    </div>
+                  </div>
+                </div>
+                <div data-when="refused">
+                  <div class="d-head">
+                    <span class="mono strong">src/commands/add.ts</span
+                    ><span class="muted small">what #14 left, and what is there now</span
+                    ><span class="d-actions"><span class="link">Open side by side</span></span>
+                  </div>
+                  <div class="rv-compare">
+                    <div>
+                      <p class="small strong">
+                        <span class="mark sm a-claude">C</span> #14 left, 14:09
+                      </p>
+                      <div class="diff">
+                        <div class="dl">
+                          <span class="n">29</span><span class="sg"> </span>
+                          <pre>  const status = checkLimit(entry, await loadLimits());</pre>
+                        </div>
+                        <div class="dl">
+                          <span class="n">30</span><span class="sg"> </span>
+                          <pre>  if (status.over) warn(overMessage(category, status));</pre>
+                        </div>
+                        <div class="dl">
+                          <span class="n">31</span><span class="sg"> </span>
+                          <pre>  return entry;</pre>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="small strong">
+                        <span class="mark sm a-you">Y</span> Now, your save at 14:25
+                      </p>
+                      <div class="diff">
+                        <div class="dl">
+                          <span class="n">29</span><span class="sg"> </span>
+                          <pre>  const status = checkLimit(entry, await loadLimits());</pre>
+                        </div>
+                        <div class="dl add">
+                          <span class="n">30</span><span class="sg">+</span>
+                          <pre>  if (status.over &amp;&amp; !flags.quiet)</pre>
+                        </div>
+                        <div class="dl add">
+                          <span class="n">31</span><span class="sg">+</span>
+                          <pre>    warn(overMessage(category, status));</pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rv-ways">
+                    <div class="sec-h">Ways forward</div>
+                    <p class="small">
+                      <span class="btn sm secondary">Revert the other 4 files…</span> keeps add.ts
+                      as it is now, with your edit.
+                    </p>
+                    <p class="small">
+                      <span class="btn sm secondary">Revert only #14’s lines in add.ts…</span> keeps
+                      your lines 30–31 and removes the import and line 28 change.
+                    </p>
+                    <p class="small">
+                      <span class="btn sm ghost">Preview again</span> after you change add.ts
+                      yourself.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <footer class="rv-actions">
+              <span data-when="preview" class="small muted"
+                >Applies once. Pressing it again shows this result and changes nothing.</span
+              >
+              <span data-when="refused" class="small muted"
+                >Nothing was written. Your edit and the other 4 files are as they were.</span
+              >
+              <span class="ch-buttons">
+                <span class="btn secondary">Cancel</span>
+                <span data-when="preview" class="btn is-focused"
+                  ><i class="i i-discard"></i>Revert 5 files
+                  <span class="kbd">Ctrl+Enter</span></span
+                >
+                <span data-when="refused" class="btn" aria-disabled="true"
+                  ><i class="i i-discard"></i>Revert 5 files</span
+                >
+              </span>
+            </footer>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-sync"></i></span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb"><i class="i i-lemon"></i>4 running</span
+        ><span class="sb warn"><i class="i i-shield"></i>1 approval</span
+        ><span class="sb"><i class="i i-globe"></i>Risk: network</span>
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+    </div>
+  </body>
+</html>

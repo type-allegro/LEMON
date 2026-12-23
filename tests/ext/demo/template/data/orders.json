@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "date": "2026-03-02",
+    "customer": "Lee Haneul",
+    "items": 3,
+    "amountCents": 4590,
+    "note": ""
+  },
+  {
+    "id": 2,
+    "date": "2026-03-02",
+    "customer": "Park, Minji",
+    "items": 1,
+    "amountCents": 1250,
+    "note": "gift wrap"
+  },
+  {
+    "id": 3,
+    "date": "2026-03-05",
+    "customer": "Choi Daon",
+    "items": 2,
+    "amountCents": 7800,
+    "note": "said \"rush\" twice"
+  },
+  {
+    "id": 4,
+    "date": "2026-03-09",
+    "customer": "Lee Haneul",
+    "items": 5,
+    "amountCents": 15325,
+    "note": "line one\nline two"
+  },
+  { "id": 5, "date": "2026-03-11", "customer": "Jung Yuna", "items": 1, "amountCents": 990 },
+  {
+    "id": 6,
+    "date": "2026-03-14",
+    "customer": "Park, Minji",
+    "items": 4,
+    "amountCents": 20000,
+    "note": "call before delivery"
+  }
+]

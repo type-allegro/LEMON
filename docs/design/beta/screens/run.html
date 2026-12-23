@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en" data-states="running conflict apply">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON Run with two agents</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/changes.css" />
+    <link rel="stylesheet" href="../css/run.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb no-sidebar">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item"><i class="i i-lemon"></i><span class="badge warn">1</span></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab active"
+            ><i class="i i-merge sm"></i><span class="name">Run #7</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="lemon run">
+            <header class="rn-head">
+              <div class="rn-title">
+                <i class="i i-merge lg"></i>
+                <h1>Run #7: Fix CSV import dates</h1>
+                <span class="pill running" data-when="running"
+                  ><i class="i i-sync"></i>Running</span
+                >
+                <span class="pill failed" data-when="conflict"
+                  ><i class="i i-merge"></i>Blocked: conflict</span
+                >
+                <span class="pill passed" data-when="apply"><i class="i i-pass"></i>Applied</span>
+                <span class="rn-acts" data-when="running conflict"
+                  ><span class="btn sm secondary"><i class="i i-pause sm"></i>Pause Run</span
+                  ><span class="btn sm danger"><i class="i i-stop sm"></i>Cancel Run</span></span
+                >
+              </div>
+              <p class="muted small">
+                You started it at 14:12 · 2 agents, each in its own worktree · base main at 9c41e2a
+                · task: “CSV import breaks on 31.12.2025. Accept dd.mm.yyyy and yyyy-mm-dd.”
+              </p>
+              <div data-when="running">
+                <div class="pipeline">
+                  <span class="st now"><span class="num">1</span>Work</span><span class="bar"></span
+                  ><span class="st"><span class="num">2</span>Merge</span><span class="bar"></span
+                  ><span class="st"><span class="num">3</span>Verify</span><span class="bar"></span
+                  ><span class="st"><span class="num">4</span>Approve</span><span class="bar"></span
+                  ><span class="st"><span class="num">5</span>Recheck base</span
+                  ><span class="bar"></span
+                  ><span class="st"><span class="num">6</span>Apply once</span>
+                </div>
+              </div>
+              <div data-when="conflict">
+                <div class="pipeline">
+                  <span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Work</span
+                  ><span class="bar"></span
+                  ><span class="st bad"
+                    ><span class="num"><i class="i i-close sm"></i></span>Merge</span
+                  ><span class="bar"></span><span class="st"><span class="num">3</span>Verify</span
+                  ><span class="bar"></span><span class="st"><span class="num">4</span>Approve</span
+                  ><span class="bar"></span
+                  ><span class="st"><span class="num">5</span>Recheck base</span
+                  ><span class="bar"></span
+                  ><span class="st"><span class="num">6</span>Apply once</span>
+                </div>
+              </div>
+              <div data-when="apply">
+                <div class="pipeline">
+                  <span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Work</span
+                  ><span class="bar"></span
+                  ><span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Merge</span
+                  ><span class="bar"></span
+                  ><span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Verify</span
+                  ><span class="bar"></span
+                  ><span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Approve</span
+                  ><span class="bar"></span
+                  ><span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Recheck base</span
+                  ><span class="bar"></span
+                  ><span class="st done"
+                    ><span class="num"><i class="i i-check sm"></i></span>Apply once</span
+                  >
+                </div>
+              </div>
+            </header>
+            <div class="rn-body">
+              <div class="lanes" data-when="running">
+                <section class="lane card a-codex">
+                  <header class="ln-head">
+                    <span class="mark lg">X</span>
+                    <div>
+                      <p class="strong">Codex <span class="muted small">gpt-5.5-codex</span></p>
+                      <p class="muted small mono">worktree a · lemon/run-7-a</p>
+                    </div>
+                    <span class="pill running"><i class="i i-sync"></i>Running tests</span>
+                  </header>
+                  <div class="ln-plan">
+                    <span class="small">Plan 3 of 4</span>
+                    <div class="progress"><span style="width: 75%"></span></div>
+                  </div>
+                  <p class="ln-now small">
+                    <span class="muted">Now</span> running <code>npm test</code> in worktree a
+                  </p>
+
+                  <ol class="ln-steps">
+                    <li>
+                      <span class="kind">Plan</span
+                      ><span class="small">Parse both date formats in one place</span
+                      ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                    </li>
+                    <li>
+                      <span class="kind k-decision">Decision</span
+                      ><span class="small">Unknown formats stop the import with the row number</span
+                      ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                    </li>
+                    <li>
+                      <span class="kind">Verify</span
+                      ><span class="small">Running <code>npm test</code> · 0:12</span
+                      ><span class="src"><i class="i i-check"></i>Fact</span>
+                    </li>
+                  </ol>
+                  <div class="ln-files small">
+                    <span class="mono">csv.ts</span> <span class="ok">+9</span>
+                    <span class="err">−4</span> · <span class="mono">dates.ts</span>
+                    <span class="ok">+31</span> · <span class="mono">import.ts</span>
+                    <span class="ok">+3</span> <span class="err">−1</span>
+                  </div>
+                  <div class="ln-foot">
+                    <span class="muted small">Tokens 31.2k in, 6.1k out · API key: $0.42</span>
+                    <div class="ln-actions">
+                      <span class="btn sm secondary">Open session</span
+                      ><span class="btn sm secondary">Message</span
+                      ><span class="btn sm danger"><i class="i i-stop sm"></i>Stop</span>
+                    </div>
+                  </div>
+                </section>
+                <section class="lane card a-claude">
+                  <header class="ln-head">
+                    <span class="mark lg">C</span>
+                    <div>
+                      <p class="strong">
+                        Claude Code <span class="muted small">claude-sonnet-5</span>
+                      </p>
+                      <p class="muted small mono">worktree b · lemon/run-7-b</p>
+                    </div>
+                    <span class="pill failed"><i class="i i-error"></i>Check failed, retrying</span>
+                  </header>
+                  <div class="ln-plan">
+                    <span class="small">Plan 2 of 3</span>
+                    <div class="progress"><span style="width: 66%"></span></div>
+                  </div>
+                  <p class="ln-now small">
+                    <span class="muted">Now</span> attempt 2 of 3: editing
+                    <span class="mono">src/io/csv.ts</span>
+                  </p>
+                  <div class="ln-fail danger-box small">
+                    <i class="i i-error err"></i
+                    ><span
+                      >Attempt 1 failed: <code>npm test</code> exit 1. LEMON retries up to 3 times,
+                      then stops and asks you.</span
+                    >
+                  </div>
+                  <ol class="ln-steps">
+                    <li>
+                      <span class="kind k-verify-fail">Verify</span
+                      ><span class="small">csv.test.ts: 1 of 9 failed, “parses 31.12.2025”</span
+                      ><span class="src"><i class="i i-check"></i>Fact</span>
+                    </li>
+                    <li>
+                      <span class="kind">Cause</span
+                      ><span class="small">Months are 0-based in Date; the test caught it</span
+                      ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                    </li>
+                    <li>
+                      <span class="kind">Next</span
+                      ><span class="small">Attempt 2: fix the month, run tests again</span
+                      ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                    </li>
+                  </ol>
+                  <div class="ln-files small">
+                    <span class="mono">csv.ts</span> <span class="ok">+6</span>
+                    <span class="err">−2</span> · <span class="mono">csv.test.ts</span>
+                    <span class="ok">+22</span> <span class="err">−2</span>
+                  </div>
+                  <div class="ln-foot">
+                    <span class="muted small">Tokens 22.8k in, 4.0k out · subscription</span>
+                    <div class="ln-actions">
+                      <span class="btn sm secondary">Open session</span
+                      ><span class="btn sm secondary">Message</span
+                      ><span class="btn sm danger"><i class="i i-stop sm"></i>Stop</span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div class="lanes" data-when="conflict apply">
+                <section class="lane card a-codex">
+                  <header class="ln-head">
+                    <span class="mark lg">X</span>
+                    <div>
+                      <p class="strong">Codex <span class="muted small">gpt-5.5-codex</span></p>
+                      <p class="muted small mono">worktree a · lemon/run-7-a</p>
+                    </div>
+                    <span class="pill passed"><i class="i i-pass"></i>Done, checks passed</span>
+                  </header>
+                  <div class="ln-plan">
+                    <span class="small">Plan 4 of 4</span>
+                    <div class="progress"><span style="width: 100%"></span></div>
+                  </div>
+                  <p class="ln-now small"><span class="muted">Ended</span> 14:31 after 19 min</p>
+
+                  <ol class="ln-steps">
+                    <li>
+                      <span class="kind k-verify-ok">Verify</span
+                      ><span class="small"><code>npm test</code> passed 48 of 48</span
+                      ><span class="src"><i class="i i-check"></i>Fact</span>
+                    </li>
+                    <li>
+                      <span class="kind">Next</span
+                      ><span class="small">Done. Handed to the merge</span
+                      ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                    </li>
+                  </ol>
+                  <div class="ln-files small">
+                    <span class="mono">csv.ts</span> <span class="ok">+9</span>
+                    <span class="err">−4</span> · <span class="mono">dates.ts</span>
+                    <span class="ok">+31</span> · <span class="mono">import.ts</span>
+                    <span class="ok">+3</span> <span class="err">−1</span>
+                  </div>
+                  <div class="ln-foot">
+                    <span class="muted small">Tokens 44.0k in, 8.3k out · API key: $0.61</span>
+                    <div class="ln-actions">
+                      <span class="btn sm secondary">Open session</span
+                      ><span class="btn sm secondary">Changes</span>
+                    </div>
+                  </div>
+                </section>
+                <section class="lane card a-claude">
+                  <header class="ln-head">
+                    <span class="mark lg">C</span>
+                    <div>
+                      <p class="strong">
+                        Claude Code <span class="muted small">claude-sonnet-5</span>
+                      </p>
+                      <p class="muted small mono">worktree b · lemon/run-7-b</p>
+                    </div>
+                    <span class="pill passed"><i class="i i-pass"></i>Done on attempt 2</span>
+                  </header>
+                  <div class="ln-plan">
+                    <span class="small">Plan 3 of 3</span>
+                    <div class="progress"><span style="width: 100%"></span></div>
+                  </div>
+                  <p class="ln-now small"><span class="muted">Ended</span> 14:33 after 21 min</p>
+
+                  <ol class="ln-steps">
+                    <li>
+                      <span class="kind k-fixed">Fixed</span
+                      ><span class="small">Failed, edited csv.ts, then passed 9 of 9</span
+                      ><span class="src inferred"><i class="i i-lemon"></i>LEMON inference</span>
+                    </li>
+                    <li>
+                      <span class="kind k-verify-ok">Verify</span
+                      ><span class="small"><code>npm test</code> passed 49 of 49 on attempt 2</span
+                      ><span class="src"><i class="i i-check"></i>Fact</span>
+                    </li>
+                  </ol>
+                  <div class="ln-files small">
+                    <span class="mono">csv.ts</span> <span class="ok">+6</span>
+                    <span class="err">−2</span> · <span class="mono">csv.test.ts</span>
+                    <span class="ok">+22</span> <span class="err">−2</span>
+                  </div>
+                  <div class="ln-foot">
+                    <span class="muted small">Tokens 30.1k in, 5.2k out · subscription</span>
+                    <div class="ln-actions">
+                      <span class="btn sm secondary">Open session</span
+                      ><span class="btn sm secondary">Changes</span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div data-when="running">
+                <section class="merge card flat">
+                  <div class="sec-h"><i class="i i-merge sm"></i>Merge and verify</div>
+                  <p class="small">
+                    Starts when both agents are done. Nothing reaches main until you approve, and
+                    LEMON checks main again right before it writes.
+                  </p>
+                  <ul class="mg-checks small">
+                    <li><i class="i i-sync info"></i>Codex: tests running</li>
+                    <li><i class="i i-sync info"></i>Claude Code: attempt 2 of 3</li>
+                    <li>
+                      <i class="i i-circle muted"></i>Merge into a scratch tree from main at 9c41e2a
+                    </li>
+                    <li>
+                      <i class="i i-circle muted"></i>Run <code>npm test</code> on the merged tree
+                    </li>
+                  </ul>
+                </section>
+              </div>
+              <div data-when="conflict">
+                <section class="merge card flat">
+                  <div class="sec-h">
+                    <i class="i i-merge sm"></i>Merge <span class="aside err">1 conflict</span>
+                  </div>
+                  <p class="small">
+                    3 of 4 files merged cleanly. Both agents changed
+                    <span class="mono">parseDate()</span> in
+                    <span class="mono">src/io/csv.ts</span>, lines 40–52.
+                  </p>
+                  <div class="mg-conflict">
+                    <div>
+                      <p class="small strong a-codex">
+                        <span class="mark sm">X</span> Codex, worktree a
+                      </p>
+                      <div class="diff">
+                        <div class="dl add">
+                          <span class="n">41</span><span class="sg">+</span>
+                          <pre>
+const d = parseKnownFormats(text, ["yyyy-mm-dd", "dd.mm.yyyy"]);</pre>
+                        </div>
+                        <div class="dl add">
+                          <span class="n">42</span><span class="sg">+</span>
+                          <pre>if (!d) throw new CsvError(`Unknown date: ${text}`);</pre>
+                        </div>
+                      </div>
+                      <span class="btn sm secondary">Use Codex's</span>
+                    </div>
+                    <div>
+                      <p class="small strong a-claude">
+                        <span class="mark sm">C</span> Claude Code, worktree b
+                      </p>
+                      <div class="diff">
+                        <div class="dl add">
+                          <span class="n">41</span><span class="sg">+</span>
+                          <pre>const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text);</pre>
+                        </div>
+                        <div class="dl add">
+                          <span class="n">42</span><span class="sg">+</span>
+                          <pre>if (m) return new Date(+m[3], +m[2] - 1, +m[1]);</pre>
+                        </div>
+                      </div>
+                      <span class="btn sm secondary">Use Claude Code's</span>
+                    </div>
+                  </div>
+                  <p class="mg-more small">
+                    <span class="btn sm secondary is-focused"
+                      ><i class="i i-merge sm"></i>Ask Codex to merge both</span
+                    ><span class="btn sm ghost">Open merge editor</span
+                    ><span class="muted">Verify runs on the merged tree after you choose.</span>
+                  </p>
+                </section>
+              </div>
+              <div data-when="apply">
+                <section class="merge card flat">
+                  <div class="sec-h">
+                    <i class="i i-merge sm"></i>Merge, verify, approve, recheck, apply
+                  </div>
+                  <ul class="mg-log small">
+                    <li>
+                      <i class="i i-pass ok"></i><span class="t">14:38</span>Conflict in csv.ts: you
+                      chose Codex's <span class="mono">parseDate()</span>.
+                    </li>
+                    <li>
+                      <i class="i i-pass ok"></i><span class="t">14:40</span
+                      ><code>npm test</code> passed 52 of 52 on the merged tree.
+                    </li>
+                    <li>
+                      <i class="i i-pass ok"></i><span class="t">14:41:05</span>Approved by you.
+                    </li>
+                    <li>
+                      <i class="i i-pass ok"></i><span class="t">14:41:05</span>Recheck: main is
+                      still at 9c41e2a, the Run's base.
+                    </li>
+                    <li>
+                      <i class="i i-pass ok"></i><span class="t">14:41:06</span>Applied 4 files to
+                      main, once.
+                    </li>
+                    <li>
+                      <i class="i i-info muted"></i><span class="t">14:41:09</span>Approve pressed
+                      again: same result returned, nothing written.
+                    </li>
+                  </ul>
+                  <div class="mg-result ok-box">
+                    <i class="i i-pass lg ok"></i>
+                    <div>
+                      <p class="strong">Run #7 is in main</p>
+                      <p class="small">
+                        4 files, <span class="ok">+65</span> <span class="err">−13</span>. Worktrees
+                        a and b are removed. If main had moved before 14:41:06, LEMON would have
+                        refused and offered Recheck, which starts a new Run from the new main.
+                      </p>
+                    </div>
+                    <span class="mg-btns"
+                      ><span class="btn sm secondary">Open Changes</span
+                      ><span class="btn sm secondary"
+                        ><i class="i i-discard sm"></i>Revert Run #7…</span
+                      ></span
+                    >
+                  </div>
+                </section>
+              </div>
+            </div>
+            <footer class="rv-actions">
+              <span data-when="running" class="small muted"
+                >Approve unlocks when both agents are done, the merge is clean and the merged tests
+                pass.</span
+              >
+              <span data-when="conflict" class="small"
+                ><span class="err"><i class="i i-merge sm"></i> Resolve 1 conflict first.</span>
+                <span class="muted">Then verify runs again on the merged tree.</span></span
+              >
+              <span data-when="apply" class="small muted"
+                >Approve applied once at 14:41:06. Pressing it again returns this result.</span
+              >
+              <span class="ch-buttons">
+                <span class="btn secondary" data-when="running conflict">Reject Run…</span>
+                <span class="btn" aria-disabled="true" data-when="running conflict"
+                  ><i class="i i-check"></i>Approve and apply</span
+                >
+                <span class="btn secondary" data-when="apply">Close</span>
+              </span>
+            </footer>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-sync"></i></span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb"><i class="i i-lemon"></i>4 running</span
+        ><span class="sb warn"><i class="i i-shield"></i>1 approval</span
+        ><span class="sb"><i class="i i-globe"></i>Risk: network</span>
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+    </div>
+  </body>
+</html>

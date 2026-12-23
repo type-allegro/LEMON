@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" data-states="connected reconnecting">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON: a desktop session seen from the laptop</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/session.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb no-sidebar">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item"><i class="i i-lemon"></i><span class="badge warn">2</span></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab active"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="lemon sw">
+            <section class="sw-list" aria-label="Sessions">
+              <div class="list-head">
+                <h2>Sessions</h2>
+                <span class="actions"
+                  ><span class="icon-btn"><i class="i i-plus"></i></span
+                  ><span class="icon-btn"><i class="i i-filter"></i></span
+                ></span>
+              </div>
+              <div class="input search">
+                <i class="i i-search sm muted"></i><span class="placeholder">Filter sessions</span>
+              </div>
+              <div class="group-h">
+                <i class="i i-laptop sm"></i>This computer <span class="muted">2 running</span>
+              </div>
+              <ul class="sessions">
+                <li class="s a-claude">
+                  <span class="mark">C</span>
+                  <span class="s-body">
+                    <span class="s-top"
+                      ><span class="s-title ellipsis">Add monthly budget limits</span
+                      ><span class="muted small">6m</span></span
+                    >
+                    <span class="s-meta ellipsis">Claude Code · expense-cli</span>
+                    <span class="s-state warn"
+                      ><i class="i i-shield sm"></i>Waiting for approval</span
+                    >
+                  </span>
+                </li>
+
+                <li class="s run">
+                  <span class="mark"><i class="i i-merge sm"></i></span>
+                  <span class="s-body">
+                    <span class="s-top"
+                      ><span class="s-title ellipsis">Run #7 · Fix CSV import dates</span
+                      ><span class="muted small">3m</span></span
+                    >
+                    <span class="s-meta ellipsis">Codex and Claude Code · worktrees</span>
+                    <span class="s-state err"
+                      ><i class="i i-error sm"></i>1 check failed, retrying</span
+                    >
+                  </span>
+                </li>
+              </ul>
+              <div class="group-h host-h">
+                <i class="i i-desktop sm"></i>desktop
+                <span class="host-state" data-when="connected"
+                  ><i class="i i-pass sm ok"></i>Connected · 23 ms</span
+                >
+                <span class="host-state" data-when="reconnecting"
+                  ><i class="i i-sync sm warn"></i>Reconnecting</span
+                >
+              </div>
+              <ul class="sessions">
+                <li class="s a-codex sel">
+                  <span class="mark">X</span>
+                  <span class="s-body">
+                    <span class="s-top"
+                      ><span class="s-title ellipsis">Speed up report for 5 years</span
+                      ><span class="muted small">18m</span></span
+                    >
+                    <span class="s-meta ellipsis">Codex · ~/code/expense-cli · API</span>
+                    <span class="s-state warn"
+                      ><i class="i i-shield sm"></i>Waiting for approval</span
+                    >
+                  </span>
+                </li>
+
+                <li class="s a-cursor">
+                  <span class="mark">U</span>
+                  <span class="s-body">
+                    <span class="s-top"
+                      ><span class="s-title ellipsis">Shorter README examples</span
+                      ><span class="muted small">12m</span></span
+                    >
+                    <span class="s-meta ellipsis">Cursor · ~/code/expense-cli</span>
+                    <span class="s-state info"><i class="i i-edit sm"></i>Editing README.md</span>
+                  </span>
+                </li>
+              </ul>
+              <span class="import link"><i class="i i-history sm"></i>Import a past session…</span>
+            </section>
+
+            <section class="sw-main a-codex" aria-label="Codex session on desktop">
+              <header class="sess-head">
+                <span class="mark lg">X</span>
+                <div class="sess-title">
+                  <div class="row">
+                    <h1>Speed up report for 5 years</h1>
+                    <span class="pill waiting" data-when="connected"
+                      ><i class="i i-shield"></i>Waiting for approval</span
+                    >
+                    <span class="pill neutral" data-when="reconnecting"
+                      ><i class="i i-sync"></i>Last known: waiting for approval</span
+                    >
+                  </div>
+                  <p class="muted small host-line">
+                    Codex · gpt-5.5-codex · ~/code/expense-cli on
+                    <span class="host-chip"><i class="i i-desktop sm"></i>desktop</span> · Direct ·
+                    18m
+                  </p>
+                </div>
+                <div class="sess-actions">
+                  <span class="btn secondary" data-when="connected"
+                    ><i class="i i-pause"></i>Pause <span class="kbd">Alt+P</span></span
+                  >
+                  <span class="btn danger" data-when="connected"
+                    ><i class="i i-stop"></i>Stop <span class="kbd">Alt+X</span></span
+                  >
+                  <span class="btn" aria-disabled="true" data-when="reconnecting"
+                    ><i class="i i-pause"></i>Pause</span
+                  >
+                  <span class="btn" aria-disabled="true" data-when="reconnecting"
+                    ><i class="i i-stop"></i>Stop</span
+                  >
+                </div>
+              </header>
+              <div class="lost-banner" data-when="reconnecting" role="status">
+                <i class="i i-sync warn"></i>
+                <div>
+                  <p class="strong">Lost desktop at 15:31:07. Retrying in 4 s, attempt 3.</p>
+                  <p class="small">
+                    You see what was loaded before. Approve, Deny, Send, Pause and Stop are off
+                    until desktop answers. The session keeps running there; nothing is lost.
+                  </p>
+                </div>
+                <span class="btn sm secondary">Retry now</span>
+              </div>
+              <div class="now">
+                <span class="now-l">Doing</span><span>Waiting for approval to edit 3 files</span
+                ><span class="src"><i class="i i-check"></i>Fact</span>
+                <span class="now-l">Why</span
+                ><span>Your prompt: “the 5-year report takes forever, make it fast”</span
+                ><span class="src"><i class="i i-check"></i>Fact</span>
+              </div>
+              <div class="timeline" data-scroll>
+                <ol class="steps">
+                  <li class="step">
+                    <span class="t">11:02</span><span class="dot"><i class="i i-target"></i></span>
+                    <div class="body">
+                      <div class="head">
+                        <span class="kind">Cause</span
+                        ><span class="text"
+                          >report.ts reads the whole ledger for each month: 60 reads for 5
+                          years.</span
+                        ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step">
+                    <span class="t">12:40</span><span class="dot"><i class="i i-pass"></i></span>
+                    <div class="body">
+                      <div class="head">
+                        <span class="kind">Verify</span
+                        ><span class="text"
+                          ><span class="mono">npm run bench</span>: report for 5 years took 8.4 s
+                          before the change</span
+                        ><span class="src"><i class="i i-check"></i>Fact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step gap-row" data-when="connected">
+                    <span class="t"></span><span class="dot"></span>
+                    <div class="body">
+                      <div class="gap">
+                        <i class="i i-plug sm"></i>Back at 15:29:40 after 2 min away. 23 events you
+                        missed were loaded; none were lost.
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step">
+                    <span class="t">14:55</span><span class="dot"><i class="i i-list"></i></span>
+                    <div class="body">
+                      <div class="head">
+                        <span class="kind">Plan</span
+                        ><span class="text"
+                          >Read the ledger once, group by month in memory, keep the output the
+                          same.</span
+                        ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step">
+                    <span class="t">16:10</span><span class="dot"><i class="i i-issue"></i></span>
+                    <div class="body">
+                      <div class="head">
+                        <span class="kind k-decision">Decision</span
+                        ><span class="text"
+                          >Keep the old loader for <span class="mono">--month</span>, used by one
+                          month only.</span
+                        ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step">
+                    <span class="t">17:30</span
+                    ><span class="dot live"><i class="i i-edit"></i></span>
+                    <div class="body">
+                      <div class="head">
+                        <span class="kind">Next</span
+                        ><span class="text"
+                          >Edit report.ts, monthly.ts and ledger.ts, then run the bench again.</span
+                        ><span class="src claim"><i class="i i-quote"></i>Agent claim</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="step gap-row" data-when="reconnecting">
+                    <span class="t"></span><span class="dot"></span>
+                    <div class="body">
+                      <div class="gap warn-gap">
+                        <i class="i i-plug sm"></i>Connection to desktop lost at 15:31:07. Events
+                        after this arrive when it is back.
+                      </div>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="approval attention" role="alertdialog" aria-label="Approval needed">
+                <div class="ap-head">
+                  <i class="i i-shield warn"></i
+                  ><span class="strong">Codex on desktop asks to edit 3 files</span
+                  ><span class="muted small ap-wait">Waiting 1:10 · the agent is paused</span>
+                </div>
+                <div class="ap-files small">
+                  <span class="mono">src/commands/report.ts</span> <span class="ok">+18</span>
+                  <span class="err">−22</span> · <span class="mono">src/report/monthly.ts</span>
+                  <span class="ok">+9</span> <span class="err">−4</span> ·
+                  <span class="mono">src/core/ledger.ts</span> <span class="ok">+6</span> ·
+                  <span class="link">Show diff</span>
+                </div>
+                <div class="ap-risk">
+                  <span class="muted">Risk</span
+                  ><span class="muted small">No risk rule matches this request</span>
+                </div>
+                <div class="ap-actions" data-when="connected">
+                  <span class="btn is-focused"
+                    ><i class="i i-check"></i>Approve <span class="kbd">Alt+A</span></span
+                  >
+                  <span class="btn secondary"
+                    ><i class="i i-deny"></i>Deny <span class="kbd">Alt+D</span></span
+                  >
+                  <span class="btn-split"
+                    ><span class="btn secondary">Always allow edits in src/</span
+                    ><span class="btn secondary"><i class="i i-chevron-down"></i></span
+                  ></span>
+                  <span class="muted small ap-note">Answered on desktop as if you were there.</span>
+                </div>
+                <div class="ap-actions" data-when="reconnecting">
+                  <span class="btn" aria-disabled="true"><i class="i i-check"></i>Approve</span>
+                  <span class="btn" aria-disabled="true"><i class="i i-deny"></i>Deny</span>
+                  <span class="uncertain small"
+                    ><i class="i i-history sm"></i>Your Approve at 15:31:05 was sent before the
+                    connection dropped. LEMON checks it when desktop is back, and shows Applied or
+                    the reason.</span
+                  >
+                </div>
+              </div>
+
+              <div class="composer">
+                <div class="textarea">
+                  <span class="placeholder" data-when="connected"
+                    >Steer Codex on desktop. It reads this before its next step.</span
+                  ><span class="placeholder" data-when="reconnecting"
+                    >Sending is off until desktop is back. What you type stays here.</span
+                  >
+                </div>
+                <div class="c-bottom">
+                  <span class="seg"
+                    ><span class="on">Message Codex</span><span>New task on desktop</span></span
+                  >
+                  <span class="select small"
+                    ><i class="i i-tools sm"></i>Tools: Read, Edit ask, Bash ask<i
+                      class="i i-chevron-down sm"
+                    ></i
+                  ></span>
+                  <span class="btn" data-when="connected"
+                    ><i class="i i-send"></i>Send <span class="kbd">Ctrl+Enter</span></span
+                  >
+                  <span class="btn" aria-disabled="true" data-when="reconnecting"
+                    ><i class="i i-send"></i>Send</span
+                  >
+                </div>
+              </div>
+            </section>
+
+            <aside class="sw-rail a-codex" aria-label="Session context">
+              <section>
+                <div class="sec-h">Connection</div>
+                <ul class="conn small">
+                  <li><span class="muted">Host</span><span>desktop · 4F2A-91C0-7B3E-55D1</span></li>
+                  <li data-when="connected">
+                    <span class="muted">State</span
+                    ><span class="ok-t"><i class="i i-pass sm"></i>Connected · 23 ms</span>
+                  </li>
+                  <li data-when="reconnecting">
+                    <span class="muted">State</span
+                    ><span class="warn-t"
+                      ><i class="i i-sync sm"></i>Reconnecting · lost 0:14 ago</span
+                    >
+                  </li>
+                  <li>
+                    <span class="muted">Events</span
+                    ><span data-when="connected">all 412 received, last 15:31:04</span
+                    ><span data-when="reconnecting">412 received, more waiting on desktop</span>
+                  </li>
+                  <li>
+                    <span class="muted">Clock</span
+                    ><span>desktop is 2 s ahead, shown in your time</span>
+                  </li>
+                </ul>
+              </section>
+              <section>
+                <div class="sec-h">Plan <span class="aside muted">2 of 4 done</span></div>
+                <div class="progress"><span style="width: 50%"></span></div>
+                <ul class="todos">
+                  <li class="done"><i class="i i-pass sm ok"></i>Measure the 5-year report</li>
+                  <li class="done"><i class="i i-pass sm ok"></i>Find where time goes</li>
+                  <li class="doing"><i class="i i-sync sm info"></i>Read the ledger once</li>
+                  <li><i class="i i-circle sm muted"></i>Measure again, same output</li>
+                </ul>
+                <p class="src-line">
+                  <span class="src claim"><i class="i i-quote"></i>Agent claim</span
+                  ><span class="muted small">from its plan updates</span>
+                </p>
+              </section>
+              <section>
+                <div class="sec-h">Risk <span class="aside muted">none</span></div>
+                <ul class="risks">
+                  <li class="muted">
+                    <i class="i i-eye"></i
+                    ><span>None seen: writes outside the repo, mass delete, push</span>
+                  </li>
+                </ul>
+              </section>
+              <section>
+                <div class="sec-h">
+                  Tokens and cost <span class="aside muted">this session</span>
+                </div>
+                <dl class="tokens">
+                  <div>
+                    <dt>Input</dt>
+                    <dd>96.4k</dd>
+                  </div>
+                  <div>
+                    <dt>Output</dt>
+                    <dd>12.2k</dd>
+                  </div>
+                  <div>
+                    <dt>Cached</dt>
+                    <dd>410k</dd>
+                  </div>
+                  <div>
+                    <dt>Reasoning</dt>
+                    <dd>8.9k</dd>
+                  </div>
+                </dl>
+                <div class="ctx">
+                  <span class="muted small">Context 41% of 272k</span>
+                  <div class="progress"><span style="width: 41%"></span></div>
+                </div>
+                <p class="bill">
+                  <span class="chip">API key</span
+                  ><span class="small"
+                    >Billed so far: <span class="strong">$1.37</span> · today on desktop $2.05</span
+                  >
+                </p>
+              </section>
+            </aside>
+            <footer class="legend" aria-label="Keyboard shortcuts">
+              <span><i class="i i-keyboard sm"></i></span>
+              <span><span class="kbd">Alt+A</span>Approve</span
+              ><span><span class="kbd">Alt+D</span>Deny</span
+              ><span><span class="kbd">Ctrl+Enter</span>Send</span
+              ><span><span class="kbd">Alt+P</span>Pause</span
+              ><span><span class="kbd">Alt+X</span>Stop</span
+              ><span><span class="kbd">Alt+↑</span><span class="kbd">Alt+↓</span>Session</span
+              ><span><span class="kbd">F6</span>Next area</span>
+              <span class="legend-end" data-when="reconnecting"
+                ><span class="kbd">Alt+R</span>Retry now</span
+              >
+            </footer>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb"><i class="i i-lemon"></i>4 running</span
+        ><span class="sb warn"><i class="i i-shield"></i>2 approvals</span
+        ><span class="sb" data-when="connected"><i class="i i-desktop"></i>desktop: Connected</span
+        ><span class="sb warn" data-when="reconnecting"
+          ><i class="i i-sync"></i>desktop: Reconnecting</span
+        >
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+    </div>
+  </body>
+</html>

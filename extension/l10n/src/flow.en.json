@@ -1,0 +1,8 @@
+{
+  "flow.refused.internal": "The host could not complete the request.",
+  "flow.refused.noFolder": "The workspace folder is not available.",
+  "flow.refused.noNode": "The map has no such node.",
+  "flow.refused.noSource": "None of the paths is a source file of the map.",
+  "flow.refused.queryTooLong": "The search text is too long.",
+  "flow.refused.unknownWorkspace": "Unknown workspace."
+}

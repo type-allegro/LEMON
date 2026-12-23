@@ -1,0 +1,61 @@
+{
+  "steps": [
+    {
+      "expect": "user"
+    },
+    {
+      "text": "Planning."
+    },
+    {
+      "expect": "steer"
+    },
+    {
+      "approve": {
+        "tool": "apply_patch"
+      }
+    },
+    {
+      "write": {
+        "path": "notes.txt",
+        "text": "hello\nworld\n"
+      }
+    },
+    {
+      "approve": {
+        "tool": "Bash"
+      }
+    },
+    {
+      "run": "touch made.txt"
+    },
+    {
+      "approve": {
+        "tool": "Bash"
+      }
+    },
+    {
+      "run": "ls -la > listing.txt"
+    },
+    {
+      "mcp": {
+        "tool": "report_step",
+        "arguments": {
+          "kind": "plan",
+          "text": "x"
+        }
+      }
+    },
+    {
+      "result": "I created notes.txt and made.txt; ls -la was declined."
+    },
+    {
+      "expect": "user"
+    },
+    {
+      "sleep": 30000
+    },
+    {
+      "result": "Not reached."
+    }
+  ]
+}

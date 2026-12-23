@@ -1,0 +1,1537 @@
+/* LEMON Project Map (docs/extension.md sections 6.7, 6.10 and 12).
+   Colors come ONLY from --vscode-* theme variables and contributed --vscode-lemon-* colors,
+   with fallbacks for variables High Contrast or other themes omit. Zero color literals. */
+
+.lm-root,
+.lm-view,
+.lm-mini-wrap {
+  --lm-muted: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  --lm-border: var(
+    --vscode-widget-border,
+    var(--vscode-panel-border, var(--vscode-contrastBorder, transparent))
+  );
+  --lm-ok: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+  --lm-err: var(
+    --vscode-errorForeground,
+    var(--vscode-testing-iconFailed, var(--vscode-foreground))
+  );
+  --lm-warn: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+  --lm-info: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  --lm-assumption: var(--vscode-lemon-assumption, var(--lm-warn));
+  --lm-surface: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --lm-raised: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  --lm-hover: var(--vscode-list-hoverBackground, transparent);
+  --lm-mono: var(--vscode-editor-font-family, monospace);
+  --lm-actor: var(--vscode-lemon-claudeCode, var(--vscode-textLink-foreground));
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: calc(var(--vscode-font-size, 13px) * 13 / 13);
+}
+
+.lm-a-claude {
+  --lm-actor: var(
+    --vscode-lemon-claudeCode,
+    var(--vscode-charts-orange, var(--vscode-textLink-foreground))
+  );
+}
+.lm-a-codex {
+  --lm-actor: var(
+    --vscode-lemon-codex,
+    var(--vscode-charts-green, var(--vscode-textLink-foreground))
+  );
+}
+.lm-a-cursor {
+  --lm-actor: var(
+    --vscode-lemon-cursor,
+    var(--vscode-charts-purple, var(--vscode-textLink-foreground))
+  );
+}
+.lm-a-you {
+  --lm-actor: var(
+    --vscode-lemon-person,
+    var(--vscode-charts-blue, var(--vscode-textLink-foreground))
+  );
+}
+.lm-a-git {
+  --lm-actor: var(--vscode-lemon-git, var(--vscode-descriptionForeground));
+}
+
+/* Full Project Map tab: the host notice, the toolbar, the canvas with the side panel (which takes
+   what the others leave), the agent's path and the legend, one under the other. */
+.lm-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 360px;
+  background: var(--vscode-editor-background);
+}
+
+.lm-root.lm-embedded {
+  height: 100%;
+}
+
+/* Toolbar */
+.lm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 40px;
+  padding: 6px 12px 6px 16px;
+  border-bottom: 1px solid var(--lm-border);
+  background: var(--lm-surface);
+}
+
+.lm-crumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 4px;
+  min-width: 0;
+}
+
+.lm-crumb-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  border-radius: 3px;
+  color: var(--vscode-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lm-crumb-btn:hover {
+  background: var(--lm-hover);
+}
+
+.lm-crumb-current {
+  font-weight: 600;
+}
+
+.lm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lm-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.lm-toggle-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vscode-checkbox-background, transparent);
+  border: 1px solid var(--vscode-checkbox-border, var(--lm-border));
+  color: var(--vscode-checkbox-foreground, var(--vscode-foreground));
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-toggle input:focus-visible + .lm-toggle-box {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.lm-info-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--lm-muted);
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lm-info-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground, var(--lm-hover));
+  color: var(--vscode-foreground);
+}
+
+/* Find box */
+/* What stands at the end of the toolbar in every state of the map (G8-DESIGN-7 P2-12: the search
+   box stood in the middle while the project was read, and at the start of a second line): the
+   index state, the search box with the zoom buttons, and Open in tab. It is as narrow as its parts
+   with the narrowest search box, so the box narrows before the unit goes to a line of its own. */
+.lm-tools-right {
+  display: flex;
+  flex: 1 1 min-content;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+/* The search box and the zoom buttons stay on one line, up to the widest search box, the box
+   narrowing first (G8-DESIGN-5 N5-P2-14). */
+.lm-tools-end {
+  display: flex;
+  flex: 1 1 212px;
+  /* What the unit around it counts as this part's least width: without it, the search field's own
+     width of 20 characters, and the unit left the first line 100 px too early. */
+  width: 212px;
+  max-width: 376px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The menu at the end of the toolbar, in the look of the search results. */
+.lm-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.lm-find-list.lm-menu {
+  min-width: 160px;
+}
+
+.lm-menu-off {
+  visibility: hidden;
+}
+
+/* A window narrower than the unit: its parts take a line each. */
+@media (max-width: 480px) {
+  .lm-tools-right {
+    flex-wrap: wrap;
+  }
+}
+
+.lm-find-wrap {
+  position: relative;
+  display: flex;
+  flex: 0 1 280px;
+  align-items: center;
+  min-width: 120px;
+}
+
+.lm-find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  height: 26px;
+  min-width: 120px;
+  max-width: 280px;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--vscode-input-foreground, var(--vscode-foreground));
+  background: var(--vscode-input-background, var(--lm-raised));
+  border: 1px solid var(--vscode-input-border, var(--lm-border));
+}
+
+.lm-find:focus-within {
+  border-color: var(--vscode-focusBorder);
+}
+
+.lm-find-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  outline: none;
+}
+
+.lm-find-input::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--lm-muted));
+}
+
+.lm-find-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 300px;
+  max-width: 420px;
+  max-height: 280px;
+  overflow: auto;
+  z-index: 30;
+  border-radius: 4px;
+  background: var(--vscode-editorSuggestWidget-background, var(--lm-raised));
+  border: 1px solid var(--vscode-editorSuggestWidget-border, var(--lm-border));
+  box-shadow: 0 4px 12px var(--vscode-widget-shadow, transparent);
+  padding: 4px 0;
+}
+
+.lm-find-item {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-foreground);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lm-find-item:hover,
+.lm-find-item.lm-active {
+  background: var(--vscode-list-activeSelectionBackground, var(--lm-hover));
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+}
+
+.lm-find-path {
+  color: var(--lm-muted);
+  margin-left: auto;
+  font-family: var(--lm-mono);
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm-find-item.lm-active .lm-find-path {
+  color: inherit;
+}
+
+.lm-find-empty {
+  padding: 8px 12px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--lm-muted);
+}
+
+/* Key label and icon buttons */
+.lm-kbd {
+  display: inline-block;
+  padding: 0 4px;
+  min-width: 16px;
+  height: 17px;
+  line-height: 15px;
+  text-align: center;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  border-radius: 3px;
+  white-space: nowrap;
+  background: var(--vscode-keybindingLabel-background, transparent);
+  color: var(--vscode-keybindingLabel-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-keybindingLabel-border, var(--lm-border));
+  border-bottom-color: var(
+    --vscode-keybindingLabel-bottomBorder,
+    var(--vscode-keybindingLabel-border, var(--lm-border))
+  );
+}
+
+.lm-icon-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  cursor: pointer;
+}
+
+.lm-icon-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground, var(--lm-hover));
+}
+
+.lm-zoom-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Buttons */
+.lm-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+.lm-btn:hover {
+  background: var(--vscode-button-hoverBackground, var(--vscode-button-background));
+}
+
+.lm-btn-secondary {
+  background: var(--vscode-button-secondaryBackground, transparent);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  border-color: var(
+    --vscode-button-secondaryBorder,
+    var(--vscode-button-border, var(--vscode-contrastBorder, var(--lm-border)))
+  );
+}
+
+.lm-btn-secondary:hover {
+  background: var(--vscode-button-secondaryHoverBackground, var(--lm-hover));
+}
+
+.lm-btn-ghost {
+  background: transparent;
+  color: var(--vscode-foreground);
+  border-color: transparent;
+}
+
+.lm-btn-ghost:hover {
+  background: var(--vscode-toolbar-hoverBackground, var(--lm-hover));
+}
+
+.lm-btn-active {
+  background: var(--vscode-inputOption-activeBackground, transparent);
+  border-color: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+}
+
+.lm-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.lm-link:hover {
+  color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground));
+  text-decoration: underline;
+}
+
+.lm-root > * {
+  flex: none;
+}
+
+/* Main area: canvas + side panel */
+.lm-root > .lm-main {
+  flex: 1 1 0;
+}
+
+.lm-main {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.lm-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--vscode-editor-background);
+  cursor: grab;
+}
+
+.lm-viewport.lm-panning {
+  cursor: grabbing;
+}
+
+/* The canvas's scroll bars where the map is larger than it (G8-DESIGN-5 N5-P1-3), in the colors of
+   VS Code's own scroll bars; the vertical one along the right edge, the horizontal one along the
+   bottom one. */
+.lm-scrollbar {
+  position: absolute;
+  bottom: 2px;
+  z-index: 12;
+  cursor: default;
+}
+
+.lm-scrollbar-y {
+  top: 2px;
+  right: 2px;
+  width: 10px;
+}
+
+.lm-scrollbar-x {
+  left: 2px;
+  right: 14px;
+  height: 10px;
+}
+
+.lm-scrollbar-thumb {
+  position: absolute;
+  border-radius: 5px;
+  background: var(--vscode-scrollbarSlider-background, var(--lm-border));
+}
+
+.lm-scrollbar-y .lm-scrollbar-thumb {
+  left: 0;
+  right: 0;
+}
+
+.lm-scrollbar-x .lm-scrollbar-thumb {
+  top: 0;
+  bottom: 0;
+}
+
+.lm-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground, var(--lm-border));
+}
+
+.lm-scrollbar-thumb:active {
+  background: var(--vscode-scrollbarSlider-activeBackground, var(--lm-border));
+}
+
+.lm-stage {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.lm-notice {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--lm-raised);
+  border: 1px solid var(--lm-warn);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--vscode-foreground);
+}
+
+.lm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.lm-empty h2 {
+  font-size: calc(var(--vscode-font-size, 13px) * 15 / 13);
+  font-weight: 600;
+}
+
+.lm-empty p {
+  max-width: 420px;
+  color: var(--lm-muted);
+  font-size: calc(var(--vscode-font-size, 13px) * 13 / 13);
+}
+
+/* How far the host has read the project the first time (Indexing.tsx): the theme's progress bar
+   color on a track of a faint tint of that color, so the part read stands apart from the rest in
+   every theme (in High Contrast a border color as the track drew the bar full), outlined in High
+   Contrast. Until the host has counted the files, a short piece of the bar slides along the track;
+   with reduced motion it stands still. */
+.lm-progress {
+  --lm-progress: var(--vscode-progressBar-background, var(--vscode-focusBorder));
+  position: relative;
+  width: min(240px, 80%);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--lm-progress) 22%, transparent);
+  outline: 1px solid var(--vscode-contrastBorder, transparent);
+}
+
+.lm-progress-fill {
+  height: 100%;
+  background: var(--lm-progress);
+}
+
+.lm-progress-indeterminate .lm-progress-fill {
+  width: 30%;
+  animation: lm-progress-slide 1.6s ease-in-out infinite;
+}
+
+@keyframes lm-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-progress-indeterminate .lm-progress-fill {
+    animation: none;
+  }
+}
+
+/* SVG Edges */
+.lm-edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.lm-edge {
+  fill: none;
+  stroke: var(--lm-muted);
+  stroke-width: 1.25;
+}
+
+.lm-edge-faint {
+  stroke-dasharray: 2 3;
+}
+
+.lm-edge-cycle {
+  stroke-dasharray: 4 2;
+}
+
+.lm-edge-path {
+  stroke: var(--lm-actor);
+  stroke-width: 2.5;
+}
+
+/* The lines of the selected box stand out by their weight, in the color of the other lines: in
+   the foreground color they were near black in Light (G8-DESIGN-3 N3-P2-38). */
+.lm-edge-hot {
+  stroke: var(--lm-muted);
+  stroke-width: 2.2;
+}
+
+.lm-edge-dim {
+  opacity: 0.25;
+}
+
+.lm-arrowhead {
+  fill: var(--lm-muted);
+}
+
+.lm-arrowhead-path {
+  fill: var(--lm-actor);
+}
+
+.lm-arrowhead-hot {
+  fill: var(--lm-muted);
+}
+
+/* The texts of the canvas are 12 px at least, so the first view, which zooms out as far as 92%,
+   draws none smaller than 11 px (G8-DESIGN-5 N5-P1-3). */
+.lm-elabel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  font-variant-numeric: tabular-nums;
+  background: var(--vscode-editor-background);
+  color: var(--lm-muted);
+  border: 1px solid var(--lm-border);
+  pointer-events: none;
+}
+
+/* Group boxes */
+.lm-group {
+  position: absolute;
+  border: 1px dashed var(--lm-muted);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.lm-group.lm-group-open {
+  border-style: solid;
+  border-color: var(--vscode-foreground);
+}
+
+.lm-group-label {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  padding: 0 6px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+}
+
+.lm-group-label:hover {
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+}
+
+.lm-group-note {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--lm-muted);
+}
+
+.lm-unreached-bar {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  border-top: 1px dashed var(--lm-border);
+  padding-top: 4px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--lm-muted);
+  pointer-events: none;
+}
+
+/* The frame of a folder with boxes on both sides of the line runs behind the line's words. */
+.lm-unreached-bar {
+  z-index: 1;
+}
+
+.lm-unreached-bar::first-line {
+  background: var(--vscode-editor-background);
+}
+
+/* Nodes */
+.lm-node {
+  position: absolute;
+  appearance: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--lm-raised);
+  color: var(--vscode-foreground);
+  border: 1px solid var(--vscode-editorWidget-border, var(--lm-border));
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  line-height: 1.35;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.lm-node:hover {
+  background: var(--lm-hover);
+}
+
+.lm-node:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+.lm-node-entry {
+  border-width: 2px;
+  border-color: var(--vscode-foreground);
+}
+
+.lm-node-editing {
+  border: 2px solid var(--lm-actor);
+  box-shadow:
+    0 0 0 3px var(--vscode-editor-background),
+    0 0 0 4px var(--lm-actor);
+}
+
+.lm-node-reading {
+  border: 2px dashed var(--lm-actor);
+}
+
+.lm-node-failed {
+  border: 2px solid var(--lm-err);
+}
+
+/* The selection ring stands apart, outside the editing and impact rings (which reach 4 px out),
+   so a selected box an agent edits still shows both, and High Contrast, whose focus border and
+   Claude Code color are both orange, still tells the selected box from an edited one
+   (G8-DESIGN-2 N-P2-19). Its color is the contrast border where a theme has one: High Contrast
+   draws its focus border in the orange of Claude Code, so an orange ring outside an orange ring
+   still read as editing (G8-DESIGN-3 N-P2-19); the other themes have no contrast border and keep
+   the focus border. */
+.lm-node-selected {
+  outline: 2px solid var(--vscode-contrastBorder, var(--vscode-focusBorder));
+  outline-offset: 7px;
+}
+
+.lm-node-impacted {
+  border: 2px solid var(--vscode-focusBorder);
+  box-shadow:
+    0 0 0 2px var(--vscode-editor-background),
+    0 0 0 3px var(--vscode-focusBorder);
+}
+
+.lm-node-dim {
+  opacity: 0.42;
+}
+
+.lm-node-more {
+  border-style: dashed;
+  color: var(--lm-muted);
+}
+
+.lm-node-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(var(--vscode-font-size, 13px) * 13 / 13);
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.lm-node-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.lm-node-right {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--lm-muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+.lm-node-live {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lm-node-live .codicon {
+  color: var(--lm-actor);
+  flex: none;
+}
+
+/* What an agent does at the node takes up to two lines, so the file and the time it names are
+   not cut off (P2-8: "read core at 3:33 ···"); the box grows below for the second line. */
+.lm-node-live > span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.lm-node-status > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.lm-node-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+/* A Run's line takes up to three lines, so in a narrow map the file it edits is not cut off
+   after 'Run #1:' (G8-DESIGN-3 N3-P2-42: 'Run #1: Claude Code editing bu···') nor in the side lane,
+   where its run, agent and file fill three (G8-DESIGN-5 N5-P1-3: 'editing rollover-···', KO
+   '· rollover-check.test.mjs···' without its '편집 중'). */
+.lm-node-status.lm-node-run {
+  align-items: flex-start;
+}
+
+.lm-node-status.lm-node-run > span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.lm-node-status .codicon {
+  flex: none;
+}
+
+/* The folder of an `Other files` node, a line under its title (N-P1-4). */
+.lm-node-folder {
+  color: var(--lm-muted);
+}
+
+/* `Covers <selected box>` on a tests node, in place of the lines the lane no longer draws. */
+.lm-node-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* Actor mark */
+.lm-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--lm-actor) 26%, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  font-size: calc(var(--vscode-font-size, 13px) * 10 / 13);
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid var(--lm-actor);
+}
+
+/* Chips & provenance badges */
+.lm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  white-space: nowrap;
+  border: 1px solid var(--lm-border);
+  color: var(--vscode-foreground);
+}
+
+.lm-stage .lm-chip,
+.lm-stage .lm-src {
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-stage .lm-mark {
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-chip-ok {
+  color: var(--lm-ok);
+  border-color: currentColor;
+}
+
+.lm-chip-err {
+  color: var(--lm-err);
+  border-color: currentColor;
+}
+
+.lm-chip-warn {
+  color: var(--lm-warn);
+  border-color: currentColor;
+}
+
+.lm-chip-assumption {
+  color: var(--lm-assumption);
+  border-color: currentColor;
+  border-style: dashed;
+}
+
+.lm-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  white-space: nowrap;
+  color: var(--lm-muted);
+  border: 1px solid var(--lm-muted);
+}
+
+.lm-src-claim {
+  border-style: dashed;
+}
+
+.lm-src-inference {
+  border-style: dotted;
+}
+
+/* Path step badges and bottom boxes */
+.lm-pstep {
+  position: absolute;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  font-weight: 700;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  border: 2px solid var(--lm-actor);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* The agent's path has a strip of its own between the canvas and the legend, so it covers no box
+   and no text of the map (G8-DESIGN-7 P1-3). */
+.lm-path-strip {
+  display: flex;
+  min-height: 40px;
+  padding: 4px 16px 8px;
+  background: var(--vscode-editor-background);
+}
+
+.lm-path-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  background: var(--lm-raised);
+  border: 1px solid var(--lm-border);
+  min-width: 0;
+}
+
+/* A step whose box the map draws is a button that brings the box into view. */
+.lm-link.lm-path-step {
+  padding: 0 2px;
+  border-radius: 3px;
+  color: inherit;
+}
+
+.lm-link.lm-path-step:hover {
+  background: var(--vscode-toolbar-hoverBackground, var(--lm-hover));
+}
+
+.lm-link.lm-path-step:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: 1px;
+}
+
+.lm-pstep-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  font-size: calc(var(--vscode-font-size, 13px) * 10 / 13);
+  font-weight: 700;
+  border: 2px solid var(--lm-actor);
+}
+
+/* A stretch of the path the agent walked again and again in a row, written once with how many
+   times (G8-DESIGN-5 N5-P2-11). */
+.lm-path-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 6px;
+  border: 1px dashed var(--lm-actor);
+  border-radius: 9px;
+}
+
+.lm-path-times {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What the map does not show, at its bottom right: a line each, the last at the bottom. */
+.lm-notices {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  max-width: calc(100% - 32px);
+}
+
+.lm-excluded {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--vscode-editor-background);
+  color: var(--lm-muted);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-unplaced {
+  color: var(--lm-warn);
+}
+
+/* Side panel */
+.lm-panel {
+  flex: 0 0 360px;
+  width: 360px;
+  max-width: 45vw;
+  min-width: 260px;
+  border-left: 1px solid var(--lm-border);
+  background: var(--lm-surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+
+.lm-p-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lm-p-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lm-p-title h1 {
+  font-size: calc(var(--vscode-font-size, 13px) * 15 / 13);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+
+/* The panel's buttons are as wide as their text (map-modules-*.png). */
+.lm-p-sec > .lm-btn {
+  align-self: flex-start;
+}
+
+/* The actions of the selected box on one line (G8-DESIGN-7 P2-8), in Korean too, where the last one
+   stood alone on a second line (G8-DESIGN-3 N3-P2-35): the empty right side of the last button,
+   which has no border, reaches into the panel's margin. */
+.lm-p-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  margin-inline-end: -12px;
+}
+
+.lm-p-actions > .lm-btn {
+  padding-inline: 6px;
+}
+
+/* The result of a change's checks: its icon stands on the middle of its line (G8-DESIGN-7 P2-9). */
+.lm-p-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lm-p-check > .codicon {
+  flex: none;
+}
+
+.lm-p-actions > .lm-btn > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm-p-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--lm-actor);
+  background: var(--lm-raised);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+/* The sentence takes the row; each Open episode link stays whole and wraps to the next line
+   when the panel has no room for it, instead of running out of the box. */
+.lm-p-now > span:not(.lm-mark) {
+  flex: 1 1 12em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lm-p-now .lm-link {
+  white-space: nowrap;
+}
+
+.lm-p-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--lm-border);
+}
+
+.lm-sec-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lm-sec-aside {
+  margin-left: auto;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-p-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lm-p-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lm-p-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lm-p-right {
+  margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Each link keeps its words on one line (P2-8: "Open episode #n" folded into a two-line column
+   when three episodes shared a prompt); the links wrap as a group instead. */
+.lm-p-right > .lm-link {
+  white-space: nowrap;
+}
+
+.lm-p-assume {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.lm-p-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.lm-code {
+  display: inline-block;
+  font-family: var(--lm-mono);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--vscode-textCodeBlock-background, var(--lm-raised));
+  color: var(--vscode-textPreformat-foreground, var(--vscode-foreground));
+  border: 1px solid var(--lm-border);
+}
+
+/* The command the related tests run with: text to read, not a control. It is as wide as its text,
+   starts with a shell prompt and has no box, so in high contrast, where every button is a box
+   with a border, it is not taken for the 'Run related tests' button under it (G8-DESIGN-3
+   N-P2-30). */
+.lm-code.lm-code-cmd {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-color: transparent;
+}
+
+.lm-code.lm-code-cmd::before {
+  content: "$ ";
+  color: var(--lm-muted);
+}
+
+.lm-how-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  list-style: disc;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+/* Footer Legend */
+.lm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 30px;
+  padding: 4px 16px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  border-top: 1px solid var(--lm-border);
+  background: var(--lm-surface);
+}
+
+.lm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lm-legend-end {
+  margin-left: auto;
+  color: var(--lm-muted);
+}
+
+.lm-lg-box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--vscode-font-size, 13px) * 22 / 13);
+  height: calc(var(--vscode-font-size, 13px) * 16 / 13);
+  border-radius: 3px;
+  border: 2px solid var(--lm-actor);
+  color: var(--lm-actor);
+}
+
+.lm-lg-box > .codicon[class*="codicon-"] {
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+}
+
+.lm-lg-dashed {
+  border-style: dashed;
+}
+
+.lm-lg-failed {
+  border-color: var(--lm-err);
+  color: var(--lm-err);
+}
+
+.lm-lg-line {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top: 3px solid var(--lm-actor);
+}
+
+/* Compact / Sidebar / MiniMap */
+.lm-view-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* The view is never taller than the webview: the map keeps to the height it leaves (MiniMap
+   `fit`), and the caption under it stays in view without a scroll bar (N-P2-33). */
+.lm-view {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px 8px;
+  background: transparent;
+  min-height: 0;
+  max-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.lm-mini-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lm-mini {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.lm-mnode {
+  position: absolute;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  color: var(--vscode-foreground);
+  background: var(--lm-raised);
+  border: 1px solid var(--vscode-editorWidget-border, var(--lm-border));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.lm-mnode:hover {
+  background: var(--lm-hover);
+}
+
+.lm-mnode:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.lm-mnode-entry {
+  border: 2px solid var(--vscode-foreground);
+}
+
+.lm-mnode-editing {
+  border: 2px solid var(--lm-actor);
+  font-weight: 600;
+}
+
+.lm-mnode-reading {
+  border: 2px dashed var(--lm-actor);
+}
+
+.lm-mnode-failed {
+  border: 2px solid var(--lm-err);
+}
+
+/* The tests lane's boxes are drawn as the others, with a solid border: in the legend a dashed
+   border means Reading, and High Contrast, whose border shows, drew the tests box as read
+   (G8-DESIGN-4 N4-P2-24). The lane says what it is by its place and its tests icon. */
+
+.lm-mnode-focus {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.lm-mnode-nolabel {
+  padding: 0;
+  border-radius: 4px;
+}
+
+.lm-mini-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  color: var(--lm-muted);
+}
+
+.lm-mini-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* One line: a longer caption ends in an ellipsis and is whole in its tooltip, so it never runs
+   below the view (G8-DESIGN-2 N-P2-33). */
+/* The caption under the map: what agents edit and read, whole, on two lines where one is too
+   narrow (G8-DESIGN-3 N-P2-33); the view keeps room for both (MapViewPage.tsx `CAPTION_H`). */
+.lm-mini-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  line-height: 18px;
+  color: var(--vscode-foreground);
+}
+
+.lm-mini-cap > span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.lm-mini-cap > .lm-mark {
+  flex: none;
+}
+
+/* `Reading the project…` while the host reads the project for the first time (N3-P2-20). */
+.lm-mini-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.lm-muted {
+  color: var(--lm-muted);
+}
+
+.lm-small {
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-mono {
+  font-family: var(--lm-mono);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-ok {
+  color: var(--lm-ok);
+}
+
+.lm-err {
+  color: var(--lm-err);
+}
+
+.lm-warn {
+  color: var(--lm-warn);
+}
+
+.lm-strong {
+  font-weight: 600;
+}

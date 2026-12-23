@@ -1,0 +1,23 @@
+{
+  "common.composer.mode": "Send as",
+  "common.composer.place": "Where the task runs",
+  "common.host.alone": "LEMON reads the sessions, the Project Map and the changes from the host, so this page fills in once it answers.",
+  "common.host.failed": "The start failed:",
+  "common.host.lastReached": "Last reached at {time}.",
+  "common.host.neverReached": "It has not answered since VS Code started.",
+  "common.host.notRunning": "The LEMON host is not running.",
+  "common.host.sendingOff": "Sending is off until the LEMON host answers. What you type stays here.",
+  "common.host.showLog": "Show log",
+  "common.host.stale": "What this page shows was read before and may be out of date. Send, Approve, Stop and Revert are off until the host answers.",
+  "common.host.start": "Start LEMON host",
+  "common.host.startOff": "Start is off until the LEMON host answers; what you wrote stays here.",
+  "common.host.starting": "Starting the LEMON host…",
+  "common.loading": "Loading…",
+  "common.unavailable.changes": "Changes could not be shown.",
+  "common.unavailable.impact": "Impact could not be shown.",
+  "common.unavailable.map": "The Project Map could not be shown.",
+  "common.unavailable.retry": "Try again",
+  "common.unavailable.revert": "The revert preview could not be shown.",
+  "common.unavailable.run": "The Run could not be shown.",
+  "common.unavailable.session": "The session window could not be shown."
+}

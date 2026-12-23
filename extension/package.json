@@ -1,0 +1,1242 @@
+{
+  "name": "lemon-vscode",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.2.0-beta.0",
+  "publisher": "type-allegro",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/type-allegro/LEMON.git",
+    "directory": "extension"
+  },
+  "bugs": {
+    "url": "https://github.com/type-allegro/LEMON/issues"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1F1F1F",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "AI",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "agents",
+    "claude code",
+    "codex",
+    "cursor",
+    "code review"
+  ],
+  "main": "./out/src/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:lemon.session",
+    "onWebviewPanel:lemon.mapPanel",
+    "onWebviewPanel:lemon.changes",
+    "onWebviewPanel:lemon.impact",
+    "onWebviewPanel:lemon.revert",
+    "onWebviewPanel:lemon.run"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.untrustedWorkspaces.description%"
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "walkthroughs": [
+      {
+        "id": "lemon.getStarted",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "lemon.getStarted.connect",
+            "title": "%walkthrough.connect.title%",
+            "description": "%walkthrough.connect.description%",
+            "completionEvents": [
+              "onCommand:lemon.connectAgent"
+            ],
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/connect-dark.png",
+                "light": "media/walkthrough/connect-light.png",
+                "hc": "media/walkthrough/connect-hc.png"
+              },
+              "altText": "%walkthrough.connect.alt%"
+            }
+          },
+          {
+            "id": "lemon.getStarted.window",
+            "title": "%walkthrough.window.title%",
+            "description": "%walkthrough.window.description%",
+            "completionEvents": [
+              "onCommand:lemon.openSessionWindow"
+            ],
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/window-dark.png",
+                "light": "media/walkthrough/window-light.png",
+                "hc": "media/walkthrough/window-hc.png"
+              },
+              "altText": "%walkthrough.window.alt%"
+            }
+          },
+          {
+            "id": "lemon.getStarted.task",
+            "title": "%walkthrough.task.title%",
+            "description": "%walkthrough.task.description%",
+            "completionEvents": [
+              "onCommand:lemon.newTask"
+            ],
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/task-dark.png",
+                "light": "media/walkthrough/task-light.png",
+                "hc": "media/walkthrough/task-hc.png"
+              },
+              "altText": "%walkthrough.task.alt%"
+            }
+          },
+          {
+            "id": "lemon.getStarted.map",
+            "title": "%walkthrough.map.title%",
+            "description": "%walkthrough.map.description%",
+            "completionEvents": [
+              "onCommand:lemon.openMap"
+            ],
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/map-dark.png",
+                "light": "media/walkthrough/map-light.png",
+                "hc": "media/walkthrough/map-hc.png"
+              },
+              "altText": "%walkthrough.map.alt%"
+            }
+          },
+          {
+            "id": "lemon.getStarted.desktop",
+            "title": "%walkthrough.desktop.title%",
+            "description": "%walkthrough.desktop.description%",
+            "completionEvents": [
+              "onCommand:lemon.pairDesktop"
+            ],
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/desktop-dark.png",
+                "light": "media/walkthrough/desktop-light.png",
+                "hc": "media/walkthrough/desktop-hc.png"
+              },
+              "altText": "%walkthrough.desktop.alt%"
+            }
+          }
+        ]
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lemon",
+          "title": "%container.title%",
+          "icon": "media/lemon.svg"
+        }
+      ]
+    },
+    "views": {
+      "lemon": [
+        {
+          "type": "webview",
+          "id": "lemon.map",
+          "name": "%view.map%",
+          "icon": "media/map.svg",
+          "initialSize": 6,
+          "contextualTitle": "LEMON"
+        },
+        {
+          "id": "lemon.sessions",
+          "name": "%view.sessions%",
+          "icon": "media/lemon.svg",
+          "initialSize": 4,
+          "contextualTitle": "LEMON"
+        },
+        {
+          "id": "lemon.approvals",
+          "name": "%view.approvals%",
+          "icon": "media/lemon.svg",
+          "initialSize": 2,
+          "contextualTitle": "LEMON"
+        },
+        {
+          "id": "lemon.changesView",
+          "name": "%view.changes%",
+          "icon": "media/lemon.svg",
+          "initialSize": 3,
+          "contextualTitle": "LEMON"
+        },
+        {
+          "id": "lemon.decisions",
+          "name": "%view.decisions%",
+          "icon": "media/lemon.svg",
+          "initialSize": 4,
+          "contextualTitle": "LEMON"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "lemon.sessions",
+        "contents": "%welcome.sessions.en%",
+        "when": "lemon.uiLanguage != ko"
+      },
+      {
+        "view": "lemon.sessions",
+        "contents": "%welcome.sessions.ko%",
+        "when": "lemon.uiLanguage == ko"
+      },
+      {
+        "view": "lemon.approvals",
+        "contents": "%welcome.approvals.en%",
+        "when": "lemon.uiLanguage != ko"
+      },
+      {
+        "view": "lemon.approvals",
+        "contents": "%welcome.approvals.ko%",
+        "when": "lemon.uiLanguage == ko"
+      },
+      {
+        "view": "lemon.changesView",
+        "contents": "%welcome.changes.en%",
+        "when": "lemon.uiLanguage != ko"
+      },
+      {
+        "view": "lemon.changesView",
+        "contents": "%welcome.changes.ko%",
+        "when": "lemon.uiLanguage == ko"
+      },
+      {
+        "view": "lemon.decisions",
+        "contents": "%welcome.decisions.en%",
+        "when": "lemon.uiLanguage != ko"
+      },
+      {
+        "view": "lemon.decisions",
+        "contents": "%welcome.decisions.ko%",
+        "when": "lemon.uiLanguage == ko"
+      }
+    ],
+    "commands": [
+      {
+        "command": "lemon.openSessionWindow",
+        "title": "%command.openSessionWindow%",
+        "shortTitle": "%command.openSessionWindow.short%",
+        "category": "LEMON",
+        "icon": "$(window)"
+      },
+      {
+        "command": "lemon.openSessionWindowInNewWindow",
+        "title": "%command.openSessionWindowInNewWindow%",
+        "category": "LEMON",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "lemon.openMap",
+        "title": "%command.openMap%",
+        "category": "LEMON",
+        "icon": "$(screen-full)"
+      },
+      {
+        "command": "lemon.openChanges",
+        "title": "%command.openChanges%",
+        "category": "LEMON",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "lemon.openRun",
+        "title": "%command.openRun%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.newTask",
+        "title": "%command.newTask%",
+        "category": "LEMON",
+        "icon": "$(add)"
+      },
+      {
+        "command": "lemon.newRun",
+        "title": "%command.newRun%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.pauseSession",
+        "title": "%command.pauseSession%",
+        "category": "LEMON",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "lemon.continueSession",
+        "title": "%command.continueSession%",
+        "category": "LEMON",
+        "icon": "$(debug-continue)"
+      },
+      {
+        "command": "lemon.interruptSession",
+        "title": "%command.interruptSession%",
+        "category": "LEMON",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "lemon.stopSession",
+        "title": "%command.stopSession%",
+        "category": "LEMON",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "lemon.resumeSession",
+        "title": "%command.resumeSession%",
+        "category": "LEMON",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "lemon.approve",
+        "title": "%command.approve%",
+        "category": "LEMON",
+        "icon": "$(check)"
+      },
+      {
+        "command": "lemon.deny",
+        "title": "%command.deny%",
+        "category": "LEMON",
+        "icon": "$(circle-slash)"
+      },
+      {
+        "command": "lemon.previousSession",
+        "title": "%command.previousSession%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.nextSession",
+        "title": "%command.nextSession%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.nextArea",
+        "title": "%command.nextArea%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.retryLink",
+        "title": "%command.retryLink%",
+        "category": "LEMON",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "lemon.copyHooksCommand",
+        "title": "%command.copyHooksCommand%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.codexTrustDone",
+        "title": "%command.codexTrustDone%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.reloadForHooks",
+        "title": "%command.reloadForHooks%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.cursorReloadDone",
+        "title": "%command.cursorReloadDone%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.approveRun",
+        "title": "%command.approveRun%",
+        "category": "LEMON",
+        "icon": "$(check)"
+      },
+      {
+        "command": "lemon.rejectRun",
+        "title": "%command.rejectRun%",
+        "category": "LEMON",
+        "icon": "$(circle-slash)"
+      },
+      {
+        "command": "lemon.toggleFollow",
+        "title": "%command.toggleFollow%",
+        "category": "LEMON",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "lemon.toggleFollow.following",
+        "title": "%command.toggleFollow.following%",
+        "category": "LEMON",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "lemon.toggleFollow.notFollowing",
+        "title": "%command.toggleFollow.notFollowing%",
+        "category": "LEMON",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "lemon.followDiff",
+        "title": "%command.followDiff%",
+        "category": "LEMON",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "lemon.showImpact",
+        "title": "%command.showImpact%",
+        "category": "LEMON",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "lemon.runRelatedTests",
+        "title": "%command.runRelatedTests%",
+        "category": "LEMON",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "lemon.revertEdit",
+        "title": "%command.revertEdit%",
+        "category": "LEMON",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "lemon.revertFile",
+        "title": "%command.revertFile%",
+        "category": "LEMON",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "lemon.revertEpisode",
+        "title": "%command.revertEpisode%",
+        "category": "LEMON",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "lemon.revertSession",
+        "title": "%command.revertSession%",
+        "category": "LEMON",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "lemon.revertRun",
+        "title": "%command.revertRun%",
+        "category": "LEMON",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "lemon.importSession",
+        "title": "%command.importSession%",
+        "category": "LEMON",
+        "icon": "$(history)"
+      },
+      {
+        "command": "lemon.editRule",
+        "title": "%command.editRule%",
+        "category": "LEMON",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "lemon.removeRule",
+        "title": "%command.removeRule%",
+        "category": "LEMON",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "lemon.connectAgent",
+        "title": "%command.connectAgent%",
+        "category": "LEMON",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "lemon.connectClaudeCode",
+        "title": "%command.connectClaudeCode%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.disconnectClaudeCode",
+        "title": "%command.disconnectClaudeCode%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.connectCodex",
+        "title": "%command.connectCodex%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.disconnectCodex",
+        "title": "%command.disconnectCodex%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.connectCursor",
+        "title": "%command.connectCursor%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.disconnectCursor",
+        "title": "%command.disconnectCursor%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.pairDesktop",
+        "title": "%command.pairDesktop%",
+        "category": "LEMON",
+        "icon": "$(device-desktop)"
+      },
+      {
+        "command": "lemon.acceptLaptop",
+        "title": "%command.acceptLaptop%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.unpairDesktop",
+        "title": "%command.unpairDesktop%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.removeLaptop",
+        "title": "%command.removeLaptop%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.installCli",
+        "title": "%command.installCli%",
+        "category": "LEMON",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "lemon.showLatency",
+        "title": "%command.showLatency%",
+        "category": "LEMON",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "lemon.openEpisode",
+        "title": "%command.openEpisode%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.whyChanged",
+        "title": "%command.whyChanged%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.showDiff",
+        "title": "%command.showDiff%",
+        "category": "LEMON",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "lemon.confirmDecision",
+        "title": "%command.confirmDecision%",
+        "category": "LEMON",
+        "icon": "$(check)"
+      },
+      {
+        "command": "lemon.replaceDecision",
+        "title": "%command.replaceDecision%",
+        "category": "LEMON",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "lemon.retireDecision",
+        "title": "%command.retireDecision%",
+        "category": "LEMON",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "lemon.recordDecision",
+        "title": "%command.recordDecision%",
+        "category": "LEMON",
+        "icon": "$(add)"
+      },
+      {
+        "command": "lemon.refresh",
+        "title": "%command.refresh%",
+        "category": "LEMON",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "lemon.toggleRecording",
+        "title": "%command.toggleRecording%",
+        "category": "LEMON",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "lemon.showLog",
+        "title": "%command.showLog%",
+        "category": "LEMON",
+        "icon": "$(output)"
+      },
+      {
+        "command": "lemon.send",
+        "title": "%command.send%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.openMapPage",
+        "title": "%command.openMapPage%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.applyRevert",
+        "title": "%command.applyRevert%",
+        "category": "LEMON"
+      },
+      {
+        "command": "lemon.findInMap",
+        "title": "%command.findInMap%",
+        "category": "LEMON",
+        "icon": "$(search)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "lemon.openMap",
+          "when": "view == lemon.map",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lemon.newTask",
+          "when": "view == lemon.sessions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lemon.openChanges",
+          "when": "view == lemon.changesView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lemon.recordDecision",
+          "when": "view == lemon.decisions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lemon.openSessionWindow",
+          "when": "view =~ /^lemon\\.(map|sessions|approvals|changesView|decisions)$/",
+          "group": "navigation@9"
+        },
+        {
+          "command": "lemon.connectAgent",
+          "when": "view == lemon.sessions",
+          "group": "1_sessions@1"
+        },
+        {
+          "command": "lemon.importSession",
+          "when": "view == lemon.sessions",
+          "group": "1_sessions@2"
+        },
+        {
+          "command": "lemon.newRun",
+          "when": "view == lemon.sessions",
+          "group": "1_sessions@3"
+        },
+        {
+          "command": "lemon.refresh",
+          "when": "view =~ /^lemon\\.(map|sessions|approvals|changesView|decisions)$/",
+          "group": "9_refresh@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "lemon.approve",
+          "when": "view == lemon.approvals && viewItem =~ /^lemon\\.(approval|question)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "lemon.deny",
+          "when": "view == lemon.approvals && viewItem =~ /^lemon\\.(approval|question)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "lemon.editRule",
+          "when": "view == lemon.approvals && viewItem == lemon.rule",
+          "group": "inline@1"
+        },
+        {
+          "command": "lemon.removeRule",
+          "when": "view == lemon.approvals && viewItem == lemon.rule",
+          "group": "inline@2"
+        },
+        {
+          "command": "lemon.showDiff",
+          "when": "view == lemon.changesView && viewItem == lemon.changeFile",
+          "group": "inline@1"
+        },
+        {
+          "command": "lemon.revertFile",
+          "when": "view == lemon.changesView && viewItem == lemon.changeFile",
+          "group": "inline@2"
+        },
+        {
+          "command": "lemon.pauseSession",
+          "when": "view == lemon.sessions && viewItem == lemon.session.running",
+          "group": "1_control@1"
+        },
+        {
+          "command": "lemon.continueSession",
+          "when": "view == lemon.sessions && viewItem == lemon.session.paused",
+          "group": "1_control@1"
+        },
+        {
+          "command": "lemon.interruptSession",
+          "when": "view == lemon.sessions && viewItem == lemon.session.running",
+          "group": "1_control@2"
+        },
+        {
+          "command": "lemon.stopSession",
+          "when": "view == lemon.sessions && viewItem =~ /^lemon\\.session\\.(running|idle|paused)$/",
+          "group": "1_control@3"
+        },
+        {
+          "command": "lemon.resumeSession",
+          "when": "view == lemon.sessions && viewItem == lemon.session.ended",
+          "group": "1_control@4"
+        },
+        {
+          "command": "lemon.revertSession",
+          "when": "view == lemon.sessions && viewItem =~ /^lemon\\.session\\./",
+          "group": "2_revert@1"
+        },
+        {
+          "command": "lemon.openRun",
+          "when": "view == lemon.sessions && viewItem == lemon.run",
+          "group": "1_control@1"
+        },
+        {
+          "command": "lemon.confirmDecision",
+          "when": "view == lemon.decisions && viewItem == lemon.assumption",
+          "group": "inline@1"
+        },
+        {
+          "command": "lemon.replaceDecision",
+          "when": "view == lemon.decisions && viewItem =~ /^lemon\\.(assumption|current)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "lemon.retireDecision",
+          "when": "view == lemon.decisions && viewItem =~ /^lemon\\.(assumption|current)$/",
+          "group": "1_manage@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "lemon.toggleFollow.following",
+          "when": "lemon.following && (resourceScheme == file || resource =~ /^lemon-version:.*host%3Ddesktop/)",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lemon.toggleFollow.notFollowing",
+          "when": "!lemon.following && (resourceScheme == file || resource =~ /^lemon-version:.*host%3Ddesktop/)",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "lemon.whyChanged",
+          "when": "resourceScheme == file",
+          "group": "lemon@1"
+        },
+        {
+          "command": "lemon.showImpact",
+          "when": "resourceScheme == file",
+          "group": "lemon@2"
+        },
+        {
+          "command": "lemon.revertFile",
+          "when": "resourceScheme == file",
+          "group": "lemon@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "lemon.copyHooksCommand",
+          "when": "false"
+        },
+        {
+          "command": "lemon.toggleFollow.following",
+          "when": "false"
+        },
+        {
+          "command": "lemon.toggleFollow.notFollowing",
+          "when": "false"
+        },
+        {
+          "command": "lemon.codexTrustDone",
+          "when": "false"
+        },
+        {
+          "command": "lemon.reloadForHooks",
+          "when": "false"
+        },
+        {
+          "command": "lemon.cursorReloadDone",
+          "when": "false"
+        },
+        {
+          "command": "lemon.openSessionWindowInNewWindow",
+          "when": "lemon.canMoveToNewWindow"
+        },
+        {
+          "command": "lemon.approve",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.deny",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.previousSession",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.nextSession",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.nextArea",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.approveRun",
+          "when": "false"
+        },
+        {
+          "command": "lemon.rejectRun",
+          "when": "false"
+        },
+        {
+          "command": "lemon.revertEdit",
+          "when": "false"
+        },
+        {
+          "command": "lemon.revertRun",
+          "when": "false"
+        },
+        {
+          "command": "lemon.editRule",
+          "when": "false"
+        },
+        {
+          "command": "lemon.removeRule",
+          "when": "false"
+        },
+        {
+          "command": "lemon.openEpisode",
+          "when": "false"
+        },
+        {
+          "command": "lemon.showDiff",
+          "when": "false"
+        },
+        {
+          "command": "lemon.confirmDecision",
+          "when": "false"
+        },
+        {
+          "command": "lemon.replaceDecision",
+          "when": "false"
+        },
+        {
+          "command": "lemon.retireDecision",
+          "when": "false"
+        },
+        {
+          "command": "lemon.send",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.openMapPage",
+          "when": "activeWebviewPanelId == 'lemon.session'"
+        },
+        {
+          "command": "lemon.applyRevert",
+          "when": "activeWebviewPanelId == 'lemon.revert'"
+        },
+        {
+          "command": "lemon.findInMap",
+          "when": "activeWebviewPanelId == 'lemon.mapPanel'"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "lemon.openSessionWindow",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l"
+      },
+      {
+        "command": "lemon.approve",
+        "key": "alt+a",
+        "args": {
+          "key": true
+        },
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.deny",
+        "key": "alt+d",
+        "args": {
+          "key": true
+        },
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.send",
+        "key": "ctrl+enter",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.pauseSession",
+        "key": "alt+p",
+        "when": "activeWebviewPanelId == 'lemon.session' && !lemon.sessionPaused && !inQuickOpen"
+      },
+      {
+        "command": "lemon.continueSession",
+        "key": "alt+p",
+        "when": "activeWebviewPanelId == 'lemon.session' && lemon.sessionPaused && !inQuickOpen"
+      },
+      {
+        "command": "lemon.approve",
+        "key": "alt+a",
+        "args": {
+          "key": true
+        },
+        "when": "activeWebviewPanelId == 'lemon.run' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.pauseSession",
+        "key": "alt+p",
+        "args": {
+          "key": true
+        },
+        "when": "activeWebviewPanelId == 'lemon.run' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.interruptSession",
+        "key": "alt+x",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.newTask",
+        "key": "alt+n",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.previousSession",
+        "key": "alt+up",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.nextSession",
+        "key": "alt+down",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.openMapPage",
+        "key": "alt+m",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.nextArea",
+        "key": "f6",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.retryLink",
+        "key": "alt+r",
+        "when": "activeWebviewPanelId == 'lemon.session' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.applyRevert",
+        "key": "ctrl+enter",
+        "when": "activeWebviewPanelId == 'lemon.revert' && !inQuickOpen"
+      },
+      {
+        "command": "lemon.findInMap",
+        "key": "ctrl+f",
+        "when": "activeWebviewPanelId == 'lemon.mapPanel' && !inQuickOpen"
+      }
+    ],
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "lemon.openSessionWindow"
+      ]
+    },
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "lemon.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "ko"
+          ],
+          "default": "auto",
+          "enumItemLabels": [
+            "%config.language.label.auto%",
+            "%config.language.label.en%",
+            "%config.language.label.ko%"
+          ],
+          "enumDescriptions": [
+            "%config.language.auto%",
+            "%config.language.en%",
+            "%config.language.ko%"
+          ],
+          "description": "%config.language%",
+          "order": 0
+        },
+        "lemon.root": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.root%"
+        },
+        "lemon.hostPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.hostPath%"
+        },
+        "lemon.recordEdits": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.recordEdits%"
+        },
+        "lemon.editor.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.codeLens%"
+        },
+        "lemon.editor.decorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.decorations%"
+        },
+        "lemon.follow.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.follow%"
+        },
+        "lemon.newTask.tools": {
+          "type": "object",
+          "default": {
+            "edit": "allow",
+            "bash": "ask",
+            "web": "ask"
+          },
+          "properties": {
+            "edit": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "ask"
+              ],
+              "enumDescriptions": [
+                "%config.tools.allow%",
+                "%config.tools.ask%"
+              ],
+              "description": "%config.tools.edit%"
+            },
+            "bash": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "ask"
+              ],
+              "enumDescriptions": [
+                "%config.tools.allow%",
+                "%config.tools.ask%"
+              ],
+              "description": "%config.tools.bash%"
+            },
+            "web": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "ask"
+              ],
+              "enumDescriptions": [
+                "%config.tools.allow%",
+                "%config.tools.ask%"
+              ],
+              "description": "%config.tools.web%"
+            }
+          },
+          "additionalProperties": false,
+          "description": "%config.tools%"
+        },
+        "lemon.risk.alwaysAsk": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.riskAlwaysAsk%"
+        },
+        "lemon.map.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "%config.mapExclude%"
+        },
+        "lemon.run.verifyCommand": {
+          "type": "string",
+          "default": "",
+          "description": "%config.verifyCommand%"
+        },
+        "lemon.prices": {
+          "type": "object",
+          "default": {},
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "models": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "output": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "cacheRead": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "cacheWrite": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "cacheWrite1h": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "description": "%config.prices%"
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "lemon.claudeCode",
+        "description": "%color.claudeCode%",
+        "defaults": {
+          "dark": "#D97757",
+          "light": "#B4532F",
+          "highContrast": "#F0A080",
+          "highContrastLight": "#8F3A1A"
+        }
+      },
+      {
+        "id": "lemon.codex",
+        "description": "%color.codex%",
+        "defaults": {
+          "dark": "#19C37D",
+          "light": "#0D8353",
+          "highContrast": "#5FE0A8",
+          "highContrastLight": "#0A6A43"
+        }
+      },
+      {
+        "id": "lemon.cursor",
+        "description": "%color.cursor%",
+        "defaults": {
+          "dark": "#8B8BF5",
+          "light": "#5A55D6",
+          "highContrast": "#B5B5FF",
+          "highContrastLight": "#3F3AB0"
+        }
+      },
+      {
+        "id": "lemon.person",
+        "description": "%color.person%",
+        "defaults": {
+          "dark": "#3794FF",
+          "light": "#1A6FD1",
+          "highContrast": "#7CB9FF",
+          "highContrastLight": "#0F54A8"
+        }
+      },
+      {
+        "id": "lemon.git",
+        "description": "%color.git%",
+        "defaults": {
+          "dark": "#9D9D9D",
+          "light": "#6E6E6E",
+          "highContrast": "#C8C8C8",
+          "highContrastLight": "#4D4D4D"
+        }
+      },
+      {
+        "id": "lemon.assumption",
+        "description": "%color.assumption%",
+        "defaults": {
+          "dark": "#D29922",
+          "light": "#9A6700",
+          "highContrast": "#F2C04B",
+          "highContrastLight": "#7A5200"
+        }
+      },
+      {
+        "id": "lemon.risk",
+        "description": "%color.risk%",
+        "defaults": {
+          "dark": "#F48771",
+          "light": "#C72E0F",
+          "highContrast": "#F48771",
+          "highContrastLight": "#B5200D"
+        }
+      },
+      {
+        "id": "lemon.inference",
+        "description": "%color.inference%",
+        "defaults": {
+          "dark": "descriptionForeground",
+          "light": "descriptionForeground",
+          "highContrast": "descriptionForeground",
+          "highContrastLight": "descriptionForeground"
+        }
+      },
+      {
+        "id": "lemon.fact",
+        "description": "%color.fact%",
+        "defaults": {
+          "dark": "descriptionForeground",
+          "light": "descriptionForeground",
+          "highContrast": "descriptionForeground",
+          "highContrastLight": "descriptionForeground"
+        }
+      }
+    ]
+  }
+}

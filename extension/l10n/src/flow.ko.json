@@ -1,0 +1,8 @@
+{
+  "flow.refused.internal": "호스트가 요청을 처리하지 못했습니다.",
+  "flow.refused.noFolder": "작업 영역 폴더를 찾을 수 없습니다.",
+  "flow.refused.noNode": "맵에 없는 노드입니다.",
+  "flow.refused.noSource": "맵에 이 경로의 소스 파일이 없습니다.",
+  "flow.refused.queryTooLong": "검색어가 너무 깁니다.",
+  "flow.refused.unknownWorkspace": "기록에 없는 작업 영역입니다."
+}

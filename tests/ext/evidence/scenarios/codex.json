@@ -1,0 +1,396 @@
+{
+  "tool": "codex",
+  "about": "The codex scenario of tests/ext/evidence.mjs: B02, B03, B04, B08, B09, B10, B17 and B22 for Codex. The prompts go to real agents unchanged; the stand-in steps play the same sessions for the stand-in agent of docs/extension.md section 7.9 (driven) and for tests/ext/evidence/standins/codex-tui.cjs (the person's codex in the VS Code terminal).",
+  "prompts": {
+    "attach": "Add a new comment line above the first line of src/report.js that names what the file exports, then run npm test outside the sandbox: ask for that approval. After it run sleep 100 in the foreground, do not end your turn before it has ended, and answer the message I send meanwhile.",
+    "steer": "Keep the comment to one line and change nothing else.",
+    "hooks": "Call report_step with kind plan for this task. Ask me with ask_decision whether the README line should mention whole cents. Then add one line about whole cents at the end of README.md and run npm test.",
+    "main": "npm test fails: the total of 0.10 and 0.20 is not 0.30. Call report_step with kind plan and at least three steps as items, the first one in_progress; call it again with the state of each step whenever you finish one. Then ask me with ask_decision whether total() should round the sum or add whole cents. Run npm test, then fix src/ledger.js with your patch tool, not with a command, say in four sentences what you changed and why, and run npm test again. After that fetch https://example.invalid/rates.json into data/rates.json with curl, as a command of its own.",
+    "midturn": "Also keep the report output format unchanged.",
+    "pause": "Run this in the shell, exactly as written, in the foreground and with no other tool, then say done: node -e \"setTimeout(Boolean, 6000)\"",
+    "continued": "Go on: reply with one short line. This message needs no command.",
+    "interrupt": "A new task: this command has not run yet, and it takes thirty seconds. Run it in the shell, exactly as written, in the foreground and with no other tool, then say done: node -e \"setTimeout(Boolean, 30000)\"",
+    "resumed": "Call LEMON's report_step once with kind next and the text Resumed, then say in one line that you are still here.",
+    "isolated": "Read src/report.js, then add a new comment line above its first line that names what the file exports. Change nothing else.",
+    "observed": "Add a new comment line above the first line of src/categories.js that names what the file exports, after reading it.",
+    "delivered": "Keep the comment to one line and do not change any other line.",
+    "notice": "Read README.md and tell me in one line what the project does."
+  },
+  "standin": {
+    "main": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll report my plan, ask how to round, then run the tests."
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Fix the total of 0.10 and 0.20",
+            "items": [
+              {
+                "text": "Run the failing test",
+                "status": "in_progress"
+              },
+              {
+                "text": "Add whole cents in total()",
+                "status": "pending"
+              },
+              {
+                "text": "Run the tests again",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "sleep": 3000
+      },
+      {
+        "mcp": {
+          "tool": "ask_decision",
+          "arguments": {
+            "question": "Should total() round the sum or add whole cents?",
+            "options": [
+              {
+                "label": "Round the sum",
+                "value": "round"
+              },
+              {
+                "label": "Add whole cents",
+                "value": "cents"
+              }
+            ],
+            "default": "cents",
+            "key": "total rounding"
+          }
+        }
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "npm test"
+      },
+      {
+        "text": "I'll change total() to add whole cents."
+      },
+      {
+        "approve": {
+          "tool": "apply_patch"
+        }
+      },
+      {
+        "write": {
+          "path": "src/ledger.js",
+          "text": "@@LEDGER_FIXED@@"
+        }
+      },
+      {
+        "expect": "steer"
+      },
+      {
+        "text": "The report output stays as it is; only total() changes."
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "curl -s https://example.invalid/rates.json -o data/rates.json"
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "npm test"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "verify",
+            "text": "npm test passes: 3 tests."
+          }
+        }
+      },
+      {
+        "result": "total() now adds whole cents and npm test passes. The curl command was declined."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 6000)\""
+      },
+      {
+        "sleep": 5000
+      },
+      {
+        "result": "Not reached."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "result": "Continued after the pause."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 30000)\""
+      },
+      {
+        "result": "Not reached."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "resumed": [
+      {
+        "expect": "user"
+      },
+      {
+        "result": "Nothing was left to do."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "next",
+            "text": "Resumed"
+          }
+        }
+      },
+      {
+        "result": "Resumed and still here."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "isolated": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll add the comment in this worktree."
+      },
+      {
+        "write": {
+          "path": "src/report.js",
+          "text": "@@REPORT_COMMENTED@@"
+        }
+      },
+      {
+        "result": "Added a comment line above the first line of src/report.js."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 6000)\""
+      },
+      {
+        "expect": "steer"
+      },
+      {
+        "text": "Noted: the report output stays as it is."
+      },
+      {
+        "result": "Done waiting."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 30000)\""
+      },
+      {
+        "result": "Not reached."
+      },
+      {
+        "expect": "user"
+      }
+    ]
+  },
+  "plays": {
+    "codex-tui": {
+      "plays": [
+        {
+          "match": "setTimeout(Boolean, 6000)",
+          "actions": [
+            {
+              "bash": "node -e \"setTimeout(Boolean, 6000)\""
+            },
+            {
+              "sleep": 5000
+            },
+            {
+              "result": "Not reached."
+            }
+          ]
+        },
+        {
+          "match": "Add a new comment line above the first line of src/report.js that names what the file exports, then run npm test",
+          "actions": [
+            {
+              "text": "I'll look at src/report.js, then add the comment."
+            },
+            {
+              "attached": 30000
+            },
+            {
+              "edit": {
+                "path": "src/report.js",
+                "find": "// The report: one line per category, then the total.",
+                "replace": "// Builds the text report of the ledger.\n// The report: one line per category, then the total."
+              }
+            },
+            {
+              "bash": "npm test",
+              "approve": true
+            },
+            {
+              "text": "The comment is in and npm test ran. I'll wait for your next message."
+            },
+            {
+              "sleep": 3000
+            },
+            {
+              "steer": 180000
+            },
+            {
+              "text": "Understood: the comment stays one line and nothing else changes."
+            },
+            {
+              "result": "Added a comment line above the first line of src/report.js; npm test ran."
+            }
+          ]
+        },
+        {
+          "match": "Ask me with ask_decision whether the README line should mention whole cents",
+          "actions": [
+            {
+              "mcp": {
+                "tool": "report_step",
+                "arguments": {
+                  "kind": "plan",
+                  "text": "Add a README line about whole cents",
+                  "items": [
+                    {
+                      "text": "Ask about the wording",
+                      "status": "in_progress"
+                    },
+                    {
+                      "text": "Add the line",
+                      "status": "pending"
+                    },
+                    {
+                      "text": "Run npm test",
+                      "status": "pending"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "mcp": {
+                "tool": "ask_decision",
+                "arguments": {
+                  "question": "Should the README line mention whole cents?",
+                  "options": [
+                    {
+                      "label": "Mention whole cents",
+                      "value": "cents"
+                    },
+                    {
+                      "label": "Keep it general",
+                      "value": "general"
+                    }
+                  ],
+                  "default": "cents",
+                  "key": "readme wording"
+                }
+              }
+            },
+            {
+              "edit": {
+                "path": "README.md",
+                "find": "One of them fails",
+                "replace": "Totals are added in whole cents. One of them fails"
+              }
+            },
+            {
+              "bash": "npm test"
+            },
+            {
+              "result": "Added a line about whole cents to README.md; npm test ran."
+            }
+          ]
+        },
+        {
+          "match": "Add a new comment line above the first line of src/categories.js that names what the file exports, after reading it.",
+          "actions": [
+            {
+              "text": "I'll read src/categories.js first."
+            },
+            {
+              "sleep": 8000
+            },
+            {
+              "bash": "cat src/categories.js"
+            },
+            {
+              "text": "Read it; adding the one-line comment now."
+            },
+            {
+              "edit": {
+                "path": "src/categories.js",
+                "find": "// The categories an expense may have.",
+                "replace": "// Lists the categories an expense may have; report.js groups by them.\n// The categories an expense may have."
+              }
+            },
+            {
+              "result": "Added a comment line above the first line of src/categories.js."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

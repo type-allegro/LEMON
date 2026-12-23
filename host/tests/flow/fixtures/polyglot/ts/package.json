@@ -1,0 +1,14 @@
+{
+  "name": "poly-ts",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "poly-ts": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^2.0.0"
+  }
+}

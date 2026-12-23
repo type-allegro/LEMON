@@ -1,0 +1,13 @@
+/* Korean prose wraps at word boundaries rather than mid-word (docs/extension.md section 6.13).
+   Paths and code keep overflow-wrap: anywhere so long identifiers still fit. */
+
+:lang(ko) {
+  word-break: keep-all;
+}
+
+:lang(ko) code,
+:lang(ko) pre,
+:lang(ko) .mono,
+:lang(ko) button.file {
+  overflow-wrap: anywhere;
+}

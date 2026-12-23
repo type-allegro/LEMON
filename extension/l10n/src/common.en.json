@@ -1,0 +1,15 @@
+{
+  "common.decisionsNeedYou#one": "{count} needs you",
+  "common.decisionsNeedYou#other": "{count} need you",
+  "file.refused.linkOut": "{path} is a link that leaves the project, so LEMON does not open it.",
+  "file.refused.none": "There is no file at {path}.",
+  "file.refused.otherTree": "This folder is not a checkout of the project.",
+  "file.refused.unreadable": "LEMON cannot read {path}.",
+  "common.ok": "OK",
+  "common.session.unlinked": "Unlinked MCP calls",
+  "common.windowTitle": "LEMON",
+  "common.commandFailed": "The command failed.",
+  "common.recording.paused": "LEMON paused: your saves and commits are not recorded.",
+  "common.recording.resumed": "LEMON resumed recording your saves and commits.",
+  "common.thisComputer": "This computer"
+}

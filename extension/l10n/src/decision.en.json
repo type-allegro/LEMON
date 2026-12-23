@@ -1,0 +1,16 @@
+{
+  "decision.change.prompt": "New value for \"{key}\". The old value stays in History.",
+  "decision.change.title": "Change {key}",
+  "decision.failed": "LEMON could not save the decision: {message}",
+  "decision.name.empty": "Enter a name.",
+  "decision.name.long": "Too long.",
+  "decision.record.folder": "Record the decision in",
+  "decision.record.name": "What is decided? A short name, for example: retry limit",
+  "decision.record.title": "Record a Decision ({step} of 2)",
+  "decision.record.value": "Value for \"{key}\"",
+  "decision.retire.detail": "It moves to History and stops being a current decision.",
+  "decision.retire.do": "Retire",
+  "decision.retire.question": "Retire \"{key}: {value}\"?",
+  "decision.stale": "This decision is not current any more, so nothing changed. LEMON refreshed the list.",
+  "decision.value.empty": "Enter a value."
+}

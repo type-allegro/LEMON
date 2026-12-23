@@ -1,0 +1,21 @@
+{
+  "import.noWorkspace": "지난 세션을 가져오려면 먼저 LEMON이 지켜보는 폴더를 여세요.",
+  "import.pickWorkspace": "어느 작업 영역으로 가져올까요?",
+  "import.pickTool": "어떤 도구로 실행한 세션인가요?",
+  "import.pickSession": "가져올 {tool} 세션을 고르세요",
+  "import.tool.claude-code": "Claude Code",
+  "import.tool.codex": "Codex",
+  "import.tool.cursor": "Cursor",
+  "import.none": "이 작업 영역의 지난 {tool} 세션을 찾지 못했습니다.",
+  "import.unread#other": "{tool} 세션 기록 {count}개를 읽지 못해 어느 폴더의 세션인지 알 수 없습니다.",
+  "import.refused.folder": "다른 폴더({path})의 세션 기록입니다. 가져오려면 그 폴더를 여세요.",
+  "import.refused.gone": "이 세션 기록 파일이 더는 없습니다.",
+  "import.refused.size": "이 세션 기록은 {limit}MB보다 커서 LEMON으로 가져올 수 없습니다.",
+  "import.refused.unreadable": "이 세션 기록을 읽지 못했습니다.",
+  "import.item.prompts#other": "프롬프트 {count}개",
+  "import.item.openTranscript": "세션 기록 파일 열기",
+  "import.item.copyPath": "세션 기록 경로 복사",
+  "import.item.imported": "이미 가져옴",
+  "import.done#other": "가져왔습니다: “{title}”, 에피소드 {count}개, 수정 {edits}개.",
+  "import.failed": "세션을 가져오지 못했습니다: {error}"
+}

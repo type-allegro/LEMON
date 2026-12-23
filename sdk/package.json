@@ -1,0 +1,33 @@
+{
+  "name": "@lemon-dev/sdk",
+  "version": "0.2.0-beta.0",
+  "private": true,
+  "description": "Read and record what coding agents do through the LEMON host.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node ../scripts/package-sdk.mjs --build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "journal.refused.detailFlag": "In the detail of a {kind} event, \"{key}\" must be true or false.",
+  "journal.refused.detailKey": "LEMON does not read \"{key}\" in the detail of a {kind} event. It reads: {keys}.",
+  "journal.refused.detailList": "In the detail of a {kind} event, \"{key}\" must be a list of texts.",
+  "journal.refused.detailNoKeys": "LEMON does not read \"{key}\" in the detail of an {kind} event. It reads no key there.",
+  "journal.refused.detailPhase": "In the detail of a {kind} event, \"{key}\" must be \"final\" or \"commentary\".",
+  "journal.refused.detailText": "In the detail of a {kind} event, \"{key}\" must be text.",
+  "journal.refused.detailTime": "In the detail of a {kind} event, \"{key}\" must be a whole number of milliseconds, 0 or more.",
+  "journal.refused.detailWhole": "In the detail of a {kind} event, \"{key}\" must be a whole number.",
+  "journal.refused.internal": "The host could not complete the request.",
+  "journal.refused.keyTooLong": "The key is too long.",
+  "journal.refused.needsKeyAndValue": "A new decision needs a key and a value.",
+  "journal.refused.needsValue": "Replacing needs a value.",
+  "journal.refused.notAssumption": "Only an assumption can be confirmed.",
+  "journal.refused.notCurrent": "That decision is no longer current.",
+  "journal.refused.rationaleTooLong": "The rationale is too long.",
+  "journal.refused.unavailable": "The journal is not available. See the host log.",
+  "journal.refused.unknownDecision": "Unknown decision.",
+  "journal.refused.unknownWorkspace": "Unknown workspace.",
+  "journal.refused.valueTooLong": "The value is too long."
+}

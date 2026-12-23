@@ -1,0 +1,117 @@
+{
+  "about": "Hand-written. File level, from the demo's require lines: cli/main.js requires core, report and storage; report and storage require core; storage requires node:fs, node:os and node:path; test/core.test.js requires core; test/cli.test.js runs cli/main.js as a child process (a path in join(), not a require) and requires only builtins. Test files are drawn in the tests lane t:test/. Layers are the longest path from the entry point, with external nodes hidden. A builtin is named as required: node:assert/strict is a builtin module of its own.",
+  "files": [
+    "cli/main.js",
+    "core/expense.js",
+    "report/monthly.js",
+    "storage/expenses.js",
+    "test/cli.test.js",
+    "test/core.test.js"
+  ],
+  "tests": ["test/cli.test.js", "test/core.test.js"],
+  "modules": ["m:cli/", "m:core/", "m:report/", "m:storage/"],
+  "entries": [
+    {
+      "path": "cli/main.js",
+      "reason": "entry file by its name"
+    }
+  ],
+  "edges": [
+    {
+      "from": "f:cli/main.js",
+      "to": "f:core/expense.js",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:cli/main.js",
+      "to": "f:report/monthly.js",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:cli/main.js",
+      "to": "f:storage/expenses.js",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:report/monthly.js",
+      "to": "f:core/expense.js",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:storage/expenses.js",
+      "to": "f:core/expense.js",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:storage/expenses.js",
+      "to": "x:node:fs",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:storage/expenses.js",
+      "to": "x:node:os",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "f:storage/expenses.js",
+      "to": "x:node:path",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "t:test/",
+      "to": "f:core/expense.js",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "t:test/",
+      "to": "x:node:assert/strict",
+      "kinds": ["require"],
+      "count": 2
+    },
+    {
+      "from": "t:test/",
+      "to": "x:node:child_process",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "t:test/",
+      "to": "x:node:fs",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "t:test/",
+      "to": "x:node:os",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "t:test/",
+      "to": "x:node:path",
+      "kinds": ["require"],
+      "count": 1
+    },
+    {
+      "from": "t:test/",
+      "to": "x:node:test",
+      "kinds": ["require"],
+      "count": 2
+    }
+  ],
+  "layers": {
+    "f:cli/main.js": 0,
+    "f:report/monthly.js": 1,
+    "f:storage/expenses.js": 1,
+    "f:core/expense.js": 2
+  }
+}

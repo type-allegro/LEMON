@@ -1,0 +1,56 @@
+{
+  "about": "The task of the rehearsal, and the example of the format tests/ext/demo/README.md describes: what the demo of tests/ext/demo.mjs says to the agents, the same words to the real agents and to the stand-ins, and the names its steps wait for.",
+  "models": {
+    "claude-code": "claude-sonnet-5-6",
+    "codex": "gpt-6-luna",
+    "desktop": "claude-haiku-5-5"
+  },
+  "task": "Add a CSV export to the report command. `node bin/orders.js report --format csv` must print RFC 4180 CSV with a header row; an unknown format must exit with status 2 and say `Unknown format: <name>`. The failing tests in test/csv.test.js and test/cli.test.js describe it: make them pass without editing them. Work in this order. First call report_step with kind plan and your steps, and call it again with the state of each step whenever you finish one. Then ask me with ask_decision whether the amount column is written as 12.50 or as 1250 (cents). Run npm test on its own to see what fails. Change bin/orders.js, then put the CSV text in src/report.js. After that run npm install csv-stringify on its own, because a package may quote better than we do; if that is declined, keep your own code. Finish with npm test. Give each npm command a call of its own, with nothing before or after it.",
+  "denyReason": "This project has no dependencies. Keep your own quoting.",
+  "steer": "Keep the CSV code in its own file src/csv.js, and keep report.js small. Then run npm test on its own once more.",
+  "again": "Run npm test once more, on its own.",
+  "typed": "Orders come from the shop every Monday. Amounts are kept in cents.",
+  "run": {
+    "title": "Summary and date filters",
+    "task": "Two independent changes to the orders command. Do only your own part, run npm test, and commit nothing.",
+    "codex": "Your part: a summary command. `node bin/orders.js summary` prints one row per customer with the number of orders and the total amount, as a table (renderTable). Put the counting in src/summary.js, change bin/orders.js for the command and its usage line, and add test/summary.test.js.",
+    "claude-code": "Your part: date filters. `report --since YYYY-MM-DD --until YYYY-MM-DD` keeps the orders of those days, both ends included; a wrong date exits with status 2. Put the filter in src/filter.js, change bin/orders.js for the options and its usage line, and add test/filter.test.js."
+  },
+  "cursor": "Add a 'CSV output' section to README.md that explains --format csv, how fields are quoted and how amounts are written. Add test/readme.test.js that fails when README.md does not mention --format csv. Run npm test.",
+  "personLine": "Ask for the file by mail if your shell has no redirect.",
+  "desktop": {
+    "title": "Check the orders data",
+    "prompt": "Check the orders data: run npm test, then say in one sentence what the report command prints. Change no file.",
+    "message": "Also read data/orders.json and say how many orders it has. Run no command for that."
+  },
+  "names": {
+    "folder": "orders-report",
+    "firstCommit": "orders-report: a table report",
+    "entry": "bin/orders.js",
+    "answer": "12.50",
+    "beside": "test/csv.test.js",
+    "changed": "src/report.js",
+    "newFile": "src/csv.js",
+    "word": "CSV",
+    "commit": "report: a CSV export",
+    "run": {
+      "commit": "orders: summary and date filters",
+      "codex": {
+        "file": "bin/orders.js",
+        "text": "summary"
+      },
+      "claude-code": {
+        "file": "bin/orders.js",
+        "text": "--since"
+      }
+    },
+    "cursor": {
+      "heading": "CSV output",
+      "newFile": "test/readme.test.js"
+    }
+  },
+  "report": {
+    "work": "주문 목록을 보여 주는 작은 프로그램 orders-report에 표 파일(CSV) 내보내기, 고객별 합계, 날짜로 거르기를 더하고 설명서를 고친다.",
+    "question": "금액을 어떻게 쓸지"
+  }
+}

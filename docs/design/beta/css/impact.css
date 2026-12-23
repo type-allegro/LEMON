@@ -1,0 +1,109 @@
+/* Impact: what a change reaches backwards through the flow. */
+
+.impact {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+.im-head {
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.im-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.im-from {
+  margin-left: auto;
+}
+.im-sum {
+  font-size: 15px;
+}
+.im-body {
+  display: grid;
+  grid-template-columns: 940px minmax(0, 1fr);
+  min-height: 0;
+}
+.im-graph {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.node.hot-node {
+  border-color: var(--vscode-foreground);
+}
+.node.changed {
+  border: 2px solid var(--actor);
+  box-shadow:
+    0 0 0 3px var(--vscode-editor-background),
+    0 0 0 4px var(--actor);
+}
+.node .sym {
+  color: var(--vscode-foreground);
+}
+.node .badges code {
+  font-size: 12px;
+}
+.im-up {
+  position: absolute;
+  left: 160px;
+  top: 530px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  width: 200px;
+}
+.im-not {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.im-side {
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+.im-side > section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.im-side > section:last-child {
+  border-bottom: 0;
+}
+.im-tests,
+.im-dec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.im-tests li,
+.im-dec li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.im-tests li > .i {
+  margin-top: 2px;
+}
+.im-run {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.node.note {
+  background: transparent;
+  border-style: dashed;
+  gap: 6px;
+}

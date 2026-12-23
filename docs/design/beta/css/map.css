@@ -1,0 +1,246 @@
+/* Project Map as an editor view: toolbar, canvas and selected-node panel, legend below. */
+
+.mapview {
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr) 30px;
+  height: 100%;
+}
+.map-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 4px;
+}
+.map-info {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.find {
+  width: 230px;
+}
+.find .kbd {
+  margin-left: auto;
+}
+.map-main {
+  display: flex;
+  min-height: 0;
+}
+.map-main > div {
+  display: contents;
+}
+.canvas {
+  flex: none;
+}
+.node .name .right {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 12px;
+}
+.node .name .chip {
+  font-weight: 400;
+}
+.node.cluster .name {
+  font-size: 13px;
+}
+.node.more {
+  border-style: dashed;
+}
+.group.open {
+  border-style: solid;
+  border-color: var(--vscode-foreground);
+}
+.elabel {
+  position: absolute;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  background: var(--vscode-editor-background);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.path-box {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+}
+.path-box > .small {
+  margin-right: 4px;
+}
+.pstep-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid var(--actor);
+  margin-left: 4px;
+}
+.pstep {
+  width: auto;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  height: 18px;
+}
+.excluded {
+  position: absolute;
+  right: 16px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Selected node */
+.panel {
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+.p-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.p-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.p-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.p-now {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--actor);
+  font-size: 12px;
+}
+.p-now .mark {
+  margin-top: 1px;
+}
+.p-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.p-sec .sec-h {
+  height: 20px;
+}
+.p-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.p-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.p-right {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.p-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.p-assume {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.how-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 14px !important;
+  list-style: disc !important;
+}
+
+/* Legend */
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-end {
+  margin-left: auto;
+  color: var(--muted);
+}
+.lg-box {
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  border: 2px solid var(--actor, var(--muted));
+}
+.lg-box.dashed {
+  border-style: dashed;
+}
+.lg-box.failed {
+  border-color: var(--err);
+}
+.lg-line {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 3px solid var(--actor);
+}
+.g-note {
+  position: absolute;
+}

@@ -1,0 +1,16 @@
+{
+  "decision.change.prompt": "\"{key}\"의 새 값을 입력하세요. 이전 값은 기록에 남습니다.",
+  "decision.change.title": "{key} 변경",
+  "decision.failed": "LEMON이 결정을 저장하지 못했습니다: {message}",
+  "decision.name.empty": "이름을 입력하세요.",
+  "decision.name.long": "이름이 너무 깁니다.",
+  "decision.record.folder": "결정을 기록할 폴더를 고르세요",
+  "decision.record.name": "무엇을 정했나요? 짧은 이름으로 입력하세요. 예: 재시도 횟수",
+  "decision.record.title": "결정 기록({step}/2)",
+  "decision.record.value": "\"{key}\"의 값",
+  "decision.retire.detail": "기록으로 옮겨지고 현재 결정에서 빠집니다.",
+  "decision.retire.do": "폐기",
+  "decision.retire.question": "\"{key}: {value}\" 결정을 폐기할까요?",
+  "decision.stale": "이제 현재 결정이 아니어서 아무것도 바꾸지 않았습니다. LEMON이 목록을 새로 고쳤습니다.",
+  "decision.value.empty": "값을 입력하세요."
+}

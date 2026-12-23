@@ -1,0 +1,17 @@
+{
+  "latency.title#other": "이벤트 지연: 표본 {count}개 (이벤트 시각부터 화면에 표시되기까지, ms)",
+  "latency.source": "출처",
+  "latency.count": "개수",
+  "latency.max": "최대",
+  "latency.newest": "최근 {count}개:",
+  "latency.sample": "seq {seq, raw} {source} 이벤트 {event} 표시 {rendered} {ms, raw} ms",
+  "latency.source.hook": "훅",
+  "latency.source.driven": "LEMON 실행",
+  "latency.source.transcript": "기록 파일",
+  "latency.source.mcp": "MCP",
+  "latency.source.vscode": "VS Code",
+  "latency.source.terminal": "터미널",
+  "latency.message#other": "이벤트 지연 표본 {count}개를 LEMON 출력에 기록했습니다.",
+  "latency.save": "JSON으로 저장",
+  "latency.saved": "이벤트 지연을 {path}에 저장했습니다."
+}

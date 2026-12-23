@@ -1,0 +1,21 @@
+{
+  "journal.refused.detailFlag": "{kind} 이벤트의 detail에서 \"{key}\" 값은 true 또는 false여야 합니다.",
+  "journal.refused.detailKey": "LEMON은 {kind} 이벤트의 detail에서 \"{key}\" 키를 읽지 않습니다. 읽는 키: {keys}.",
+  "journal.refused.detailList": "{kind} 이벤트의 detail에서 \"{key}\" 값은 텍스트 목록이어야 합니다.",
+  "journal.refused.detailNoKeys": "LEMON은 {kind} 이벤트의 detail에서 \"{key}\" 키를 읽지 않습니다. 이 종류에서는 읽는 키가 없습니다.",
+  "journal.refused.detailPhase": "{kind} 이벤트의 detail에서 \"{key}\" 값은 \"final\" 또는 \"commentary\"여야 합니다.",
+  "journal.refused.detailText": "{kind} 이벤트의 detail에서 \"{key}\" 값은 텍스트여야 합니다.",
+  "journal.refused.detailTime": "{kind} 이벤트의 detail에서 \"{key}\" 값은 0 이상의 정수(밀리초)여야 합니다.",
+  "journal.refused.detailWhole": "{kind} 이벤트의 detail에서 \"{key}\" 값은 정수여야 합니다.",
+  "journal.refused.internal": "호스트가 요청을 처리하지 못했습니다.",
+  "journal.refused.keyTooLong": "이름이 너무 깁니다.",
+  "journal.refused.needsKeyAndValue": "새 결정에는 이름과 값이 필요합니다.",
+  "journal.refused.needsValue": "새 값을 입력하세요.",
+  "journal.refused.notAssumption": "가정만 확정할 수 있습니다.",
+  "journal.refused.notCurrent": "이미 바뀌었거나 폐기된 결정입니다.",
+  "journal.refused.rationaleTooLong": "이유가 너무 깁니다.",
+  "journal.refused.unavailable": "저널을 열 수 없습니다. 호스트 로그를 확인하세요.",
+  "journal.refused.unknownDecision": "기록에 없는 결정입니다.",
+  "journal.refused.unknownWorkspace": "기록에 없는 작업 영역입니다.",
+  "journal.refused.valueTooLong": "값이 너무 깁니다."
+}

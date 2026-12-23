@@ -1,0 +1,675 @@
+/* The LEMON session window: sessions | selected session | context rail, key legend below.
+   Used by session.html, start.html and remote.html. */
+
+.sw {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr) 352px;
+  grid-template-rows: minmax(0, 1fr) 28px;
+  height: 100%;
+}
+.sw > .legend {
+  grid-column: 1 / -1;
+}
+.legend .legend-end {
+  margin-left: auto;
+}
+
+/* Session list */
+.sw-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.list-head {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 8px 0 14px;
+}
+.list-head .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.search {
+  margin: 0 10px 6px;
+}
+.group-h {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 26px;
+  padding: 0 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sessions {
+  display: flex;
+  flex-direction: column;
+}
+.s {
+  display: flex;
+  gap: 9px;
+  padding: 7px 10px 7px 16px;
+}
+.s .mark {
+  margin-top: 1px;
+}
+.run-mark {
+  background: transparent;
+  color: var(--vscode-foreground);
+  border: 1px solid var(--muted);
+}
+.s-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.s-top {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.s-title {
+  flex: 1;
+  font-weight: 600;
+}
+.s-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.s.sel .s-meta {
+  color: inherit;
+}
+.s-state,
+.s-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--vscode-foreground);
+}
+.s.sel .s-state {
+  color: inherit;
+}
+/* The state's color sits on its icon; the words stay in the readable text color. */
+.s-state.warn .i {
+  color: var(--warn);
+}
+.s-state.err .i {
+  color: var(--err);
+}
+.s-state.ok .i {
+  color: var(--ok);
+}
+.s-state.info .i {
+  color: var(--info);
+}
+.s-sub {
+  color: var(--vscode-foreground);
+}
+.s-sub .mark {
+  margin: 0;
+}
+.s-state .badge {
+  margin-left: auto;
+}
+.host {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.import {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 8px 14px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+/* Selected session */
+.sw-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sess-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sess-head .sess-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sess-head .row {
+  gap: 10px;
+}
+.sess-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sess-actions .toggle {
+  margin-right: 4px;
+}
+.now {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.now-l {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.now .src {
+  justify-self: end;
+}
+.timeline {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 20px 6px 8px;
+}
+.earlier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 2px 62px;
+  font-size: 12px;
+}
+.step .dot.warn {
+  color: var(--assumption);
+}
+.step .dot.err {
+  color: var(--err);
+}
+.step .dot.ok {
+  color: var(--ok);
+}
+.step .dot.live {
+  color: var(--actor);
+}
+.now-step .diff {
+  margin-top: 6px;
+}
+.hunk-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+/* Approval */
+.approval {
+  margin: 0 20px 10px;
+  padding: 10px 14px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ap-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-wait {
+  margin-left: auto;
+}
+.ap-why,
+.ap-risk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-why > .muted:first-child,
+.ap-risk > .muted:first-child {
+  width: 48px;
+  flex: none;
+}
+.ap-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.ap-note {
+  margin-left: auto;
+}
+
+/* Composer */
+.composer {
+  margin: 0 20px 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--vscode-input-border, var(--border));
+  background: var(--vscode-input-background);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.composer .c-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.composer .textarea {
+  border: 0;
+  background: transparent;
+  min-height: 22px;
+  padding: 2px 2px;
+}
+.composer .c-bottom .btn {
+  margin-left: auto;
+}
+
+/* Context rail */
+.sw-rail {
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  padding: 4px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sw-rail > section {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.sw-rail > section:last-child {
+  border-bottom: 0;
+}
+.mini {
+  position: relative;
+  width: 324px;
+  height: 206px;
+}
+.mnode {
+  position: absolute;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 5px;
+  font-size: 12px;
+  background: var(--raised);
+  border: 1px solid var(--vscode-editorWidget-border, var(--border));
+  white-space: nowrap;
+}
+.mnode.entry {
+  border: 2px solid var(--vscode-foreground);
+}
+.mnode.editing {
+  border: 2px solid var(--actor);
+  font-weight: 600;
+}
+.mnode.reading {
+  border: 2px dashed var(--actor);
+}
+.map-key {
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+.map-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.key-solid,
+.key-dashed,
+.key-path {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  border: 2px solid var(--actor);
+}
+.key-dashed {
+  border-style: dashed;
+}
+.key-path {
+  height: 0;
+  border-width: 2px 0 0;
+  border-radius: 0;
+}
+.todos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+}
+.todos li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.todos li.done {
+  color: var(--muted);
+}
+.todos li.doing {
+  font-weight: 600;
+}
+.src-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.risks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.risks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.risks .i {
+  margin-top: 1px;
+}
+.tokens {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0;
+}
+.tokens div {
+  display: flex;
+  flex-direction: column;
+}
+.tokens dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.tokens dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ctx {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.files li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.files li .mono {
+  flex: 1;
+}
+
+/* First run and no session */
+.list-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 16px;
+}
+.list-empty .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.sw-main.start {
+  overflow: hidden;
+}
+.start-body {
+  max-width: 860px;
+  padding: 28px 32px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.start-body .lead {
+  max-width: 720px;
+  margin-bottom: 8px;
+}
+.steps-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.intro {
+  display: flex;
+  gap: 12px;
+}
+.intro > .num {
+  margin-top: 1px;
+}
+.intro-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.agents {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.agents li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.agents li:last-child {
+  border-bottom: 0;
+}
+.agents .ag-name {
+  width: 100px;
+  font-weight: 600;
+}
+.agents li > :last-child {
+  margin-left: auto;
+}
+.start-body .composer.new-task {
+  margin: 0;
+}
+.textarea.tall {
+  min-height: 48px;
+}
+.nt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--border);
+}
+.composer.new-task .c-bottom .muted {
+  max-width: 520px;
+}
+.connected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.start-body .what-h {
+  margin-top: 26px;
+}
+.what {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+  margin-top: 10px;
+}
+.what li {
+  display: flex;
+  gap: 10px;
+}
+.what li > .i {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.map-cap {
+  margin-top: 4px;
+}
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rules li > .muted {
+  margin-left: auto;
+}
+
+/* Remote (desktop) sessions */
+.host-h {
+  gap: 6px;
+}
+.host-state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.host-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.host-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  color: var(--vscode-foreground);
+}
+.lost-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 20px 0;
+  padding: 8px 12px 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--warn);
+  background: var(--raised);
+}
+.lost-banner > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lost-banner + .now {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.step .gap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  border: 1px dashed var(--border);
+  color: var(--vscode-foreground);
+}
+.step .gap.warn-gap {
+  border-color: var(--warn);
+}
+.step.gap-row .dot::after {
+  display: none;
+}
+.ap-files {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.uncertain {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-left: 6px;
+}
+.conn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.conn li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 8px;
+}
+.ok-t,
+.warn-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ok-t .i {
+  color: var(--ok);
+}
+.warn-t .i {
+  color: var(--warn);
+}
+.env-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--vscode-foreground);
+}
+.env-read .i {
+  color: var(--warn);
+}
+.mnode.lane {
+  border-style: dashed;
+}

@@ -1,0 +1,54 @@
+/* TOKENS AND COST as session-live-*.png lays it out (docs/extension.md section 17.3): four
+   columns with the label over the count, the context line over its bar, and the billing kind as a
+   chip beside its sentence. Colors come only from --vscode-* theme variables (usage.css). */
+
+.lm-usage-grid {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px 10px;
+}
+
+.lm-usage-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lm-usage-cell dt {
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  white-space: nowrap;
+}
+
+.lm-usage-cell dd {
+  text-align: start;
+  font-weight: 600;
+  font-size: calc(var(--vscode-font-size, 13px) * 14 / 13);
+}
+
+.lm-usage-context {
+  gap: 4px;
+}
+
+/* Every billing is one line, the kind's chip beside its sentence (N4-P2-8): `API key · Billed so
+   far: $3.84 · today on this computer: $2.05` as `Subscription · No per-token charge…`. It wraps
+   between its parts only, each kept whole, when the rail is too narrow for the line. */
+.lm-usage-billing[data-billing] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  border-block-start: none;
+  padding-block-start: 2px;
+}
+
+.lm-usage-billing[data-billing] .lm-usage-kind {
+  padding: 0 6px;
+  border: 1px solid var(--lm-usage-border, var(--vscode-foreground));
+  border-radius: 3px;
+  font-weight: 400;
+}
+
+.lm-usage-billed,
+.lm-usage-billing .lm-usage-today {
+  white-space: nowrap;
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "amount": 4.5,
+    "category": "food",
+    "note": "Lunch"
+  },
+  {
+    "amount": 12,
+    "category": "travel",
+    "note": "Bus pass"
+  },
+  {
+    "amount": 0.1,
+    "category": "food",
+    "note": "Gum"
+  },
+  {
+    "amount": 0.2,
+    "category": "food",
+    "note": "Mint"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "host.error.closed": "The connection to the host is closed.",
+  "host.error.exit": "The connection to the host closed (exit {code}).",
+  "host.error.late": "The host did not answer in time.",
+  "host.error.noAnswer": "The LEMON host did not answer within {seconds} s of its start.",
+  "host.error.noJournal": "This host has no journal. Update LEMON.",
+  "host.error.notInstalled": "The LEMON host program is not installed.",
+  "host.error.notJson": "The request cannot be written as JSON.",
+  "host.error.notStarted": "The LEMON host program could not be started: {reason}",
+  "host.error.protocol": "The host speaks another protocol. Update LEMON.",
+  "host.error.refused": "The host refused the request.",
+  "host.error.replaced": "A newer request took this one's place.",
+  "host.error.tooLarge": "The request is too large.",
+  "host.error.unexpected": "The host sent an unexpected reply.",
+  "host.error.unknownForm": "The host answered journal.wait in an unknown form.",
+  "host.error.unreadable": "The host sent a reply that could not be read."
+}

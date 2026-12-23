@@ -1,0 +1,593 @@
+/* Revert tab (docs/extension.md section 13.5): theme variables and codicons only. */
+
+.rv-root {
+  --rv-muted: var(--vscode-descriptionForeground);
+  --rv-border: var(
+    --vscode-widget-border,
+    var(--vscode-contrastBorder, var(--vscode-panel-border))
+  );
+  --rv-ok: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+  --rv-err: var(
+    --vscode-errorForeground,
+    var(--vscode-testing-iconFailed, var(--vscode-foreground))
+  );
+  --rv-warn: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+  --rv-surface: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --rv-raised: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  --rv-hover: var(--vscode-list-hoverBackground, transparent);
+
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100vh;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-size: calc(var(--vscode-font-size, 13px) * 13 / 13);
+}
+
+/* The agent's badge is outlined, as in the lists, the map and Changes (G8-DESIGN-7 P2-18). */
+.rv-root .mark {
+  background: color-mix(in srgb, var(--actor) 26%, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  border-color: var(--actor);
+}
+
+.rv-head {
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--rv-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rv-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.rv-title > .codicon {
+  --beside: calc(var(--vscode-font-size, 13px) * 16 / 13);
+}
+
+.rv-title h1 {
+  font-size: calc(var(--vscode-font-size, 13px) * 16 / 13);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rv-pipeline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rv-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  white-space: nowrap;
+  color: var(--rv-muted);
+}
+
+.rv-st.done {
+  color: var(--rv-ok);
+}
+
+.rv-st.now {
+  color: var(--vscode-foreground);
+  font-weight: 600;
+}
+
+.rv-st.bad {
+  color: var(--rv-err);
+}
+
+.rv-bar {
+  width: 24px;
+  height: 1px;
+  margin: 0 6px;
+  background: var(--rv-border);
+}
+
+.rv-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  font-weight: 600;
+}
+
+.rv-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 24px 0;
+}
+
+.rv-banner {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 14px 10px 16px;
+  border-radius: 6px;
+  background: var(--rv-raised);
+}
+
+.rv-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rv-sessions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
+}
+
+.rv-banner-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12.5 / 13);
+}
+
+.rv-ok-box {
+  border: 1px solid var(--rv-ok);
+}
+
+.rv-danger-box {
+  border: 1px solid var(--rv-err);
+}
+
+.rv-warn-box {
+  border: 1px solid var(--rv-warn);
+}
+
+.rv-ok {
+  color: var(--rv-ok);
+}
+
+.rv-err {
+  color: var(--rv-err);
+}
+
+.rv-warn {
+  color: var(--rv-warn);
+}
+
+.rv-strong {
+  font-weight: 600;
+}
+
+.rv-muted {
+  color: var(--rv-muted);
+}
+
+.rv-body {
+  display: grid;
+  grid-template-columns: minmax(320px, 480px) minmax(0, 1fr);
+  gap: 24px;
+  padding: 14px 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .rv-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow-y: auto;
+  }
+}
+
+.rv-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rv-sec-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+}
+
+.rv-sec-h .rv-aside {
+  margin-left: auto;
+  font-weight: 400;
+  text-transform: none;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--rv-muted);
+}
+
+.rv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+}
+
+.rv-empty > p {
+  margin: 0;
+}
+
+.rv-files {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rv-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.rv-item-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rv-border);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  text-align: left;
+  color: var(--vscode-foreground);
+}
+
+.rv-files li:last-child .rv-item-btn {
+  border-bottom: 0;
+}
+
+.rv-item-btn:hover {
+  background: var(--rv-hover);
+}
+
+.rv-item-btn.sel {
+  background: var(--vscode-list-activeSelectionBackground, transparent);
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  --rv-muted: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  /* High Contrast has no fill: the chosen file is dotted there, as in VS Code's lists. */
+  outline: 1px dotted var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+
+/* The list cuts what stands outside it, so the ring of the keyboard focus is inside the row, and
+   inside the line of the chosen one. */
+.rv-item-btn:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: -1px;
+}
+
+.rv-item-btn.sel:focus-visible {
+  outline-offset: -4px;
+}
+
+.rv-act {
+  min-width: 62px;
+  flex: none;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  font-weight: 600;
+}
+
+.rv-act.del,
+.rv-act.refused {
+  color: var(--rv-err);
+}
+
+.rv-act.recreate {
+  color: var(--rv-ok);
+}
+
+.rv-act.left {
+  color: var(--rv-warn);
+}
+
+/* The path, and under it whose folder or which agent's step the file is of. */
+.rv-file {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rv-by {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--rv-muted);
+}
+
+.rv-by > * {
+  flex: none;
+}
+
+.rv-by > .rv-gives {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rv-left {
+  overflow-wrap: anywhere;
+}
+
+.rv-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.rv-detail {
+  margin-left: auto;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--rv-muted);
+  white-space: nowrap;
+}
+
+.rv-side {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rv-check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+/* Diff / comparison pane */
+.rv-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rv-d-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* The pane scrolls and cuts at its edge: room for the ring of the focus at its corner. */
+  padding: 2px 2px 0 0;
+}
+
+.rv-d-actions {
+  margin-left: auto;
+}
+
+.rv-diff-box {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: calc(var(--vscode-font-size, 13px) * 12.5 / 13);
+  line-height: 19px;
+  border: 1px solid var(--rv-border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground, var(--vscode-foreground));
+}
+
+.rv-hunk {
+  padding: 2px 8px;
+  font-family: var(--vscode-font-family);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--rv-muted);
+  background: var(--vscode-editorGroupHeader-tabsBackground, var(--rv-surface));
+  border-bottom: 1px solid var(--rv-border);
+}
+
+.rv-dl {
+  display: flex;
+  min-width: 0;
+}
+
+.rv-dl pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+}
+
+.rv-dl .rv-n {
+  flex: none;
+  width: 38px;
+  padding-right: 6px;
+  text-align: right;
+  color: var(--vscode-editorLineNumber-foreground, var(--rv-muted));
+  user-select: none;
+}
+
+/* On an added or removed line the number sits on the diff background, where the line number
+   color falls below 4.5:1 in a light theme; the active line number color reads there in every theme. */
+.rv-dl:is(.add, .del) .rv-n {
+  color: var(--vscode-editorLineNumber-activeForeground, var(--vscode-foreground));
+}
+
+.rv-dl .rv-sg {
+  flex: none;
+  width: 16px;
+  text-align: center;
+  user-select: none;
+}
+
+.rv-dl.add {
+  background: var(
+    --vscode-diffEditor-insertedLineBackground,
+    var(--vscode-diffEditor-insertedTextBackground, transparent)
+  );
+  box-shadow: inset 2px 0 0 var(--vscode-diffEditor-insertedTextBorder, var(--rv-ok));
+}
+
+.rv-dl.del {
+  background: var(
+    --vscode-diffEditor-removedLineBackground,
+    var(--vscode-diffEditor-removedTextBackground, transparent)
+  );
+  box-shadow: inset 2px 0 0 var(--vscode-diffEditor-removedTextBorder, var(--rv-err));
+}
+
+.rv-note {
+  padding: 10px 12px;
+  font-family: var(--vscode-font-family);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--rv-muted);
+}
+
+.rv-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .rv-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rv-compare-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rv-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.rv-way-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+/* Footer */
+.rv-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 24px;
+  border-top: 1px solid var(--rv-border);
+  background: var(--rv-surface);
+}
+
+.rv-buttons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 13 / 13);
+  white-space: nowrap;
+  /* The border at rest and the primary button's ring in High Contrast come from the shared rule
+     of webview.css (a primary button carries the class `primary`). */
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+.rv-btn:hover:not(:disabled) {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.rv-btn.secondary {
+  background: var(--vscode-button-secondaryBackground, transparent);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+}
+
+.rv-btn.secondary:hover:not(:disabled) {
+  background: var(--vscode-button-secondaryHoverBackground, var(--rv-hover));
+}
+
+.rv-btn.sm {
+  min-height: 22px;
+  padding: 0 8px;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.rv-btn:disabled {
+  cursor: default;
+  background: transparent;
+  color: var(--vscode-disabledForeground, var(--rv-muted));
+  border: 1px dashed var(--vscode-disabledForeground, var(--rv-muted));
+}
+
+.rv-kbd {
+  display: inline-block;
+  padding: 0 4px;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  line-height: 15px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+/* The line under the title and the marks on the heads of the comparison. */
+.rv-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  color: var(--rv-muted);
+}
+
+.rv-who-list,
+.rv-who,
+.rv-col-head {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.rv-sep {
+  color: var(--rv-muted);
+}

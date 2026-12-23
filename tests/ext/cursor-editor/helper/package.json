@@ -1,0 +1,17 @@
+{
+  "name": "lemon-cursor-helper",
+  "displayName": "LEMON Cursor helper",
+  "description": "Runs in Cursor during tests/ext/cursor-editor.mjs: runs the commands the run asks for and says which tabs are open.",
+  "publisher": "lemon-dev",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {}
+}

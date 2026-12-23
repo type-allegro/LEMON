@@ -1,0 +1,230 @@
+/* Hand editing in the Inspector and the Tests panel. Colors and fonts come from theme.css. */
+.inspect {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.inspect section {
+  margin: 0;
+}
+.inspect-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.inspect-names,
+.inspect-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.inspect-field-edit input,
+.inspect-form input:not([type="checkbox"]),
+.inspect-form select {
+  width: 100%;
+}
+.inspect-field-edit input[aria-invalid="true"] {
+  border-color: var(--fail);
+}
+.inspect-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.inspect-form legend {
+  padding: 0 4px;
+}
+.inspect-refusal {
+  margin: 2px 0 0;
+  color: var(--fail);
+  overflow-wrap: anywhere;
+}
+.inspect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.inspect-danger {
+  border-color: var(--fail);
+  color: var(--fail);
+}
+.inspect-remove {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.inspect-remove p {
+  margin: 0 0 6px;
+}
+.inspect-many {
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+}
+
+/* Values */
+.inspect-fields,
+.inspect-ports,
+.inspect-cables,
+.inspect-earlier ul,
+.inspect-inputs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inspect-fieldrow,
+.inspect-port {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.inspect-fieldrow > *,
+.inspect-port > * {
+  max-width: 100%;
+}
+.inspect-fieldhead,
+.inspect-porthead {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+.inspect-value {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.inspect-reason {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.inspect-badge {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--strong-line);
+  border-radius: 3px;
+  color: var(--soft);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.inspect-kind-guard {
+  color: var(--purple);
+  border-color: var(--purple);
+}
+.inspect-kind-assumption,
+.inspect-source-agent {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.inspect-source-confirmed {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.inspect-earlier {
+  width: 100%;
+  color: var(--muted);
+}
+.inspect-earlier summary {
+  cursor: pointer;
+}
+.inspect-earlier li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 3px 0 3px 10px;
+}
+.inspect-old {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+/* Ports */
+.inspect-cable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.inspect-connect {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.inspect-connect select {
+  flex: 1 1 0;
+}
+
+/* Items */
+.inspect-items {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.inspect-items th {
+  padding: 2px 4px;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+  border-bottom: 1px solid var(--strong-line);
+}
+.inspect-items td {
+  padding: 2px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.inspect-items th:last-child,
+.inspect-items td:last-child {
+  width: 112px;
+}
+.inspect-rowactions {
+  text-align: right;
+}
+
+/* Tests panel */
+.inspect-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.inspect-side .test-list {
+  flex: 1 1 auto;
+  border-right: 0;
+  overflow: visible;
+}
+.inspect-bar {
+  display: flex;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.inspect-inputs {
+  max-height: 120px;
+  overflow: auto;
+}
+.inspect-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.inspect-caseform {
+  max-width: 460px;
+}

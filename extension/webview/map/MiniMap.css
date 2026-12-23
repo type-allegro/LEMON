@@ -1,0 +1,59 @@
+/* The numbered agent path of the mini map (docs/extension.md sections 6.4 and 12.7,
+   `session-live-*.png`): a small round marker at the end of each node it reached, with both
+   numbers on a node it reached twice. It sits inside the node, which the layout makes wide enough
+   for its label and marker (a layer without room wraps onto more rows), so neither the node nor
+   the map cuts it; a name wider than the whole view gives way to it and ends in an ellipsis.
+   Colors come only from --vscode-* theme variables. */
+
+.lm-mstep {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* One round marker for each number, as the trail of the tab writes its steps (`① core`): the
+   numbers in one pill read as a list (`2, 5, 8`, G8-DESIGN-5 N5-P2-9). */
+.lm-mstep-n {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid var(--lm-actor, var(--vscode-charts-orange, currentColor));
+  background: var(--vscode-editor-background, var(--vscode-sideBar-background));
+  color: var(--lm-actor, var(--vscode-charts-orange, var(--vscode-foreground)));
+  font-size: calc(var(--vscode-font-size, 13px) * 10 / 13);
+  font-weight: 600;
+  line-height: 13px;
+  text-align: center;
+}
+
+/* Below 200 px the map has no labels: the marker is a dot, the numbers stay in the name. */
+.lm-mnode-nolabel .lm-mstep {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--lm-actor, var(--vscode-charts-orange, currentColor));
+}
+
+/* The sidebar view's map where it is taller than the view: it keeps its size and scrolls, so its
+   names stay legible and the caption under it stays in the view (G8-DESIGN-5 N5-P2-9). */
+.lm-mini-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* As wide as the map leaves for it (MINI_SCROLLBAR_W, MiniMap.tsx). */
+.lm-mini-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.lm-mini-scroll::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background, transparent);
+}
+
+.lm-mini-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground, transparent);
+}

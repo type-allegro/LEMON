@@ -1,0 +1,2675 @@
+{
+  "editing": {
+    "approvals": [],
+    "decisions": [
+      {
+        "actor": "claude-code",
+        "confirmed": null,
+        "created": 1797602520211,
+        "episode": 1,
+        "event": 28,
+        "id": 1,
+        "key": "Monthly reset",
+        "number": 1,
+        "paths": ["src/add.js"],
+        "rationale": null,
+        "replacedBy": null,
+        "seq": 27,
+        "session": 1,
+        "status": "assumption",
+        "supersedes": null,
+        "value": "On the 1st, local time",
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "editing": {
+      "added": 2,
+      "at": 1797602523039,
+      "deleted": false,
+      "diff": "@@ -1,1 +1,2 @@\n+const { over } = require(\"./limits.js\");\n const { cents } = require(\"./money.js\");\n@@ -4,2 +5,3 @@\n   ledger.push(amount);\n+  if (over(amount, 10000)) console.warn(\"Over the monthly limit.\");\n   return cents(amount);\n",
+      "episode": 1,
+      "event": 85,
+      "more": 0,
+      "path": "src/add.js",
+      "removed": 0,
+      "revertable": true,
+      "tree": "",
+      "version": 5
+    },
+    "episodes": [
+      {
+        "actor": "claude-code",
+        "counts": {
+          "commands": 2,
+          "edits": 3,
+          "failures": 1
+        },
+        "ended": null,
+        "id": 1,
+        "instruction": 5,
+        "number": 1,
+        "seq": 85,
+        "session": 1,
+        "started": 1797602520000,
+        "state": "running",
+        "title": "Warn me when a category goes over its monthly limit",
+        "verification": {
+          "checks": [
+            {
+              "at": 1797602522294,
+              "command": "npm test",
+              "event": 69,
+              "exitCode": 0,
+              "failed": false
+            }
+          ],
+          "state": "stale"
+        },
+        "via": "lemon",
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "events": [
+      {
+        "actor": "claude-code",
+        "at": 1797602520000,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "kind": "session",
+          "phase": "start",
+          "reason": null
+        },
+        "episode": null,
+        "files": [],
+        "id": 3,
+        "kind": "session",
+        "seq": 3,
+        "session": 1,
+        "step": null,
+        "summary": "Session started",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520000,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "kind": "prompt",
+          "text": "Warn me when a category goes over its monthly limit",
+          "via": "lemon"
+        },
+        "episode": 1,
+        "files": [],
+        "id": 5,
+        "kind": "prompt",
+        "seq": 5,
+        "session": 1,
+        "step": null,
+        "summary": "Prompt: Warn me when a category goes over its monthly limit",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520041,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 15,
+        "kind": "usage",
+        "seq": 15,
+        "session": 1,
+        "step": null,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520112,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 21,
+        "kind": "usage",
+        "seq": 21,
+        "session": 1,
+        "step": 1,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520211,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "action": "created",
+          "decision": 1,
+          "kind": "decision"
+        },
+        "episode": 1,
+        "files": ["src/add.js"],
+        "id": 28,
+        "kind": "decision",
+        "seq": 28,
+        "session": 1,
+        "step": 2,
+        "summary": "Assumed: Monthly reset",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520173,
+        "call": "toolu_read",
+        "confidence": null,
+        "detail": {
+          "kind": "read",
+          "paths": ["src/add.js"]
+        },
+        "episode": 1,
+        "files": ["src/add.js"],
+        "id": 33,
+        "kind": "read",
+        "seq": 33,
+        "session": 1,
+        "step": 2,
+        "summary": "Read src/add.js",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520173,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 37,
+        "kind": "usage",
+        "seq": 37,
+        "session": 1,
+        "step": 2,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520234,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 39,
+        "kind": "usage",
+        "seq": 39,
+        "session": 1,
+        "step": 2,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521000,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 45,
+        "kind": "usage",
+        "seq": 45,
+        "session": 1,
+        "step": 3,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521040,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 47,
+        "kind": "usage",
+        "seq": 47,
+        "session": 1,
+        "step": 4,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521041,
+        "call": "toolu_011d88b4f3d32f49efba0eb1",
+        "confidence": {
+          "level": "exact",
+          "percent": null,
+          "reason": {
+            "args": {},
+            "code": "confidence.exact.hook",
+            "text": "LEMON saved a copy of the file right after the agent's call, and this is the change it holds."
+          }
+        },
+        "detail": {
+          "added": 1,
+          "created": true,
+          "kind": "edit",
+          "path": "src/limits.js",
+          "removed": 0,
+          "version": 2
+        },
+        "episode": 1,
+        "files": ["src/limits.js"],
+        "id": 49,
+        "kind": "edit",
+        "seq": 49,
+        "session": 1,
+        "step": 4,
+        "summary": "Edited src/limits.js (+1 -0)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521041,
+        "call": "toolu_016da45f9e040240948a74ee",
+        "confidence": null,
+        "detail": {
+          "check": true,
+          "command": "npm test",
+          "declined": false,
+          "durationMs": null,
+          "exitCode": 1,
+          "failed": true,
+          "kind": "command",
+          "output": "\n> test\n> node test.js"
+        },
+        "episode": 1,
+        "files": [],
+        "id": 51,
+        "kind": "command",
+        "seq": 55,
+        "session": 1,
+        "step": 4,
+        "summary": "Ran npm test (exit 1)",
+        "summaryCode": {
+          "args": {
+            "command": "npm test",
+            "count": 2,
+            "exit": 1
+          },
+          "code": "summary.command.ran",
+          "text": "Ran npm test (exit 1)"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521041,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 53,
+        "kind": "usage",
+        "seq": 53,
+        "session": 1,
+        "step": 4,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522089,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 62,
+        "kind": "usage",
+        "seq": 62,
+        "session": 1,
+        "step": 5,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522150,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 65,
+        "kind": "usage",
+        "seq": 65,
+        "session": 1,
+        "step": 6,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522152,
+        "call": "toolu_016976c5ed77734684a2e0c2",
+        "confidence": {
+          "level": "exact",
+          "percent": null,
+          "reason": {
+            "args": {},
+            "code": "confidence.exact.hook",
+            "text": "LEMON saved a copy of the file right after the agent's call, and this is the change it holds."
+          }
+        },
+        "detail": {
+          "added": 1,
+          "kind": "edit",
+          "path": "src/limits.js",
+          "removed": 1,
+          "version": 3
+        },
+        "episode": 1,
+        "files": ["src/limits.js"],
+        "id": 66,
+        "kind": "edit",
+        "seq": 66,
+        "session": 1,
+        "step": 6,
+        "summary": "Edited src/limits.js (+1 -1)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522152,
+        "call": "toolu_016e466f18544d4003b7e033",
+        "confidence": null,
+        "detail": {
+          "check": true,
+          "command": "npm test",
+          "declined": false,
+          "durationMs": null,
+          "exitCode": 0,
+          "failed": false,
+          "kind": "command",
+          "output": "\n> test\n> node test.js"
+        },
+        "episode": 1,
+        "files": [],
+        "id": 69,
+        "kind": "command",
+        "seq": 72,
+        "session": 1,
+        "step": 7,
+        "summary": "Ran npm test (passed)",
+        "summaryCode": {
+          "args": {
+            "command": "npm test",
+            "count": 1
+          },
+          "code": "summary.command.ran",
+          "text": "Ran npm test (passed)"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522152,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 71,
+        "kind": "usage",
+        "seq": 71,
+        "session": 1,
+        "step": 7,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522998,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 81,
+        "kind": "usage",
+        "seq": 81,
+        "session": 1,
+        "step": 9,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523039,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 83,
+        "kind": "usage",
+        "seq": 83,
+        "session": 1,
+        "step": 10,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523039,
+        "call": "toolu_01cdcdc17da7624704927052",
+        "confidence": {
+          "level": "exact",
+          "percent": null,
+          "reason": {
+            "args": {},
+            "code": "confidence.exact.hook",
+            "text": "LEMON saved a copy of the file right after the agent's call, and this is the change it holds."
+          }
+        },
+        "detail": {
+          "added": 2,
+          "kind": "edit",
+          "path": "src/add.js",
+          "removed": 0,
+          "version": 5
+        },
+        "episode": 1,
+        "files": ["src/add.js"],
+        "id": 85,
+        "kind": "edit",
+        "seq": 85,
+        "session": 1,
+        "step": 10,
+        "summary": "Edited src/add.js (+2 -0)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "questions": [],
+    "session": {
+      "actor": "claude-code",
+      "agentSession": "b3701ee0-e1c9-4485-a6be-172186c42916",
+      "branch": "main",
+      "control": "driven",
+      "counts": {
+        "commands": 2,
+        "edits": 3,
+        "episodes": 1,
+        "failures": 1,
+        "prompts": 1
+      },
+      "ended": null,
+      "episodes": [1],
+      "hooked": false,
+      "hooksMissing": false,
+      "host": "local",
+      "id": 1,
+      "model": "claude-haiku-5-5",
+      "now": {
+        "activity": "step",
+        "approval": null,
+        "command": null,
+        "path": "src/add.js",
+        "provenance": "claim",
+        "runs": [],
+        "since": 1797602523039,
+        "text": {
+          "args": {
+            "step": 3,
+            "text": "Check the limit on add",
+            "total": 3
+          },
+          "code": "now.step",
+          "text": "Step 3 of 3: Check the limit on add"
+        },
+        "where": {
+          "adds": "src/limits.js",
+          "lines": [1, 6],
+          "path": "src/add.js"
+        },
+        "why": {
+          "provenance": "claim",
+          "step": 10,
+          "text": {
+            "args": {},
+            "code": "",
+            "text": "Read add.js, add a limits module, check the limit on add."
+          }
+        }
+      },
+      "number": 1,
+      "origin": "driven",
+      "plan": [
+        {
+          "source": "report_step",
+          "status": "completed",
+          "text": "Read how expenses are added"
+        },
+        {
+          "source": "report_step",
+          "status": "completed",
+          "text": "Add a limits module"
+        },
+        {
+          "source": "report_step",
+          "status": "in_progress",
+          "text": "Check the limit on add"
+        }
+      ],
+      "process": {
+        "cwd": "/expense-cli",
+        "ended": null,
+        "error": null,
+        "exit": null,
+        "mode": "direct",
+        "model": "claude-haiku-5-5",
+        "paused": false,
+        "pid": 727191,
+        "started": 1797602520000,
+        "state": "running",
+        "tools": {
+          "bash": "ask",
+          "edit": "allow",
+          "web": "ask"
+        },
+        "turn": "1"
+      },
+      "risk": 0,
+      "risks": [],
+      "run": null,
+      "seq": 88,
+      "started": 1797602520000,
+      "state": "running",
+      "title": "Warn me when a category goes over its monthly limit",
+      "tool": "claude-code",
+      "tree": "",
+      "updated": 1797602523039,
+      "usage": {
+        "billing": "subscription",
+        "cacheRead": 328668,
+        "cacheWrite": 2628,
+        "cacheWrite1h": 2628,
+        "cacheWrite5m": 0,
+        "contextUsed": 27610,
+        "contextWindow": 1000000,
+        "costUsd": null,
+        "input": 24,
+        "models": [
+          {
+            "cacheRead": 328668,
+            "cacheWrite": 2628,
+            "cacheWrite1h": 2628,
+            "cacheWrite5m": 0,
+            "costUsd": null,
+            "input": 24,
+            "model": "claude-haiku-5-5",
+            "output": 72,
+            "reasoning": 0
+          }
+        ],
+        "output": 72,
+        "reasoning": 0,
+        "reported": true,
+        "total": 331392
+      },
+      "verification": {
+        "checks": [
+          {
+            "at": 1797602522294,
+            "command": "npm test",
+            "event": 69,
+            "exitCode": 0,
+            "failed": false
+          }
+        ],
+        "state": "stale"
+      },
+      "workspace": "930ab2df4b376870"
+    },
+    "signals": [],
+    "steps": [
+      {
+        "at": 1797602520086,
+        "episode": 1,
+        "events": [],
+        "id": 1,
+        "items": [
+          {
+            "source": "report_step",
+            "status": "in_progress",
+            "text": "Read how expenses are added"
+          },
+          {
+            "source": "report_step",
+            "status": "pending",
+            "text": "Add a limits module"
+          },
+          {
+            "source": "report_step",
+            "status": "pending",
+            "text": "Check the limit on add"
+          }
+        ],
+        "kind": "plan",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 18,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Read add.js, add a limits module, check the limit on add.",
+        "textCode": null
+      },
+      {
+        "at": 1797602520152,
+        "episode": 1,
+        "events": [],
+        "id": 2,
+        "items": [],
+        "kind": "hypothesis",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 24,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Amounts are integer cents, so a limit is too.",
+        "textCode": null
+      },
+      {
+        "at": 1797602520269,
+        "episode": 1,
+        "events": [],
+        "id": 3,
+        "items": [],
+        "kind": "decision",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 31,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Limits reset on the 1st of each month, local time.",
+        "textCode": null
+      },
+      {
+        "at": 1797602521027,
+        "episode": 1,
+        "events": [],
+        "id": 4,
+        "items": [
+          {
+            "source": "report_step",
+            "status": "completed",
+            "text": "Read how expenses are added"
+          },
+          {
+            "source": "report_step",
+            "status": "in_progress",
+            "text": "Add a limits module"
+          },
+          {
+            "source": "report_step",
+            "status": "pending",
+            "text": "Check the limit on add"
+          }
+        ],
+        "kind": "plan",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 42,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": 1,
+        "text": "Read add.js, add a limits module, check the limit on add.",
+        "textCode": null
+      },
+      {
+        "at": 1797602521384,
+        "episode": 1,
+        "events": [51],
+        "id": 5,
+        "items": [],
+        "kind": "verify",
+        "kindBy": "lemon",
+        "provenance": "fact",
+        "seq": 57,
+        "session": 1,
+        "source": "event",
+        "status": null,
+        "supersedes": null,
+        "text": "npm test failed (exit 1)",
+        "textCode": {
+          "args": {
+            "check": "npm test",
+            "exit": 1
+          },
+          "code": "steps.fact.failed",
+          "text": "npm test failed (exit 1)"
+        }
+      },
+      {
+        "at": 1797602522122,
+        "episode": 1,
+        "events": [],
+        "id": 6,
+        "items": [],
+        "kind": "cause",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 59,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "The comparison was the wrong way round.",
+        "textCode": null
+      },
+      {
+        "at": 1797602522294,
+        "episode": 1,
+        "events": [69],
+        "id": 9,
+        "items": [],
+        "kind": "verify",
+        "kindBy": "lemon",
+        "provenance": "fact",
+        "seq": 75,
+        "session": 1,
+        "source": "event",
+        "status": null,
+        "supersedes": null,
+        "text": "npm test passed",
+        "textCode": {
+          "args": {
+            "check": "npm test"
+          },
+          "code": "steps.fact.passed",
+          "text": "npm test passed"
+        }
+      },
+      {
+        "at": 1797602522294,
+        "episode": 1,
+        "events": [51, 66, 69],
+        "id": 8,
+        "items": [],
+        "kind": "fixed",
+        "kindBy": "lemon",
+        "provenance": "inference",
+        "seq": 74,
+        "session": 1,
+        "source": "rule:fixed",
+        "status": null,
+        "supersedes": null,
+        "text": "Fixed: npm test passes after editing 1 file (src/limits.js)",
+        "textCode": {
+          "args": {
+            "check": "npm test",
+            "count": 1,
+            "paths": "src/limits.js",
+            "slot": "check:69"
+          },
+          "code": "steps.fixed",
+          "text": "Fixed: npm test passes after editing 1 file (src/limits.js)"
+        }
+      },
+      {
+        "at": 1797602523024,
+        "episode": 1,
+        "events": [],
+        "id": 10,
+        "items": [
+          {
+            "source": "report_step",
+            "status": "completed",
+            "text": "Read how expenses are added"
+          },
+          {
+            "source": "report_step",
+            "status": "completed",
+            "text": "Add a limits module"
+          },
+          {
+            "source": "report_step",
+            "status": "in_progress",
+            "text": "Check the limit on add"
+          }
+        ],
+        "kind": "plan",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 78,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": 4,
+        "text": "Read add.js, add a limits module, check the limit on add.",
+        "textCode": null
+      },
+      {
+        "at": 1797602523039,
+        "episode": 1,
+        "events": [49, 66, 85],
+        "id": 7,
+        "items": [],
+        "kind": "progress",
+        "kindBy": "lemon",
+        "provenance": "inference",
+        "seq": 87,
+        "session": 1,
+        "source": "rule:editing-module",
+        "status": null,
+        "supersedes": null,
+        "text": "Changing src (2 files)",
+        "textCode": {
+          "args": {
+            "count": 2,
+            "module": "src",
+            "slot": "editing:src"
+          },
+          "code": "steps.editing",
+          "text": "Changing src (2 files)"
+        }
+      }
+    ]
+  },
+  "waiting": {
+    "approvals": [
+      {
+        "decided": null,
+        "decidedBy": null,
+        "decision": null,
+        "detail": {
+          "command": "npm install date-fns@4",
+          "cwd": "/expense-cli",
+          "does": [],
+          "reason": {
+            "provenance": "claim",
+            "text": "For the months."
+          },
+          "words": ["npm", "install"]
+        },
+        "episode": 2,
+        "host": "local",
+        "id": "a-b1b07d02c0754b9b",
+        "kind": "command",
+        "reason": null,
+        "requested": 1797602523271,
+        "risk": [
+          {
+            "approval": "a-b1b07d02c0754b9b",
+            "at": 1797602523271,
+            "command": "npm install date-fns@4",
+            "event": null,
+            "id": "r-02dc6a89b3ca575f",
+            "kind": "network",
+            "path": null,
+            "severity": "warn",
+            "text": {
+              "args": {
+                "command": "npm install"
+              },
+              "code": "risk.network.command",
+              "text": "Network command: npm install"
+            }
+          },
+          {
+            "approval": "a-b1b07d02c0754b9b",
+            "at": 1797602523271,
+            "command": "npm install date-fns@4",
+            "event": null,
+            "id": "r-ed2303dd212d3c31",
+            "kind": "dependencies",
+            "path": null,
+            "severity": "warn",
+            "text": {
+              "args": {
+                "file": "package.json",
+                "other": "package-lock.json"
+              },
+              "code": "risk.dependencies.two",
+              "text": "Changes package.json and package-lock.json"
+            }
+          }
+        ],
+        "rule": null,
+        "seq": 100,
+        "session": 1,
+        "state": "pending",
+        "title": {
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "code": "approval.title.run",
+          "text": "Run npm install date-fns@4"
+        },
+        "tool": "claude-code",
+        "toolName": "Bash",
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "decisions": [
+      {
+        "actor": "claude-code",
+        "confirmed": null,
+        "created": 1797602520211,
+        "episode": 1,
+        "event": 28,
+        "id": 1,
+        "key": "Monthly reset",
+        "number": 1,
+        "paths": ["src/add.js"],
+        "rationale": null,
+        "replacedBy": null,
+        "seq": 27,
+        "session": 1,
+        "status": "assumption",
+        "supersedes": null,
+        "value": "On the 1st, local time",
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "editing": {
+      "added": 2,
+      "at": 1797602523039,
+      "deleted": false,
+      "diff": "@@ -1,1 +1,2 @@\n+const { over } = require(\"./limits.js\");\n const { cents } = require(\"./money.js\");\n@@ -4,2 +5,3 @@\n   ledger.push(amount);\n+  if (over(amount, 10000)) console.warn(\"Over the monthly limit.\");\n   return cents(amount);\n",
+      "episode": 1,
+      "event": 85,
+      "more": 0,
+      "path": "src/add.js",
+      "removed": 0,
+      "revertable": true,
+      "tree": "",
+      "version": 5
+    },
+    "episodes": [
+      {
+        "actor": "claude-code",
+        "counts": {
+          "commands": 2,
+          "edits": 3,
+          "failures": 1
+        },
+        "ended": 1797602523186,
+        "id": 1,
+        "instruction": 5,
+        "number": 1,
+        "seq": 89,
+        "session": 1,
+        "started": 1797602520000,
+        "state": "done",
+        "title": "Warn me when a category goes over its monthly limit",
+        "verification": {
+          "checks": [
+            {
+              "at": 1797602522294,
+              "command": "npm test",
+              "event": 69,
+              "exitCode": 0,
+              "failed": false
+            }
+          ],
+          "state": "stale"
+        },
+        "via": "lemon",
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "counts": {
+          "commands": 1,
+          "edits": 0,
+          "failures": 0
+        },
+        "ended": null,
+        "id": 2,
+        "instruction": 89,
+        "number": 2,
+        "seq": 105,
+        "session": 1,
+        "started": 1797602523186,
+        "state": "running",
+        "title": "Only the month functions, please",
+        "verification": {
+          "checks": [],
+          "state": "none"
+        },
+        "via": "steer",
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "events": [
+      {
+        "actor": "claude-code",
+        "at": 1797602520000,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "kind": "session",
+          "phase": "start",
+          "reason": null
+        },
+        "episode": null,
+        "files": [],
+        "id": 3,
+        "kind": "session",
+        "seq": 3,
+        "session": 1,
+        "step": null,
+        "summary": "Session started",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520000,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "kind": "prompt",
+          "text": "Warn me when a category goes over its monthly limit",
+          "via": "lemon"
+        },
+        "episode": 1,
+        "files": [],
+        "id": 5,
+        "kind": "prompt",
+        "seq": 5,
+        "session": 1,
+        "step": null,
+        "summary": "Prompt: Warn me when a category goes over its monthly limit",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520041,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 15,
+        "kind": "usage",
+        "seq": 15,
+        "session": 1,
+        "step": null,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520112,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 21,
+        "kind": "usage",
+        "seq": 21,
+        "session": 1,
+        "step": 1,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520211,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "action": "created",
+          "decision": 1,
+          "kind": "decision"
+        },
+        "episode": 1,
+        "files": ["src/add.js"],
+        "id": 28,
+        "kind": "decision",
+        "seq": 28,
+        "session": 1,
+        "step": 2,
+        "summary": "Assumed: Monthly reset",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520173,
+        "call": "toolu_read",
+        "confidence": null,
+        "detail": {
+          "kind": "read",
+          "paths": ["src/add.js"]
+        },
+        "episode": 1,
+        "files": ["src/add.js"],
+        "id": 33,
+        "kind": "read",
+        "seq": 33,
+        "session": 1,
+        "step": 2,
+        "summary": "Read src/add.js",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520173,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 37,
+        "kind": "usage",
+        "seq": 37,
+        "session": 1,
+        "step": 2,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602520234,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 39,
+        "kind": "usage",
+        "seq": 39,
+        "session": 1,
+        "step": 2,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521000,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 45,
+        "kind": "usage",
+        "seq": 45,
+        "session": 1,
+        "step": 3,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521040,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 47,
+        "kind": "usage",
+        "seq": 47,
+        "session": 1,
+        "step": 4,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521041,
+        "call": "toolu_011d88b4f3d32f49efba0eb1",
+        "confidence": {
+          "level": "exact",
+          "percent": null,
+          "reason": {
+            "args": {},
+            "code": "confidence.exact.hook",
+            "text": "LEMON saved a copy of the file right after the agent's call, and this is the change it holds."
+          }
+        },
+        "detail": {
+          "added": 1,
+          "created": true,
+          "kind": "edit",
+          "path": "src/limits.js",
+          "removed": 0,
+          "version": 2
+        },
+        "episode": 1,
+        "files": ["src/limits.js"],
+        "id": 49,
+        "kind": "edit",
+        "seq": 49,
+        "session": 1,
+        "step": 4,
+        "summary": "Edited src/limits.js (+1 -0)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521041,
+        "call": "toolu_016da45f9e040240948a74ee",
+        "confidence": null,
+        "detail": {
+          "check": true,
+          "command": "npm test",
+          "declined": false,
+          "durationMs": null,
+          "exitCode": 1,
+          "failed": true,
+          "kind": "command",
+          "output": "\n> test\n> node test.js"
+        },
+        "episode": 1,
+        "files": [],
+        "id": 51,
+        "kind": "command",
+        "seq": 55,
+        "session": 1,
+        "step": 4,
+        "summary": "Ran npm test (exit 1)",
+        "summaryCode": {
+          "args": {
+            "command": "npm test",
+            "count": 2,
+            "exit": 1
+          },
+          "code": "summary.command.ran",
+          "text": "Ran npm test (exit 1)"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602521041,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 53,
+        "kind": "usage",
+        "seq": 53,
+        "session": 1,
+        "step": 4,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522089,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 62,
+        "kind": "usage",
+        "seq": 62,
+        "session": 1,
+        "step": 5,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522150,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 65,
+        "kind": "usage",
+        "seq": 65,
+        "session": 1,
+        "step": 6,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522152,
+        "call": "toolu_016976c5ed77734684a2e0c2",
+        "confidence": {
+          "level": "exact",
+          "percent": null,
+          "reason": {
+            "args": {},
+            "code": "confidence.exact.hook",
+            "text": "LEMON saved a copy of the file right after the agent's call, and this is the change it holds."
+          }
+        },
+        "detail": {
+          "added": 1,
+          "kind": "edit",
+          "path": "src/limits.js",
+          "removed": 1,
+          "version": 3
+        },
+        "episode": 1,
+        "files": ["src/limits.js"],
+        "id": 66,
+        "kind": "edit",
+        "seq": 66,
+        "session": 1,
+        "step": 6,
+        "summary": "Edited src/limits.js (+1 -1)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522152,
+        "call": "toolu_016e466f18544d4003b7e033",
+        "confidence": null,
+        "detail": {
+          "check": true,
+          "command": "npm test",
+          "declined": false,
+          "durationMs": null,
+          "exitCode": 0,
+          "failed": false,
+          "kind": "command",
+          "output": "\n> test\n> node test.js"
+        },
+        "episode": 1,
+        "files": [],
+        "id": 69,
+        "kind": "command",
+        "seq": 72,
+        "session": 1,
+        "step": 7,
+        "summary": "Ran npm test (passed)",
+        "summaryCode": {
+          "args": {
+            "command": "npm test",
+            "count": 1
+          },
+          "code": "summary.command.ran",
+          "text": "Ran npm test (passed)"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522152,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 71,
+        "kind": "usage",
+        "seq": 71,
+        "session": 1,
+        "step": 7,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602522998,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 81,
+        "kind": "usage",
+        "seq": 81,
+        "session": 1,
+        "step": 9,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523039,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 1,
+        "files": [],
+        "id": 83,
+        "kind": "usage",
+        "seq": 83,
+        "session": 1,
+        "step": 10,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523039,
+        "call": "toolu_01cdcdc17da7624704927052",
+        "confidence": {
+          "level": "exact",
+          "percent": null,
+          "reason": {
+            "args": {},
+            "code": "confidence.exact.hook",
+            "text": "LEMON saved a copy of the file right after the agent's call, and this is the change it holds."
+          }
+        },
+        "detail": {
+          "added": 2,
+          "kind": "edit",
+          "path": "src/add.js",
+          "removed": 0,
+          "version": 5
+        },
+        "episode": 1,
+        "files": ["src/add.js"],
+        "id": 85,
+        "kind": "edit",
+        "seq": 85,
+        "session": 1,
+        "step": 10,
+        "summary": "Edited src/add.js (+2 -0)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523186,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "kind": "prompt",
+          "text": "Only the month functions, please",
+          "via": "steer"
+        },
+        "episode": 2,
+        "files": [],
+        "id": 89,
+        "kind": "prompt",
+        "seq": 89,
+        "session": 1,
+        "step": null,
+        "summary": "Prompt: Only the month functions, please",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523271,
+        "call": "toolu_017d3f50cf03b941fa9736b7",
+        "confidence": null,
+        "detail": {
+          "approval": "a-b1b07d02c0754b9b",
+          "decision": null,
+          "kind": "approval",
+          "phase": "requested"
+        },
+        "episode": 2,
+        "files": [],
+        "id": 102,
+        "kind": "approval",
+        "seq": 102,
+        "session": 1,
+        "step": 12,
+        "summary": "Run npm install date-fns@4",
+        "summaryCode": {
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "code": "approval.title.run",
+          "text": "Run npm install date-fns@4"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523201,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 2,
+        "files": [],
+        "id": 104,
+        "kind": "usage",
+        "seq": 104,
+        "session": 1,
+        "step": 11,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523241,
+        "call": "toolu_017d3f50cf03b941fa9736b7",
+        "confidence": null,
+        "detail": {
+          "check": false,
+          "command": "npm install date-fns@4",
+          "declined": false,
+          "durationMs": null,
+          "exitCode": null,
+          "failed": false,
+          "kind": "command",
+          "output": ""
+        },
+        "episode": 2,
+        "files": [],
+        "id": 105,
+        "kind": "command",
+        "seq": 105,
+        "session": 1,
+        "step": 12,
+        "summary": "Waiting for approval to run npm install date-fns@4",
+        "summaryCode": {
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "code": "summary.command.asked",
+          "text": "Waiting for approval to run npm install date-fns@4"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523241,
+        "call": "toolu_017d3f50cf03b941fa9736b7",
+        "confidence": null,
+        "detail": {
+          "kind": "risk",
+          "signal": {
+            "approval": null,
+            "at": 1797602523241,
+            "command": "npm install date-fns@4",
+            "event": 105,
+            "id": "r-02dc6a89b3ca575f",
+            "kind": "network",
+            "path": null,
+            "severity": "warn",
+            "text": {
+              "args": {
+                "command": "npm install"
+              },
+              "code": "risk.network.command",
+              "text": "Network command: npm install"
+            }
+          }
+        },
+        "episode": 2,
+        "files": [],
+        "id": 107,
+        "kind": "risk",
+        "seq": 107,
+        "session": 1,
+        "step": 12,
+        "summary": "Network command: npm install",
+        "summaryCode": {
+          "args": {
+            "command": "npm install"
+          },
+          "code": "risk.network.command",
+          "text": "Network command: npm install"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523241,
+        "call": "toolu_017d3f50cf03b941fa9736b7",
+        "confidence": null,
+        "detail": {
+          "kind": "risk",
+          "signal": {
+            "approval": null,
+            "at": 1797602523241,
+            "command": "npm install date-fns@4",
+            "event": 105,
+            "id": "r-ed2303dd212d3c31",
+            "kind": "dependencies",
+            "path": null,
+            "severity": "warn",
+            "text": {
+              "args": {
+                "file": "package.json",
+                "other": "package-lock.json"
+              },
+              "code": "risk.dependencies.two",
+              "text": "Changes package.json and package-lock.json"
+            }
+          }
+        },
+        "episode": 2,
+        "files": [],
+        "id": 109,
+        "kind": "risk",
+        "seq": 109,
+        "session": 1,
+        "step": 12,
+        "summary": "Changes package.json and package-lock.json",
+        "summaryCode": {
+          "args": {
+            "file": "package.json",
+            "other": "package-lock.json"
+          },
+          "code": "risk.dependencies.two",
+          "text": "Changes package.json and package-lock.json"
+        },
+        "workspace": "930ab2df4b376870"
+      },
+      {
+        "actor": "claude-code",
+        "at": 1797602523241,
+        "call": null,
+        "confidence": null,
+        "detail": {
+          "cacheRead": 27389,
+          "cacheWrite": 219,
+          "cacheWrite1h": 219,
+          "cacheWrite5m": 0,
+          "costUsd": null,
+          "input": 2,
+          "kind": "usage",
+          "model": "claude-haiku-5-5",
+          "output": 6,
+          "reasoning": 0
+        },
+        "episode": 2,
+        "files": [],
+        "id": 111,
+        "kind": "usage",
+        "seq": 111,
+        "session": 1,
+        "step": 12,
+        "summary": "Used 27616 tokens (claude-haiku-5-5)",
+        "summaryCode": null,
+        "workspace": "930ab2df4b376870"
+      }
+    ],
+    "questions": [],
+    "session": {
+      "actor": "claude-code",
+      "agentSession": "b3701ee0-e1c9-4485-a6be-172186c42916",
+      "branch": "main",
+      "control": "driven",
+      "counts": {
+        "commands": 3,
+        "edits": 3,
+        "episodes": 2,
+        "failures": 1,
+        "prompts": 2
+      },
+      "ended": null,
+      "episodes": [1, 2],
+      "hooked": false,
+      "hooksMissing": false,
+      "host": "local",
+      "id": 1,
+      "model": "claude-haiku-5-5",
+      "now": {
+        "activity": "approval",
+        "approval": "a-b1b07d02c0754b9b",
+        "command": null,
+        "path": "src/add.js",
+        "provenance": "fact",
+        "runs": [105],
+        "since": 1797602523271,
+        "text": {
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "code": "now.approvalRun",
+          "text": "Waiting for approval to run npm install date-fns@4"
+        },
+        "where": {
+          "adds": "src/limits.js",
+          "lines": [1, 6],
+          "path": "src/add.js"
+        },
+        "why": {
+          "provenance": "claim",
+          "step": 12,
+          "text": {
+            "args": {},
+            "code": "",
+            "text": "Install date-fns for the month boundaries."
+          }
+        }
+      },
+      "number": 2,
+      "origin": "driven",
+      "plan": [
+        {
+          "source": "report_step",
+          "status": "completed",
+          "text": "Read how expenses are added"
+        },
+        {
+          "source": "report_step",
+          "status": "completed",
+          "text": "Add a limits module"
+        },
+        {
+          "source": "report_step",
+          "status": "in_progress",
+          "text": "Check the limit on add"
+        }
+      ],
+      "process": {
+        "cwd": "/expense-cli",
+        "ended": null,
+        "error": null,
+        "exit": null,
+        "mode": "direct",
+        "model": "claude-haiku-5-5",
+        "paused": false,
+        "pid": 727191,
+        "started": 1797602520000,
+        "state": "waiting",
+        "tools": {
+          "bash": "ask",
+          "edit": "allow",
+          "web": "ask"
+        },
+        "turn": "1"
+      },
+      "risk": 2,
+      "risks": [
+        {
+          "count": 1,
+          "kind": "network",
+          "severity": "warn",
+          "text": {
+            "args": {
+              "command": "npm install"
+            },
+            "code": "risk.network.command",
+            "text": "Network command: npm install"
+          }
+        },
+        {
+          "count": 1,
+          "kind": "dependencies",
+          "severity": "warn",
+          "text": {
+            "args": {
+              "file": "package.json",
+              "other": "package-lock.json"
+            },
+            "code": "risk.dependencies.two",
+            "text": "Changes package.json and package-lock.json"
+          }
+        }
+      ],
+      "run": null,
+      "seq": 113,
+      "started": 1797602520000,
+      "state": "running",
+      "title": "Warn me when a category goes over its monthly limit",
+      "tool": "claude-code",
+      "tree": "",
+      "updated": 1797602523292,
+      "usage": {
+        "billing": "subscription",
+        "cacheRead": 383446,
+        "cacheWrite": 3066,
+        "cacheWrite1h": 3066,
+        "cacheWrite5m": 0,
+        "contextUsed": 27610,
+        "contextWindow": 1000000,
+        "costUsd": null,
+        "input": 28,
+        "models": [
+          {
+            "cacheRead": 383446,
+            "cacheWrite": 3066,
+            "cacheWrite1h": 3066,
+            "cacheWrite5m": 0,
+            "costUsd": null,
+            "input": 28,
+            "model": "claude-haiku-5-5",
+            "output": 84,
+            "reasoning": 0
+          }
+        ],
+        "output": 84,
+        "reasoning": 0,
+        "reported": true,
+        "total": 386624
+      },
+      "verification": {
+        "checks": [
+          {
+            "at": 1797602522294,
+            "command": "npm test",
+            "event": 69,
+            "exitCode": 0,
+            "failed": false
+          }
+        ],
+        "state": "stale"
+      },
+      "workspace": "930ab2df4b376870"
+    },
+    "signals": [
+      {
+        "approval": "a-b1b07d02c0754b9b",
+        "at": 1797602523241,
+        "command": "npm install date-fns@4",
+        "event": 105,
+        "id": "r-02dc6a89b3ca575f",
+        "kind": "network",
+        "path": null,
+        "severity": "warn",
+        "text": {
+          "args": {
+            "command": "npm install"
+          },
+          "code": "risk.network.command",
+          "text": "Network command: npm install"
+        }
+      },
+      {
+        "approval": "a-b1b07d02c0754b9b",
+        "at": 1797602523241,
+        "command": "npm install date-fns@4",
+        "event": 105,
+        "id": "r-ed2303dd212d3c31",
+        "kind": "dependencies",
+        "path": null,
+        "severity": "warn",
+        "text": {
+          "args": {
+            "file": "package.json",
+            "other": "package-lock.json"
+          },
+          "code": "risk.dependencies.two",
+          "text": "Changes package.json and package-lock.json"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1797602520086,
+        "episode": 1,
+        "events": [],
+        "id": 1,
+        "items": [
+          {
+            "source": "report_step",
+            "status": "in_progress",
+            "text": "Read how expenses are added"
+          },
+          {
+            "source": "report_step",
+            "status": "pending",
+            "text": "Add a limits module"
+          },
+          {
+            "source": "report_step",
+            "status": "pending",
+            "text": "Check the limit on add"
+          }
+        ],
+        "kind": "plan",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 18,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Read add.js, add a limits module, check the limit on add.",
+        "textCode": null
+      },
+      {
+        "at": 1797602520152,
+        "episode": 1,
+        "events": [],
+        "id": 2,
+        "items": [],
+        "kind": "hypothesis",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 24,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Amounts are integer cents, so a limit is too.",
+        "textCode": null
+      },
+      {
+        "at": 1797602520269,
+        "episode": 1,
+        "events": [],
+        "id": 3,
+        "items": [],
+        "kind": "decision",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 31,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Limits reset on the 1st of each month, local time.",
+        "textCode": null
+      },
+      {
+        "at": 1797602521027,
+        "episode": 1,
+        "events": [],
+        "id": 4,
+        "items": [
+          {
+            "source": "report_step",
+            "status": "completed",
+            "text": "Read how expenses are added"
+          },
+          {
+            "source": "report_step",
+            "status": "in_progress",
+            "text": "Add a limits module"
+          },
+          {
+            "source": "report_step",
+            "status": "pending",
+            "text": "Check the limit on add"
+          }
+        ],
+        "kind": "plan",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 42,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": 1,
+        "text": "Read add.js, add a limits module, check the limit on add.",
+        "textCode": null
+      },
+      {
+        "at": 1797602521384,
+        "episode": 1,
+        "events": [51],
+        "id": 5,
+        "items": [],
+        "kind": "verify",
+        "kindBy": "lemon",
+        "provenance": "fact",
+        "seq": 57,
+        "session": 1,
+        "source": "event",
+        "status": null,
+        "supersedes": null,
+        "text": "npm test failed (exit 1)",
+        "textCode": {
+          "args": {
+            "check": "npm test",
+            "exit": 1
+          },
+          "code": "steps.fact.failed",
+          "text": "npm test failed (exit 1)"
+        }
+      },
+      {
+        "at": 1797602522122,
+        "episode": 1,
+        "events": [],
+        "id": 6,
+        "items": [],
+        "kind": "cause",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 59,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "The comparison was the wrong way round.",
+        "textCode": null
+      },
+      {
+        "at": 1797602522294,
+        "episode": 1,
+        "events": [69],
+        "id": 9,
+        "items": [],
+        "kind": "verify",
+        "kindBy": "lemon",
+        "provenance": "fact",
+        "seq": 75,
+        "session": 1,
+        "source": "event",
+        "status": null,
+        "supersedes": null,
+        "text": "npm test passed",
+        "textCode": {
+          "args": {
+            "check": "npm test"
+          },
+          "code": "steps.fact.passed",
+          "text": "npm test passed"
+        }
+      },
+      {
+        "at": 1797602522294,
+        "episode": 1,
+        "events": [51, 66, 69],
+        "id": 8,
+        "items": [],
+        "kind": "fixed",
+        "kindBy": "lemon",
+        "provenance": "inference",
+        "seq": 74,
+        "session": 1,
+        "source": "rule:fixed",
+        "status": null,
+        "supersedes": null,
+        "text": "Fixed: npm test passes after editing 1 file (src/limits.js)",
+        "textCode": {
+          "args": {
+            "check": "npm test",
+            "count": 1,
+            "paths": "src/limits.js",
+            "slot": "check:69"
+          },
+          "code": "steps.fixed",
+          "text": "Fixed: npm test passes after editing 1 file (src/limits.js)"
+        }
+      },
+      {
+        "at": 1797602523024,
+        "episode": 1,
+        "events": [],
+        "id": 10,
+        "items": [
+          {
+            "source": "report_step",
+            "status": "completed",
+            "text": "Read how expenses are added"
+          },
+          {
+            "source": "report_step",
+            "status": "completed",
+            "text": "Add a limits module"
+          },
+          {
+            "source": "report_step",
+            "status": "in_progress",
+            "text": "Check the limit on add"
+          }
+        ],
+        "kind": "plan",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 78,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": 4,
+        "text": "Read add.js, add a limits module, check the limit on add.",
+        "textCode": null
+      },
+      {
+        "at": 1797602523039,
+        "episode": 1,
+        "events": [49, 66, 85],
+        "id": 7,
+        "items": [],
+        "kind": "progress",
+        "kindBy": "lemon",
+        "provenance": "inference",
+        "seq": 87,
+        "session": 1,
+        "source": "rule:editing-module",
+        "status": null,
+        "supersedes": null,
+        "text": "Changing src (2 files)",
+        "textCode": {
+          "args": {
+            "count": 2,
+            "module": "src",
+            "slot": "editing:src"
+          },
+          "code": "steps.editing",
+          "text": "Changing src (2 files)"
+        }
+      },
+      {
+        "at": 1797602523186,
+        "episode": 2,
+        "events": [89],
+        "id": 11,
+        "items": [],
+        "kind": "progress",
+        "kindBy": "lemon",
+        "provenance": "fact",
+        "seq": 91,
+        "session": 1,
+        "source": "event",
+        "status": null,
+        "supersedes": null,
+        "text": "You said: Only the month functions, please",
+        "textCode": {
+          "args": {
+            "text": "Only the month functions, please"
+          },
+          "code": "steps.fact.said",
+          "text": "You said: Only the month functions, please"
+        }
+      },
+      {
+        "at": 1797602523230,
+        "episode": 2,
+        "events": [],
+        "id": 12,
+        "items": [],
+        "kind": "next",
+        "kindBy": "agent",
+        "provenance": "claim",
+        "seq": 93,
+        "session": 1,
+        "source": "report_step",
+        "status": null,
+        "supersedes": null,
+        "text": "Install date-fns for the month boundaries.",
+        "textCode": null
+      }
+    ]
+  },
+  "ended": {
+    "session": {
+      "actor": "claude-code",
+      "agentSession": "b3701ee0-e1c9-4485-a6be-172186c42916",
+      "branch": "main",
+      "control": "driven",
+      "counts": {
+        "commands": 3,
+        "edits": 3,
+        "episodes": 2,
+        "failures": 1,
+        "prompts": 2
+      },
+      "ended": 1797602525029,
+      "episodes": [1, 2],
+      "hooked": false,
+      "hooksMissing": false,
+      "host": "local",
+      "id": 1,
+      "model": "claude-haiku-5-5",
+      "now": {
+        "activity": "ended",
+        "approval": null,
+        "command": null,
+        "path": "src/add.js",
+        "provenance": "fact",
+        "runs": [],
+        "since": 1797602525029,
+        "text": {
+          "args": {},
+          "code": "now.ended",
+          "text": "Ended"
+        },
+        "where": {
+          "adds": "src/limits.js",
+          "lines": [1, 6],
+          "path": "src/add.js"
+        },
+        "why": {
+          "provenance": "claim",
+          "step": 12,
+          "text": {
+            "args": {},
+            "code": "",
+            "text": "Install date-fns for the month boundaries."
+          }
+        }
+      },
+      "number": 2,
+      "origin": "driven",
+      "plan": [
+        {
+          "source": "report_step",
+          "status": "completed",
+          "text": "Read how expenses are added"
+        },
+        {
+          "source": "report_step",
+          "status": "completed",
+          "text": "Add a limits module"
+        },
+        {
+          "source": "report_step",
+          "status": "in_progress",
+          "text": "Check the limit on add"
+        }
+      ],
+      "process": {
+        "cwd": "/expense-cli",
+        "ended": 1797602525029,
+        "error": null,
+        "exit": 0,
+        "mode": "direct",
+        "model": "claude-haiku-5-5",
+        "paused": false,
+        "pid": null,
+        "started": 1797602520000,
+        "state": "ended",
+        "tools": {
+          "bash": "ask",
+          "edit": "allow",
+          "web": "ask"
+        },
+        "turn": "1"
+      },
+      "risk": 2,
+      "risks": [
+        {
+          "count": 1,
+          "kind": "network",
+          "severity": "warn",
+          "text": {
+            "args": {
+              "command": "npm install"
+            },
+            "code": "risk.network.command",
+            "text": "Network command: npm install"
+          }
+        },
+        {
+          "count": 1,
+          "kind": "dependencies",
+          "severity": "warn",
+          "text": {
+            "args": {
+              "file": "package.json",
+              "other": "package-lock.json"
+            },
+            "code": "risk.dependencies.two",
+            "text": "Changes package.json and package-lock.json"
+          }
+        }
+      ],
+      "run": null,
+      "seq": 147,
+      "started": 1797602520000,
+      "state": "ended",
+      "title": "Warn me when a category goes over its monthly limit",
+      "tool": "claude-code",
+      "tree": "",
+      "updated": 1797602525029,
+      "usage": {
+        "billing": "subscription",
+        "cacheRead": 410835,
+        "cacheWrite": 14702,
+        "cacheWrite1h": 14702,
+        "cacheWrite5m": 0,
+        "contextUsed": 27610,
+        "contextWindow": 1000000,
+        "costUsd": 0.0050466400000000015,
+        "input": 30,
+        "models": [
+          {
+            "cacheRead": 410835,
+            "cacheWrite": 14702,
+            "cacheWrite1h": 14702,
+            "cacheWrite5m": 0,
+            "costUsd": 0.0050466400000000015,
+            "input": 30,
+            "model": "claude-haiku-5-5",
+            "output": 1207,
+            "reasoning": 472
+          }
+        ],
+        "output": 1207,
+        "reasoning": 472,
+        "reported": true,
+        "total": 426774
+      },
+      "verification": {
+        "checks": [
+          {
+            "at": 1797602522294,
+            "command": "npm test",
+            "event": 69,
+            "exitCode": 0,
+            "failed": false
+          }
+        ],
+        "state": "stale"
+      },
+      "workspace": "930ab2df4b376870"
+    }
+  }
+}

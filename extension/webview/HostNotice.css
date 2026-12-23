@@ -1,0 +1,148 @@
+/* The host notice (HostNotice.tsx, docs/extension.md section 6.10): a band at the top of a page
+   while this computer's LEMON host does not answer, or the page itself when it has nothing to show.
+   The warning is the icon and the words; the colors only underline them. Its buttons are the shared
+   `primary` and `secondary` buttons of webview.css. */
+.host-notice {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 8px 12px 8px 16px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border-bottom: 1px solid
+    var(--vscode-widget-border, var(--vscode-contrastBorder, var(--vscode-panel-border)));
+}
+
+.host-notice-icon {
+  flex: none;
+  color: var(--vscode-editorWarning-foreground, var(--vscode-foreground));
+}
+
+.host-notice-text {
+  flex: 1 1 18em;
+  min-width: 0;
+}
+
+.host-notice-text h2 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.host-notice-text p {
+  margin: 2px 0 0;
+}
+
+.host-notice-failure code {
+  overflow-wrap: anywhere;
+}
+
+.host-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* One box in every page: in the session window that page's own rule for buttons made them narrower
+   (G8-DESIGN-8 P2-28). So have the buttons of a page that could not be shown, below. */
+:is(.host-notice, .unavailable) :is(.host-notice-actions, .unavailable-actions) button[type] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  line-height: 1.5;
+  border-radius: 3px;
+}
+
+/* Nothing else to show: the notice is the page's empty state (section 6.10), in the middle of the
+   page: the icon, the title, when the host last answered and why the page waits, and the two
+   buttons, one under the other. It is neither a band over an empty window nor a stripe down it. */
+.host-notice-alone {
+  flex: 1 1 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 32px 24px;
+  text-align: center;
+  background: transparent;
+  border: 0;
+}
+
+.host-notice-alone > .codicon.host-notice-icon {
+  font-size: calc(var(--vscode-font-size, 13px) * 32 / 13);
+}
+
+.host-notice-alone .host-notice-text {
+  flex: none;
+  max-width: 36em;
+}
+
+.host-notice-alone .host-notice-text h2 {
+  margin-bottom: 4px;
+  font-size: 1.15em;
+}
+
+.host-notice-alone .host-notice-actions {
+  justify-content: center;
+}
+
+/* A page whose state the host, while it runs, could not give (App.tsx, section 6.10) stands as the
+   notice alone does, with the same measures: in the middle of the page the warning icon, the
+   heading that names what the view could not show, the reason, and Try again. */
+.unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 32px 24px;
+  color: var(--vscode-foreground);
+  text-align: center;
+}
+
+.unavailable > .codicon.unavailable-icon {
+  font-size: calc(var(--vscode-font-size, 13px) * 32 / 13);
+  color: var(--vscode-editorWarning-foreground, var(--vscode-foreground));
+}
+
+.unavailable-text {
+  max-width: 36em;
+}
+
+.unavailable-text h1 {
+  margin: 0 0 4px;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+.unavailable-text p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.unavailable-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* What a page hides while the notice stands in its place. */
+.host-notice ~ [hidden] {
+  display: none;
+}
+
+/* In a page laid out as rows of a grid, the notice takes a row of its own above the page's rows
+   (an implicit row before the first line), so every part of the page keeps the row it had. */
+.host-notice:not(.host-notice-alone) {
+  grid-row: span 1 / 1;
+  grid-column: 1 / -1;
+}

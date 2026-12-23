@@ -1,0 +1,165 @@
+/* Run: agents in parallel worktrees, then merge, verify, approve, recheck and apply once. */
+
+.run {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 52px;
+  height: 100%;
+}
+.rn-head {
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rn-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rn-acts {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.rn-body {
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+.rn-body > div:not(.lanes) {
+  display: contents;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.lane {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ln-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ln-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.ln-plan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ln-plan .progress {
+  flex: 1;
+}
+.ln-now {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ln-fail {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 10px 6px 12px;
+}
+.ln-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ln-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ln-steps li .kind {
+  width: 70px;
+  flex: none;
+}
+.ln-steps li .src {
+  margin-left: auto;
+}
+.ln-files {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.ln-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ln-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.merge {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mg-checks,
+.mg-log {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mg-checks li,
+.mg-log li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mg-log .t {
+  width: 64px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.mg-conflict {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.mg-conflict > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.mg-conflict .diff {
+  align-self: stretch;
+}
+.mg-conflict p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mg-more {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mg-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px 10px 16px;
+  margin-top: 4px;
+}
+.mg-result > div {
+  flex: 1;
+}
+.mg-btns {
+  display: flex;
+  gap: 6px;
+}

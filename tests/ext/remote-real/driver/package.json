@@ -1,0 +1,17 @@
+{
+  "name": "lemon-remote-real-driver",
+  "displayName": "LEMON two-computer driver",
+  "description": "Drives the installed LEMON extension on one of the two computers of tests/ext/remote-real.mjs.",
+  "publisher": "lemon-dev",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {}
+}

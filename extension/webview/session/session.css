@@ -1,0 +1,290 @@
+/* The session window where it follows the beta mockups beyond webview.css (docs/extension.md
+   section 6, docs/design/beta/png/session-*.png and start-*.png): one-line titles and chips on
+   list rows, the steps and EDITING NOW of the timeline, the one agent and model picker and the
+   composer's divided rows, code and keys in sentences. Colors come only from --vscode-* theme
+   variables, through the --session-* names of webview.css. */
+
+.session-row .rk-chips {
+  margin-top: 3px;
+}
+
+/* A Run of the list (section 6.3): its title, and a line of its own for each agent, which starts
+   where the title's words do: the row's 11px padding, the mark (1.5em at 0.85em) and the 6px gap. */
+.session-run > .session-row:first-child {
+  padding-block-end: 2px;
+}
+
+.session-row.session-run-agent {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 2px;
+  padding-inline-start: calc(11px + 1.275em + 6px);
+}
+
+.session-run > .session-run-agent:last-child {
+  margin-block-end: 5px;
+}
+
+.session-run-agent > .session-row-detail {
+  flex: 1 1 auto;
+}
+
+.session-run-tool {
+  flex: none;
+}
+
+/* The chosen agent's words take the selection's color for contrast, as every row's do. */
+.session-run-agent[aria-current] .session-ellipsis {
+  color: inherit;
+}
+
+.session-list-empty {
+  justify-items: start;
+}
+
+.session-list-empty > .control,
+.session-list-empty > button {
+  margin-top: 6px;
+}
+
+/* The timeline: StepList rows (steps.css) inside an episode. */
+.session-timeline .lm-steps {
+  margin-block: 4px;
+}
+
+.session-step-details {
+  display: grid;
+  /* As wide as the step, never as the longest command in it. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.session-step-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.session-step-facts > p {
+  margin: 0;
+}
+
+/* Each command a step ran has its own line: `Exit 1 · 4.1 s`, then `Exit 0 · 3.0 s`. The line is as
+   wide as the step, not as its longest name: a long name ends with an ellipsis there. */
+.session-step-facts > .session-command-detail {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+/* In an editor as narrow as this a step's words had 40 px between its time and its badge, less than
+   `Revert this edit` of the edit card takes: they get a row of their own, as wide as the timeline,
+   under the time, the icon and the badge. Only code lines scroll, inside their box. */
+@media (max-width: 420px) {
+  .session-timeline .lm-step > .lm-step-main {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .session-timeline .lm-step > .lm-prov {
+    grid-row: 1;
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+}
+
+.session-step-editing .session-counts {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.9em;
+}
+
+.session-added-count {
+  color: var(--session-ok);
+}
+
+.session-removed-count {
+  color: var(--session-error);
+}
+
+/* Each line is as wide as the widest one, so a long line scrolls with the others in the pre
+   instead of running out of its own bordered box (the narrow sidebar). */
+.session-diff pre {
+  display: grid;
+}
+
+.session-diff .session-diff-line {
+  display: block;
+  min-height: 1em;
+  padding-inline-start: 2px;
+  border-inline-start: 2px solid transparent;
+}
+
+.session-diff-number {
+  display: inline-block;
+  min-width: 3ch;
+  margin-inline-end: 1ch;
+  text-align: end;
+  color: var(--session-muted);
+  user-select: none;
+}
+
+.session-diff-sign {
+  display: inline-block;
+  width: 2ch;
+  color: var(--session-muted);
+  user-select: none;
+}
+
+/* On a changed line the number and sign sit on the diff background, where the muted color falls
+   below 4.5:1 in a light theme; the active line number color reads there in every theme. */
+.session-diff :is(.session-added, .session-removed) :is(.session-diff-number, .session-diff-sign) {
+  color: var(--vscode-editorLineNumber-activeForeground, var(--vscode-foreground));
+}
+
+/* Where an edit changed several places: which lines come next, on a line of its own. */
+.session-diff-place {
+  position: sticky;
+  left: 0;
+  width: fit-content;
+  padding-inline: 5px;
+  color: var(--session-muted);
+  font-family: var(--vscode-font-family);
+}
+
+.session-diff-note {
+  margin: 0;
+  padding: 2px 5px;
+}
+
+.session-event .rk-chips {
+  margin-block: 2px;
+}
+
+.session-flash {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+/* The composer: the text, then a divided row of choices, then the help and Start. */
+.session-composer-controls {
+  border-top: 1px solid var(--session-border);
+  margin-top: 4px;
+  padding-top: 6px;
+}
+
+/* The last choices take the rest of their row, so that Send stands at its end. */
+.session-composer-controls > .lm-together:last-child {
+  flex: 1 1 auto;
+}
+
+/* Tools keeps its place in the row of the choices beside it, at least 12em wide, and cuts its label
+   with an ellipsis before it would wrap. */
+.session-tools {
+  flex: 1 1 12em;
+  min-width: 0;
+  max-width: max-content;
+}
+
+.session-tools > summary {
+  max-width: 100%;
+}
+
+.session-tools-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The folder of a new task: a long path ends in `…` in the closed select, and stands whole in the
+   line under the row and in the list. */
+.session-folder {
+  min-width: 0;
+  max-width: min(100%, 24em);
+}
+
+.session-agent-picker {
+  position: relative;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--vscode-dropdown-border, var(--session-border));
+  border-radius: 3px;
+  background: var(--vscode-dropdown-background, transparent);
+  color: var(--vscode-dropdown-foreground, var(--vscode-foreground));
+  cursor: pointer;
+}
+
+.session-agent-picker:focus-within {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.session-agent-picker .session-agent-model {
+  color: var(--session-muted);
+  font-size: 0.92em;
+}
+
+.session-agent-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Commands and keys inside sentences. */
+.session-start code,
+.session-start kbd {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.92em;
+  padding: 0 4px;
+  border: 1px solid var(--session-border);
+  border-radius: 3px;
+  background: var(--vscode-textCodeBlock-background, transparent);
+}
+
+.session-tool-chip .session-meta {
+  font-size: inherit;
+}
+
+/* The timeline's "↓ n new" button (section 6.4): at the bottom edge of the scrolled timeline. */
+/* Events that are not loaded: in the rows' column, dashed as what is not here, so that it reads as a
+   hole in the timeline and not as one of its events. */
+.session-gap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 6px 68px;
+  padding: 3px 10px;
+  list-style: none;
+  border: 1px dashed var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 2px;
+  color: var(--session-muted);
+}
+
+.session-timeline-new {
+  position: sticky;
+  bottom: 4px;
+  display: block;
+  margin: 6px auto 0;
+  padding: 2px 12px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 999px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  font-size: 0.89em;
+  cursor: pointer;
+}
+
+.session-timeline-new:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+/* A finished plan item's check in the theme's added-file green, as lemon.css .ok draws it: the
+   testing green is faint on a light background (N-P2-8). */
+.session-context .lm-plan-completed .codicon-pass {
+  color: var(--session-ok);
+}

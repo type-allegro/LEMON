@@ -1,0 +1,432 @@
+{
+  "blueprint": {
+    "cases": [
+      {
+        "assertion": "groups",
+        "expected": "1",
+        "field": "",
+        "id": "T01",
+        "inputs": ["a1", "a2"],
+        "node": "pair",
+        "title": "RAW + JPEG on one card"
+      },
+      {
+        "assertion": "groups",
+        "expected": "2",
+        "field": "",
+        "id": "E05",
+        "inputs": ["a3", "b1"],
+        "node": "pair",
+        "title": "Same name across cards"
+      },
+      {
+        "assertion": "groups",
+        "expected": "1",
+        "field": "",
+        "id": "T03",
+        "inputs": ["b2"],
+        "node": "pair",
+        "title": "Standalone RAW"
+      },
+      {
+        "assertion": "preview",
+        "expected": "$preference",
+        "field": "",
+        "id": "T04",
+        "inputs": ["a1", "a2"],
+        "node": "pair",
+        "title": "Preferred preview"
+      }
+    ],
+    "edges": [
+      {
+        "from": "reader-A",
+        "id": "ea",
+        "inlet": "in0",
+        "out": "items",
+        "to": "pair"
+      },
+      {
+        "from": "reader-B",
+        "id": "eb",
+        "inlet": "in1",
+        "out": "items",
+        "to": "pair"
+      },
+      {
+        "from": "pair",
+        "id": "eg",
+        "inlet": "groups",
+        "out": "groups",
+        "to": "gallery"
+      },
+      {
+        "from": "pair",
+        "id": "ec",
+        "inlet": "issues",
+        "out": "issues",
+        "to": "check"
+      }
+    ],
+    "goal": "Show every distinct shot once. Keep all original files.",
+    "id": "frame-lab",
+    "items": [
+      {
+        "bucket": "A",
+        "id": "a1",
+        "key": "DSC_0142",
+        "source": "reader-A",
+        "variant": "ARW"
+      },
+      {
+        "bucket": "A",
+        "id": "a2",
+        "key": "DSC_0142",
+        "source": "reader-A",
+        "variant": "JPG"
+      },
+      {
+        "bucket": "A",
+        "id": "a3",
+        "key": "DSC_0143",
+        "source": "reader-A",
+        "variant": "ARW"
+      },
+      {
+        "bucket": "B",
+        "id": "b1",
+        "key": "DSC_0143",
+        "source": "reader-B",
+        "variant": "JPG"
+      },
+      {
+        "bucket": "B",
+        "id": "b2",
+        "key": "DSC_0144",
+        "source": "reader-B",
+        "variant": "ARW"
+      }
+    ],
+    "labels": {
+      "bucket": "Card",
+      "groups": "photos",
+      "key": "Base name",
+      "originals": "files",
+      "variant": "Format"
+    },
+    "name": "frame-lab",
+    "nodes": [
+      {
+        "detail": "Original files from the first card",
+        "folded": false,
+        "id": "reader-A",
+        "kind": "source",
+        "title": "CardReader A",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "detail": "Original files from the second card",
+        "folded": false,
+        "id": "reader-B",
+        "kind": "source",
+        "title": "CardReader B",
+        "x": 0.0,
+        "y": 260.0
+      },
+      {
+        "detail": "Choose which originals belong to one shot",
+        "folded": false,
+        "id": "pair",
+        "kind": "resolver",
+        "title": "PairResolver",
+        "x": 350.0,
+        "y": 118.0
+      },
+      {
+        "detail": "Show one preview per group",
+        "folded": false,
+        "id": "gallery",
+        "kind": "gallery",
+        "title": "GalleryPreview",
+        "x": 700.0,
+        "y": 0.0
+      },
+      {
+        "detail": "Flag groups that merge different cards",
+        "folded": false,
+        "id": "check",
+        "kind": "check",
+        "title": "CollisionCheck",
+        "x": 700.0,
+        "y": 260.0
+      }
+    ],
+    "records": [
+      {
+        "field": "retention",
+        "id": "D01",
+        "kind": "decision",
+        "node": "reader-A",
+        "origin": "direct",
+        "reason": "User import requirement",
+        "supersedes": null,
+        "value": "Keep every original file."
+      },
+      {
+        "field": "display",
+        "id": "D02",
+        "kind": "decision",
+        "node": "gallery",
+        "origin": "direct",
+        "reason": "User gallery requirement",
+        "supersedes": null,
+        "value": "Show each distinct shot once."
+      },
+      {
+        "field": "scope",
+        "id": "G03",
+        "kind": "guard",
+        "node": "pair",
+        "origin": "direct",
+        "reason": "User scope limit",
+        "supersedes": null,
+        "value": "Leave export and deletion untouched."
+      },
+      {
+        "field": "partition",
+        "id": "A04",
+        "kind": "assumption",
+        "node": "pair",
+        "origin": "agent",
+        "reason": "Group by filename stem across cards.",
+        "supersedes": null,
+        "value": "key"
+      },
+      {
+        "field": "preview",
+        "id": "A07",
+        "kind": "assumption",
+        "node": "pair",
+        "origin": "agent",
+        "reason": "Prefer JPEG for previews.",
+        "supersedes": null,
+        "value": "JPG"
+      },
+      {
+        "field": "formats",
+        "id": "A09",
+        "kind": "assumption",
+        "node": "reader-B",
+        "origin": "agent",
+        "reason": "Read ARW and JPG only.",
+        "supersedes": null,
+        "value": "ARW, JPG"
+      }
+    ],
+    "revision": 1,
+    "schema": 1
+  },
+  "evaluation": {
+    "checks": [
+      {
+        "expected": "1",
+        "id": "T01",
+        "inputs": ["a1", "a2"],
+        "node": "pair",
+        "observed": "1",
+        "passed": true,
+        "title": "RAW + JPEG on one card"
+      },
+      {
+        "expected": "2",
+        "id": "E05",
+        "inputs": ["a3", "b1"],
+        "node": "pair",
+        "observed": "1",
+        "passed": false,
+        "title": "Same name across cards"
+      },
+      {
+        "expected": "1",
+        "id": "T03",
+        "inputs": ["b2"],
+        "node": "pair",
+        "observed": "1",
+        "passed": true,
+        "title": "Standalone RAW"
+      },
+      {
+        "expected": "JPG",
+        "id": "T04",
+        "inputs": ["a1", "a2"],
+        "node": "pair",
+        "observed": "JPG",
+        "passed": true,
+        "title": "Preferred preview"
+      }
+    ],
+    "code": "const data = {\n  \"focus\": \"pair\",\n  \"resolvers\": [\n    {\n      \"id\": \"pair\",\n      \"sources\": [\n        \"reader-A\",\n        \"reader-B\"\n      ],\n      \"consumers\": [\n        \"check\",\n        \"gallery\"\n      ],\n      \"partition\": \"key\",\n      \"preview\": \"JPG\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"a1\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0142\",\n      \"variant\": \"ARW\"\n    },\n    {\n      \"id\": \"a2\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0142\",\n      \"variant\": \"JPG\"\n    },\n    {\n      \"id\": \"a3\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0143\",\n      \"variant\": \"ARW\"\n    },\n    {\n      \"id\": \"b1\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"B\",\n      \"key\": \"DSC_0143\",\n      \"variant\": \"JPG\"\n    },\n    {\n      \"id\": \"b2\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"B\",\n      \"key\": \"DSC_0144\",\n      \"variant\": \"ARW\"\n    }\n  ],\n  \"cases\": [\n    {\n      \"id\": \"T01\",\n      \"node\": \"pair\",\n      \"title\": \"RAW + JPEG on one card\",\n      \"inputs\": [\n        \"a1\",\n        \"a2\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"E05\",\n      \"node\": \"pair\",\n      \"title\": \"Same name across cards\",\n      \"inputs\": [\n        \"a3\",\n        \"b1\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"2\"\n    },\n    {\n      \"id\": \"T03\",\n      \"node\": \"pair\",\n      \"title\": \"Standalone RAW\",\n      \"inputs\": [\n        \"b2\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"T04\",\n      \"node\": \"pair\",\n      \"title\": \"Preferred preview\",\n      \"inputs\": [\n        \"a1\",\n        \"a2\"\n      ],\n      \"assertion\": \"preview\",\n      \"field\": \"\",\n      \"expected\": \"$preference\"\n    }\n  ],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+    "collisions": 1,
+    "groups": [
+      {
+        "collision": false,
+        "inputs": ["a1", "a2"],
+        "preview": "a2"
+      },
+      {
+        "collision": true,
+        "inputs": ["a3", "b1"],
+        "preview": "b1"
+      },
+      {
+        "collision": false,
+        "inputs": ["b2"],
+        "preview": "b2"
+      }
+    ],
+    "originals": 5,
+    "passed": 3,
+    "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+  },
+  "fingerprint": "eb21712081cf1711dc7d6db897d15cba8ea31444256449185ddbf80cfa155918",
+  "impact": {
+    "affected": ["check", "gallery"],
+    "after": {
+      "checks": [
+        {
+          "expected": "1",
+          "id": "T01",
+          "inputs": ["a1", "a2"],
+          "node": "pair",
+          "observed": "1",
+          "passed": true,
+          "title": "RAW + JPEG on one card"
+        },
+        {
+          "expected": "2",
+          "id": "E05",
+          "inputs": ["a3", "b1"],
+          "node": "pair",
+          "observed": "2",
+          "passed": true,
+          "title": "Same name across cards"
+        },
+        {
+          "expected": "1",
+          "id": "T03",
+          "inputs": ["b2"],
+          "node": "pair",
+          "observed": "1",
+          "passed": true,
+          "title": "Standalone RAW"
+        },
+        {
+          "expected": "JPG",
+          "id": "T04",
+          "inputs": ["a1", "a2"],
+          "node": "pair",
+          "observed": "JPG",
+          "passed": true,
+          "title": "Preferred preview"
+        }
+      ],
+      "code": "const data = {\n  \"focus\": \"pair\",\n  \"resolvers\": [\n    {\n      \"id\": \"pair\",\n      \"sources\": [\n        \"reader-A\",\n        \"reader-B\"\n      ],\n      \"consumers\": [\n        \"check\",\n        \"gallery\"\n      ],\n      \"partition\": \"bucket+key\",\n      \"preview\": \"JPG\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"a1\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0142\",\n      \"variant\": \"ARW\"\n    },\n    {\n      \"id\": \"a2\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0142\",\n      \"variant\": \"JPG\"\n    },\n    {\n      \"id\": \"a3\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0143\",\n      \"variant\": \"ARW\"\n    },\n    {\n      \"id\": \"b1\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"B\",\n      \"key\": \"DSC_0143\",\n      \"variant\": \"JPG\"\n    },\n    {\n      \"id\": \"b2\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"B\",\n      \"key\": \"DSC_0144\",\n      \"variant\": \"ARW\"\n    }\n  ],\n  \"cases\": [\n    {\n      \"id\": \"T01\",\n      \"node\": \"pair\",\n      \"title\": \"RAW + JPEG on one card\",\n      \"inputs\": [\n        \"a1\",\n        \"a2\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"E05\",\n      \"node\": \"pair\",\n      \"title\": \"Same name across cards\",\n      \"inputs\": [\n        \"a3\",\n        \"b1\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"2\"\n    },\n    {\n      \"id\": \"T03\",\n      \"node\": \"pair\",\n      \"title\": \"Standalone RAW\",\n      \"inputs\": [\n        \"b2\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"T04\",\n      \"node\": \"pair\",\n      \"title\": \"Preferred preview\",\n      \"inputs\": [\n        \"a1\",\n        \"a2\"\n      ],\n      \"assertion\": \"preview\",\n      \"field\": \"\",\n      \"expected\": \"$preference\"\n    }\n  ],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+      "collisions": 0,
+      "groups": [
+        {
+          "collision": false,
+          "inputs": ["a1", "a2"],
+          "preview": "a2"
+        },
+        {
+          "collision": false,
+          "inputs": ["a3"],
+          "preview": "a3"
+        },
+        {
+          "collision": false,
+          "inputs": ["b1"],
+          "preview": "b1"
+        },
+        {
+          "collision": false,
+          "inputs": ["b2"],
+          "preview": "b2"
+        }
+      ],
+      "originals": 5,
+      "passed": 4,
+      "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+    },
+    "before": {
+      "checks": [
+        {
+          "expected": "1",
+          "id": "T01",
+          "inputs": ["a1", "a2"],
+          "node": "pair",
+          "observed": "1",
+          "passed": true,
+          "title": "RAW + JPEG on one card"
+        },
+        {
+          "expected": "2",
+          "id": "E05",
+          "inputs": ["a3", "b1"],
+          "node": "pair",
+          "observed": "1",
+          "passed": false,
+          "title": "Same name across cards"
+        },
+        {
+          "expected": "1",
+          "id": "T03",
+          "inputs": ["b2"],
+          "node": "pair",
+          "observed": "1",
+          "passed": true,
+          "title": "Standalone RAW"
+        },
+        {
+          "expected": "JPG",
+          "id": "T04",
+          "inputs": ["a1", "a2"],
+          "node": "pair",
+          "observed": "JPG",
+          "passed": true,
+          "title": "Preferred preview"
+        }
+      ],
+      "code": "const data = {\n  \"focus\": \"pair\",\n  \"resolvers\": [\n    {\n      \"id\": \"pair\",\n      \"sources\": [\n        \"reader-A\",\n        \"reader-B\"\n      ],\n      \"consumers\": [\n        \"check\",\n        \"gallery\"\n      ],\n      \"partition\": \"key\",\n      \"preview\": \"JPG\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"a1\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0142\",\n      \"variant\": \"ARW\"\n    },\n    {\n      \"id\": \"a2\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0142\",\n      \"variant\": \"JPG\"\n    },\n    {\n      \"id\": \"a3\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"A\",\n      \"key\": \"DSC_0143\",\n      \"variant\": \"ARW\"\n    },\n    {\n      \"id\": \"b1\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"B\",\n      \"key\": \"DSC_0143\",\n      \"variant\": \"JPG\"\n    },\n    {\n      \"id\": \"b2\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"B\",\n      \"key\": \"DSC_0144\",\n      \"variant\": \"ARW\"\n    }\n  ],\n  \"cases\": [\n    {\n      \"id\": \"T01\",\n      \"node\": \"pair\",\n      \"title\": \"RAW + JPEG on one card\",\n      \"inputs\": [\n        \"a1\",\n        \"a2\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"E05\",\n      \"node\": \"pair\",\n      \"title\": \"Same name across cards\",\n      \"inputs\": [\n        \"a3\",\n        \"b1\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"2\"\n    },\n    {\n      \"id\": \"T03\",\n      \"node\": \"pair\",\n      \"title\": \"Standalone RAW\",\n      \"inputs\": [\n        \"b2\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"T04\",\n      \"node\": \"pair\",\n      \"title\": \"Preferred preview\",\n      \"inputs\": [\n        \"a1\",\n        \"a2\"\n      ],\n      \"assertion\": \"preview\",\n      \"field\": \"\",\n      \"expected\": \"$preference\"\n    }\n  ],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+      "collisions": 1,
+      "groups": [
+        {
+          "collision": false,
+          "inputs": ["a1", "a2"],
+          "preview": "a2"
+        },
+        {
+          "collision": true,
+          "inputs": ["a3", "b1"],
+          "preview": "b1"
+        },
+        {
+          "collision": false,
+          "inputs": ["b2"],
+          "preview": "b2"
+        }
+      ],
+      "originals": 5,
+      "passed": 3,
+      "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+    },
+    "preserved": ["D01", "D02", "G03", "A07", "A09"],
+    "proposal": {
+      "field": "partition",
+      "node": "pair",
+      "reason": "Use Card and Base name together to keep distinct photos separate.",
+      "value": "bucket+key"
+    }
+  }
+}

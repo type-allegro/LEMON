@@ -1,0 +1,16 @@
+{
+  "tool": "claude-code",
+  "about": "The otlp scenario of tests/ext/evidence.mjs (B27, section 21): a driven Claude Code session sends its OpenTelemetry records to the host's OTLP receiver; an external script then logs and reads through the lemon command, and a Node script uses the packed SDK, against the same journal.",
+  "prompts": {
+    "otlp": "Add a new comment line above the first line of src/money.js that names what the file exports, then run node --version and tell me the version in one line.",
+    "cliTool": "budget-bot",
+    "sdkTool": "sdk-script",
+    "api": "Say in one line what src/money.js does. Change nothing."
+  },
+  "standin": {
+    "text": "I'll add the comment to src/money.js and then check the Node version.",
+    "comment": "// Money helpers: rounding and formatting of amounts for the ledger and the report.",
+    "result": "Added the comment to src/money.js; node --version printed the version.",
+    "api": "src/money.js rounds amounts to cents and formats them."
+  }
+}

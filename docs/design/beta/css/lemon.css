@@ -1,0 +1,960 @@
+/* LEMON webview components for the beta. Colors come only from --vscode-* variables: the
+   theme's own and the colors LEMON contributes (--vscode-lemon-*). The short names below are
+   aliases of those variables, nothing more. */
+
+:root {
+  --muted: var(--vscode-descriptionForeground);
+  --border: var(--vscode-widget-border, var(--vscode-panel-border));
+  --ok: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-testing-iconPassed));
+  --err: var(--vscode-errorForeground);
+  --warn: var(--vscode-problemsWarningIcon-foreground, var(--vscode-editorWarning-foreground));
+  --info: var(--vscode-textLink-foreground);
+  --assumption: var(--vscode-lemon-assumption, var(--warn));
+  --surface: var(--vscode-sideBar-background);
+  --raised: var(--vscode-editorWidget-background);
+  --hover: var(--vscode-list-hoverBackground);
+  --mono: var(--vscode-editor-font-family);
+}
+
+.lemon {
+  height: 100%;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-size: 13px;
+}
+/* Resets carry no specificity, so any component class wins over them. */
+:where(.lemon) :where(p, h1, h2, h3, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+:where(.lemon) :where(ul, ol) {
+  list-style: none;
+}
+:where(.lemon) h1 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+:where(.lemon) h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Actors: one custom property per actor, read by marks, names, bars and path lines. */
+.a-claude {
+  --actor: var(--vscode-lemon-claudeCode);
+}
+.a-codex {
+  --actor: var(--vscode-lemon-codex);
+}
+.a-cursor {
+  --actor: var(--vscode-lemon-cursor);
+}
+.a-you {
+  --actor: var(--vscode-lemon-person);
+}
+.a-git {
+  --actor: var(--vscode-lemon-git);
+}
+/* A mark is the actor's letter on a tint of its color. The letter keeps the theme's foreground,
+   so it reads in every theme; the color carries recognition, never meaning on its own. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--actor) 26%, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid var(--actor);
+}
+.mark.lg {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.mark.sm {
+  width: 14px;
+  height: 14px;
+  font-size: 9px;
+  border-radius: 3px;
+}
+.actor-text {
+  color: var(--actor);
+}
+
+/* Text helpers */
+.muted {
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.ok {
+  color: var(--ok);
+}
+.err {
+  color: var(--err);
+}
+.warn {
+  color: var(--warn);
+}
+.info {
+  color: var(--info);
+}
+.strong {
+  font-weight: 600;
+}
+.small {
+  font-size: 12px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.link {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+code,
+.code-inline {
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--vscode-textCodeBlock-background, transparent);
+  color: var(--vscode-textPreformat-foreground, var(--vscode-foreground));
+}
+.sep {
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* Focus: always visible, always the theme's focus color. .is-focused draws it in a still image. */
+.lemon :focus {
+  outline: none;
+}
+.lemon :focus-visible,
+.lemon .is-focused {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+.lemon .is-focused.inset {
+  outline-offset: -1px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+.btn:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+.btn.secondary {
+  background: var(--vscode-button-secondaryBackground, transparent);
+  color: var(--vscode-button-secondaryForeground);
+  border-color: var(
+    --vscode-button-secondaryBorder,
+    var(--vscode-button-border, var(--vscode-contrastBorder, transparent))
+  );
+}
+.btn.secondary:hover {
+  background: var(--vscode-button-secondaryHoverBackground, var(--hover));
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--vscode-foreground);
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  background: var(--vscode-toolbar-hoverBackground, var(--hover));
+}
+.btn.danger {
+  background: transparent;
+  color: var(--err);
+  border-color: var(--err);
+}
+.btn.sm {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 12px;
+  gap: 4px;
+}
+/* Disabled: the theme's disabled text, and a dashed border so it does not rely on color. */
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  cursor: default;
+  background: transparent;
+  color: var(--vscode-disabledForeground);
+  border: 1px dashed var(--vscode-disabledForeground);
+}
+.btn .kbd {
+  margin-left: 2px;
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+  box-shadow: none;
+}
+.btn-split {
+  display: inline-flex;
+}
+.btn-split .btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.btn-split .btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 1px solid var(--vscode-button-separator, var(--border));
+  padding: 0 5px;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vscode-icon-foreground);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground, var(--hover));
+}
+.icon-btn.on {
+  background: var(--vscode-inputOption-activeBackground, transparent);
+  border-color: var(--vscode-inputOption-activeBorder, transparent);
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+}
+
+/* Key labels */
+.kbd {
+  display: inline-block;
+  padding: 0 4px;
+  min-width: 16px;
+  height: 17px;
+  line-height: 15px;
+  text-align: center;
+  font-size: 11px;
+  border-radius: 3px;
+  white-space: nowrap;
+  background: var(--vscode-keybindingLabel-background, transparent);
+  color: var(--vscode-keybindingLabel-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-keybindingLabel-border, var(--border));
+  border-bottom-color: var(
+    --vscode-keybindingLabel-bottomBorder,
+    var(--vscode-keybindingLabel-border, var(--border))
+  );
+  box-shadow: inset 0 -1px 0 var(--vscode-widget-shadow, transparent);
+}
+
+/* Counts, pills and chips */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: 12px;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+.pill .i {
+  width: 14px;
+  height: 14px;
+  vertical-align: 0;
+}
+.pill.running {
+  color: var(--info);
+}
+.pill.waiting {
+  color: var(--warn);
+}
+.pill.failed {
+  color: var(--err);
+}
+.pill.passed {
+  color: var(--ok);
+}
+.pill.neutral {
+  color: var(--muted);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  color: var(--vscode-foreground);
+}
+.chip .i {
+  width: 13px;
+  height: 13px;
+  vertical-align: 0;
+}
+.chip.warn {
+  color: var(--warn);
+  border-color: currentColor;
+}
+.chip.err {
+  color: var(--err);
+  border-color: currentColor;
+}
+.chip.ok {
+  color: var(--ok);
+  border-color: currentColor;
+}
+.chip.assumption {
+  color: var(--assumption);
+  border-color: currentColor;
+  border-style: dashed;
+}
+.chip.decided {
+  color: var(--vscode-foreground);
+}
+
+/* Where a statement comes from. The label is always written out; the border style repeats it
+   for scanning: solid = Fact, dashed = Agent claim, dotted = LEMON inference. */
+.src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+  border: 1px solid var(--muted);
+}
+.src .i {
+  width: 12px;
+  height: 12px;
+  vertical-align: 0;
+}
+.src.claim {
+  border-style: dashed;
+}
+.src.inferred {
+  border-style: dotted;
+}
+
+/* Section headers inside LEMON views, after VS Code's view headers. */
+.sec-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vscode-foreground);
+}
+.sec-h .aside {
+  margin-left: auto;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+/* Lists */
+.rows > li,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+.sel {
+  background: var(--vscode-list-activeSelectionBackground, transparent);
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  --muted: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  /* Green text loses contrast on a selected row in light themes; the words still say it. */
+  --ok: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  outline: 1px solid
+    var(--vscode-list-focusOutline, var(--vscode-contrastActiveBorder, transparent));
+  outline-offset: -1px;
+}
+.sel-inactive {
+  background: var(--vscode-list-inactiveSelectionBackground, transparent);
+  outline: 1px dotted var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+
+/* Inputs */
+.input,
+.textarea,
+.select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--border));
+  border-radius: 4px;
+}
+.input {
+  height: 26px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.placeholder {
+  color: var(--muted);
+}
+.select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px 0 8px;
+  white-space: nowrap;
+  background: var(--vscode-dropdown-background);
+  color: var(--vscode-dropdown-foreground);
+  border-color: var(--vscode-dropdown-border, var(--border));
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px;
+  gap: 1px;
+}
+.seg > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--vscode-foreground);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.seg > span.on {
+  background: var(--vscode-inputOption-activeBackground, transparent);
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+  border-color: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.toggle .box {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vscode-checkbox-background, transparent);
+  border: 1px solid var(--vscode-checkbox-border, var(--border));
+  color: var(--vscode-checkbox-foreground, var(--vscode-foreground));
+}
+.toggle .box .i {
+  width: 12px;
+  height: 12px;
+  vertical-align: 0;
+}
+.toggle.off .box .i {
+  visibility: hidden;
+}
+.radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--vscode-checkbox-border, var(--border));
+  background: var(--vscode-checkbox-background, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.radio.on::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vscode-checkbox-foreground, var(--vscode-foreground));
+}
+
+/* Cards */
+.card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.card.flat {
+  background: transparent;
+}
+.attention {
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.danger-box {
+  border: 1px solid var(--err);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.ok-box {
+  border: 1px solid var(--ok);
+  border-radius: 6px;
+  background: var(--raised);
+}
+
+/* Progress */
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--vscode-progressBar-background, var(--info));
+}
+.progress.warn > span {
+  background: var(--warn);
+}
+
+/* Inline diffs */
+.diff {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 19px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+}
+.diff .dl {
+  display: flex;
+}
+.diff .dl pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+}
+.diff .dl .n {
+  flex: none;
+  width: 36px;
+  padding-right: 6px;
+  text-align: right;
+  color: var(--vscode-editorLineNumber-foreground);
+}
+.diff .dl .sg {
+  flex: none;
+  width: 16px;
+  text-align: center;
+}
+.diff .dl.add {
+  background: var(
+    --vscode-diffEditor-insertedLineBackground,
+    var(--vscode-diffEditor-insertedTextBackground, transparent)
+  );
+  box-shadow: inset 2px 0 0 var(--vscode-diffEditor-insertedTextBorder, var(--ok));
+}
+.diff .dl.del {
+  background: var(
+    --vscode-diffEditor-removedLineBackground,
+    var(--vscode-diffEditor-removedTextBackground, transparent)
+  );
+  box-shadow: inset 2px 0 0 var(--vscode-diffEditor-removedTextBorder, var(--err));
+}
+.diff .dl .sg {
+  color: var(--vscode-editor-foreground);
+}
+.diff .hunk {
+  padding: 2px 8px;
+  font-family: var(--vscode-font-family);
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--vscode-editorGroupHeader-tabsBackground, transparent);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.diff .hunk + .dl,
+.diff .dl + .hunk {
+  border-top: 0;
+}
+
+/* Key legend at the bottom of a LEMON window */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  height: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend .kbd {
+  color: var(--vscode-keybindingLabel-foreground, var(--vscode-foreground));
+}
+
+/* Steps: the interpretation of what the agent did, with the source of each statement. */
+.steps {
+  position: relative;
+}
+.step {
+  display: grid;
+  grid-template-columns: 44px 22px 1fr;
+  column-gap: 8px;
+  padding: 6px 0;
+  position: relative;
+}
+.step .t {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  padding-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.step .dot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 1px;
+  color: var(--muted);
+}
+.step .dot::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  bottom: -8px;
+  left: 50%;
+  border-left: 1px solid var(--border);
+}
+.step:last-child .dot::after {
+  display: none;
+}
+.step .body {
+  min-width: 0;
+}
+.step .head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kind {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vscode-foreground);
+}
+.kind.k-verify-fail {
+  color: var(--err);
+}
+.kind.k-fixed,
+.kind.k-verify-ok {
+  color: var(--ok);
+}
+.kind.k-decision {
+  color: var(--assumption);
+}
+.step .text {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.step .events {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Project Map */
+.map {
+  position: relative;
+  overflow: hidden;
+  background: var(--vscode-editor-background);
+}
+.map svg.edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+.edge.faint {
+  stroke-dasharray: 2 3;
+}
+.edge.path {
+  stroke: var(--actor);
+  stroke-width: 2.5;
+}
+.edge.hot {
+  stroke: var(--vscode-foreground);
+  stroke-width: 1.6;
+}
+.edge.err {
+  stroke: var(--err);
+}
+.arrowhead {
+  fill: var(--muted);
+}
+.arrowhead.path {
+  fill: var(--actor);
+}
+.arrowhead.hot {
+  fill: var(--vscode-foreground);
+}
+.edge-label {
+  font-size: 11px;
+  fill: var(--muted);
+}
+/* Numbered steps of the agent's path, on top of the edges. */
+.pstep {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  border: 2px solid var(--actor);
+}
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--raised);
+  border: 1px solid var(--vscode-editorWidget-border, var(--border));
+  font-size: 12px;
+  line-height: 1.35;
+}
+.node .name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.node .meta {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.node .status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.node .badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.node.entry {
+  border-width: 2px;
+  border-color: var(--vscode-foreground);
+}
+.node.editing {
+  border: 2px solid var(--actor);
+  box-shadow:
+    0 0 0 3px var(--vscode-editor-background),
+    0 0 0 4px var(--actor);
+}
+.node.reading {
+  border: 2px dashed var(--actor);
+}
+.node.failed {
+  border: 2px solid var(--err);
+}
+.node.selected {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+.node.dim {
+  color: var(--muted);
+}
+.node .live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.node .live .i {
+  color: var(--actor);
+}
+.group {
+  position: absolute;
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+}
+.group > .g-label {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+}
+.lane-label {
+  position: absolute;
+  top: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Tables */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tbl th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--vscode-foreground);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tbl td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.tbl tr.sel td {
+  background: var(--vscode-list-activeSelectionBackground, transparent);
+}
+
+/* Pipeline (preview, recheck, apply once) */
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.pipeline .st {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.pipeline .st.done {
+  color: var(--ok);
+}
+.pipeline .st.now {
+  color: var(--vscode-foreground);
+  font-weight: 600;
+}
+.pipeline .st.bad {
+  color: var(--err);
+}
+.pipeline .bar {
+  width: 28px;
+  height: 1px;
+  margin: 0 8px;
+  background: var(--border);
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: 600;
+}

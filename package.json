@@ -1,0 +1,61 @@
+{
+  "name": "lemon-ade",
+  "productName": "LEMON",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "A local-first agent development environment for editable blueprints",
+  "main": "dist/desktop/main.cjs",
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "scripts": {
+    "build:host": "cargo build --locked -p lemon-host",
+    "build:ui": "vite build && tsc -p desktop",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p desktop",
+    "build": "npm run build:host && npm run build:ui",
+    "start": "electron .",
+    "dev": "npm run build && npm start",
+    "test": "cargo test --locked && vitest run --passWithNoTests",
+    "format": "prettier --write . && cargo fmt --all",
+    "format:check": "prettier --check . && cargo fmt --all -- --check",
+    "lint": "npm run typecheck && cargo clippy --locked --all-targets -- -D warnings",
+    "verify": "node scripts/verify.mjs",
+    "verify:fast": "node scripts/verify.mjs --fast",
+    "build:l10n": "node scripts/build-l10n.mjs",
+    "build:ext": "node scripts/build-l10n.mjs && tsc -p extension/tsconfig.build.json && vite build --config extension/webview/vite.config.ts",
+    "check:l10n": "node scripts/check-l10n.mjs && node scripts/check-l10n.mjs --self-test",
+    "check:contract": "node scripts/check-contract.mjs && node scripts/check-contract.mjs --self-test"
+  },
+  "dependencies": {
+    "@radix-ui/react-context-menu": "2.4.4",
+    "@radix-ui/react-dialog": "1.3.4",
+    "@radix-ui/react-dropdown-menu": "2.2.4",
+    "@radix-ui/react-menubar": "1.2.4",
+    "@xyflow/react": "12.12.1",
+    "lucide-react": "1.92.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@electron/get": "5.1.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/vscode": "1.95.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vscode/codicons": "0.0.46-24",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "electron": "45.7.0",
+    "extract-zip": "2.0.1",
+    "jsdom": "31.3.0",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

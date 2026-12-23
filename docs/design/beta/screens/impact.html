@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-states="symbol">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON Impact</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/impact.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb no-sidebar">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item"><i class="i i-lemon"></i><span class="badge warn">1</span></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab"
+            ><i class="i i-map sm"></i><span class="name">Project Map</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab active"
+            ><i class="i i-target sm"></i><span class="name">Impact</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="lemon impact">
+            <header class="im-head">
+              <div class="im-title">
+                <i class="i i-target lg"></i>
+                <h1>Impact of <span class="mono">checkLimit()</span></h1>
+                <span class="seg"
+                  ><span class="on">Symbol</span><span>File</span><span>Module</span></span
+                >
+                <span class="select small im-from"
+                  >From: src/budget/limits.ts · checkLimit<i class="i i-chevron-down sm"></i
+                ></span>
+              </div>
+              <p class="im-sum">
+                A change here can reach <span class="strong">2 commands people type</span>,
+                <span class="strong">3 files</span>, <span class="strong">3 tests</span> and
+                <span class="strong">2 decisions</span>.
+              </p>
+              <p class="muted small">
+                LEMON follows imports and calls backwards from the changed symbol to the entry
+                point. Statically found; a dynamic import would not show here.
+              </p>
+            </header>
+            <div class="im-body">
+              <section class="im-graph" aria-label="Reached backwards through the flow">
+                <div class="map" style="width: 900px; height: 600px">
+                  <svg class="edges" viewBox="0 0 900 600" width="900" height="600">
+                    <defs>
+                      <marker
+                        id="mi"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="11"
+                        markerHeight="11"
+                        orient="auto"
+                        markerUnits="userSpaceOnUse"
+                      >
+                        <path class="arrowhead" d="M0 0L8 4L0 8z" />
+                      </marker>
+                      <marker
+                        id="mip"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="13"
+                        markerHeight="13"
+                        orient="auto"
+                        markerUnits="userSpaceOnUse"
+                      >
+                        <path class="arrowhead path" d="M0 0L8 4L0 8z" />
+                      </marker>
+                      <marker
+                        id="mih"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="10"
+                        markerHeight="10"
+                        orient="auto"
+                        markerUnits="userSpaceOnUse"
+                      >
+                        <path class="arrowhead hot" d="M0 0L8 4L0 8z" />
+                      </marker>
+                    </defs>
+                    <path class="edge hot" d="M450 116 V160" marker-end="url(#mih)" />
+                    <path
+                      class="edge hot"
+                      d="M410 216 L410 235 Q410 243 402 243 L183 243 Q175 243 175 251 L175 270"
+                      marker-end="url(#mih)"
+                    />
+                    <path
+                      class="edge hot"
+                      d="M490 216 L490 235 Q490 243 498 243 L717 243 Q725 243 725 251 L725 270"
+                      marker-end="url(#mih)"
+                    />
+                    <path class="edge hot" d="M590 307 H310" marker-end="url(#mih)" />
+                    <path class="edge hot" d="M175 344 V420" marker-end="url(#mih)" />
+                  </svg>
+                  <div
+                    class="node entry hot-node"
+                    style="left: 300px; top: 20px; width: 300px; min-height: 96px"
+                  >
+                    <span class="name"
+                      ><i class="i i-file sm"></i>bin/cli.ts<span class="right"
+                        ><span class="chip">Entry</span></span
+                      ></span
+                    ><span class="small">Commands people type that reach the change:</span
+                    ><span class="badges"><code>expense add</code><code>expense import</code></span>
+                  </div>
+                  <div
+                    class="node hot-node"
+                    style="left: 330px; top: 160px; width: 240px; min-height: 56px"
+                  >
+                    <span class="name"><i class="i i-file sm"></i>commands/index.ts</span
+                    ><span class="mono small sym">route()</span>
+                  </div>
+                  <div
+                    class="node hot-node"
+                    style="left: 40px; top: 270px; width: 270px; min-height: 74px"
+                  >
+                    <span class="name"><i class="i i-file sm"></i>commands/add.ts</span
+                    ><span class="mono small sym">addExpense()</span
+                    ><span class="status muted small">calls checkLimit after saving</span>
+                  </div>
+                  <div
+                    class="node hot-node"
+                    style="left: 590px; top: 270px; width: 270px; min-height: 74px"
+                  >
+                    <span class="name"><i class="i i-file sm"></i>commands/import.ts</span
+                    ><span class="mono small sym">importCsv()</span
+                    ><span class="status muted small">calls addExpense once per row</span>
+                  </div>
+                  <div
+                    class="node note"
+                    style="left: 590px; top: 372px; width: 270px; min-height: 110px"
+                  >
+                    <span class="small"
+                      >An import of 200 rows can now print up to 200 limit warnings.</span
+                    ><span class="badges"
+                      ><span class="src inferred"
+                        ><i class="i i-lemon"></i>LEMON inference</span
+                      ></span
+                    ><span class="muted small">from the calls above, not from a run</span>
+                  </div>
+                  <div
+                    class="node changed a-claude"
+                    style="left: 160px; top: 420px; width: 340px; min-height: 92px"
+                  >
+                    <span class="name"
+                      ><i class="i i-edit sm"></i>budget/limits.ts<span class="right"
+                        ><span class="chip">Changed</span></span
+                      ></span
+                    ><span class="mono small sym">checkLimit(entry, limits)</span
+                    ><span class="status small"
+                      ><span class="mark sm">C</span>Claude Code #14 · 02:05 and 04:12</span
+                    >
+                  </div>
+                  <span class="im-up muted small"
+                    ><i class="i i-arrow-up sm"></i>Read upwards: from the change to the entry
+                    point</span
+                  >
+                </div>
+                <div class="im-not muted small">
+                  <span class="strong">Not reached:</span> commands/list.ts, commands/delete.ts,
+                  commands/report.ts, report/, budget/alerts.ts
+                  <span class="link">Show on map</span>
+                </div>
+              </section>
+              <aside class="im-side">
+                <section>
+                  <div class="sec-h">
+                    <i class="i i-beaker sm"></i>Tests that cover it
+                    <span class="aside muted">3</span>
+                  </div>
+                  <ul class="im-tests">
+                    <li>
+                      <i class="i i-pass ok"></i>
+                      <div>
+                        <p class="mono">test/budget.test.ts</p>
+                        <p class="muted small">
+                          9 tests call checkLimit · passed 43 of 43 at 04:20, after the last change
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <i class="i i-history warn"></i>
+                      <div>
+                        <p class="mono">test/cli.test.ts</p>
+                        <p class="muted small">
+                          covers expense add · not run since add.ts changed at 05:40
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <i class="i i-history warn"></i>
+                      <div>
+                        <p class="mono">test/csv.test.ts</p>
+                        <p class="muted small">covers expense import · not run since the change</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <div class="im-run">
+                    <span class="btn is-focused"
+                      ><i class="i i-run-tests"></i>Run 3 related tests</span
+                    >
+                    <code>npm test -- budget cli csv</code>
+                  </div>
+                  <p class="muted small">
+                    Runs in a LEMON terminal in expense-cli. Results come back here and into
+                    Changes.
+                  </p>
+                </section>
+                <section>
+                  <div class="sec-h">
+                    <i class="i i-issue sm"></i>Decisions on the way
+                    <span class="aside muted">2</span>
+                  </div>
+                  <ul class="im-dec">
+                    <li>
+                      <span class="chip assumption"><i class="i i-issue"></i>Assumption</span>
+                      <div>
+                        <p class="small">Limits reset on the 1st of each month, local time.</p>
+                        <p class="muted small">
+                          budget · Claude Code #14 · <span class="link">Confirm</span> ·
+                          <span class="link">Change…</span>
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="chip decided"><i class="i i-check"></i>Decision</span>
+                      <div>
+                        <p class="small">Import skips rows it cannot read and keeps going.</p>
+                        <p class="muted small">commands/import.ts · you, 9 Dec</p>
+                      </div>
+                    </li>
+                  </ul>
+                </section>
+                <section>
+                  <div class="sec-h"><i class="i i-diff sm"></i>What changed it</div>
+                  <p class="small">
+                    <span class="mark sm a-claude">C</span> Claude Code #14: Plan step 2, then Fixed
+                    (month key in local time). <span class="link">Open in Changes</span>
+                  </p>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-sync"></i></span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb"><i class="i i-lemon"></i>4 running</span
+        ><span class="sb warn"><i class="i i-shield"></i>1 approval</span
+        ><span class="sb"><i class="i i-globe"></i>Risk: network</span>
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+    </div>
+  </body>
+</html>

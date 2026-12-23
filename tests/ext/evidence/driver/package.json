@@ -1,0 +1,15 @@
+{
+  "name": "lemon-evidence-driver",
+  "displayName": "LEMON evidence driver",
+  "description": "Drives the installed LEMON extension through the scenarios of tests/ext/evidence.mjs.",
+  "publisher": "lemon-dev",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./extension.cjs",
+  "activationEvents": [],
+  "contributes": {}
+}

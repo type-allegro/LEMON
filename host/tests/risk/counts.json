@@ -1,0 +1,511 @@
+[
+  {
+    "name": "nothing",
+    "signals": [],
+    "counts": []
+  },
+  {
+    "name": "events of one kind are a risk each, and the newest one has the word",
+    "signals": [
+      {
+        "id": "r-1",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl a"
+          },
+          "text": "Network command: curl a"
+        },
+        "event": 1,
+        "approval": null,
+        "path": null,
+        "command": "curl a",
+        "at": 10
+      },
+      {
+        "id": "r-2",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl b"
+          },
+          "text": "Network command: curl b"
+        },
+        "event": 2,
+        "approval": null,
+        "path": null,
+        "command": "curl b",
+        "at": 20
+      },
+      {
+        "id": "r-3",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl a"
+          },
+          "text": "Network command: curl a"
+        },
+        "event": 3,
+        "approval": null,
+        "path": null,
+        "command": "curl a",
+        "at": 15
+      }
+    ],
+    "counts": [
+      {
+        "kind": "network",
+        "severity": "warn",
+        "count": 3,
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl b"
+          },
+          "text": "Network command: curl b"
+        }
+      }
+    ]
+  },
+  {
+    "name": "requests for one command are one risk of each kind",
+    "signals": [
+      {
+        "id": "r-1",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "text": "Network command: npm install date-fns@4"
+        },
+        "event": null,
+        "approval": "a-1",
+        "path": null,
+        "command": "npm install date-fns@4",
+        "at": 10
+      },
+      {
+        "id": "r-2",
+        "kind": "force",
+        "severity": "danger",
+        "text": {
+          "code": "risk.force.push",
+          "args": {},
+          "text": "Force push"
+        },
+        "event": null,
+        "approval": "a-1",
+        "path": null,
+        "command": "npm install date-fns@4",
+        "at": 10
+      },
+      {
+        "id": "r-3",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "text": "Network command: npm install date-fns@4"
+        },
+        "event": 5,
+        "approval": "a-2",
+        "path": null,
+        "command": "npm install date-fns@4",
+        "at": 20
+      },
+      {
+        "id": "r-4",
+        "kind": "force",
+        "severity": "danger",
+        "text": {
+          "code": "risk.force.push",
+          "args": {},
+          "text": "Force push"
+        },
+        "event": null,
+        "approval": "a-2",
+        "path": null,
+        "command": "npm install date-fns@4",
+        "at": 20
+      }
+    ],
+    "counts": [
+      {
+        "kind": "network",
+        "severity": "warn",
+        "count": 1,
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "text": "Network command: npm install date-fns@4"
+        }
+      },
+      {
+        "kind": "force",
+        "severity": "danger",
+        "count": 1,
+        "text": {
+          "code": "risk.force.push",
+          "args": {},
+          "text": "Force push"
+        }
+      }
+    ]
+  },
+  {
+    "name": "a request and an event of the same command are two",
+    "signals": [
+      {
+        "id": "r-1",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "text": "Network command: npm install date-fns@4"
+        },
+        "event": 4,
+        "approval": null,
+        "path": null,
+        "command": "npm install date-fns@4",
+        "at": 10
+      },
+      {
+        "id": "r-2",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "text": "Network command: npm install date-fns@4"
+        },
+        "event": null,
+        "approval": "a-1",
+        "path": null,
+        "command": "npm install date-fns@4",
+        "at": 20
+      }
+    ],
+    "counts": [
+      {
+        "kind": "network",
+        "severity": "warn",
+        "count": 2,
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "npm install date-fns@4"
+          },
+          "text": "Network command: npm install date-fns@4"
+        }
+      }
+    ]
+  },
+  {
+    "name": "requests without a command go by their path, and without a path by their words",
+    "signals": [
+      {
+        "id": "r-1",
+        "kind": "outside-write",
+        "severity": "danger",
+        "text": {
+          "code": "risk.outsideWrite",
+          "args": {
+            "path": "../a.txt"
+          },
+          "text": "Writes outside the repository: ../a.txt"
+        },
+        "event": null,
+        "approval": "a-1",
+        "path": "../a.txt",
+        "command": null,
+        "at": 10
+      },
+      {
+        "id": "r-2",
+        "kind": "outside-write",
+        "severity": "danger",
+        "text": {
+          "code": "risk.outsideWrite",
+          "args": {
+            "path": "../a.txt"
+          },
+          "text": "Writes outside the repository: ../a.txt"
+        },
+        "event": null,
+        "approval": "a-2",
+        "path": "../a.txt",
+        "command": null,
+        "at": 20
+      },
+      {
+        "id": "r-3",
+        "kind": "outside-write",
+        "severity": "danger",
+        "text": {
+          "code": "risk.outsideWrite",
+          "args": {
+            "path": "../a.txt"
+          },
+          "text": "Writes outside the repository: ../a.txt"
+        },
+        "event": null,
+        "approval": "a-3",
+        "path": "../b.txt",
+        "command": null,
+        "at": 30
+      },
+      {
+        "id": "r-4",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.permission",
+          "args": {
+            "host": "example.invalid"
+          },
+          "text": "Asks for network access to example.invalid"
+        },
+        "event": null,
+        "approval": "a-4",
+        "path": null,
+        "command": null,
+        "at": 40
+      },
+      {
+        "id": "r-5",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.permission",
+          "args": {
+            "host": "example.invalid"
+          },
+          "text": "Asks for network access to example.invalid"
+        },
+        "event": null,
+        "approval": "a-5",
+        "path": null,
+        "command": null,
+        "at": 50
+      }
+    ],
+    "counts": [
+      {
+        "kind": "outside-write",
+        "severity": "danger",
+        "count": 2,
+        "text": {
+          "code": "risk.outsideWrite",
+          "args": {
+            "path": "../a.txt"
+          },
+          "text": "Writes outside the repository: ../a.txt"
+        }
+      },
+      {
+        "kind": "network",
+        "severity": "warn",
+        "count": 1,
+        "text": {
+          "code": "risk.network.permission",
+          "args": {
+            "host": "example.invalid"
+          },
+          "text": "Asks for network access to example.invalid"
+        }
+      }
+    ]
+  },
+  {
+    "name": "one kind of two severities is two parts, danger first, in the order of the kinds",
+    "signals": [
+      {
+        "id": "r-1",
+        "kind": "force",
+        "severity": "danger",
+        "text": {
+          "code": "risk.force.push",
+          "args": {},
+          "text": "Force push"
+        },
+        "event": 9,
+        "approval": null,
+        "path": null,
+        "command": "git push -f",
+        "at": 40
+      },
+      {
+        "id": "r-2",
+        "kind": "secret",
+        "severity": "warn",
+        "text": {
+          "code": "risk.secret.read",
+          "args": {
+            "file": ".env"
+          },
+          "text": "Reads .env"
+        },
+        "event": 8,
+        "approval": null,
+        "path": ".env",
+        "command": null,
+        "at": 30
+      },
+      {
+        "id": "r-3",
+        "kind": "secret",
+        "severity": "danger",
+        "text": {
+          "code": "risk.secret.write",
+          "args": {
+            "file": "id_rsa"
+          },
+          "text": "Writes id_rsa"
+        },
+        "event": 7,
+        "approval": null,
+        "path": "id_rsa",
+        "command": null,
+        "at": 20
+      },
+      {
+        "id": "r-4",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl a"
+          },
+          "text": "Network command: curl a"
+        },
+        "event": 6,
+        "approval": null,
+        "path": null,
+        "command": "curl a",
+        "at": 10
+      }
+    ],
+    "counts": [
+      {
+        "kind": "network",
+        "severity": "warn",
+        "count": 1,
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl a"
+          },
+          "text": "Network command: curl a"
+        }
+      },
+      {
+        "kind": "secret",
+        "severity": "danger",
+        "count": 1,
+        "text": {
+          "code": "risk.secret.write",
+          "args": {
+            "file": "id_rsa"
+          },
+          "text": "Writes id_rsa"
+        }
+      },
+      {
+        "kind": "secret",
+        "severity": "warn",
+        "count": 1,
+        "text": {
+          "code": "risk.secret.read",
+          "args": {
+            "file": ".env"
+          },
+          "text": "Reads .env"
+        }
+      },
+      {
+        "kind": "force",
+        "severity": "danger",
+        "count": 1,
+        "text": {
+          "code": "risk.force.push",
+          "args": {},
+          "text": "Force push"
+        }
+      }
+    ]
+  },
+  {
+    "name": "two signals of the same time go by their IDs",
+    "signals": [
+      {
+        "id": "r-2",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl b"
+          },
+          "text": "Network command: curl b"
+        },
+        "event": 2,
+        "approval": null,
+        "path": null,
+        "command": "curl b",
+        "at": 10
+      },
+      {
+        "id": "r-1",
+        "kind": "network",
+        "severity": "warn",
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl a"
+          },
+          "text": "Network command: curl a"
+        },
+        "event": 1,
+        "approval": null,
+        "path": null,
+        "command": "curl a",
+        "at": 10
+      }
+    ],
+    "counts": [
+      {
+        "kind": "network",
+        "severity": "warn",
+        "count": 2,
+        "text": {
+          "code": "risk.network.command",
+          "args": {
+            "command": "curl a"
+          },
+          "text": "Network command: curl a"
+        }
+      }
+    ]
+  }
+]

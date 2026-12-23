@@ -1,0 +1,330 @@
+{
+  "claude": [
+    {
+      "expect": "user"
+    },
+    {
+      "text": "I'll note my plan, then ask you one thing before I change code."
+    },
+    {
+      "plan": "Add a CSV export to the report command",
+      "items": [
+        "See which tests fail",
+        "Read --format in bin/orders.js",
+        "Write the CSV text",
+        "Run the tests again"
+      ],
+      "done": 0
+    },
+    {
+      "mcp": {
+        "tool": "ask_decision",
+        "arguments": {
+          "question": "Is the amount column written as 12.50 or as 1250 (cents)?",
+          "why": "The tests accept both, and whoever opens the file reads this column first.",
+          "options": [
+            {
+              "label": "12.50, as the table shows it",
+              "value": "12.50"
+            },
+            {
+              "label": "1250, in cents",
+              "value": "1250"
+            }
+          ],
+          "default": "12.50",
+          "key": "amount format"
+        }
+      }
+    },
+    {
+      "bash": "npm test",
+      "description": "See which tests fail"
+    },
+    {
+      "step": "cause",
+      "text": "report() knows no format csv, and the command refuses --format."
+    },
+    {
+      "plan": "Add a CSV export to the report command",
+      "done": 1
+    },
+    {
+      "text": "Five tests fail, all of them about --format. I'll start with the command."
+    },
+    {
+      "sleep": 4000
+    },
+    {
+      "write": "bin/orders.js",
+      "from": "csv-1"
+    },
+    {
+      "sleep": 9000
+    },
+    {
+      "plan": "Add a CSV export to the report command",
+      "done": 2
+    },
+    {
+      "text": "Now the CSV text itself."
+    },
+    {
+      "write": "src/report.js",
+      "from": "csv-1"
+    },
+    {
+      "sleep": 9000
+    },
+    {
+      "bash": "npm install csv-stringify",
+      "description": "Use a package for the quoting"
+    },
+    {
+      "text": "I'll keep the quoting in this project."
+    },
+    {
+      "bash": "npm test",
+      "description": "Check the CSV text"
+    },
+    {
+      "expect": "steer"
+    },
+    {
+      "text": "The CSV code gets its own file."
+    },
+    {
+      "step": "next",
+      "text": "Move the CSV code to src/csv.js and keep report.js small."
+    },
+    {
+      "write": "src/csv.js",
+      "from": "csv-2"
+    },
+    {
+      "sleep": 7000
+    },
+    {
+      "write": "src/report.js",
+      "from": "csv-2"
+    },
+    {
+      "sleep": 4000
+    },
+    {
+      "plan": "Add a CSV export to the report command",
+      "done": 3
+    },
+    {
+      "bash": "npm test",
+      "description": "Run the tests again"
+    },
+    {
+      "plan": "Add a CSV export to the report command",
+      "done": 4
+    },
+    {
+      "step": "verify",
+      "text": "npm test passes: 11 of 11."
+    },
+    {
+      "result": "The report prints CSV with --format csv. The code is in src/csv.js, and all 11 tests pass."
+    },
+    {
+      "expect": "user"
+    }
+  ],
+  "claude-run": [
+    {
+      "expect": "user"
+    },
+    {
+      "plan": "Date filters for the report",
+      "items": ["Filter the orders by day", "Read --since and --until", "Test it"],
+      "done": 0
+    },
+    {
+      "sleep": 5000
+    },
+    {
+      "write": "src/filter.js",
+      "from": "run-claude"
+    },
+    {
+      "sleep": 5000
+    },
+    {
+      "plan": "Date filters for the report",
+      "done": 1
+    },
+    {
+      "write": "bin/orders.js",
+      "from": "run-claude"
+    },
+    {
+      "write": "test/filter.test.js",
+      "from": "run-claude"
+    },
+    {
+      "bash": "npm test",
+      "description": "Run the tests of this worktree"
+    },
+    {
+      "plan": "Date filters for the report",
+      "done": 3
+    },
+    {
+      "result": "report takes --since and --until, both days included. The tests pass."
+    },
+    {
+      "expect": "user"
+    }
+  ],
+  "claude-merge": [
+    {
+      "expect": "user"
+    },
+    {
+      "text": "Both changes stay: the summary command and the date filters."
+    },
+    {
+      "sleep": 4000
+    },
+    {
+      "write": "bin/orders.js",
+      "from": "run-merged"
+    },
+    {
+      "result": "bin/orders.js has the summary command and the date filters."
+    },
+    {
+      "expect": "user"
+    }
+  ],
+  "codex-run": [
+    {
+      "expect": "user"
+    },
+    {
+      "plan": "A summary command",
+      "items": ["Count the orders of each customer", "Add the summary command", "Test it"],
+      "done": 0
+    },
+    {
+      "text": "I'll add the counting first, then the command."
+    },
+    {
+      "sleep": 6000
+    },
+    {
+      "write": "src/summary.js",
+      "from": "run-codex"
+    },
+    {
+      "sleep": 5000
+    },
+    {
+      "plan": "A summary command",
+      "done": 1
+    },
+    {
+      "write": "bin/orders.js",
+      "from": "run-codex"
+    },
+    {
+      "write": "test/summary.test.js",
+      "from": "run-codex"
+    },
+    {
+      "bash": "npm test",
+      "description": "Run the tests of this worktree"
+    },
+    {
+      "plan": "A summary command",
+      "done": 3
+    },
+    {
+      "result": "node bin/orders.js summary prints one row per customer. The tests pass."
+    },
+    {
+      "expect": "user"
+    }
+  ],
+  "claude-desktop": [
+    {
+      "expect": "user"
+    },
+    {
+      "plan": "Check the orders data",
+      "items": ["Run the tests", "Read the report command", "Say what it prints"],
+      "done": 0
+    },
+    {
+      "text": "I'll run the tests first."
+    },
+    {
+      "bash": "npm test",
+      "description": "Run the tests"
+    },
+    {
+      "plan": "Check the orders data",
+      "done": 1
+    },
+    {
+      "expect": "steer"
+    },
+    {
+      "text": "The sample data has 6 orders, one with a line break in its note."
+    },
+    {
+      "sleep": 45000
+    },
+    {
+      "plan": "Check the orders data",
+      "done": 3
+    },
+    {
+      "result": "The report prints one row per order with its amount. The sample data has 6 orders."
+    },
+    {
+      "expect": "user"
+    }
+  ],
+  "cursor-agent": [
+    {
+      "sleep": 6000
+    },
+    {
+      "text": "I'll read the README and the CSV code first."
+    },
+    {
+      "read": "README.md"
+    },
+    {
+      "read": "src/report.js"
+    },
+    {
+      "sleep": 2500
+    },
+    {
+      "edit": {
+        "path": "README.md",
+        "find": "Run the tests with npm test.",
+        "replace": "## CSV output\n\n    node bin/orders.js report --format csv\n\nThe first line names the columns. A field with a comma, a quote or a line break is quoted.\nAmounts have two decimals, as in 12.50.\n\nRun the tests with npm test."
+      }
+    },
+    {
+      "sleep": 2500
+    },
+    {
+      "write": "test/readme.test.js",
+      "from": "cursor"
+    },
+    {
+      "bash": "npm test"
+    },
+    {
+      "result": "README.md explains the CSV output, and a new test keeps it that way. All tests pass."
+    }
+  ]
+}

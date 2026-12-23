@@ -1,0 +1,15 @@
+LEMON-START
+.lemon-dev
+target
+coverage
+dist
+artifacts
+out
+test-results
+extension/out
+extension/bin
+extension/media/webview.js
+extension/media/webview.css
+.vscode-test
+package-lock.json
+samples/frame-lab.json

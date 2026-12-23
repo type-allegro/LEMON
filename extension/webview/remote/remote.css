@@ -1,0 +1,253 @@
+/* A desktop session (docs/extension.md section 15.4, docs/design/beta/png/remote-connected-*.png
+   and remote-reconnecting-*.png): the CONNECTION rows, the banner of a lost link, the timeline
+   markers and the uncertain note. Colors come only from --vscode-* theme variables. */
+
+.rm-rows {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+
+.rm-rows > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.rm-rows dt {
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+.rm-rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rm-state {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.rm-state-connected .codicon {
+  color: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+}
+
+.rm-state-lost .codicon,
+.rm-state-connecting .codicon,
+.rm-state-incompatible .codicon {
+  color: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+}
+
+.rm-state-refused .codicon {
+  color: var(--vscode-errorForeground, var(--vscode-foreground));
+}
+
+.rm-note {
+  margin: 6px 0 0;
+}
+
+/* The rail's short line of a write sent as the link dropped (N3-P2-10). */
+.rm-uncertain-short {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+.rm-reconciled-refused {
+  color: var(--vscode-errorForeground, var(--vscode-foreground));
+}
+
+.rm-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 2px 8px;
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  background: var(--vscode-button-secondaryBackground, transparent);
+  border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 2px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rm-retry:hover {
+  background: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-toolbar-hoverBackground, transparent)
+  );
+}
+
+.rm-retry:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.rm-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  margin: 8px 18px 0;
+  padding: 8px 12px;
+  border: 1px solid
+    var(
+      --vscode-inputValidation-warningBorder,
+      var(--vscode-editorWarning-foreground, var(--vscode-contrastBorder, currentColor))
+    );
+  border-radius: 3px;
+  background: var(--vscode-inputValidation-warningBackground, transparent);
+}
+
+.rm-banner-refused {
+  border-color: var(
+    --vscode-inputValidation-errorBorder,
+    var(--vscode-errorForeground, var(--vscode-contrastBorder, currentColor))
+  );
+  background: var(--vscode-inputValidation-errorBackground, transparent);
+}
+
+.rm-banner > .codicon {
+  color: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+}
+
+.rm-banner-refused > .codicon {
+  color: var(--vscode-errorForeground, var(--vscode-foreground));
+}
+
+.rm-banner-text > p {
+  margin: 0;
+}
+
+.rm-banner-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.rm-banner .rm-retry {
+  margin-top: 0;
+}
+
+.rm-marker {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 6px 68px;
+  padding: 3px 10px;
+  list-style: none;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 2px;
+  color: var(--vscode-foreground);
+}
+
+.rm-marker-lost {
+  border-style: dashed;
+  border-color: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+}
+
+.rm-marker-back {
+  background: var(--vscode-editorWidget-background, transparent);
+}
+
+.rm-uncertain {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* A line of its own under the buttons, from their left edge, in every language: a sentence short
+   enough to fit beside them stood alone at the right end (N6-P2-13). */
+.ap-aside:has(> .rm-uncertain) {
+  flex: 1 0 100%;
+  margin-inline-start: 0;
+}
+
+/* Controls that are off until desktop answers: dashed, as in remote-reconnecting-*.png. The
+   session window's own button rules (Send's primary colours, the solid border of every button,
+   the 0.65 of a disabled one) are as specific as a class and a :disabled, so the rule names the
+   window too: every off control, Approve, Deny, Always allow and its menu, Pause, Stop, Send and
+   the Tools picker, looks the same, and none keeps the colours of a control that works. */
+.rm-off:disabled,
+.ap-card button:disabled,
+.session-window .ap-card button:disabled,
+.session-window button.rm-off:disabled,
+.session-window .session-popup > summary.rm-off[aria-disabled="true"] {
+  color: var(--vscode-disabledForeground, var(--vscode-foreground));
+  background: transparent;
+  border: 1px dashed var(--vscode-disabledForeground, var(--vscode-contrastBorder, currentColor));
+  opacity: 0.75;
+  cursor: default;
+}
+
+/* The host line of a desktop tab's header (HostLine). */
+.rm-host-line {
+  margin: 4px 0 0;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+.rm-host-down .codicon {
+  color: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+}
+
+/* The folder and machine of a desktop session in its header (FolderOnHost). */
+.rm-folder-on-host {
+  white-space: nowrap;
+}
+
+/* In a line too narrow for it (headerFit.ts) the folder is cut, never the computer after it; then
+   only the computer is left. */
+[data-fit="cut"] .rm-folder-on-host {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: pre;
+}
+
+[data-fit="cut"] .rm-folder {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-fit="cut"] :is(.rm-folder-words, .rm-host-chip) {
+  flex: none;
+}
+
+[data-fit="short"] :is(.rm-folder, .rm-folder-words) {
+  display: none;
+}
+
+.rm-host-chip .codicon {
+  font-size: 1em;
+}
+
+.rm-host-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  /* The line's own spaces stand around it; a margin made the one before the next dot wider than
+     every other of the line (G8-DESIGN-8 P2-25). */
+  margin: 0;
+  padding: 0 4px;
+  border: 1px solid var(--vscode-contrastBorder, var(--vscode-widget-border, currentColor));
+  border-radius: 3px;
+  line-height: 1.3;
+}

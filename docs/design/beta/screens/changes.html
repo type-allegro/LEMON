@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en" data-states="episode run session">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON Changes</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/changes.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb no-sidebar">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item"><i class="i i-lemon"></i><span class="badge warn">1</span></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab active"
+            ><i class="i i-diff sm"></i><span class="name">Changes</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="lemon changes">
+            <header class="ch-head">
+              <div class="ch-title">
+                <h1>Changes</h1>
+                <span class="seg">
+                  <span class="on" data-when="episode"><i class="i i-pulse sm"></i>Episode #14</span
+                  ><span data-when-not="episode"><i class="i i-pulse sm"></i>Episode #14</span>
+                  <span class="on" data-when="run"><i class="i i-merge sm"></i>Run #7</span
+                  ><span data-when-not="run"><i class="i i-merge sm"></i>Run #7</span>
+                  <span class="on" data-when="session"><i class="i i-history sm"></i>Session</span
+                  ><span data-when-not="session"><i class="i i-history sm"></i>Session</span>
+                </span>
+                <span class="ch-filters"
+                  ><span class="select small">Who: everyone<i class="i i-chevron-down sm"></i></span
+                  ><span class="select small">Checks: any<i class="i i-chevron-down sm"></i></span
+                ></span>
+              </div>
+              <p class="muted small" data-when="episode">
+                <span class="mark sm a-claude">C</span> Claude Code · Add monthly budget limits ·
+                14:02–14:12 · 5 files, <span class="ok">+88</span> <span class="err">−1</span> ·
+                applied directly in expense-cli
+              </p>
+              <p class="muted small" data-when="run">
+                <i class="i i-merge sm"></i> Run #7 · Fix CSV import dates · Codex in worktree a,
+                Claude Code in worktree b · merged result against main at 9c41e2a · nothing applied
+                yet
+              </p>
+              <p class="muted small" data-when="session">
+                <span class="mark sm a-claude">C</span> Claude Code session · Category totals report
+                · yesterday 16:10–16:48 · 2 episodes · 4 files
+              </p>
+            </header>
+            <div class="ch-body">
+              <section class="ch-list" aria-label="Changed files">
+                <div class="ch-cols muted small">
+                  <span>File · who · step · instruction</span><span>Checks</span>
+                </div>
+                <ul data-when="episode">
+                  <li class="ch-row sel is-focused inset">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-added" title="Added">A</span
+                        ><span class="mono ch-path">src/budget/limits.ts</span
+                        ><span class="ch-pm"><span class="ok">+52</span></span
+                        ><span class="chip ok"><i class="i i-pass"></i>Passed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span
+                        ><span>Step 2: add a limits module, then Fixed</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Prompt 14:02 “Add monthly budget limits…” · 2 edits<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/commands/add.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+5</span> <span class="err">−1</span></span
+                        ><span class="chip warn"
+                          ><i class="i i-history"></i>Not checked since edit</span
+                        >
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Step 3: check the limit on add</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Prompt 14:02 · 1 edit<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle off"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-added" title="Added">A</span
+                        ><span class="mono ch-path">test/budget.test.ts</span
+                        ><span class="ch-pm"><span class="ok">+18</span></span
+                        ><span class="chip ok"><i class="i i-pass"></i>Passed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Step 2: add a limits module</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Prompt 14:02 · 1 edit<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle off"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">package.json</span
+                        ><span class="ch-pm"><span class="ok">+1</span></span
+                        ><span class="chip"><i class="i i-circle"></i>Not checked</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who"
+                          ><i class="i i-terminal sm"></i><code>npm install date-fns@4</code></span
+                        ><span class="sep">·</span><span>Approved by you at 14:08</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Command in step 4<span class="sep">·</span><span>By command</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle off"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">package-lock.json</span
+                        ><span class="ch-pm"><span class="ok">+12</span></span
+                        ><span class="chip"><i class="i i-circle"></i>Not checked</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who"
+                          ><i class="i i-terminal sm"></i><code>npm install date-fns@4</code></span
+                        ><span class="sep">·</span><span>Approved by you at 14:08</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Command in step 4<span class="sep">·</span><span>By command</span>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <ul data-when="run">
+                  <li class="ch-row sel is-focused inset">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/io/csv.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+14</span> <span class="err">−6</span></span
+                        ><span class="chip err"><i class="i i-merge"></i>Conflict</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-codex"><span class="mark sm">X</span>Codex</span
+                        ><span class="sep">and</span
+                        ><span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>both changed parseDate()</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Run task “Fix CSV import dates” · lines 40–52<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-added" title="Added">A</span
+                        ><span class="mono ch-path">src/core/dates.ts</span
+                        ><span class="ch-pm"><span class="ok">+31</span></span
+                        ><span class="chip ok"><i class="i i-pass"></i>Passed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-codex"><span class="mark sm">X</span>Codex</span
+                        ><span class="sep">·</span><span>Parse dd.mm.yyyy and yyyy-mm-dd</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Worktree a · 1 edit<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">test/csv.test.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+22</span> <span class="err">−2</span></span
+                        ><span class="chip ok"><i class="i i-pass"></i>Passed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Add tests for European dates</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Worktree b · passed on attempt 2<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/commands/import.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+3</span> <span class="err">−1</span></span
+                        ><span class="chip ok"><i class="i i-pass"></i>Passed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-codex"><span class="mark sm">X</span>Codex</span
+                        ><span class="sep">·</span><span>Pass the date format through</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Worktree a · 1 edit<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <ul data-when="session">
+                  <li class="ch-group">
+                    <span class="strong">#12 Add a category totals report</span
+                    ><span class="muted small">prompt 16:10 · 3 files</span>
+                  </li>
+                  <li class="ch-row sel is-focused inset">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/report/monthly.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+40</span> <span class="err">−3</span></span
+                        ><span class="chip err"><i class="i i-error"></i>2 tests failed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Sum spending by category</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Episode #12 · 2 edits<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle off"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/report/table.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+12</span> <span class="err">−2</span></span
+                        ><span class="chip err"><i class="i i-error"></i>2 tests failed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Print the totals as a table</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Episode #12 · 1 edit<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle off"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/commands/report.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+2</span> <span class="err">−2</span></span
+                        ><span class="chip err"><i class="i i-error"></i>2 tests failed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Wire the report command</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Episode #12 · by a sed command<span class="sep">·</span
+                        ><span>Likely, 82%</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-group">
+                    <span class="strong">#13 Sort categories, largest first</span
+                    ><span class="muted small">message 16:31 · 1 file</span>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">src/report/monthly.ts</span
+                        ><span class="ch-pm"
+                          ><span class="ok">+4</span> <span class="err">−1</span></span
+                        ><span class="chip err"><i class="i i-error"></i>2 tests failed</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who a-claude"><span class="mark sm">C</span>Claude Code</span
+                        ><span class="sep">·</span><span>Sort by total, descending</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        Episode #13 · 1 edit<span class="sep">·</span
+                        ><span title="Attribution confidence">Exact</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="ch-group">
+                    <span class="strong">Not from this session</span
+                    ><span class="muted small">changed while it ran</span>
+                  </li>
+                  <li class="ch-row">
+                    <span class="toggle off"
+                      ><span class="box"><i class="i i-check"></i></span
+                    ></span>
+                    <div class="ch-main">
+                      <div class="ch-top">
+                        <span class="fst fst-modified" title="Modified">M</span
+                        ><span class="mono ch-path">README.md</span
+                        ><span class="ch-pm"><span class="ok">+6</span></span
+                        ><span class="chip"><i class="i i-circle"></i>Not checked</span>
+                      </div>
+                      <div class="ch-who">
+                        <span class="who"><i class="i i-question sm"></i>Unattributed</span
+                        ><span class="sep">·</span><span>No agent or save event matches</span>
+                      </div>
+                      <div class="ch-instr muted">
+                        16:40 · seen in git status<span class="sep">·</span><span>Unknown</span>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </section>
+              <section class="ch-diff" aria-label="Diff">
+                <div data-when="episode">
+                  <div class="d-head">
+                    <span class="mono strong">src/budget/limits.ts</span
+                    ><span class="chip">new file</span><span class="ok">+52</span>
+                    <span class="d-actions"
+                      ><span class="link">Open file</span><span class="link">Open diff editor</span
+                      ><span class="link">Revert file…</span></span
+                    >
+                  </div>
+                  <p class="d-why small">
+                    <span class="src"><i class="i i-check"></i>Fact</span> Created in step 2 for
+                    your prompt “warn me when a category goes over its monthly limit”. npm test
+                    passed 43 of 43 after its last edit.
+                  </p>
+                  <div class="diff">
+                    <div class="hunk">
+                      <span class="mark sm a-claude">C</span
+                      ><span>Edit 1 · 02:05 · Step 2: add a limits module</span
+                      ><span class="hunk-actions"><span class="link">Revert this edit</span></span>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">1</span><span class="sg">+</span>
+                      <pre>import { ledger } from "../core/ledger";</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">2</span><span class="sg">+</span>
+                      <pre>import { monthKey } from "../core/dates";</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">3</span><span class="sg">+</span>
+                      <pre></pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">4</span><span class="sg">+</span>
+                      <pre>export interface Limit { category: string; cents: number }</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">5</span><span class="sg">+</span>
+                      <pre></pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">6</span><span class="sg">+</span>
+                      <pre>export function checkLimit(entry: Entry, limits: Limit[]) {</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">7</span><span class="sg">+</span>
+                      <pre>
+  const limit = limits.find((l) =&gt; l.category === entry.category);</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">8</span><span class="sg">+</span>
+                      <pre>  if (!limit) return { over: 0 };</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">9</span><span class="sg">+</span>
+                      <pre>  const spent = ledger.total(entry.category, monthOf(entry.date));</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">10</span><span class="sg">+</span>
+                      <pre>  return { over: Math.max(0, spent - limit.cents) };</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">11</span><span class="sg">+</span>
+                      <pre>}</pre>
+                    </div>
+                    <div class="hunk">
+                      <span class="mark sm a-claude">C</span
+                      ><span>Edit 2 · 04:12 · Fixed: the month key used UTC</span
+                      ><span class="hunk-actions"><span class="link">Revert this edit</span></span>
+                    </div>
+                    <div class="dl">
+                      <span class="n">17</span><span class="sg"> </span>
+                      <pre>function monthOf(date: Date) {</pre>
+                    </div>
+                    <div class="dl del">
+                      <span class="n">18</span><span class="sg">−</span>
+                      <pre>  return date.toISOString().slice(0, 7);</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">18</span><span class="sg">+</span>
+                      <pre>  return monthKey(date); // local time, not UTC</pre>
+                    </div>
+                    <div class="dl">
+                      <span class="n">19</span><span class="sg"> </span>
+                      <pre>}</pre>
+                    </div>
+                  </div>
+                </div>
+                <div data-when="run">
+                  <div class="d-head">
+                    <span class="mono strong">src/io/csv.ts</span
+                    ><span class="chip err"><i class="i i-merge"></i>Conflict in lines 40–52</span>
+                    <span class="d-actions"><span class="link">Open merge editor</span></span>
+                  </div>
+                  <p class="d-why small">
+                    Both agents changed <span class="mono">parseDate()</span>. Pick one, or let an
+                    agent merge them; the result is tested again before you can apply.
+                  </p>
+                  <div class="diff">
+                    <div class="hunk">
+                      <span class="mark sm a-codex">X</span
+                      ><span>Worktree a · Codex · Parse dd.mm.yyyy and yyyy-mm-dd</span
+                      ><span class="hunk-actions"><span class="link">Use this</span></span>
+                    </div>
+                    <div class="dl">
+                      <span class="n">40</span><span class="sg"> </span>
+                      <pre>export function parseDate(text: string): Date {</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">41</span><span class="sg">+</span>
+                      <pre>  const d = parseKnownFormats(text, ["yyyy-mm-dd", "dd.mm.yyyy"]);</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">42</span><span class="sg">+</span>
+                      <pre>  if (!d) throw new CsvError(`Unknown date: ${text}`);</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">43</span><span class="sg">+</span>
+                      <pre>  return d;</pre>
+                    </div>
+                    <div class="hunk">
+                      <span class="mark sm a-claude">C</span
+                      ><span>Worktree b · Claude Code · Accept European dates</span
+                      ><span class="hunk-actions"><span class="link">Use this</span></span>
+                    </div>
+                    <div class="dl">
+                      <span class="n">40</span><span class="sg"> </span>
+                      <pre>export function parseDate(text: string): Date {</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">41</span><span class="sg">+</span>
+                      <pre>  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text);</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">42</span><span class="sg">+</span>
+                      <pre>  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);</pre>
+                    </div>
+                    <div class="dl">
+                      <span class="n">43</span><span class="sg"> </span>
+                      <pre>  return new Date(text);</pre>
+                    </div>
+                  </div>
+                  <div class="d-ask">
+                    <span class="btn sm secondary"
+                      ><i class="i i-merge sm"></i>Ask Codex to merge both</span
+                    ><span class="muted small"
+                      >Codex sees both versions and the tests of both worktrees.</span
+                    >
+                  </div>
+                </div>
+                <div data-when="session">
+                  <div class="d-head">
+                    <span class="mono strong">src/report/monthly.ts</span
+                    ><span class="ok">+44</span> <span class="err">−4</span
+                    ><span class="chip err"
+                      ><i class="i i-error"></i>report.test.ts: 2 of 6 failed</span
+                    >
+                    <span class="d-actions"
+                      ><span class="link">Open file</span
+                      ><span class="link">Revert file…</span></span
+                    >
+                  </div>
+                  <p class="d-why small">
+                    <span class="src"><i class="i i-check"></i>Fact</span> Changed in two episodes
+                    of this session. The last test run failed after both.
+                  </p>
+                  <div class="diff">
+                    <div class="hunk">
+                      <span class="mark sm a-claude">C</span
+                      ><span>#12 · Edit 1 · 16:14 · Sum spending by category</span
+                      ><span class="hunk-actions"><span class="link">Revert this edit</span></span>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">12</span><span class="sg">+</span>
+                      <pre>export function totalsByCategory(entries: Entry[]) {</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">13</span><span class="sg">+</span>
+                      <pre>  const totals = new Map&lt;string, number&gt;();</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">14</span><span class="sg">+</span>
+                      <pre>
+  for (const e of entries) totals.set(e.category, (totals.get(e.category) ?? 0) + e.cents);</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">15</span><span class="sg">+</span>
+                      <pre>  return totals;</pre>
+                    </div>
+                    <div class="hunk">
+                      <span class="mark sm a-claude">C</span
+                      ><span>#13 · Edit 1 · 16:33 · Sort by total, descending</span
+                      ><span class="hunk-actions"><span class="link">Revert this edit</span></span>
+                    </div>
+                    <div class="dl del">
+                      <span class="n">31</span><span class="sg">−</span>
+                      <pre>  return [...totals];</pre>
+                    </div>
+                    <div class="dl add">
+                      <span class="n">31</span><span class="sg">+</span>
+                      <pre>  return [...totals].sort((a, b) =&gt; a[1] - b[1]);</pre>
+                    </div>
+                  </div>
+                  <div class="d-ask err-note">
+                    <i class="i i-error err"></i
+                    ><span class="small"
+                      >report.test.ts: “expected food (412.50) before rent (380.00)”</span
+                    ><span class="src"><i class="i i-check"></i>Fact</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <footer class="ch-actions">
+              <span data-when="episode" class="small"
+                ><span class="strong">2 of 5 files selected</span>
+                <span class="muted">· you see what will change before anything does</span></span
+              >
+              <span data-when="episode" class="ch-buttons"
+                ><span class="btn secondary">Revert whole episode…</span
+                ><span class="btn is-focused"
+                  ><i class="i i-discard"></i>Revert 2 files…</span
+                ></span
+              >
+              <span data-when="run" class="small"
+                ><span class="strong">4 of 4 files selected</span>
+                <span class="muted">· Apply needs every check to pass</span></span
+              >
+              <span data-when="run" class="ch-buttons"
+                ><span class="btn secondary">Discard Run…</span
+                ><span class="btn" aria-disabled="true"
+                  ><i class="i i-check"></i>Apply to main…</span
+                ><span class="err small"
+                  ><i class="i i-merge sm"></i> Resolve 1 conflict first</span
+                ></span
+              >
+              <span data-when="session" class="small"
+                ><span class="strong">2 of 5 changes selected</span>
+                <span class="muted">· README.md is not this session's and is left alone</span></span
+              >
+              <span data-when="session" class="ch-buttons"
+                ><span class="btn secondary">Revert session…</span
+                ><span class="btn is-focused"
+                  ><i class="i i-discard"></i>Revert 2 changes…</span
+                ></span
+              >
+            </footer>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-sync"></i></span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb"><i class="i i-lemon"></i>4 running</span
+        ><span class="sb warn"><i class="i i-shield"></i>1 approval</span
+        ><span class="sb"><i class="i i-globe"></i>Risk: network</span>
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+    </div>
+  </body>
+</html>

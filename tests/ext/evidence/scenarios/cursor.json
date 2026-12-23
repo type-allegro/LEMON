@@ -1,0 +1,111 @@
+{
+  "tool": "cursor",
+  "about": "The cursor scenario of tests/ext/evidence.mjs: B09 and B10 for Cursor. A person runs cursor-agent in print mode in the VS Code terminal after Connect Cursor; the session is recorded through Connect's hooks, the lemon MCP server of ~/.cursor/mcp.json and the agent's transcript. A second run writes stream-json through `lemon cursor-stream` (B17): print mode tells its tokens there alone. Two short runs then show that hook files in .grok do not run (B21, EX2). The prompts go to the real agent unchanged; the stand-in plays the same sessions.",
+  "prompts": {
+    "main": "Call report_step with kind plan for this task. Ask me with ask_decision whether formatAmount should show a currency sign. Then read src/money.js, add a new comment line above its first line that names what the file exports, and run npm test.",
+    "stream": "Add a new comment line above the first line of src/storage.js that names what the file exports, then say done. Change nothing else.",
+    "grok": "Read README.md with your read tool, then reply with the single word ready. Change nothing."
+  },
+  "plays": {
+    "cursor-agent": {
+      "plays": [
+        {
+          "match": "Ask me with ask_decision whether formatAmount should show a currency sign",
+          "actions": [
+            {
+              "mcp": {
+                "tool": "report_step",
+                "arguments": {
+                  "kind": "plan",
+                  "text": "Comment src/money.js",
+                  "items": [
+                    {
+                      "text": "Ask about the currency sign",
+                      "status": "in_progress"
+                    },
+                    {
+                      "text": "Comment src/money.js",
+                      "status": "pending"
+                    },
+                    {
+                      "text": "Run npm test",
+                      "status": "pending"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "mcp": {
+                "tool": "ask_decision",
+                "arguments": {
+                  "question": "Should formatAmount show a currency sign?",
+                  "options": [
+                    {
+                      "label": "No sign",
+                      "value": "none"
+                    },
+                    {
+                      "label": "Show the sign",
+                      "value": "sign"
+                    }
+                  ],
+                  "default": "none",
+                  "key": "currency sign"
+                }
+              }
+            },
+            {
+              "read": "src/money.js"
+            },
+            {
+              "text": "src/money.js rounds and formats amounts. I'll add the comment."
+            },
+            {
+              "edit": {
+                "path": "src/money.js",
+                "find": "// Money helpers",
+                "replace": "// Rounds amounts to cents and formats them for the report.\n// Money helpers"
+              }
+            },
+            {
+              "bash": "npm test"
+            },
+            {
+              "result": "I added a comment line above the first line of src/money.js and ran npm test."
+            }
+          ]
+        },
+        {
+          "match": "Add a new comment line above the first line of src/storage.js",
+          "actions": [
+            {
+              "text": "I'll add the comment to src/storage.js."
+            },
+            {
+              "edit": {
+                "path": "src/storage.js",
+                "find": "// Reads and writes data/expenses.json.",
+                "replace": "// Loads and saves the expenses file.\n// Reads and writes data/expenses.json."
+              }
+            },
+            {
+              "result": "Done."
+            }
+          ]
+        },
+        {
+          "match": "Read README.md with your read tool, then reply",
+          "actions": [
+            {
+              "read": "README.md"
+            },
+            {
+              "result": "ready"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

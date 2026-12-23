@@ -1,0 +1,112 @@
+/* The New Run form in the composer's place (docs/extension.md sections 6.5, 6.10 and 14.7): the
+   composer's box, as high as its fields. Its fields, selects and buttons keep the shared rules of
+   webview.css; colors come only from --vscode-* theme variables. */
+
+.session-run-form {
+  min-width: 0;
+  position: relative;
+  border: 1px solid var(--session-border, var(--vscode-widget-border, transparent));
+  border-radius: 5px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+}
+
+/* While the form is open the middle column alone scrolls, with the timeline and the form in it, each
+   at its full height: a form that scrolled in itself stood beside the bar of the column in a narrow
+   editor, under one line of the timeline, and cut its own notes (design-audit-8 P2-18). The timeline
+   still takes what a short session leaves free, so the form stands at the end of the column. */
+.session-main-form > .session-timeline {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+/* The prompt line sticks to the edge of the column, which has no padding above it. */
+.session-main-form .session-episode > summary {
+  top: 0;
+}
+
+/* "↓ n new" jumps to the end of a timeline that scrolls: here its newest rows stand over the form. */
+.session-main-form .session-timeline-new {
+  display: none;
+}
+
+/* A step that arrives while the person writes makes the timeline higher, not the form lower: the
+   browser holds the place of the form, and of nothing above it. */
+.session-main-form > :not(.session-bottom, .session-start) {
+  overflow-anchor: none;
+}
+
+/* The form is taller than the composer: a rule across the column and the theme's shadow end the
+   timeline over it, so its last row does not read as cut by the form (new-run-form-*, N4-P2-15). */
+.session-bottom.session-bottom-form {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--session-border, var(--vscode-widget-border, transparent));
+  box-shadow: 0 -6px 6px -6px var(--vscode-scrollbar-shadow, transparent);
+}
+
+/* The field with the focus has the one focus border (N6-P2-14). A select, a field and one in the
+   editor's font are equally high, so the labels over a row of them stand on one line. */
+.session-run-form :is(input, select) {
+  box-sizing: border-box;
+  height: calc(1.4em + 10px);
+}
+
+/* A hint that has no room ends with "…"; its tooltip has the whole (design-audit-8 P2-18). */
+.session-run-form input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+/* So is the × at the end of an agent's row; where each field has a row of its own it stands in the
+   row of the label (runs.css; G8-DESIGN-8 P2-32). */
+@media (min-width: 521px) {
+  .session-run-form .rn-form-agent > button {
+    box-sizing: border-box;
+    height: calc(1.4em + 10px);
+  }
+}
+
+.session-run-form .rn-form {
+  gap: 8px;
+  background: transparent;
+}
+
+.session-run-form .rn-form-title {
+  margin: 0;
+}
+
+.session-run-form .rn-form-agents {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--session-border, var(--vscode-widget-border, transparent));
+  border-radius: 3px;
+}
+
+.session-run-form .rn-form-agents > button {
+  justify-self: start;
+}
+
+/* Title, verify command and host: one row while each has 160px, else they wrap; the verify hint
+   runs under the whole row. */
+.session-run-form .rn-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 4px 8px;
+}
+
+.session-run-form .rn-form-hint {
+  grid-column: 1 / -1;
+}
+
+/* Where the Run goes: a long folder breaks, it is never cut. */
+.session-run-form .rn-form-place {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.session-run-form .rn-form-down {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+}

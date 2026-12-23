@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "expect": "user"
+    },
+    {
+      "text": "I will write the file first."
+    },
+    {
+      "write": {
+        "path": "hello.txt",
+        "text": "hi\nsecond line\n"
+      }
+    },
+    {
+      "approve": {
+        "tool": "Bash",
+        "input": {
+          "command": "touch denied.txt",
+          "description": "Create denied.txt"
+        }
+      }
+    },
+    {
+      "run": "touch denied.txt"
+    },
+    {
+      "result": "I created hello.txt; the shell command was declined."
+    },
+    {
+      "expect": "user"
+    },
+    {
+      "run": "sleep 30"
+    },
+    {
+      "result": "Not reached."
+    },
+    {
+      "expect": "user"
+    },
+    {
+      "result": "Still here."
+    }
+  ]
+}

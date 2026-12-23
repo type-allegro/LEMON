@@ -1,0 +1,17 @@
+{
+  "host.error.closed": "호스트와의 연결이 닫혔습니다.",
+  "host.error.exit": "호스트와의 연결이 끊겼습니다(종료 코드 {code}).",
+  "host.error.late": "호스트가 제때 응답하지 않았습니다.",
+  "host.error.noAnswer": "LEMON 호스트가 시작한 뒤 {seconds}초 안에 응답하지 않았습니다.",
+  "host.error.noJournal": "이 호스트에는 저널이 없습니다. LEMON을 업데이트하세요.",
+  "host.error.notInstalled": "LEMON 호스트 프로그램이 설치되지 않았습니다.",
+  "host.error.notJson": "요청을 JSON으로 쓸 수 없습니다.",
+  "host.error.notStarted": "LEMON 호스트 프로그램을 시작하지 못했습니다: {reason}",
+  "host.error.protocol": "호스트의 통신 규약이 다릅니다. LEMON을 업데이트하세요.",
+  "host.error.refused": "호스트가 요청을 거부했습니다.",
+  "host.error.replaced": "더 새로운 요청이 있어 이 요청은 보내지 않았습니다.",
+  "host.error.tooLarge": "요청이 너무 큽니다.",
+  "host.error.unexpected": "호스트가 예상하지 못한 응답을 보냈습니다.",
+  "host.error.unknownForm": "호스트가 journal.wait에 알 수 없는 형식으로 응답했습니다.",
+  "host.error.unreadable": "호스트가 보낸 응답을 읽을 수 없습니다."
+}

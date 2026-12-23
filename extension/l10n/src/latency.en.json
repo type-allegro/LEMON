@@ -1,0 +1,19 @@
+{
+  "latency.title#one": "Event latency: {count} sample (event time to rendered row, ms)",
+  "latency.title#other": "Event latency: {count} samples (event time to rendered row, ms)",
+  "latency.source": "source",
+  "latency.count": "count",
+  "latency.max": "max",
+  "latency.newest": "Newest {count}:",
+  "latency.sample": "seq {seq, raw} {source} event {event} rendered {rendered} {ms, raw} ms",
+  "latency.source.hook": "hook",
+  "latency.source.driven": "driven",
+  "latency.source.transcript": "transcript",
+  "latency.source.mcp": "mcp",
+  "latency.source.vscode": "vscode",
+  "latency.source.terminal": "terminal",
+  "latency.message#one": "{count} event latency sample is in the LEMON output.",
+  "latency.message#other": "{count} event latency samples are in the LEMON output.",
+  "latency.save": "Save as JSON",
+  "latency.saved": "Event latency saved to {path}"
+}

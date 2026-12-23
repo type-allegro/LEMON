@@ -1,0 +1,6 @@
+{
+  "cli.copyPath": "경로 복사",
+  "cli.pathAdded": "lemon 명령의 위치: {path}. 새 VS Code 터미널에서는 이 폴더가 PATH에 들어 있습니다.",
+  "cli.pathAddedNotInstalled": "새 VS Code 터미널에서는 다음 경로의 폴더가 PATH에 들어 있습니다: {path}. LEMON이 연결되면 명령이 나타납니다.",
+  "cli.pathDescription": "LEMON의 lemon 명령을 PATH에 추가합니다"
+}

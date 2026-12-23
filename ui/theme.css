@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+  --bg: #14161a;
+  --panel: #1a1c20;
+  --bar: #1e2025;
+  --raised: #22252b;
+  --line: #333740;
+  --strong-line: #4b5260;
+  --text: #e6e9ef;
+  --soft: #bdc4d0;
+  --muted: #9ba5b5;
+  --accent: #a4caff;
+  --select: #293545;
+  --mint: #78d5b9;
+  --warn: #ffcf76;
+  --fail: #ff9789;
+  --purple: #c0a9f4;
+  --lemon: #f4e681;
+  --ink: #111722;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --body: "Inter", "Segoe UI", "Noto Sans", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  font: 13px/1.45 var(--body);
+  color: var(--text);
+  background: var(--bg);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f9fafc;
+  --panel: #f1f3f6;
+  --bar: #eaedf2;
+  --raised: #fff;
+  --line: #d4dae4;
+  --strong-line: #a2aab6;
+  --text: #1a2534;
+  --soft: #445063;
+  --muted: #5b6677;
+  --accent: #205eae;
+  --select: #dbe9fa;
+  --mint: #087459;
+  --warn: #885400;
+  --fail: #bb3d2d;
+  --purple: #6644a6;
+  --lemon: #947000;
+  --ink: #fff;
+}
+* {
+  box-sizing: border-box;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  border: 1px solid var(--strong-line);
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid var(--accent);
+}
+pre,
+code,
+kbd {
+  font-family: var(--mono);
+}
+* {
+  scrollbar-color: var(--strong-line) transparent;
+  scrollbar-width: thin;
+}

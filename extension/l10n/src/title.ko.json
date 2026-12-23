@@ -1,0 +1,17 @@
+{
+  "title.commits": "커밋",
+  "title.decisions": "직접 내린 결정",
+  "title.edits": "직접 수정",
+  "title.episodes#one": "에피소드 {count}개",
+  "title.episodes#other": "에피소드 {count}개",
+  "title.revert": "{of} 되돌리기",
+  "title.revertFiles#one": "{episodes}의 파일 {count}개 되돌리기",
+  "title.revertFiles#other": "{episodes}의 파일 {count}개 되돌리기",
+  "title.revertEdits": "{episodes}의 {path} 수정 되돌리기",
+  "title.revertRun": "격리 실행 #{number} 되돌리기",
+  "title.revertSession": "세션 되돌리기: {title}",
+  "title.session": "세션 {id}",
+  "title.telemetry": "{name} 텔레메트리",
+  "title.untitled": "{agent} #{number, raw}",
+  "title.thisChange": "이 변경"
+}

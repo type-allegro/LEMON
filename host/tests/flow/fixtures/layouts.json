@@ -1,0 +1,548 @@
+{
+  "about": "F30: layouts people have. `arrows` are what the language itself resolves, written by hand before LEMON's answer was looked at; `out` are the imports LEMON counts instead of drawing. `python` (sys.path, then the file that starts), `tsc` (projects) and `node` (importers) name the runs tests/ext/flow-oracle.test.mjs compares with. `strings` are arrows of module names in strings, which no import statement holds.",
+  "layouts": [
+    {
+      "name": "a FastAPI or Flask backend beside a frontend",
+      "group": "python",
+      "files": {
+        "backend/requirements.txt": "fastapi\nuvicorn[standard]==0.30\n",
+        "backend/main.py": "from fastapi import FastAPI\nfrom db import connect\nimport routes\nfrom routers import items\napp = FastAPI()\nif __name__ == \"__main__\":\n    connect()\n",
+        "backend/routes.py": "from db import connect\n",
+        "backend/db.py": "import os\ndef connect(): pass\n",
+        "backend/routers/items.py": "from db import connect\nfrom routers.shared import page\n",
+        "backend/routers/shared.py": "def page(): pass\n"
+      },
+      "arrows": [
+        "backend/main.py -> backend/db.py",
+        "backend/main.py -> backend/routes.py",
+        "backend/main.py -> backend/routers/items.py",
+        "backend/routes.py -> backend/db.py",
+        "backend/routers/items.py -> backend/db.py",
+        "backend/routers/items.py -> backend/routers/shared.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["backend"],
+          "start": "backend/main.py"
+        }
+      ]
+    },
+    {
+      "name": "the same backend started by uvicorn, without a main guard",
+      "group": "python",
+      "files": {
+        "api/main.py": "from db import connect\nfrom routers import items\n",
+        "api/db.py": "",
+        "api/routers/items.py": "from db import connect\nimport deps\n",
+        "api/deps.py": ""
+      },
+      "arrows": [
+        "api/main.py -> api/db.py",
+        "api/main.py -> api/routers/items.py",
+        "api/routers/items.py -> api/db.py",
+        "api/routers/items.py -> api/deps.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["api"],
+          "start": "api/main.py"
+        }
+      ]
+    },
+    {
+      "name": "two services with files of the same names",
+      "group": "python",
+      "files": {
+        "a/main.py": "import common.db\nimport util\nif __name__ == '__main__': pass\n",
+        "a/util.py": "",
+        "a/common/__init__.py": "",
+        "a/common/db.py": "",
+        "b/main.py": "import common.db\nimport util\nif __name__ == '__main__': pass\n",
+        "b/util.py": "",
+        "b/common/__init__.py": "",
+        "b/common/db.py": "import util\n"
+      },
+      "arrows": [
+        "a/main.py -> a/common/db.py",
+        "a/main.py -> a/util.py",
+        "b/main.py -> b/common/db.py",
+        "b/main.py -> b/util.py",
+        "b/common/db.py -> b/util.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["a"],
+          "start": "a/main.py"
+        },
+        {
+          "path": ["b"],
+          "start": "b/main.py"
+        }
+      ]
+    },
+    {
+      "name": "a file named like a standard module next to the script",
+      "group": "python",
+      "files": {
+        "jobs/run.py": "import queue\nimport time\nimport worker\nif __name__ == '__main__': pass\n",
+        "jobs/queue.py": "",
+        "jobs/time.py": "",
+        "jobs/worker.py": "import queue\n",
+        "pkg/__init__.py": "",
+        "pkg/logging.py": "",
+        "pkg/core.py": "import logging\n"
+      },
+      "arrows": [
+        "jobs/run.py -> jobs/queue.py",
+        "jobs/run.py -> jobs/worker.py",
+        "jobs/worker.py -> jobs/queue.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["jobs"],
+          "start": "jobs/run.py"
+        },
+        {
+          "path": [""],
+          "start": "pkg/core.py"
+        }
+      ]
+    },
+    {
+      "name": "a wrapper named like the package it wraps",
+      "group": "python",
+      "files": {
+        "requirements.txt": "redis>=5\n",
+        "app/__init__.py": "",
+        "app/clients/__init__.py": "",
+        "app/clients/redis.py": "import redis\n",
+        "app/clients/cache.py": "import redis\nfrom app.clients.redis import pool\n"
+      },
+      "arrows": ["app/clients/cache.py -> app/clients/redis.py"],
+      "out": [],
+      "python": [
+        {
+          "path": [""],
+          "start": "app/clients/cache.py"
+        }
+      ]
+    },
+    {
+      "name": "a src layout without a package file",
+      "group": "python",
+      "files": {
+        "src/shop/cart.py": "from shop.prices import total\nfrom shop import models\n",
+        "src/shop/prices.py": "",
+        "src/shop/models.py": "",
+        "src/main.py": "from shop.cart import x\nif __name__ == '__main__': pass\n"
+      },
+      "arrows": [
+        "src/main.py -> src/shop/cart.py",
+        "src/shop/cart.py -> src/shop/prices.py",
+        "src/shop/cart.py -> src/shop/models.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["src"],
+          "start": "src/main.py"
+        }
+      ]
+    },
+    {
+      "name": "a Django project in a folder of its own",
+      "group": "python",
+      "note": "Django loads models, admin and the rest of an installed app by their names, so `orders` is counted.",
+      "files": {
+        "site/manage.py": "import os\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'shop.settings')\n",
+        "site/shop/__init__.py": "",
+        "site/shop/settings.py": "ROOT_URLCONF = 'shop.urls'\nINSTALLED_APPS = ['django.contrib.admin', 'orders']\n",
+        "site/shop/urls.py": "from django.urls import include, path\nfrom orders import views\nurlpatterns = [path('o/', include('orders.urls'))]\n",
+        "site/orders/views.py": "from orders.models import Order\nfrom .forms import F\n",
+        "site/orders/models.py": "from django.db import models\n",
+        "site/orders/forms.py": "",
+        "site/orders/urls.py": "from . import views\n"
+      },
+      "arrows": [
+        "site/manage.py -> site/shop/settings.py",
+        "site/shop/settings.py -> site/shop/urls.py",
+        "site/shop/urls.py -> site/orders/views.py",
+        "site/shop/urls.py -> site/orders/urls.py",
+        "site/orders/views.py -> site/orders/models.py",
+        "site/orders/views.py -> site/orders/forms.py",
+        "site/orders/urls.py -> site/orders/views.py"
+      ],
+      "out": ["site/shop/settings.py: orders.*"],
+      "python": [
+        {
+          "path": ["site"],
+          "start": "site/manage.py"
+        },
+        {
+          "path": ["site"],
+          "start": "site/shop/settings.py"
+        },
+        {
+          "path": ["site"],
+          "start": "site/shop/urls.py"
+        }
+      ],
+      "strings": [
+        "site/manage.py -> site/shop/settings.py",
+        "site/shop/settings.py -> site/shop/urls.py",
+        "site/shop/urls.py -> site/orders/urls.py"
+      ]
+    },
+    {
+      "name": "a Flask app factory run with -m flask",
+      "group": "python",
+      "files": {
+        "server/pyproject.toml": "[project]\nname = 'server'\ndependencies = ['flask']\n",
+        "server/app/__init__.py": "from flask import Flask\ndef create_app():\n    from app.routes import bp\n    from . import db\n",
+        "server/app/routes.py": "from flask import Blueprint\nfrom app.db import get\n",
+        "server/app/db.py": "",
+        "server/wsgi.py": "from app import create_app\n"
+      },
+      "arrows": [
+        "server/app/__init__.py -> server/app/routes.py",
+        "server/app/__init__.py -> server/app/db.py",
+        "server/app/routes.py -> server/app/db.py",
+        "server/wsgi.py -> server/app/__init__.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["server"],
+          "start": "server/wsgi.py"
+        }
+      ]
+    },
+    {
+      "name": "a package run with -m",
+      "group": "python",
+      "files": {
+        "tool/__init__.py": "",
+        "tool/__main__.py": "from tool.cli import main\nfrom . import types\nimport types as std\n",
+        "tool/cli.py": "import types\n",
+        "tool/types.py": ""
+      },
+      "arrows": ["tool/__main__.py -> tool/cli.py", "tool/__main__.py -> tool/types.py"],
+      "out": [],
+      "python": [
+        {
+          "path": [""],
+          "start": "tool/__main__.py"
+        }
+      ]
+    },
+    {
+      "name": "tests that import through the folder of conftest.py",
+      "group": "python",
+      "files": {
+        "svc/conftest.py": "",
+        "svc/app/core.py": "",
+        "svc/tests/test_core.py": "from app.core import x\nfrom helpers import make\n",
+        "svc/tests/helpers.py": "from app.core import x\n"
+      },
+      "arrows": [
+        "svc/tests/test_core.py -> svc/app/core.py",
+        "svc/tests/test_core.py -> svc/tests/helpers.py",
+        "svc/tests/helpers.py -> svc/app/core.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["svc/tests", "svc"],
+          "start": "svc/tests/test_core.py"
+        }
+      ]
+    },
+    {
+      "name": "names no manifest declares while a file has them",
+      "group": "python",
+      "files": {
+        "tools/report.py": "import billing\nimport pandas\nfrom shop.missing import x\n",
+        "one/billing.py": "",
+        "two/billing.py": "",
+        "shop/__init__.py": ""
+      },
+      "arrows": [],
+      "out": ["tools/report.py: billing", "tools/report.py: shop.missing"]
+    },
+    {
+      "name": "two services that are projects of their own, with src and tests",
+      "group": "python",
+      "files": {
+        "orders/pyproject.toml": "[project]\nname = \"orders\"\ndependencies = [\"httpx\"]\n",
+        "orders/src/core/__init__.py": "",
+        "orders/src/core/db.py": "",
+        "orders/src/core/api.py": "import httpx\nfrom core.db import get\n",
+        "orders/tests/test_api.py": "from core.api import app\nfrom core import db\n",
+        "bills/pyproject.toml": "[project]\nname = \"bills\"\n",
+        "bills/src/core/__init__.py": "",
+        "bills/src/core/db.py": "",
+        "bills/src/core/api.py": "from core.db import get\n",
+        "bills/tests/test_api.py": "from core.api import app\n"
+      },
+      "arrows": [
+        "orders/src/core/api.py -> orders/src/core/db.py",
+        "orders/tests/test_api.py -> orders/src/core/api.py",
+        "orders/tests/test_api.py -> orders/src/core/db.py",
+        "bills/src/core/api.py -> bills/src/core/db.py",
+        "bills/tests/test_api.py -> bills/src/core/api.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": ["orders/tests", "orders/src"],
+          "start": "orders/tests/test_api.py"
+        },
+        {
+          "path": ["bills/tests", "bills/src"],
+          "start": "bills/tests/test_api.py"
+        }
+      ]
+    },
+    {
+      "name": "scripts beside the package they use, run from the root",
+      "group": "python",
+      "files": {
+        "app/db.py": "",
+        "app/jobs/sync.py": "from app.db import get\nfrom app.jobs.common import run\n",
+        "app/jobs/common.py": "",
+        "scripts/seed.py": "from app.db import get\nfrom app.jobs import sync\nimport shutil\n"
+      },
+      "arrows": [
+        "scripts/seed.py -> app/db.py",
+        "scripts/seed.py -> app/jobs/sync.py",
+        "app/jobs/sync.py -> app/db.py",
+        "app/jobs/sync.py -> app/jobs/common.py"
+      ],
+      "out": [],
+      "python": [
+        {
+          "path": [""],
+          "start": "scripts/seed.py"
+        }
+      ]
+    },
+    {
+      "name": "Vite: tsconfig.json with references to tsconfig.app.json",
+      "group": "script",
+      "files": {
+        "package.json": "{ \"name\": \"w\", \"scripts\": { \"dev\": \"vite\" }, \"dependencies\": { \"react\": \"19\" } }",
+        "index.html": "<script type=\"module\" src=\"/src/main.tsx\"></script>",
+        "tsconfig.json": "{ \"files\": [], \"references\": [{ \"path\": \"./tsconfig.app.json\" }, { \"path\": \"./tsconfig.node.json\" }] }",
+        "tsconfig.app.json": "{ \"compilerOptions\": { \"jsx\": \"react-jsx\", \"paths\": { \"@/*\": [\"./src/*\"] } }, \"include\": [\"src\"] }",
+        "tsconfig.node.json": "{ \"compilerOptions\": { \"paths\": { \"@/*\": [\"./build-tools/*\"] } }, \"include\": [\"vite.config.ts\"] }",
+        "vite.config.ts": "import x from \"@/plugin\";",
+        "build-tools/plugin.ts": "",
+        "src/main.tsx": "import React from \"react\";\nimport { App } from \"@/App\";",
+        "src/App.tsx": "import { api } from \"@/api/client\";",
+        "src/api/client.ts": ""
+      },
+      "arrows": [
+        "src/main.tsx -> src/App.tsx",
+        "src/App.tsx -> src/api/client.ts",
+        "vite.config.ts -> build-tools/plugin.ts"
+      ],
+      "out": [],
+      "tsc": ["tsconfig.app.json", "tsconfig.node.json"]
+    },
+    {
+      "name": "references that reference, exclude, extends and files",
+      "group": "script",
+      "note": "Not listed by any project, but part of the app's program because main.ts imports it.",
+      "files": {
+        "tsconfig.json": "{ \"files\": [], \"references\": [{ \"path\": \"./web\" }] }",
+        "web/tsconfig.base.json": "{ \"compilerOptions\": { \"paths\": { \"~/*\": [\"./src/*\"] } } }",
+        "web/tsconfig.json": "{ \"files\": [], \"references\": [{ \"path\": \"./tsconfig.test.json\" }, { \"path\": \"./tsconfig.app.json\" }] }",
+        "web/tsconfig.app.json": "{ \"extends\": \"./tsconfig.base.json\", \"files\": [\"src/main.ts\"] }",
+        "web/tsconfig.test.json": "{ \"compilerOptions\": { \"paths\": { \"~/*\": [\"./stubs/*\"] } }, \"include\": [\"src/**/*.spec.ts\"], \"exclude\": [\"src/old\"] }",
+        "web/src/main.ts": "import \"~/a\";",
+        "web/src/a.ts": "import \"~/b\";",
+        "web/src/b.ts": "",
+        "web/stubs/b.ts": "",
+        "web/src/a.spec.ts": "import \"~/b\";",
+        "web/src/old/x.spec.ts": "import \"~/b\";"
+      },
+      "arrows": [
+        "web/src/main.ts -> web/src/a.ts",
+        "web/src/a.ts -> web/src/b.ts",
+        "web/src/a.spec.ts -> web/stubs/b.ts"
+      ],
+      "out": ["web/src/old/x.spec.ts: ~/b"],
+      "tsc": ["web/tsconfig.app.json", "web/tsconfig.test.json"]
+    },
+    {
+      "name": "a monorepo whose tsconfig.base.json holds the paths",
+      "group": "script",
+      "files": {
+        "package.json": "{ \"name\": \"mono\", \"workspaces\": [\"apps/*\", \"libs/*\"] }",
+        "tsconfig.base.json": "{ \"compilerOptions\": { \"paths\": { \"@acme/ui\": [\"./libs/ui/src/index.ts\"], \"@acme/ui/*\": [\"./libs/ui/src/*\"] } } }",
+        "apps/web/tsconfig.json": "{ \"extends\": \"../../tsconfig.base.json\", \"files\": [], \"references\": [{ \"path\": \"./tsconfig.app.json\" }] }",
+        "apps/web/tsconfig.app.json": "{ \"extends\": \"./tsconfig.json\", \"include\": [\"src/**/*.ts\"], \"files\": [] }",
+        "apps/web/src/main.ts": "import { b } from \"@acme/ui\";\nimport { c } from \"@acme/ui/card\";",
+        "libs/ui/src/index.ts": "",
+        "libs/ui/src/card.ts": ""
+      },
+      "arrows": [
+        "apps/web/src/main.ts -> libs/ui/src/index.ts",
+        "apps/web/src/main.ts -> libs/ui/src/card.ts"
+      ],
+      "out": [],
+      "tsc": ["apps/web/tsconfig.app.json"]
+    },
+    {
+      "name": "Next.js: @/* from the root with a baseUrl",
+      "group": "script",
+      "files": {
+        "package.json": "{ \"name\": \"n\", \"scripts\": { \"dev\": \"next dev\" }, \"dependencies\": { \"next\": \"15\" } }",
+        "tsconfig.json": "{ \"compilerOptions\": { \"baseUrl\": \".\", \"paths\": { \"@/*\": [\"./*\"] } }, \"include\": [\"next-env.d.ts\", \"**/*.ts\", \"**/*.tsx\"] }",
+        "app/page.tsx": "import Link from \"next/link\";\nimport { Nav } from \"@/components/nav\";\nimport { db } from \"lib/db\";",
+        "components/nav.tsx": "",
+        "lib/db.ts": ""
+      },
+      "arrows": ["app/page.tsx -> components/nav.tsx", "app/page.tsx -> lib/db.ts"],
+      "out": []
+    },
+    {
+      "name": "package.json imports",
+      "group": "script",
+      "files": {
+        "package.json": "{ \"name\": \"p\", \"imports\": { \"#db\": { \"types\": \"./src/db.d.ts\", \"node\": \"./src/db.js\", \"default\": \"./src/db-web.js\" }, \"#lib/*\": \"./src/lib/*.js\", \"#lib/secret/*\": null, \"#chalk\": \"chalk\" }, \"dependencies\": { \"chalk\": \"5\" } }",
+        "src/main.js": "import \"#db\";\nimport \"#lib/a\";\nimport \"#chalk\";\nimport \"#lib/secret/k\";\nimport \"#gone\";",
+        "src/db.js": "",
+        "src/db-web.js": "",
+        "src/lib/a.js": "",
+        "src/lib/secret/k.js": "",
+        "inner/package.json": "{ \"name\": \"inner\" }",
+        "inner/x.js": "import \"#db\";"
+      },
+      "arrows": ["src/main.js -> src/db.js", "src/main.js -> src/lib/a.js"],
+      "out": ["src/main.js: #lib/secret/k", "src/main.js: #gone", "inner/x.js: #db"],
+      "node": ["src/main.js", "inner/x.js"]
+    },
+    {
+      "name": "Deno and Bun: an import map in deno.json",
+      "group": "script",
+      "files": {
+        "deno.json": "{ \"imports\": { \"@/\": \"./src/\", \"oak\": \"jsr:@oak/oak@17\", \"$db\": \"./src/db/mod.ts\" } }",
+        "src/main.ts": "import { App } from \"oak\";\nimport { a } from \"@/a.ts\";\nimport { db } from \"$db\";\nimport { x } from \"https://deno.land/std/x.ts\";\nimport c from \"npm:chalk@5\";",
+        "src/a.ts": "",
+        "src/db/mod.ts": ""
+      },
+      "arrows": ["src/main.ts -> src/a.ts", "src/main.ts -> src/db/mod.ts"],
+      "out": []
+    },
+    {
+      "name": "aliases and names that no file explains",
+      "group": "script",
+      "files": {
+        "package.json": "{ \"name\": \"p\", \"dependencies\": { \"react\": \"19\" }, \"devDependencies\": { \"@types/estree\": \"1\" } }",
+        "src/main.js": "import \"react\";\nimport \"@/api/client\";\nimport \"~/x\";\nimport \"components/button\";\nimport \"left-pad\";\nimport \"estree\";",
+        "src/api/client.js": "",
+        "src/components/button.js": "",
+        "src/react/index.js": "",
+        "src/estree.js": ""
+      },
+      "arrows": [],
+      "out": ["src/main.js: @/api/client", "src/main.js: ~/x", "src/main.js: components/button"],
+      "node": ["src/main.js"]
+    },
+    {
+      "name": "an older Vite template: files of its own and a reference for vite.config.ts",
+      "group": "script",
+      "files": {
+        "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"@/*\":[\"./src/*\"]}},\"include\":[\"src\"],\"references\":[{\"path\":\"./tsconfig.node.json\"}]}",
+        "tsconfig.node.json": "{\"compilerOptions\":{\"composite\":true},\"include\":[\"vite.config.ts\",\"plugins\"]}",
+        "vite.config.ts": "import { svg } from \"./plugins/svg\";\nimport { x } from \"@/x\";\n",
+        "plugins/svg.ts": "export const svg = 1;\n",
+        "src/main.ts": "import { x } from \"@/x\";\n",
+        "src/x.ts": "export const x = 1;\n"
+      },
+      "arrows": ["vite.config.ts -> plugins/svg.ts", "src/main.ts -> src/x.ts"],
+      "out": ["vite.config.ts: @/x"],
+      "tsc": ["tsconfig.json", "tsconfig.node.json"]
+    },
+    {
+      "name": "a Turborepo: the shared configuration and the components are workspace packages",
+      "group": "script",
+      "files": {
+        "package.json": "{\"name\":\"turbo\",\"workspaces\":[\"apps/*\",\"packages/*\"],\"devDependencies\":{\"turbo\":\"2\"}}",
+        "packages/typescript-config/package.json": "{\"name\":\"@repo/typescript-config\"}",
+        "packages/typescript-config/tsconfig.next.json": "{\"compilerOptions\":{\"paths\":{\"#app/*\":[\"${configDir}/app/*\"]}}}",
+        "packages/ui/package.json": "{\"name\":\"@repo/ui\",\"exports\":{\"./*\":\"./src/*.tsx\"}}",
+        "packages/ui/src/button.tsx": "import { cn } from \"./cn\";\n",
+        "packages/ui/src/cn.ts": "",
+        "apps/web/package.json": "{\"name\":\"web\",\"dependencies\":{\"@repo/ui\":\"*\",\"next\":\"15\"}}",
+        "apps/web/tsconfig.json": "{\"extends\":\"@repo/typescript-config/tsconfig.next.json\",\"include\":[\"**/*.ts\",\"**/*.tsx\"]}",
+        "apps/web/app/page.tsx": "import { Button } from \"@repo/ui/button\";\nimport { nav } from \"#app/nav\";\n",
+        "apps/web/app/nav.ts": ""
+      },
+      "arrows": [
+        "packages/ui/src/button.tsx -> packages/ui/src/cn.ts",
+        "apps/web/app/page.tsx -> packages/ui/src/button.tsx",
+        "apps/web/app/page.tsx -> apps/web/app/nav.ts"
+      ],
+      "out": []
+    },
+    {
+      "name": "a Rust workspace with [workspace.dependencies] paths and a renamed crate",
+      "group": "rust-go",
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"core\", \"app\"]\n[workspace.dependencies]\nshop = { path = \"core\", package = \"shop-core\" }\n",
+        "core/Cargo.toml": "[package]\nname = \"shop-core\"\nedition = \"2021\"\n",
+        "core/src/lib.rs": "pub mod money;\n",
+        "core/src/money.rs": "",
+        "app/Cargo.toml": "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\nshop = { workspace = true }\nserde = \"1\"\n",
+        "app/src/main.rs": "mod serde_util;\nuse shop::money::Money;\nuse serde::Serialize;\nenum Kind { A }\nuse Kind::A;\n",
+        "app/src/serde_util.rs": ""
+      },
+      "arrows": [
+        "core/src/lib.rs -> core/src/money.rs",
+        "app/src/main.rs -> app/src/serde_util.rs",
+        "app/src/main.rs -> core/src/money.rs"
+      ],
+      "out": []
+    },
+    {
+      "name": "two Rust workspaces with a crate of the same name",
+      "group": "rust-go",
+      "files": {
+        "a/common/Cargo.toml": "[package]\nname = \"common\"\nedition = \"2021\"\n",
+        "a/common/src/lib.rs": "",
+        "b/common/Cargo.toml": "[package]\nname = \"common\"\nedition = \"2021\"\n",
+        "b/common/src/lib.rs": "",
+        "b/app/Cargo.toml": "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ncommon = { path = \"../common\" }\n",
+        "b/app/src/main.rs": "use common::x;\n",
+        "c/Cargo.toml": "[package]\nname = \"c\"\nedition = \"2021\"\n[dependencies]\ncommon = \"1\"\n",
+        "c/src/main.rs": "use common::x;\nuse lost::y;\n",
+        "c/src/lost.rs": ""
+      },
+      "arrows": ["b/app/src/main.rs -> b/common/src/lib.rs"],
+      "out": ["c/src/main.rs: lost::y"]
+    },
+    {
+      "name": "go.work with two modules, and a folder no go.mod explains",
+      "group": "rust-go",
+      "files": {
+        "go.work": "go 1.23\nuse (\n\t./svc\n\t./kit\n)\n",
+        "svc/go.mod": "module example.com/svc\nrequire github.com/spf13/cobra v1.8.0\n",
+        "svc/main.go": "package main\nimport (\n\t\"example.com/kit/log\"\n\t\"example.com/svc/db\"\n\t\"github.com/spf13/cobra\"\n\t\"net/http\"\n)\n",
+        "svc/db/db.go": "package db\n",
+        "svc/cobra/x.go": "package cobra\n",
+        "kit/go.mod": "module example.com/kit\n",
+        "kit/log/log.go": "package log\n",
+        "old/run.go": "package main\nimport (\n\t\"shop/store\"\n\t\"github.com/me/shop/store\"\n)\n",
+        "old/store/store.go": "package store\n"
+      },
+      "arrows": ["svc/main.go -> kit/log/", "svc/main.go -> svc/db/"],
+      "out": ["old/run.go: github.com/me/shop/store", "old/run.go: shop/store"]
+    }
+  ]
+}

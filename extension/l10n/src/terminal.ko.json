@@ -1,0 +1,7 @@
+{
+  "terminal.noIntegration.label": "터미널 기록 안 됨",
+  "terminal.noIntegration.name": "LEMON 터미널 기록",
+  "terminal.noIntegration.openSetting": "terminal.integrated.shellIntegration.enabled 설정 열기",
+  "terminal.noIntegration.tooltip": "LEMON은 VS Code 셸 통합이 켜져 있는 터미널의 명령만 기록합니다.",
+  "terminal.uncertain": "(명령 텍스트 불확실)"
+}

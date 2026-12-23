@@ -1,0 +1,6 @@
+{
+  "usage.refused.internal": "The host could not complete the request.",
+  "usage.refused.unknownEpisode": "Unknown episode.",
+  "usage.refused.unknownSession": "Unknown session.",
+  "usage.refused.unknownWorkspace": "Unknown workspace."
+}

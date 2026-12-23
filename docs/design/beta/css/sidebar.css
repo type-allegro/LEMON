@@ -1,0 +1,268 @@
+/* The LEMON container in the side bar, and an editor that follows the agent. */
+
+.sbv {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+  font-size: 13px;
+}
+.sbv .view-header .count {
+  margin-left: 6px;
+}
+.sbv .view-header .badge {
+  min-width: 16px;
+  height: 16px;
+  font-size: 10px;
+  padding: 0 4px;
+}
+.sb-map {
+  position: relative;
+  width: 296px;
+  height: 206px;
+  margin: 8px 12px 0;
+  background: transparent;
+}
+.sb-map .mnode {
+  position: absolute;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 5px;
+  font-size: 12px;
+  background: var(--raised);
+  border: 1px solid var(--vscode-editorWidget-border, var(--border));
+  white-space: nowrap;
+}
+.sb-map .mnode.entry {
+  border: 2px solid var(--vscode-foreground);
+}
+.sb-map .mnode.editing {
+  border: 2px solid var(--actor);
+  font-weight: 600;
+}
+.sb-map .mnode.reading {
+  border: 2px dashed var(--actor);
+}
+.sb-map .mnode.failed-node {
+  border: 2px solid var(--err);
+}
+.sb-map .mnode .i-edit,
+.sb-map .mnode .i-eye {
+  color: var(--actor);
+}
+.sb-cap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 10px;
+}
+.tree {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0 6px;
+}
+.tw {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px 0 20px;
+  white-space: nowrap;
+}
+.tw > .ellipsis {
+  flex: 0 1 auto;
+}
+.tw.hover {
+  background: var(--hover);
+}
+.tw-d {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tw.sel .tw-d,
+.tw.hover .tw-d {
+  color: inherit;
+}
+.tw-d + .tw-acts,
+.tw-d + .tw-n {
+  margin-left: 6px;
+}
+.tw-acts {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 0;
+}
+.tw-acts .icon-btn {
+  width: 20px;
+  height: 20px;
+}
+.tw-n {
+  width: 12px;
+  text-align: center;
+  font-size: 12px;
+}
+.tw-ap {
+  padding-right: 4px;
+}
+.tw-sub {
+  padding-left: 42px;
+  height: 18px;
+}
+.tw-g {
+  height: 20px;
+}
+.assume {
+  color: var(--assumption);
+}
+
+/* Editor following an agent */
+.follow-bar {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 14px 0 20px;
+  border-bottom: 1px solid var(--vscode-editorGroupHeader-tabsBorder, transparent);
+}
+.follow-bar .crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--vscode-breadcrumb-foreground, var(--vscode-descriptionForeground));
+}
+.follow {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.link-lens {
+  color: var(--vscode-textLink-foreground);
+  cursor: pointer;
+}
+.tab-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+  background: var(--vscode-inputOption-activeBackground, transparent);
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+}
+.ed {
+  padding-top: 6px;
+}
+.ed .ln {
+  position: relative;
+}
+.ed .ln.live {
+  background: var(
+    --vscode-diffEditor-insertedLineBackground,
+    var(--vscode-diffEditor-insertedTextBackground, transparent)
+  );
+  outline: 1px dashed var(--vscode-editor-rangeHighlightBorder, transparent);
+  outline-offset: -1px;
+}
+.ed .ln.live .gutter {
+  box-shadow: inset -3px 0 0 var(--actor);
+}
+.ed .ln.active {
+  background-color: var(--vscode-editor-lineHighlightBackground, transparent);
+  outline: 1px solid var(--vscode-editor-lineHighlightBorder, transparent);
+  outline-offset: -1px;
+}
+.ed .ln.live.active {
+  background: var(
+    --vscode-diffEditor-insertedLineBackground,
+    var(--vscode-diffEditor-insertedTextBackground, transparent)
+  );
+}
+.ed .lens {
+  align-items: center;
+}
+.ed .lens .sep {
+  padding: 0 2px;
+}
+.lens-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--actor);
+}
+.ed .txt {
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+}
+
+/* Status bar hover for "4 running" */
+.sb-tip {
+  position: absolute;
+  left: 150px;
+  bottom: 28px;
+  width: 360px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: 4px;
+  background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-widget-border, transparent));
+  box-shadow: 0 0 8px 2px var(--vscode-widget-shadow, transparent);
+  z-index: 10;
+}
+.sb-tip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sb-tip li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sb-tip li > :last-child {
+  margin-left: auto;
+  font-size: 12px;
+}
+.sb-tip p {
+  margin: 0;
+}
+.err-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.err-t .i {
+  color: var(--vscode-errorForeground);
+}
+.run-mark {
+  background: transparent;
+  color: var(--vscode-foreground);
+  border: 1px solid var(--vscode-descriptionForeground);
+}
+.warn-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.warn-t .i {
+  color: var(--vscode-problemsWarningIcon-foreground, var(--vscode-editorWarning-foreground));
+}
+.sb-map .mnode.lane {
+  border-style: dashed;
+}

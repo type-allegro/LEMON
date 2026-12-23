@@ -1,0 +1,11 @@
+{
+  "map.connecting": "LEMON이 호스트에 연결 중입니다. 잠시 후 프로젝트 맵을 다시 열어 주세요.",
+  "map.connectingHost": "LEMON 호스트에 연결하는 중…",
+  "map.hostUnreachable": "LEMON 호스트에 연결할 수 없습니다.",
+  "map.loadFailed": "프로젝트 맵을 불러올 수 없습니다.",
+  "map.notice.desktopDown": "데스크톱에서 · 응답이 없습니다. 돌아올 때까지 확정, 변경, 되돌리기, 제외 설정을 쓸 수 없습니다.",
+  "map.openFailed": "LEMON: 프로젝트 맵을 열 수 없습니다.",
+  "map.panelTitle": "프로젝트 맵",
+  "map.panelTitleWorkspace": "프로젝트 맵 · {name}",
+  "map.workspaceClosed": "이 작업 영역은 더 이상 열려 있지 않습니다."
+}

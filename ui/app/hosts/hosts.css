@@ -1,0 +1,163 @@
+/* Status item */
+.hosts-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 280px;
+  height: 100%;
+  padding: 0 6px;
+  color: inherit;
+  font-size: inherit;
+  white-space: nowrap;
+}
+.hosts-status:hover,
+.hosts-status[aria-expanded="true"] {
+  background: var(--raised);
+  color: var(--text);
+}
+.hosts-label {
+  max-width: 180px;
+}
+.hosts-symbol {
+  flex: none;
+}
+.hosts-connected {
+  color: var(--mint);
+}
+.hosts-connecting {
+  color: var(--accent);
+}
+.hosts-lost,
+.hosts-incompatible {
+  color: var(--warn);
+}
+.hosts-refused {
+  color: var(--fail);
+}
+.hosts-idle {
+  color: var(--muted);
+}
+
+/* Host menu */
+.hosts-menu {
+  max-width: min(420px, calc(100vw - 16px));
+  max-height: calc(100vh - 60px);
+  overflow: auto;
+}
+.hosts-host {
+  gap: 8px;
+  justify-content: flex-start;
+}
+.hosts-check {
+  display: inline-flex;
+  flex: none;
+  width: 12px;
+}
+.hosts-host-label {
+  flex: 1 1 auto;
+  max-width: 220px;
+}
+.hosts-host-state {
+  flex: none;
+  color: var(--muted);
+}
+
+/* Banners. The shell gives them their own row. */
+.hosts-banners {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 84px;
+  overflow: auto;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.hosts-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 1px 8px 1px 10px;
+  border-left: 3px solid var(--accent);
+  font-size: 12px;
+}
+.hosts-banner + .hosts-banner {
+  border-top: 1px solid var(--line);
+}
+.hosts-banner-warn {
+  border-left-color: var(--warn);
+}
+.hosts-banner-fail {
+  border-left-color: var(--fail);
+}
+.hosts-banner-text {
+  flex: 1 1 auto;
+}
+.hosts-banner .button,
+.hosts-banner .icon-button {
+  flex: none;
+}
+
+/* Dialogs */
+.dialog.hosts-dialog {
+  width: min(520px, calc(100vw - 32px));
+  top: 8%;
+}
+.hosts-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hosts-step {
+  margin: 0;
+}
+.hosts-problem {
+  overflow-wrap: anywhere;
+}
+.hosts-pairing,
+.hosts-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.hosts-pairing h3 {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--soft);
+}
+.hosts-code {
+  display: block;
+  max-height: 5.4em;
+  overflow: auto;
+  padding: 5px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.hosts-codefield {
+  resize: vertical;
+}
+.hosts-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hosts-fingerprint {
+  overflow-wrap: anywhere;
+}
+.hosts-wrap {
+  overflow-wrap: anywhere;
+}
+.hosts-result p {
+  margin: 0;
+}

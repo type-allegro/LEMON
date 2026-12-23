@@ -1,0 +1,407 @@
+/* The VS Code workbench around each screen, drawn plainly so placement is clear.
+   Colors come only from --vscode-* variables (themes.css). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 1600px;
+  height: 1000px;
+  overflow: hidden;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  font-weight: var(--vscode-font-weight);
+  line-height: 1.4;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wb {
+  display: grid;
+  grid-template-rows: 30px 1fr 22px;
+  grid-template-columns: 48px auto 1fr;
+  width: 1600px;
+  height: 1000px;
+}
+
+/* Title bar */
+.titlebar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 0;
+  background: var(--vscode-titleBar-activeBackground);
+  color: var(--vscode-titleBar-activeForeground);
+  border-bottom: 1px solid var(--vscode-titleBar-border, transparent);
+  font-size: 13px;
+}
+.titlebar .app {
+  width: 48px;
+  display: flex;
+  justify-content: center;
+}
+.titlebar .menu {
+  padding: 0 7px;
+}
+.titlebar .center {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 520px;
+  height: 22px;
+  justify-content: center;
+  border: 1px solid var(--vscode-commandCenter-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 6px;
+  background: var(--vscode-commandCenter-background, transparent);
+  color: var(--vscode-commandCenter-foreground, var(--vscode-titleBar-activeForeground));
+}
+.titlebar .tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Activity bar */
+.activitybar {
+  grid-row: 2;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--vscode-activityBar-background);
+  border-right: 1px solid var(--vscode-activityBar-border, transparent);
+}
+.activitybar .item {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vscode-activityBar-inactiveForeground);
+}
+.activitybar .item .i {
+  width: 24px;
+  height: 24px;
+}
+.activitybar .item.active {
+  color: var(--vscode-activityBar-foreground);
+  background: var(--vscode-activityBar-activeBackground, transparent);
+}
+.activitybar .item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--vscode-activityBar-activeBorder);
+}
+.activitybar .badge {
+  position: absolute;
+  right: 6px;
+  bottom: 7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+  font-weight: 600;
+  background: var(--vscode-activityBarBadge-background);
+  color: var(--vscode-activityBarBadge-foreground);
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+.activitybar .badge.warn {
+  background: var(
+    --vscode-activityWarningBadge-background,
+    var(--vscode-activityBarBadge-background)
+  );
+  color: var(--vscode-activityWarningBadge-foreground, var(--vscode-activityBarBadge-foreground));
+}
+.activitybar .spacer {
+  flex: 1;
+}
+
+/* Side bar */
+.sidebar {
+  grid-row: 2;
+  grid-column: 2;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--vscode-sideBar-background);
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  border-right: 1px solid var(--vscode-sideBar-border, transparent);
+}
+.sidebar .title {
+  height: 35px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 20px;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--vscode-sideBarTitle-foreground, var(--vscode-foreground));
+}
+.sidebar .title .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--vscode-sideBarSectionHeader-border, transparent);
+}
+.view-header {
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--vscode-sideBarSectionHeader-background, transparent);
+  color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground));
+}
+.view-header .count {
+  margin-left: 6px;
+  font-weight: 400;
+}
+.view-header .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.view-body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Editor group */
+.editor {
+  grid-row: 2;
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--vscode-editor-background);
+}
+.wb.no-sidebar .editor {
+  grid-column: 2 / 4;
+}
+.tabs {
+  height: 35px;
+  flex: none;
+  display: flex;
+  background: var(--vscode-editorGroupHeader-tabsBackground);
+  border-bottom: 1px solid var(--vscode-editorGroupHeader-tabsBorder, transparent);
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  max-width: 280px;
+  white-space: nowrap;
+  background: var(--vscode-tab-inactiveBackground);
+  color: var(--vscode-tab-inactiveForeground);
+  border-right: 1px solid var(--vscode-tab-border, transparent);
+}
+.tab.active {
+  background: var(--vscode-tab-activeBackground);
+  color: var(--vscode-tab-activeForeground);
+  box-shadow: inset 0 1px 0 var(--vscode-tab-activeBorderTop, transparent);
+  outline: 1px solid var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+.tab.preview .name {
+  font-style: italic;
+}
+.tab .close {
+  opacity: 1;
+}
+.tabs .tab-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  color: var(--vscode-icon-foreground);
+}
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Status bar */
+.statusbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  font-size: 12px;
+  background: var(--vscode-statusBar-background, transparent);
+  color: var(--vscode-statusBar-foreground);
+  border-top: 1px solid var(--vscode-statusBar-border, var(--vscode-contrastBorder, transparent));
+}
+.statusbar .sb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  white-space: nowrap;
+}
+.statusbar .sb .i {
+  width: 14px;
+  height: 14px;
+  vertical-align: 0;
+}
+.statusbar .right {
+  margin-left: auto;
+  display: flex;
+}
+.statusbar .sb.remote {
+  background: var(--vscode-statusBarItem-remoteBackground, transparent);
+  color: var(--vscode-statusBarItem-remoteForeground, var(--vscode-statusBar-foreground));
+  padding: 0 10px;
+}
+.statusbar .sb.warn {
+  background: var(--vscode-statusBarItem-warningBackground, transparent);
+  color: var(--vscode-statusBarItem-warningForeground, var(--vscode-statusBar-foreground));
+  outline: 1px solid var(--vscode-contrastBorder, transparent);
+  outline-offset: -1px;
+}
+.statusbar .sb.err {
+  background: var(--vscode-statusBarItem-errorBackground, transparent);
+  color: var(--vscode-statusBarItem-errorForeground, var(--vscode-statusBar-foreground));
+  outline: 1px solid var(--vscode-contrastBorder, transparent);
+  outline-offset: -1px;
+}
+.statusbar .sb.focus {
+  outline: 1px solid var(--vscode-statusBarItem-focusBorder, var(--vscode-focusBorder));
+  outline-offset: -1px;
+}
+
+/* Notifications (bottom right toasts) */
+.toasts {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+.toast {
+  background: var(--vscode-notifications-background);
+  color: var(--vscode-notifications-foreground);
+  border: 1px solid
+    var(--vscode-notificationToast-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 4px;
+  box-shadow: 0 0 8px 2px var(--vscode-widget-shadow, transparent);
+  padding: 10px 12px 12px;
+}
+.toast .row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.toast .msg {
+  flex: 1;
+}
+.toast .source {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+.toast .buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.toast .warn-icon {
+  color: var(
+    --vscode-notificationsWarningIcon-foreground,
+    var(--vscode-problemsWarningIcon-foreground)
+  );
+}
+.toast .info-icon {
+  color: var(--vscode-notificationsInfoIcon-foreground, var(--vscode-textLink-foreground));
+}
+
+/* Code editor (plain text model) */
+.code {
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+  line-height: 20px;
+  color: var(--vscode-editor-foreground);
+}
+.code .ln {
+  display: flex;
+  white-space: pre;
+}
+.code .gutter {
+  flex: none;
+  width: 56px;
+  padding-right: 18px;
+  text-align: right;
+  color: var(--vscode-editorLineNumber-foreground);
+}
+.code .ln.active .gutter {
+  color: var(--vscode-editorLineNumber-activeForeground);
+}
+.code .lens {
+  display: flex;
+  gap: 4px;
+  padding-left: 56px;
+  height: 20px;
+  font-family: var(--vscode-font-family);
+  font-size: 12px;
+  color: var(--vscode-editorCodeLens-foreground);
+  white-space: nowrap;
+}
+.code .lens a {
+  color: inherit;
+  text-decoration: none;
+}
+.tok-k {
+  color: var(--vscode-symbolIcon-keywordForeground, var(--vscode-editor-foreground));
+}
+.tok-s {
+  color: var(--vscode-debugTokenExpression-string, var(--vscode-editor-foreground));
+}
+.tok-f {
+  color: var(--vscode-symbolIcon-functionForeground, var(--vscode-editor-foreground));
+}
+.tok-c {
+  color: var(--vscode-descriptionForeground);
+}
+.tok-n {
+  color: var(--vscode-debugTokenExpression-number, var(--vscode-editor-foreground));
+}

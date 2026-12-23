@@ -1,0 +1,7 @@
+{
+  "name": "expense-cli",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "tool": null,
+  "about": "The map scenario of tests/ext/evidence.mjs: B11 Project Map frames with no agent. Three workspaces, one VS Code each: this repository's tracked files, a copy of samples/expense-cli, and a generated monorepo above 400 source files whose top level is clusters (section 12.6).",
+  "prompts": {},
+  "parts": [
+    {
+      "name": "lemon",
+      "workspace": "repo",
+      "folder": "lemon"
+    },
+    {
+      "name": "expense-cli",
+      "workspace": "samples/expense-cli",
+      "folder": "expense-cli"
+    },
+    {
+      "name": "clusters",
+      "workspace": "generated-clusters",
+      "folder": "budget-monorepo"
+    }
+  ],
+  "elsewhere": {
+    "B11/flow-speed.json": "node scripts/measure-ext.mjs (N4/F21), not this runner"
+  }
+}

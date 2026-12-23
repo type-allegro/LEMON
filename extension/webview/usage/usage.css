@@ -1,0 +1,157 @@
+/* TOKENS AND COST and the Run token line (docs/extension.md section 17.3).
+   Colors come only from --vscode-* theme variables, with fallbacks for themes that omit them. */
+
+.lm-usage {
+  --lm-usage-muted: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  --lm-usage-border: var(
+    --vscode-widget-border,
+    var(--vscode-panel-border, var(--vscode-contrastBorder, transparent))
+  );
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The look of the heading and of the scope in it is the one of webview.css. */
+.lm-usage-heading {
+  margin: 0;
+}
+
+.lm-usage-note {
+  margin: 0;
+  color: var(--lm-usage-muted);
+}
+
+.lm-usage-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.lm-usage-grid dt {
+  color: var(--lm-usage-muted);
+}
+
+.lm-usage-grid dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.lm-usage-context {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lm-usage-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--vscode-progressBar-background, var(--vscode-foreground));
+  background-clip: padding-box;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+
+.lm-usage-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--vscode-editor-background);
+  opacity: 0.7;
+}
+
+.lm-usage-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--vscode-progressBar-background, var(--vscode-foreground));
+}
+
+.lm-usage-context-text {
+  color: var(--lm-usage-muted);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-usage-billing {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-block-start: 1px solid var(--lm-usage-border, transparent);
+  padding-block-start: 6px;
+}
+
+.lm-usage-kind {
+  font-weight: 600;
+}
+
+.lm-usage-today {
+  color: var(--lm-usage-muted);
+}
+
+.lm-usage-estimate {
+  margin-inline-start: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  color: var(--vscode-badge-foreground, var(--vscode-foreground));
+  background: var(--vscode-badge-background, transparent);
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+
+.lm-usage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lm-usage-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.lm-usage-toggle,
+.lm-usage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  font: inherit;
+  cursor: pointer;
+}
+
+.lm-usage-toggle:hover,
+.lm-usage-link:hover {
+  background: var(
+    --vscode-toolbar-hoverBackground,
+    var(--vscode-list-hoverBackground, transparent)
+  );
+}
+
+.lm-usage-toggle:focus-visible,
+.lm-usage-link:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-contrastActiveBorder, transparent));
+  outline-offset: 1px;
+}
+
+.lm-usage-details p {
+  margin: 0 0 4px;
+  color: var(--lm-usage-muted);
+}
+
+.lm-usage-run {
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-variant-numeric: tabular-nums;
+}

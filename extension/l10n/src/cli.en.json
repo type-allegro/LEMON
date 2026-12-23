@@ -1,0 +1,6 @@
+{
+  "cli.copyPath": "Copy Path",
+  "cli.pathAdded": "The lemon command is {path}. New VS Code terminals have its folder on PATH.",
+  "cli.pathAddedNotInstalled": "New VS Code terminals have the folder of {path} on PATH. The command appears once LEMON has connected.",
+  "cli.pathDescription": "Puts the lemon command of LEMON on PATH"
+}

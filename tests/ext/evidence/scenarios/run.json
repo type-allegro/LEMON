@@ -1,0 +1,317 @@
+{
+  "tool": "claude-code",
+  "about": "The run scenario of tests/ext/evidence.mjs: B05 (a Run of Claude Code and Codex in parallel worktrees, observed, merged with a resolved conflict when one occurs, verified, refused while a file of the folder differs from its base, approved twice and applied once), B12/changes-run.png, B12/changes-run-part.png (one file of the Run left out) and B14 (reverts of one edit, one file, one episode, one session and the Run, and one refused for a conflict). A second Run, of two Claude Code agents, shows what the first does not: a check that failed and went back to the agents, and a conflict the person resolves; it is rejected. Session A is a person's interactive claude in the VS Code terminal after Connect Claude Code (two prompts, two episodes); session B is Codex started from the window, two turns with a line of the person in src/cli.js between them. The prompts go to the real agents unchanged; the stand-ins play the same steps.",
+  "prompts": {
+    "sessionA": "Use your Edit tool for this, one call for each of the three changes, and no script. Change the first line of src/storage.js to say it stores the expenses as JSON, make save() build the text in a variable before it writes it, and add a health category to src/categories.js. Change nothing else.",
+    "sessionA2": "Again with your Edit tool, one call for each change, in this order: add a new comment line above the first line of src/money.js and of src/index.js that names what each file exports. Last, add a new comment line above the closing module.exports line of src/money.js that says who uses these helpers. Change nothing else.",
+    "sessionB": "Create src/budget.js exporting budgetLeft(limit, spent) that returns limit minus spent, and data/limits.json holding {\"food\": 200}. Then add one new comment line right under the first line of src/cli.js that names the three files of src it requires, and leave the comment that is there as it is. Change nothing else.",
+    "sessionB2": "In src/cli.js, add one comment line directly above function main(argv) that says it returns the text to print. Keep every other line as it is and change nothing else.",
+    "run": "npm test fails: the total of 0.10 and 0.20 is not 0.30. Fix total() in src/ledger.js so that npm test passes. Then add one line about how totals are computed: Claude Code at the end of README.md, Codex as a comment at the top of src/report.js.",
+    "failures": "Change only the first line of README.md, in one edit, and run nothing: your first message is over with that edit. When LEMON then tells you that npm test failed in your worktree, mend total() in src/ledger.js with this body and nothing else, and run npm test: let cents = 0; for (const entry of this.entries) cents += Math.round(entry.amount * 100); return cents / 100;",
+    "failures-a": "Your first line of README.md is: # Expense tracker for one person",
+    "failures-b": "Your first line of README.md is: # Expense tracker for a household"
+  },
+  "standin": {
+    "sessionB": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll add the budget helper and the limits file."
+      },
+      {
+        "write": {
+          "path": "src/budget.js",
+          "text": "// The budget left of a limit.\nfunction budgetLeft(limit, spent) {\n  return limit - spent;\n}\n\nmodule.exports = { budgetLeft };\n"
+        }
+      },
+      {
+        "write": {
+          "path": "data/limits.json",
+          "text": "{\n  \"food\": 200\n}\n"
+        }
+      },
+      {
+        "write": {
+          "path": "src/cli.js",
+          "text": "@@CLI_A@@"
+        }
+      },
+      {
+        "result": "Created src/budget.js with budgetLeft and data/limits.json."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll add the comment above main()."
+      },
+      {
+        "write": {
+          "path": "src/cli.js",
+          "text": "@@CLI_B@@"
+        }
+      },
+      {
+        "result": "main() in src/cli.js says that it returns the text to print."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "runClaude": [
+      {
+        "expect": "user"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Fix total() in this worktree",
+            "items": [
+              {
+                "text": "Round the sum in total()",
+                "status": "in_progress"
+              },
+              {
+                "text": "Note it in README.md",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll round the sum in total() to whole cents."
+      },
+      {
+        "sleep": 7000
+      },
+      {
+        "write": {
+          "path": "src/ledger.js",
+          "text": "@@LEDGER_ROUND@@"
+        }
+      },
+      {
+        "write": {
+          "path": "README.md",
+          "text": "@@README_LINE@@"
+        }
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Fix total() in this worktree",
+            "items": [
+              {
+                "text": "Round the sum in total()",
+                "status": "completed"
+              },
+              {
+                "text": "Note it in README.md",
+                "status": "completed"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "result": "total() rounds the sum to whole cents and README.md says so."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "runCodex": [
+      {
+        "expect": "user"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Add whole cents in total()",
+            "items": [
+              {
+                "text": "Add whole cents in total()",
+                "status": "in_progress"
+              },
+              {
+                "text": "Comment src/report.js",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll make total() add whole cents."
+      },
+      {
+        "sleep": 9000
+      },
+      {
+        "write": {
+          "path": "src/ledger.js",
+          "text": "@@LEDGER_FIXED@@"
+        }
+      },
+      {
+        "write": {
+          "path": "src/report.js",
+          "text": "@@REPORT_LINE@@"
+        }
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Add whole cents in total()",
+            "items": [
+              {
+                "text": "Add whole cents in total()",
+                "status": "completed"
+              },
+              {
+                "text": "Comment src/report.js",
+                "status": "completed"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "result": "total() adds whole cents and src/report.js says how the total is computed."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "failures": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll change the first line of README.md."
+      },
+      {
+        "sleep": 1500
+      },
+      {
+        "run": "node -e \"const fs = require('fs'); fs.writeFileSync('README.md', fs.readFileSync('README.md', 'utf8').replace(/^.*/, '# Expense tracker of worktree ' + require('path').basename(process.cwd())))\""
+      },
+      {
+        "result": "README.md has its new first line."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "text": "npm test fails in total(). I'll add whole cents."
+      },
+      {
+        "sleep": 4000
+      },
+      {
+        "write": {
+          "path": "src/ledger.js",
+          "text": "@@LEDGER_FIXED@@"
+        }
+      },
+      {
+        "result": "total() adds whole cents, and npm test passes."
+      },
+      {
+        "expect": "user"
+      }
+    ]
+  },
+  "plays": {
+    "claude-tui": {
+      "plays": [
+        {
+          "match": "Change the first line of src/storage.js",
+          "actions": [
+            {
+              "text": "I'll change the first line of src/storage.js, then save(), then the categories."
+            },
+            {
+              "edit": {
+                "path": "src/storage.js",
+                "find": "// Reads and writes data/expenses.json.",
+                "replace": "// Stores the expenses as JSON in data/expenses.json."
+              }
+            },
+            {
+              "sleep": 1500
+            },
+            {
+              "edit": {
+                "path": "src/storage.js",
+                "find": "  writeFileSync(FILE, JSON.stringify(entries, null, 2) + \"\\n\");",
+                "replace": "  const text = JSON.stringify(entries, null, 2) + \"\\n\";\n  writeFileSync(FILE, text);"
+              }
+            },
+            {
+              "sleep": 1500
+            },
+            {
+              "edit": {
+                "path": "src/categories.js",
+                "find": "\"home\", \"other\"",
+                "replace": "\"home\", \"health\", \"other\""
+              }
+            },
+            {
+              "result": "src/storage.js says it stores the expenses as JSON, save() builds the text first, and health is a category."
+            }
+          ]
+        },
+        {
+          "match": "add a new comment line above the first line of src/money.js and of src/index.js",
+          "actions": [
+            {
+              "text": "I'll add the two comments."
+            },
+            {
+              "edit": {
+                "path": "src/money.js",
+                "find": "// Money helpers: amounts are numbers of the currency unit, shown with two decimals.",
+                "replace": "// Money helpers used by the ledger and the report.\n// Money helpers: amounts are numbers of the currency unit, shown with two decimals."
+              }
+            },
+            {
+              "sleep": 1500
+            },
+            {
+              "edit": {
+                "path": "src/index.js",
+                "find": "// The library entry of the expense tracker.",
+                "replace": "// The package entry: exports the ledger, the report and storage.\n// The library entry of the expense tracker."
+              }
+            },
+            {
+              "sleep": 1500
+            },
+            {
+              "edit": {
+                "path": "src/money.js",
+                "find": "module.exports = { roundCents, formatAmount };",
+                "replace": "// Used by src/ledger.js and src/report.js.\nmodule.exports = { roundCents, formatAmount };"
+              }
+            },
+            {
+              "result": "src/money.js and src/index.js start with a comment that says what they do."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

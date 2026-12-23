@@ -1,0 +1,342 @@
+/* Review area: Impact, Decisions and Changes panels. Theme variables only. */
+.review-impact,
+.review-decisions,
+.review-changes {
+  min-width: 0;
+  user-select: text;
+}
+.review-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.review-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.review-line > .clip {
+  flex: 0 1 auto;
+}
+.review-id {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.review-error {
+  min-width: 0;
+  margin: 0;
+  color: var(--fail);
+  overflow-wrap: anywhere;
+}
+.review-note {
+  min-width: 0;
+  color: var(--mint);
+}
+.review-flag {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--warn);
+  border-radius: 3px;
+  color: var(--warn);
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* A badge is whole or it is not there: never broken, never shortened. The value beside it takes
+   the room that is left, and the badge goes below it before the value is cut. */
+.review-current {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 0 6px;
+}
+.review-current > .clip {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.review-badge,
+.review-kind,
+.review-default,
+.review-flag,
+.review-via {
+  flex: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.review-default {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.review-meta {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.review-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.review-chip {
+  max-width: 160px;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* Impact */
+.review-impact {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  container-type: inline-size;
+}
+.review-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.review-impact-body {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(240px, 30%) minmax(0, 1fr);
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+}
+.review-impact-body > .empty-note {
+  grid-column: 1 / -1;
+}
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 12px;
+}
+.review-form label {
+  color: var(--muted);
+}
+.review-form textarea {
+  resize: vertical;
+}
+.review-form .values {
+  margin-top: 0;
+}
+.review-preview {
+  min-width: 0;
+  padding: 8px 12px;
+  border-left: 1px solid var(--line);
+}
+.review-preview h4,
+.review-side h4,
+.review-diffs h4 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px dashed var(--strong-line);
+  border-radius: 3px;
+  color: var(--soft);
+  font-weight: 600;
+}
+.review-previewed {
+  margin: 6px 0 0;
+}
+.review-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.review-side {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.review-side h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.review-counts {
+  margin-top: 4px;
+}
+.review-check {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--line);
+}
+.review-observed {
+  color: var(--soft);
+  font-size: 12px;
+}
+@container (max-width: 520px) {
+  .review-impact-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-preview {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Decisions */
+.review-decisions {
+  padding-bottom: 8px;
+}
+.review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.review-filters .button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--select);
+  color: var(--text);
+}
+.review-record {
+  min-width: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.review-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-weight: 600;
+}
+.review-assumption .review-kind {
+  color: var(--warn);
+}
+.review-guard .review-kind {
+  color: var(--purple);
+}
+.review-value {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.review-reason {
+  margin: 2px 0 0;
+  color: var(--soft);
+}
+.review-question {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+.review-fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: var(--row);
+  padding: 0 12px;
+  color: var(--soft);
+  text-align: left;
+}
+.review-fold:hover {
+  background: var(--raised);
+}
+.review-history .review-record {
+  color: var(--soft);
+}
+
+/* Changes */
+.review-change {
+  min-width: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.review-older {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 8px 12px;
+}
+.review-older p {
+  margin: 0;
+}
+.review-summary {
+  flex: 1 1 0;
+  font-weight: 600;
+}
+.review-change .review-meta {
+  padding-left: 36px;
+}
+.review-change .review-chips {
+  padding-left: 36px;
+}
+.review-via {
+  color: var(--soft);
+  font-weight: 600;
+}
+.review-detail {
+  margin: 6px 0 2px 36px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--strong-line);
+}
+.review-diff {
+  padding: 3px 0;
+}
+.review-diff-word {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+  font-weight: 600;
+}
+.review-added .review-diff-word {
+  color: var(--mint);
+}
+.review-removed .review-diff-word {
+  color: var(--fail);
+}
+.review-changed .review-diff-word {
+  color: var(--warn);
+}
+.review-fields {
+  padding-left: 16px;
+}
+.review-old {
+  color: var(--fail);
+  text-decoration: line-through;
+}
+.review-new {
+  color: var(--mint);
+}
+.review-layout p {
+  margin: 0;
+}

@@ -1,0 +1,2360 @@
+/* LEMON webviews. Colors come only from VS Code theme variables and the contributed
+   --vscode-lemon-* colors; the fallbacks are other theme variables. No fonts, images or network. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  font-weight: var(--vscode-font-weight, normal);
+  line-height: 1.45;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+.mono,
+code,
+pre {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: var(--vscode-editor-font-size, 0.95em);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.quiet {
+  color: var(--vscode-descriptionForeground);
+}
+
+/* Korean host notices wrap between words and retain the determiner with its noun. */
+.host-notice-text:lang(ko) p {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* The page that could not be shown (`.unavailable`) is laid out in HostNotice.css, beside the
+   notice alone whose measures it shares. */
+.loading {
+  padding: 12px 16px;
+}
+
+/* Actors: one custom property per actor, read by marks, names, dots and chips. */
+.actor-claude-code {
+  --actor: var(--vscode-lemon-claudeCode, var(--vscode-charts-orange));
+}
+.actor-codex {
+  --actor: var(--vscode-lemon-codex, var(--vscode-charts-green));
+}
+.actor-cursor {
+  --actor: var(--vscode-lemon-cursor, var(--vscode-charts-purple));
+}
+.actor-person {
+  --actor: var(--vscode-lemon-person, var(--vscode-charts-blue));
+}
+.actor-git {
+  --actor: var(--vscode-lemon-git, var(--vscode-descriptionForeground));
+}
+.actor-other,
+.actor-neutral {
+  --actor: var(--vscode-descriptionForeground);
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 4px;
+  background: var(--actor);
+  /* A letter on a solid color; the editor background keeps contrast in every theme. */
+  color: var(--vscode-editor-background);
+  font-size: 0.85em;
+  font-weight: 700;
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+
+/* An icon stands in the middle of the first line of its words, in every row of every page (section
+   6.10): codicon.css gives its box the baseline of the glyph, 3px above the middle of the words. The
+   strut gives it the baseline its middle fits: half the icon and the half height of a letter under
+   the top of the box. A row then only says `align-items: baseline`, and no page moves an icon; the
+   icon of a title says how large the words beside it are (`--beside`). */
+.codicon[class*="codicon-"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.codicon[class*="codicon-"]::after {
+  content: "";
+  align-self: baseline;
+  height: calc(0.5em + var(--beside, var(--vscode-font-size, 13px)) * 0.35);
+}
+/* The small marks of an agent stand there too: their letter is much smaller than the words. */
+:is(.ch-mark, .lm-mark)::after {
+  content: "";
+  align-self: baseline;
+  height: calc(50% + var(--vscode-font-size, 13px) * 0.35);
+}
+
+.actor-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--actor);
+  min-width: 0;
+}
+
+.actor-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Buttons and links: real buttons, visible focus. */
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+button.link,
+button.file {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--vscode-textLink-foreground);
+  text-align: left;
+}
+
+button.link:hover,
+button.file:hover {
+  color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground));
+  text-decoration: underline;
+}
+
+button.file {
+  overflow-wrap: anywhere;
+}
+
+button.primary,
+button.secondary {
+  appearance: none;
+  border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 2px;
+  padding: 2px 10px;
+  line-height: 1.5;
+}
+
+button.primary {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+button.primary:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+button.secondary {
+  background: var(--vscode-button-secondaryBackground, transparent);
+  color: var(--vscode-button-secondaryForeground);
+}
+button.secondary:hover {
+  background: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-list-hoverBackground, transparent)
+  );
+}
+
+/* One rule decides every page's buttons (N-P2-5, P1-1, N-P2-6; lemon.css .btn.secondary).
+   At rest a secondary button has the theme's secondary border, never the primary's blue (Dark
+   Modern's button.border), and an icon button has none; the focus border is drawn on
+   :focus-visible only. The map's buttons keep the borders of map.css in the session window too:
+   a node's border says what an agent does there (Editing solid, Reading dashed, the entry
+   bright) and the chosen level is drawn as section 6.5 says (G8-DESIGN-3 N3-P1-3, N3-P1-4). */
+button:is(.secondary, .ap-secondary, .rn-btn.secondary, .rv-btn.secondary, .ch-btn.secondary),
+.session-window
+  button:not(
+    .link,
+    .session-row,
+    .session-icon,
+    .session-primary,
+    .ap-primary,
+    .rk-link,
+    .rk-more,
+    .lm-usage-toggle,
+    .lm-usage-link,
+    .ap-link,
+    .ap-icon-button,
+    [role="menuitem"],
+    .lm-mnode,
+    .lm-node,
+    .lm-seg-btn,
+    .lm-btn,
+    .lm-icon-btn,
+    .lm-info-btn,
+    .lm-crumb-btn,
+    .lm-find-item,
+    .lm-group-label,
+    .lm-link
+  ),
+.session-popup > summary {
+  border-color: var(
+    --vscode-button-secondaryBorder,
+    var(--vscode-button-border, var(--vscode-contrastBorder, transparent))
+  );
+}
+/* The primary of an area: in High Contrast every button is outlined, so the main one also
+   carries the theme's active border as a ring outside its own (start-first-run-hc.png); the other
+   themes have no such border and draw nothing. The focus outline goes outside that ring, so focus
+   still shows on it. A chosen segment is no primary: its 1px active border and its check say it
+   is chosen, and the ring stays on the one button that acts (N3-P2-8). */
+button:is(
+    .primary,
+    .session-primary,
+    .ap-primary,
+    .rn-btn:not(.secondary, .danger, .outline, .link),
+    .rv-btn:not(.secondary),
+    .ch-btn:not(.secondary)
+  ):not(:disabled) {
+  box-shadow: 0 0 0 2px var(--vscode-contrastActiveBorder, transparent);
+}
+button:is(
+    .primary,
+    .session-primary,
+    .ap-primary,
+    .rn-btn:not(.secondary, .danger, .outline, .link),
+    .rv-btn:not(.secondary),
+    .ch-btn:not(.secondary)
+  ):not(:disabled):focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: 3px;
+}
+/* A key on a button takes the button's own color (lemon.css .btn .kbd). */
+button kbd {
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
+/* The level of the map and of Impact and the scope of Changes are one control (G8-DESIGN-7 P2-14;
+   the mockups' `.seg`): one bordered group, and the chosen segment in the theme's own look of a
+   chosen option, neutral, with no check. Its border says it where a theme has no fill, as High
+   Contrast. The composer's two choices keep the filled look of section 6.5. */
+:is(.lm-seg, .im-seg, .ch-seg) {
+  display: inline-flex;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid
+    var(--vscode-widget-border, var(--vscode-contrastBorder, var(--vscode-panel-border)));
+  border-radius: 4px;
+}
+:is(.lm-seg-btn, .im-seg-btn, .ch-seg-btn) {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  font: inherit;
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is(.lm-seg-btn, .im-seg-btn, .ch-seg-btn):hover {
+  background: var(
+    --vscode-toolbar-hoverBackground,
+    var(--vscode-list-hoverBackground, transparent)
+  );
+}
+:is(.lm-seg-btn, .im-seg-btn, .ch-seg-btn)[aria-checked="true"] {
+  background: var(--vscode-inputOption-activeBackground, transparent);
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+  border-color: var(
+    --vscode-inputOption-activeBorder,
+    var(--vscode-contrastActiveBorder, var(--vscode-focusBorder))
+  );
+}
+/* A level that has nothing to show: its title says why. */
+:is(.lm-seg-btn, .im-seg-btn, .ch-seg-btn):disabled {
+  background: transparent;
+  color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
+  cursor: default;
+}
+:is(.lm-seg-btn, .im-seg-btn, .ch-seg-btn):focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: 2px;
+}
+
+/* Every checkbox of the webviews looks like VS Code's own (G8-DESIGN-8 P1-A). The browser's box
+   takes one color of the theme for its fill and picks that of its mark by itself, which leaves the
+   mark hardly to be seen in some themes. `body` puts it above what a page says of its text fields;
+   the switches of the map (.lm-toggle) draw their own box. */
+body input[type="checkbox"]:where(:not(.lm-toggle *)) {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  vertical-align: middle;
+  width: calc(var(--vscode-font-size, 13px) * 16 / 13);
+  height: calc(var(--vscode-font-size, 13px) * 16 / 13);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--vscode-checkbox-border, var(--vscode-widget-border, currentColor));
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background, transparent);
+  color: var(--vscode-checkbox-foreground, var(--vscode-foreground));
+  cursor: pointer;
+}
+:where(input[type="checkbox"]) {
+  margin: 0;
+}
+body input[type="checkbox"]:where(:not(.lm-toggle *)):checked::before {
+  content: "\eab2";
+  font: normal normal normal calc(var(--vscode-font-size, 13px) * 14 / 13) / 1 codicon;
+}
+body input[type="checkbox"]:where(:not(.lm-toggle *)):focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: 1px;
+}
+
+/* Every <select> of the webviews (N-P2-16): the theme's dropdown colors and border, the height,
+   padding and radius of the buttons beside it, and the focus border on :focus-visible only. It is
+   never wider than its box, and a choice too long for it ends in `…`: its list has it whole. The
+   browser rounds the width of its words down, Korean ones by up to 3 px, and then cut a choice that
+   had all the room it needs: 4 px more than the words ask (G8-DESIGN-8 P1-B). */
+select {
+  box-sizing: border-box;
+  width: calc-size(auto, size + 4px);
+  max-width: 100%;
+  text-overflow: ellipsis;
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid
+    var(
+      --vscode-dropdown-border,
+      var(--vscode-contrastBorder, var(--vscode-widget-border, transparent))
+    );
+  border-radius: 3px;
+  color: var(--vscode-dropdown-foreground, var(--vscode-foreground));
+  background: var(--vscode-dropdown-background, var(--vscode-editor-background));
+  font: inherit;
+  line-height: 1.4;
+}
+select:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: 1px;
+}
+
+/* The chevron of every drop-down of the LEMON pages (N-P2-16): Changes' Who and Checks, the map's
+   Activity, Impact's From, the New Run form, the composer. The browser's own arrow is gone; in its
+   place is the chevron-down of the mockups (lemon.css .select, icons.css .i-chevron-down), drawn
+   in the select's own text color as two 45-degree strokes, so the theme's dropdown foreground
+   carries into it, which an image cannot do. `body select` is above a page's `.<page> select`
+   rule, so a page's padding never puts its text under the chevron. A list box (`multiple`) opens
+   no drop-down and keeps none. */
+body select:not([multiple]) {
+  appearance: none;
+  padding-right: 24px;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      currentColor calc(50% - 0.6px),
+      currentColor calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(50% - 0.6px),
+      currentColor calc(50% - 0.6px),
+      currentColor calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    right 13px center,
+    right 9px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* Episode */
+.episode {
+  max-width: 62em;
+  margin: 0 auto;
+  padding: 12px 16px 24px;
+}
+
+.episode h1 {
+  font-size: 1.25em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.episode h1 .number {
+  color: var(--actor);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.meta > span + span::before {
+  content: "·";
+  margin-right: 6px;
+}
+
+.state-running {
+  color: var(--vscode-charts-yellow, var(--vscode-foreground));
+}
+.state-idle,
+.state-ended {
+  color: var(--vscode-descriptionForeground);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.events {
+  margin: 8px 0 0 6px;
+  border-left: 1px solid var(--vscode-tree-indentGuidesStroke, var(--vscode-panel-border));
+}
+
+.event {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 4px 0 4px 16px;
+}
+
+.event::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 0.9em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--actor, var(--vscode-charts-green));
+  border: 1px solid var(--vscode-editor-background);
+}
+.event.kind-read::before,
+.event.kind-tool::before,
+.event.kind-edit::before {
+  background: var(--vscode-descriptionForeground);
+}
+
+.stamp {
+  flex: none;
+  min-width: 3.6em;
+  color: var(--vscode-descriptionForeground);
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  min-width: 0;
+  flex: 1;
+}
+
+.line {
+  overflow-wrap: anywhere;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.command {
+  background: var(--vscode-textCodeBlock-background, transparent);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+.added {
+  color: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-charts-green));
+}
+.removed {
+  color: var(--vscode-gitDecoration-deletedResourceForeground, var(--vscode-errorForeground));
+}
+
+.result {
+  font-weight: 600;
+}
+.result.failed {
+  color: var(--vscode-testing-iconFailed, var(--vscode-errorForeground));
+}
+.result.passed {
+  color: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+}
+
+.tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid
+    var(--vscode-widget-border, var(--vscode-contrastBorder, var(--vscode-descriptionForeground)));
+  border-radius: 8px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+}
+
+.output summary {
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+}
+
+.output pre {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  max-height: 18em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--vscode-textCodeBlock-background, var(--vscode-editorWidget-background));
+  border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+  border-radius: 3px;
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.card {
+  padding: 8px 12px;
+  border: 1px solid
+    var(--vscode-widget-border, var(--vscode-contrastBorder, var(--vscode-panel-border)));
+  border-radius: 4px;
+  background: var(--vscode-editorWidget-background, transparent);
+}
+
+.card h2 {
+  margin-bottom: 4px;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vscode-descriptionForeground);
+}
+
+.card li + li,
+.checks li + li {
+  margin-top: 2px;
+}
+
+/* Activity */
+.activity {
+  padding: 6px 8px 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0 8px;
+}
+
+.chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px;
+  border: 1px solid
+    var(
+      --vscode-contrastBorder,
+      var(--vscode-checkbox-border, var(--vscode-widget-border, currentColor))
+    );
+  border-radius: 10px;
+  background: transparent;
+  color: var(--vscode-foreground);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border-color: var(--vscode-button-background);
+  font-weight: 600;
+}
+
+.chip[aria-pressed="true"]::after {
+  content: "✓";
+  font-size: 0.85em;
+}
+
+.chips .count {
+  margin-left: auto;
+}
+
+.rows li + li {
+  border-top: 1px solid var(--vscode-tree-tableColumnsBorder, transparent);
+}
+
+.row {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 7.5em minmax(8em, 13em) 1fr auto;
+  align-items: baseline;
+  gap: 4px 14px;
+  width: 100%;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.row:hover {
+  background: var(--vscode-list-hoverBackground, transparent);
+}
+
+.row:focus-visible {
+  outline-offset: -1px;
+  background: var(--vscode-list-focusBackground, var(--vscode-list-hoverBackground));
+}
+
+.row .when,
+.row .tree {
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+
+.row .summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40em) {
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+  .row .summary {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+@media (forced-colors: active) {
+  .mark {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Project Map. Colors: VS Code theme variables and the lemon.* colors only. */
+/* Session layout styles follow the shared webview styles. */
+/* The editor-area session window. */
+.session-window {
+  --session-border: var(
+    --vscode-panel-border,
+    var(--vscode-contrastBorder, var(--vscode-editorGroup-border))
+  );
+  --session-muted: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  --session-warn: var(
+    --vscode-problemsWarningIcon-foreground,
+    var(--vscode-editorWarning-foreground, var(--vscode-foreground))
+  );
+  --session-error: var(--vscode-errorForeground, var(--vscode-foreground));
+  --session-ok: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+  --session-panel: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  font-size: var(--vscode-font-size, 13px);
+}
+.session-columns {
+  display: grid;
+  grid-template-columns: var(--session-list-width, 268px) 1px minmax(0, 1fr) 1px var(
+      --session-context-width,
+      352px
+    );
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.session-main,
+.session-list,
+.session-context {
+  min-width: 0;
+  min-height: 0;
+}
+.session-main,
+.session-list {
+  display: flex;
+  flex-direction: column;
+}
+/* Every box that scrolls is the containing block of what is absolute in it (words for a screen
+   reader, folds out of sight): otherwise those sit in the page, which grows by all the box has
+   scrolled away and gets a scroll bar of its own beside the box's. */
+.session-main,
+.session-context,
+.session-list-body {
+  position: relative;
+}
+/* The main column is the container the header asks for its width (N-P1-6, below). */
+.session-main {
+  overflow: auto;
+  container: session-main / inline-size;
+}
+.session-list,
+.session-context {
+  background: var(--session-panel);
+}
+/* A value of a sentence stays in one piece: a time of day, a count with its word, an option of a
+   command (words.tsx, `keep`; docs/extension.md section 6.13). */
+.lm-keep {
+  white-space: nowrap;
+}
+/* A path goes to the next row whole, and breaks (after a folder) only where it is longer than a
+   row (words.tsx, PathCode). */
+.lm-path {
+  display: inline-block;
+  max-width: 100%;
+  /* The label beside it stands on the path's first row, not on its last. */
+  baseline-source: first;
+}
+/* A row of buttons that wraps breaks between its groups, never before its last button alone
+   (ButtonGroups.tsx; docs/extension.md section 6.10). */
+.lm-together {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+  min-width: 0;
+}
+/* The rail's last region ends above the window's edge, not cut by it (P2-4). The rail's spacing
+   is held to what lets session-live-* show its last CHANGES row whole at 1600 × 1000: 12 px at the
+   end, regions of 6 px over and 8 px under, and the panels' rows 4 px apart (audit3.test.tsx). */
+/* The room of its scroll bar is kept while it needs none, so that a bar that comes lays nothing out
+   anew (the small map went from two columns to one, G8-DESIGN-8 P2-8). It counts as padding. */
+.session-context {
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 0 14px 12px;
+  padding-inline-end: max(4px, calc(14px - var(--session-scrollbar, 0px)));
+}
+.session-meta {
+  color: var(--session-muted);
+  font-size: 0.9em;
+}
+.session-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.session-ellipsis {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The lines of a title are high enough for the tails of g, j and p and for a Korean final
+   consonant: an ellipsized line hides what is over its height. */
+.session-window h1 {
+  font-size: 1.3em;
+  line-height: 1.4;
+}
+.session-window h2 {
+  font-size: 1em;
+}
+.session-window h3 {
+  margin: 0;
+}
+/* The map's search field keeps its own look: its border is the box around it, with the magnifier
+   (G8-DESIGN-7 P2-13: two borders). `:where` leaves the rule its weight: with a bare `:not` it
+   outranks the pages' own rules for their fields, and each of those gets a second border. */
+.session-window :is(input:where(:not(.lm-find-input)), textarea) {
+  color: var(--vscode-input-foreground, var(--vscode-foreground));
+  background: var(--vscode-input-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-input-border, var(--session-border));
+  border-radius: 3px;
+  font: inherit;
+  min-width: 0;
+}
+.session-window :is(input, textarea)::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--session-muted));
+}
+.session-window select:disabled,
+.session-window button:is(.link, .session-icon):disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+/* The session window's own buttons. A component's link-like buttons (a risk row, the usage
+   details toggle, Show diff, a menu item, a rule's Edit and Remove) keep their own look. */
+.session-window
+  button:not(
+    .link,
+    .session-row,
+    .rk-link,
+    .rk-more,
+    .lm-usage-toggle,
+    .lm-usage-link,
+    .ap-link,
+    .ap-icon-button,
+    [role="menuitem"],
+    .lm-mnode,
+    .lm-node,
+    .lm-seg-btn,
+    .lm-btn,
+    .lm-icon-btn,
+    .lm-info-btn,
+    .lm-crumb-btn,
+    .lm-find-item,
+    .lm-group-label,
+    .lm-link
+  ),
+.session-popup > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  background: var(--vscode-button-secondaryBackground, var(--vscode-editor-background));
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 3px;
+  padding: 2px 7px;
+  line-height: 1.4;
+}
+.session-window
+  button:not(
+    .link,
+    .session-row,
+    .rk-link,
+    .rk-more,
+    .lm-usage-toggle,
+    .lm-usage-link,
+    .ap-link,
+    .ap-icon-button,
+    [role="menuitem"],
+    .lm-mnode,
+    .lm-node,
+    .lm-seg-btn,
+    .lm-btn,
+    .lm-icon-btn,
+    .lm-info-btn,
+    .lm-crumb-btn,
+    .lm-find-item,
+    .lm-group-label,
+    .lm-link
+  ):hover:not(:disabled),
+.session-popup > summary:hover {
+  background: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-list-hoverBackground, var(--session-panel))
+  );
+}
+/* An icon button rests without a border (lemon.css .icon-btn); focus draws the outline. */
+.session-window button.session-icon {
+  background: transparent;
+  border-color: transparent;
+  padding: 3px;
+}
+/* The one primary action of an area: Send, Start, and Approve on the approval card (8.5). */
+.session-window button:is(.session-primary, .ap-primary) {
+  color: var(--vscode-button-foreground, var(--vscode-foreground));
+  background: var(--vscode-button-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+}
+.session-window button:is(.session-primary, .ap-primary):hover:not(:disabled) {
+  background: var(
+    --vscode-button-hoverBackground,
+    var(--vscode-button-background, var(--vscode-editor-background))
+  );
+}
+/* One disabled look for every button of the webviews (sections 6.10 and 15.4,
+   remote-reconnecting-*.png): a dashed border in the disabled color and no fill, as the disabled
+   Revert button has, not a faded fill that still reads as a choice. The focus outline stays. */
+button:is(
+    .primary,
+    .secondary,
+    .session-primary,
+    .ap-primary,
+    .ap-secondary,
+    .rn-btn,
+    .rv-btn,
+    .ch-btn
+  ):disabled,
+.session-window button:not(.link, .session-row, .session-icon):disabled {
+  color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground, currentColor));
+  background: transparent;
+  border: 1px dashed
+    var(--vscode-disabledForeground, var(--vscode-descriptionForeground, currentColor));
+  opacity: 1;
+  cursor: default;
+}
+.session-window .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.session-window
+  :is(button, summary, input, textarea, select, aside, main, [role="separator"]):focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-foreground));
+  outline-offset: -1px;
+}
+/* A button with a border or a fill of its own has the ring outside it (section 6.10): on its own
+   line the ring only took the place of a border as bright as itself, and was not seen. Rows, links
+   and the items of a menu fill the box they are in, and keep it inside. */
+.session-window
+  :is(
+    button:not(.link, .session-row, [role="menuitem"]),
+    .session-popup > summary,
+    select
+  ):focus-visible {
+  outline-offset: 1px;
+}
+.session-window summary {
+  cursor: pointer;
+}
+.session-window details:not([open]) > :not(summary) {
+  display: none;
+}
+.session-window .mark {
+  background: color-mix(in srgb, var(--actor) 26%, var(--vscode-editor-background));
+  color: var(--vscode-foreground);
+  border-color: var(--actor);
+}
+.session-window kbd {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--vscode-keybindingLabel-border, var(--vscode-contrastBorder, currentColor));
+  border-radius: 3px;
+  padding: 0 3px;
+  font: inherit;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.session-window button kbd {
+  border-color: currentColor;
+}
+.session-list-separator,
+.session-context-separator {
+  position: relative;
+  background: var(--session-border);
+}
+.session-resize {
+  position: absolute;
+  z-index: 4;
+  inset: 0 -3px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.session-resize:hover,
+.session-resize:focus-visible {
+  background: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder));
+}
+.session-list-toolbar,
+.session-filter-search,
+.session-list-footer {
+  margin: 8px 12px;
+}
+.session-list-toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.session-list-toolbar h2 {
+  flex: 1;
+  font-size: 1.04em;
+}
+.session-filter-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 0;
+  padding: 0 6px;
+  background: var(--vscode-input-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-input-border, var(--session-border));
+  border-radius: 4px;
+}
+.session-filter-search input {
+  flex: 1;
+  border: 0;
+  padding: 3px 2px;
+}
+.session-filters {
+  display: grid;
+  gap: 5px;
+  margin: 0 12px 8px;
+}
+.session-filters label,
+.session-popup-content label,
+.session-popup-content .session-tools-fixed {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr minmax(0, 1fr);
+}
+/* Read in the Tools menu: always allowed, so its choice is words, not a select (N3-P2-7). */
+.session-popup-content .session-tools-fixed {
+  margin: 0;
+}
+.session-tools-fixed > span + span {
+  color: var(--session-muted);
+}
+.session-list-body {
+  flex: 1;
+  overflow: auto;
+}
+.session-list-body > p,
+.session-list-empty {
+  padding: 8px 12px;
+}
+.session-list-empty {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+.session-list-empty > .codicon {
+  margin-bottom: 8px;
+}
+.session-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: baseline;
+  padding: 7px 12px 3px;
+  font-size: 0.85em;
+  letter-spacing: 0.04em;
+}
+.session-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  text-align: left;
+  padding: 7px 11px;
+  padding-inline-start: 13px;
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  border: 1px solid transparent;
+  background: transparent;
+}
+.session-row:hover {
+  background: var(--vscode-list-hoverBackground, var(--session-panel));
+}
+.session-row[aria-current] {
+  color: var(--vscode-list-inactiveSelectionForeground, var(--vscode-foreground));
+  background: var(--vscode-list-inactiveSelectionBackground, var(--session-panel));
+  border-color: var(--vscode-contrastActiveBorder, var(--session-border));
+}
+.session-row[aria-current] :is(.session-meta, .session-row-detail) {
+  color: inherit;
+}
+/* The chosen row has a border of its own: the ring stands inside it. High Contrast has no fill and
+   one color for both, so there the chosen row is dotted, as in VS Code's lists, and the row with
+   the keyboard focus alone has a solid line (design audit 8 P2-2). */
+.session-window .session-row[aria-current]:focus-visible {
+  outline-offset: -4px;
+}
+body:is(.vscode-high-contrast, .vscode-high-contrast-light) .session-row[aria-current] {
+  border-style: dotted;
+}
+/* The title and the time on one line; the lines under it take the row's whole width, so no
+   column is kept for the time beside them (N3-P2-2, session-live-*.png). */
+.session-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+/* One line per title, cut with an ellipsis and whole in its tooltip, on every list
+   (session-live-*.png and remote-connected-*.png alike). */
+.session-row-head > strong {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.session-row-head > time {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* `<tool> · <workspace> · <Local | desktop>`: only the workspace gives way, and only down to its
+   first letters (its inline `min-width`, SessionList.tsx), so it never reads `····` (N5-P1-1). */
+.session-row-meta {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+.session-row-meta > span {
+  flex: none;
+}
+.session-row-meta > span.session-ellipsis {
+  flex: 0 1 auto;
+}
+.session-row-meta > span + span::before {
+  content: "·";
+  margin-inline: 4px;
+}
+.session-group-toggle {
+  color: inherit;
+  letter-spacing: inherit;
+}
+.session-row-content {
+  display: grid;
+  min-width: 0;
+}
+.session-row-detail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.88em;
+  min-width: 0;
+}
+.session-row-detail .codicon,
+.session-meta .codicon {
+  font-size: 1em;
+}
+/* The tone of a row's state line (N3-P1-5, N3-P2-4): the icon always carries it; the words carry
+   it too, except on the selected row, whose words take the selection's color for contrast. */
+.session-tone-warn,
+.session-row-detail.session-tone-warn > .codicon {
+  color: var(--session-warn);
+}
+.session-tone-error,
+.session-row-detail.session-tone-error > .codicon {
+  color: var(--session-error);
+}
+.session-row-detail.session-tone-ok > .codicon {
+  color: var(--session-ok);
+}
+.session-row time {
+  white-space: nowrap;
+}
+/* The second line is the meta alone, with the row's whole width (N5-P1-1). */
+.session-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.session-row-sub > .session-row-meta {
+  flex: 1 1 auto;
+}
+/* The state line, then the risk mark and the count of requests at its end: beside the words when
+   both fit, else on a line of their own under them, so neither the state (N4-P2-1) nor the
+   workspace above is cut for them (N5-P1-1). */
+.session-row-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
+  min-width: 0;
+}
+.session-row-state > .session-row-detail {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+/* A state longer than the row is cut on a line of its own too: the marks stay beside it (N6-P2-1,
+   fitState of SessionList.tsx). */
+.session-row-state[data-fit="cut"] {
+  flex-wrap: nowrap;
+}
+.session-row-flags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-inline-start: auto;
+}
+.session-row-flags > .rk-mark {
+  font-size: 0.75em;
+}
+.session-row-flags > .session-count {
+  font-size: 0.88em;
+}
+.session-count {
+  margin-inline-start: auto;
+  border-radius: 10px;
+  padding: 0 4px;
+  color: var(--vscode-badge-foreground, var(--vscode-foreground));
+  background: var(--vscode-badge-background, var(--session-panel));
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+.session-list-footer {
+  padding-block: 5px 2px;
+  border-top: 1px solid var(--session-border);
+}
+/* `Show n more` starts where the rows' titles start: the row's 3px start border, its 11px
+   padding, the tool mark and the 6px gap (P2-7). With `button.` it weighs as much as
+   `button.link { margin: 0 }`, which it comes after; without it that rule took its margin. */
+.session-list button.session-more {
+  margin-block: 4px 6px;
+  /* The mark is 1.5em wide at 0.85em: 1.275em of the row's font, which this button shares. */
+  margin-inline: calc(14px + 1.275em + 6px) 12px;
+}
+/* A group's heading (N3-P2-12, N5-P2-1): its words and a computer's link state each keep one line.
+   When they do not fit, fitGroup (SessionList.tsx) takes one step at a time: the round trip goes
+   to the tooltip (`rtt`), the rows that do not run fold to one count (`fold`: `RUNNING 3 · 2 MORE`),
+   the link state keeps its icon (`icon`), and last the short words (`short`: `DESKTOP · 1`). Only
+   then is anything cut, with an ellipsis, so `RUNNING` never reads `RUNNI…` (N5-P2-7). */
+.session-group-words {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-group-host > .session-group-link {
+  flex: none;
+  white-space: nowrap;
+}
+.session-group[data-fit] .session-group-rtt,
+.session-group:is([data-fit="fold"], [data-fit="icon"], [data-fit="short"]) .session-group-others,
+.session-group:is([data-fit="icon"], [data-fit="short"]) .session-group-state,
+.session-group[data-fit="short"] .session-group-full {
+  display: none;
+}
+.session-group:is([data-fit="fold"], [data-fit="icon"]) .session-group-words::after {
+  content: attr(data-more);
+}
+.session-group[data-fit="short"] .session-group-words::after {
+  content: attr(data-short);
+}
+/* Two lines on the left, the title with its state and the meta, and the controls at the top right
+   (session-live-*.png). The title column takes all the width the controls leave beside it (it
+   grows from its 22em basis), and the meta line has that width. The 22em only decides when the
+   controls wrap: when the main column is narrower than about 22 characters and the controls, the
+   controls go under the title (the main column, not the window, is what is narrow beside the
+   list), instead of squeezing the title to a few letters (N-P1-6). */
+.session-live-header {
+  padding: 12px 18px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  border-bottom: 1px solid var(--session-border);
+}
+.session-live-identity {
+  flex: 1 1 22em;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+.session-live-text {
+  flex: 1;
+  min-width: 0;
+}
+.session-live-identity > .mark {
+  font-size: 1.2em;
+}
+/* The title line: the title is cut with an ellipsis, the state and the risk mark are read whole. */
+.session-live-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.session-live-title > h1 {
+  flex: 0 1 auto;
+}
+.session-live-title > :not(h1) {
+  flex: none;
+}
+/* The state and the risk mark take 200 px beside the title, 260 px with the last known state of a
+   desktop that is away. In an editor as narrow as this the title has a row of its own and they
+   stand under it: beside them it had no width left, and they ran out of the window
+   (approval-narrowest-command). A state wider than the row breaks its words. */
+@media (max-width: 420px) {
+  .session-live-title {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .session-live-title > h1 {
+    flex-basis: 100%;
+  }
+  .session-live-title > .session-state-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
+  }
+}
+/* The meta line keeps one line (N-P2-1, K-7) by leaving out whole parts, never by cutting each to
+   a few letters: every part keeps its width, and headerFit.ts marks the parts that leave the line
+   (`data-fit="drop"`, least important first: how LEMON holds it, the model, the branch, where it
+   edits, the tool, the computer) and the one part that is cut with `…` (`data-fit="cut"`: where it
+   edits, or the folder on desktop). The time is read whole. Each separator ends the part before
+   it, so no line starts with `·`; the whole line, every part in it, is the tooltip. */
+/* A note of the header: its icon stays beside the first line of its words, however long they are. */
+.session-note {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.session-note > :last-child {
+  min-width: 0;
+}
+.session-note .link {
+  margin-inline-start: 5px;
+}
+.session-live-meta {
+  display: flex;
+  min-width: 0;
+  margin: 2px 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.session-meta-part {
+  display: flex;
+  flex: none;
+  min-width: 0;
+}
+.session-meta-part[data-fit="cut"] {
+  flex: 0 1 auto;
+}
+.session-meta-part[data-fit="drop"] {
+  display: none;
+}
+.session-meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.session-meta-sep {
+  flex: none;
+  white-space: pre;
+}
+.session-live-controls {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+@container session-main (max-width: 560px) {
+  .session-live-controls {
+    justify-content: flex-start;
+    margin-inline-start: 0;
+  }
+}
+.session-state-chip,
+.session-provenance,
+.session-assumption,
+.session-risk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.23;
+  padding: 1px 5px;
+  white-space: nowrap;
+  font-size: 0.85em;
+}
+.session-state-chip,
+.session-provenance {
+  border-radius: 10px;
+  border: 1px solid currentColor;
+}
+.session-state-chip .codicon,
+.session-risk-chip .codicon {
+  font-size: 1em;
+}
+.session-state-waiting,
+.session-warning {
+  color: var(--session-warn);
+}
+.session-state-checkFailed,
+.session-state-failed,
+.session-danger {
+  color: var(--session-error);
+}
+.session-state-ended,
+.session-state-done,
+.session-add-count {
+  color: var(--session-ok);
+}
+.session-remove-count {
+  color: var(--session-error);
+}
+.session-provenance {
+  color: var(--session-muted);
+}
+.session-provenance.session-inference {
+  border-style: dotted;
+}
+.session-provenance.session-claim,
+.session-assumption {
+  border-style: dashed;
+}
+/* Every Agent claim badge of the session window is gray with the dashed outline (P2-2, section
+   9.1): the outline, not the agent's color, says it is a claim. */
+.session-window .lm-prov-claim {
+  color: var(--session-muted);
+  border-style: dashed;
+}
+.session-assumption {
+  color: var(--session-warn);
+  border-width: 1px;
+  border-radius: 4px;
+}
+/* The topic and the value of the assumption: three lines at most, the tooltip has all of it. */
+.session-assumed {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.session-now {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--session-border);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+}
+.session-now > div {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+/* The heading of a section, on every page the same (the mockups' `.sec-h`; G8-DESIGN-8 P2-3): small
+   bold capitals in the text color. What stands at its end, a count or the scope, is no heading:
+   muted, in the weight of text. */
+.session-now dt,
+.session-region-heading h2,
+.lm-plan-heading,
+.rk-title,
+.lm-usage-heading,
+.ap-rules-title,
+.im-sec-h,
+.rv-sec-h,
+.lm-sec-h,
+.rn-box-title {
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vscode-foreground);
+}
+.lm-plan-count,
+.rk-count,
+.lm-usage-scope {
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  white-space: nowrap;
+}
+/* An empty section of the rail says so in one size (G8-DESIGN-8 P2-4). */
+.session-context :is(.session-meta, .lm-plan-empty, .lm-usage-note, .ap-none) {
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+  color: var(--session-muted);
+}
+.session-now dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* DOING and WHY show two rows at most (section 6.4). */
+.session-now-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.session-now code {
+  font-size: 0.92em;
+}
+/* The timeline paints its own background, which its sticky prompt lines repeat (below). */
+.session-timeline {
+  position: relative;
+  --session-timeline-top: 8px;
+  --session-timeline-background: var(--vscode-editor-background);
+  flex: 1 1 auto;
+  min-height: 65px;
+  overflow: auto;
+  padding: var(--session-timeline-top) 18px 10px;
+  background: var(--session-timeline-background);
+}
+.session-timeline-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 0.89em;
+}
+.session-episode {
+  margin: 2px 0 8px;
+}
+/* The episode's prompt line stays at the top while its rows scroll under it (6.4), and hides
+   them: it has the timeline's opaque background over its whole box and sits above the rows. A
+   sticky box sticks to the scroll container's content edge, which is the timeline's top padding
+   below its visible top: without the negative top the rows would show in that strip above it.
+   With nothing scrolled it is in the flow, so the episode's first row starts below it. */
+.session-episode > summary {
+  position: sticky;
+  top: calc(-1 * var(--session-timeline-top));
+  z-index: 2;
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  background: var(--session-timeline-background);
+  padding-block: 4px 3px;
+  padding-inline-start: 45px;
+  container-type: scroll-state;
+}
+/* While it is stuck at the top, a rule under it says where the rows go under it (N-P2-2); in the
+   flow there is none. Above the rule an opaque band of the timeline's background covers the gap
+   under the line, so a row that has all but gone under it leaves no stroke of its own below it,
+   such as the bottom border of a risk chip that is taller than its line (N4-P2-2). */
+.session-episode-rule {
+  --session-episode-cover: 6px;
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--session-episode-cover);
+  background: var(--session-timeline-background);
+  border-bottom: 1px solid var(--session-border);
+}
+@container scroll-state(stuck: top) {
+  .session-episode-rule {
+    display: block;
+  }
+}
+.session-instruction {
+  margin: 4px 0 6px 58px;
+  color: var(--session-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* What the agent got stands under the person's words, not beside the times. */
+.session-episode > [data-note="sent"] {
+  margin: 0 0 6px 58px;
+}
+.session-step {
+  display: grid;
+  grid-template-columns: 38px 15px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: baseline;
+  margin-block: 5px;
+}
+.session-step-kind {
+  font-size: 0.86em;
+  letter-spacing: 0.03em;
+}
+.session-step > time,
+.session-events time {
+  /* The time column of every row reads as the steps' (steps.css .lm-step-time): the UI font with
+     even digits, not the editor's monospace (P2-5). */
+  font-variant-numeric: tabular-nums;
+  color: var(--session-muted);
+}
+.session-step-main,
+.session-event-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.session-step-fixed > .codicon {
+  color: var(--session-ok);
+}
+.session-step-blocked > .codicon,
+.session-step-verify > .codicon {
+  color: var(--session-error);
+}
+.session-step-decision > .codicon {
+  color: var(--session-warn);
+}
+.session-raw,
+.session-command-detail {
+  font-size: 0.9em;
+  color: var(--session-muted);
+}
+.session-raw > summary {
+  width: fit-content;
+}
+.session-episode > .session-raw {
+  margin-inline-start: 58px;
+}
+.session-command-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+}
+/* The command of an outcome that the words above do not name, on one line; its tooltip has it all. */
+.session-command-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A step whose line already says what its events record keeps their fold out of sight until the
+   row is clicked (N-P2-3); a keyboard still reaches it, and it shows while it has the focus. */
+.session-step-details[data-said] ~ .lm-step-events:not([open]):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.session-window .lm-step:has(> .lm-step-main > .session-step-details[data-said]) {
+  cursor: pointer;
+}
+/* Raw events that only repeat another part of the window (token counts, which TOKENS AND COST adds
+   up, a start or stop of the session, a model, risk signals) keep their fold out of sight the same
+   way; a keyboard still reaches it, and `Show all events` lists them (N-P2-3). */
+.session-raw[data-said]:not([open]):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* So do such events of no episode (`Session events`): the session's start, its model. */
+.session-unassigned[data-said]:not([open]):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The end of a failed session (N4-P2-4): FAILED and its icon in the error color, as a failed check
+   is. LEMON's sentence, then on a line of its own what the agent said, quoted (N4-P2-3); the
+   header's error line writes it the same way. */
+.session-step-failed > .lm-step-icon,
+.session-step-failed > .lm-step-main .lm-step-kind {
+  color: var(--vscode-errorForeground, var(--vscode-foreground));
+}
+.session-error-said {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.session-command-detail pre {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 240px;
+}
+/* An open fold has lines of its own, as wide as the row: a long line of it scrolls in its box and
+   never the timeline, and the dots stay between what stands beside each other. */
+.session-command-detail > details[open] {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.session-sep:has(+ details[open]),
+.session-command-detail > details[open] + .session-sep {
+  display: none;
+}
+/* A raw event lines up with the steps (steps.css .lm-step): its time, the icon of what it
+   records, then its sentence in the body weight, so it does not read as a heading. The three stand
+   on one baseline: a risk chip makes the sentence's line higher than the time's. */
+.session-events > li {
+  display: grid;
+  grid-template-columns: 3.5em 1.4em minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: baseline;
+  margin-block: 5px;
+  overflow-wrap: anywhere;
+}
+.session-events > li > .codicon {
+  color: var(--session-muted);
+}
+.session-events .session-time-same {
+  visibility: hidden;
+}
+/* A reply or a prompt is written whole, with its own line breaks. */
+.session-event-summary {
+  white-space: pre-wrap;
+}
+.session-event-summary + .rk-chips {
+  margin-inline-start: 8px;
+}
+.session-diff {
+  border: 1px solid var(--session-border);
+  border-radius: 2px;
+  margin-top: 4px;
+}
+.session-diff-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 2px 5px;
+}
+.session-diff-head > .session-meta {
+  flex: 1;
+}
+.session-diff pre {
+  margin: 0;
+  overflow: auto;
+  max-height: 180px;
+}
+.session-diff pre:focus-visible {
+  outline-offset: -1px;
+}
+.session-diff :is(.session-added, .session-removed) {
+  display: block;
+  min-height: 1em;
+}
+.session-diff .session-added {
+  background: var(--vscode-diffEditor-insertedLineBackground, var(--vscode-editor-background));
+  border-inline-start: 2px solid var(--session-ok);
+}
+.session-diff .session-removed {
+  background: var(--vscode-diffEditor-removedLineBackground, var(--vscode-editor-background));
+  border-inline-start: 2px solid var(--session-error);
+}
+/* As wide as the page, never as the widest thing in it: a card in a narrow editor breaks its words
+   instead of running out of the window with the composer (approval-narrowest-command). */
+.session-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 4px 18px 8px;
+}
+.session-risk-chip {
+  color: var(--session-warn);
+}
+.session-risk-chip {
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.session-composer {
+  min-width: 0;
+  border: 1px solid var(--session-border);
+  border-radius: 5px;
+  padding: 6px 10px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+}
+/* One focus border (N6-P2-14): the box's while its text has the focus, else the control's own. */
+.session-composer:has(textarea:focus) {
+  border-color: var(--vscode-focusBorder);
+}
+.session-window .session-composer textarea:focus-visible {
+  outline: none;
+}
+.session-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 2em;
+  max-height: 9em;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  padding: 4px 1px;
+  field-sizing: content;
+}
+/* What the composer sent and no host has taken (section 6.5): one line a text above the composer,
+   cut to its first words, with what it waits for and the way to take it back; a reason wraps. */
+.session-outbox {
+  display: grid;
+  gap: 3px;
+  max-height: 26vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  position: relative;
+  list-style: none;
+}
+.session-outbox > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--session-border);
+  border-radius: 4px;
+}
+.session-outbox-text {
+  flex: 1 1 10em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-outbox-state {
+  color: var(--session-muted);
+  overflow-wrap: anywhere;
+}
+.session-outbox [data-state="stuck"] .session-outbox-state {
+  flex: 0 1 auto;
+  color: var(--vscode-foreground);
+}
+.session-outbox [data-state="stuck"] > .codicon,
+.session-returned > .codicon {
+  color: var(--session-warn);
+}
+/* Why the text in the field was not taken (above it) and what a paste left out (under it), in the
+   text's own color. */
+.session-returned {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+.session-returned > .codicon {
+  flex: none;
+}
+.session-run-form > .session-returned {
+  margin: 8px 10px 0;
+}
+/* Why Send and Start are off, under the field in the secondary color of the page. */
+.session-composer-off {
+  margin: 2px 0 6px;
+}
+.session-composer-controls,
+.session-composer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+}
+.session-composer-end {
+  margin-top: 4px;
+  align-items: end;
+}
+.session-composer-end > p {
+  flex: 1 1 200px;
+  margin: 0;
+  /* No short last line under the help (P2-6): `pretty` keeps only one word off it, and left
+     `you approve.` alone; the help is two or three lines, so they are balanced. */
+  text-wrap: balance;
+}
+.session-composer .session-send {
+  margin-inline-start: auto;
+}
+/* A segmented control is one bordered group (session-new-task-*.png). */
+.session-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.session-window .session-segments > button {
+  border-radius: 0;
+}
+.session-window .session-segments > button:first-child {
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+}
+.session-window .session-segments > button:last-child {
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+}
+/* The chosen segment is filled like a primary button and carries a check (6.5): what a message
+   does and where an agent writes hang on it, so it does not rest on a faint fill. */
+.session-window .session-segments button[role="radio"] {
+  background: transparent;
+}
+.session-window .session-segments button[aria-checked="true"] {
+  position: relative;
+  z-index: 1;
+  color: var(--vscode-button-foreground, var(--vscode-foreground));
+  background: var(--vscode-button-background, var(--vscode-editor-background));
+  border-color: var(--vscode-contrastActiveBorder, var(--vscode-button-border, transparent));
+}
+/* The ring of a segment lies over the one beside it, the chosen one too. */
+.session-window .session-segments button:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+.session-window .session-segments button[aria-checked="true"]:hover {
+  background: var(
+    --vscode-button-hoverBackground,
+    var(--vscode-button-background, var(--vscode-editor-background))
+  );
+}
+.session-agent-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.session-agent-picker select {
+  max-width: 14em;
+}
+.session-popup {
+  position: relative;
+}
+.session-popup summary {
+  list-style: none;
+}
+.session-popup summary::-webkit-details-marker {
+  display: none;
+}
+.session-popup-content {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(100% + 3px);
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  min-width: max-content;
+  padding: 6px;
+  border-radius: 3px;
+  border: 1px solid var(--vscode-menu-border, var(--session-border));
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  background: var(--vscode-menu-background, var(--vscode-editor-background));
+}
+/* The Stop menu is a layer (session-stop-menu): a manual popover in the top layer, placed in the
+   window's coordinates by stopMenuPlace (headerFit.ts), so no box of the header contains it and
+   opening it changes nothing of the header's layout or its scroll width. */
+.session-stop {
+  position: static;
+}
+.session-stop > .session-popup-content {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow-y: auto;
+  gap: 0;
+  box-sizing: border-box;
+  min-width: 200px;
+  max-width: calc(100vw - 8px);
+  padding: 4px 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent);
+}
+/* Its items are the ones of the Always allow menu (approval.css .ap-menu), one under the other over
+   the menu's whole width, not two buttons of one weight (N6-P2-11). */
+.session-stop > .session-popup-content > button {
+  padding: 4px 12px;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.session-stop > .session-popup-content > button.session-stop-end {
+  color: var(--session-error);
+}
+.session-stop > .session-popup-content > button:is(:hover, :focus-visible) {
+  color: var(--vscode-menu-selectionForeground, inherit);
+  background: var(
+    --vscode-menu-selectionBackground,
+    var(--vscode-list-hoverBackground, transparent)
+  );
+}
+.session-stop > .session-popup-content:not(:popover-open) {
+  display: none;
+}
+/* Stop has the danger color while it stops something: with the turn over it is a button as the
+   others, whose menu only ends the session (G8-DESIGN-8 P2-21). */
+.session-window .session-live-controls :is(summary, button).session-stop-turn:not(:disabled) {
+  color: var(--session-error);
+  border-color: currentColor;
+}
+/* The selected session that could not be read: the look of a page that could not be shown, in the
+   main column above the composer. */
+.session-unreadable {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+.session-unreadable h1 {
+  overflow-wrap: anywhere;
+}
+.session-start {
+  width: min(100%, 840px);
+  padding: 22px 37px;
+  overflow-wrap: anywhere;
+}
+.session-start h1 {
+  margin: 0 0 9px;
+}
+.session-start > p {
+  margin-bottom: 12px;
+}
+.session-start-steps {
+  counter-reset: step;
+}
+.session-start-steps > li {
+  position: relative;
+  padding-inline-start: 27px;
+  margin-bottom: 15px;
+  counter-increment: step;
+}
+.session-start-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 1px;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--session-muted);
+  border-radius: 50%;
+  color: var(--session-muted);
+  text-align: center;
+  line-height: 15px;
+  font-size: 0.85em;
+}
+.session-start-steps h2 {
+  margin-bottom: 3px;
+}
+/* The composer of the last step follows the list, in line with its heading: it keeps one place in
+   the page on every screen (SessionPage). */
+.session-start-steps > li:last-child {
+  margin-bottom: 0;
+}
+.session-start-steps ~ * {
+  margin-inline-start: 27px;
+}
+.session-start-steps ~ .session-composer {
+  margin-block: 5px 15px;
+}
+.session-connect-list {
+  margin-top: 8px;
+}
+.session-connect-list li {
+  display: grid;
+  grid-template-columns: minmax(95px, 125px) minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  border: 1px solid var(--session-border);
+  padding: 5px 8px;
+}
+.session-connect-list li + li {
+  border-top: 0;
+}
+.session-connect-list li > span:first-child,
+.session-tool-chip {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.session-start-connected,
+.session-start-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 8px;
+}
+.session-start-connected {
+  margin: 8px 0 12px;
+}
+/* The row wraps tool by tool, so Manage follows the last one on its line. */
+.session-start-group {
+  display: contents;
+}
+.session-tool-chip {
+  padding: 1px 4px;
+  border: 1px solid var(--session-border);
+  border-radius: 3px;
+}
+.session-start-tiles {
+  display: grid;
+  gap: 12px 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.session-start-tiles li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+.session-region {
+  padding-block: 6px 8px;
+  border-bottom: 1px solid var(--session-border);
+  overflow-wrap: anywhere;
+}
+/* The first region of the rail only: `:first-of-type` also took the first <div> region, PLAN. */
+.session-region:not(.session-region ~ .session-region) {
+  padding-top: 10px;
+}
+.session-region-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+/* In the rail the PLAN, RISK and TOKENS AND COST panels set their parts 4 px apart (P2-4). */
+.session-context :is(.lm-plan, .rk-region, .lm-usage) {
+  gap: 4px;
+}
+.session-region-heading > :not(h2) {
+  font-size: 0.9em;
+}
+.session-plan-progress,
+.session-progress progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 4px 0 6px;
+  accent-color: var(--vscode-progressBar-background);
+}
+.session-plan li,
+.session-risk li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px;
+  align-items: baseline;
+}
+.session-plan-completed .codicon {
+  color: var(--session-ok);
+}
+.session-plan-in_progress {
+  font-weight: 600;
+}
+.session-plan-in_progress .codicon {
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+}
+.session-plan-blocked .codicon {
+  color: var(--session-error);
+}
+.session-tokens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px 6px;
+  margin: 0 0 5px;
+}
+.session-tokens dd {
+  margin: 0;
+  font-weight: 600;
+}
+.session-billing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  font-size: 0.9em;
+}
+.session-billing > span {
+  border: 1px solid var(--session-border);
+  border-radius: 3px;
+  padding-inline: 3px;
+}
+.session-changes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 5px;
+  align-items: baseline;
+}
+.session-changes code {
+  font-size: 0.9em;
+}
+.session-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  padding: 4px 12px;
+  color: var(--session-muted);
+  background: var(--vscode-statusBar-background, var(--session-panel));
+  border-top: 1px solid var(--session-border);
+  font-size: 0.88em;
+}
+.session-keys > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.session-keys .session-keys-open {
+  margin-inline-start: auto;
+}
+.session-banner,
+.session-map-back {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 5px 18px;
+  border-bottom: 1px solid var(--session-border);
+}
+/* A button and a chip take their baseline from their icon, so the folder beside them would stand
+   lower than their words. */
+.session-map-back {
+  align-items: center;
+}
+.session-map-back .rm-folder-on-host {
+  color: var(--vscode-descriptionForeground);
+}
+/* The sentence wraps in a column of its own: the buttons and the close button stay on its first line. */
+.session-banner > span {
+  flex: 1 1 0;
+  min-width: 14em;
+}
+/* Each rule weighs only what it must (N3-P1-1): the Context button needs `button.` (0,2,1) to beat
+   the window's own button rule, but the header row of Sessions and Context does not, so the
+   narrow rules below, of the same weight and later, show it again. One `:is()` with `button.` in
+   it gave the header row that weight too, and below 760 px it stayed hidden. */
+.session-window :is(.session-mobile-header, .session-start-toolbar) {
+  display: none;
+}
+.session-window button.session-context-toggle {
+  display: none;
+}
+/* The list's X shows only where the list is a drawer, as the rail's does (N4-P2-11). */
+.session-window button.session-list-close {
+  display: none;
+}
+/* Under an open drawer (narrow widths only, SessionPage): the rest of the window is dimmed and a
+   click on it closes the drawer; the page under it is inert. */
+.session-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: color-mix(in srgb, var(--vscode-editor-background) 70%, transparent);
+}
+@media (max-width: 1099px) {
+  .session-columns {
+    grid-template-columns: var(--session-list-width, 268px) 1px minmax(0, 1fr);
+  }
+  .session-context-separator,
+  .session-context {
+    display: none;
+  }
+  .session-window :is(.session-start-toolbar, button.session-context-toggle) {
+    display: inline-flex;
+  }
+  .session-start-toolbar {
+    justify-content: end;
+    padding: 6px 12px 0;
+  }
+  /* The rail as a drawer: one layer fixed to the webview over its whole height, opaque, above the
+     scrim that covers the rest (the session-narrow-context scene). */
+  .session-context.session-context-open {
+    display: block;
+    position: fixed;
+    inset-block: 0;
+    inset-inline: auto 0;
+    z-index: 7;
+    width: min(var(--session-context-width, 352px), 100%);
+    border-inline-start: 1px solid var(--session-border);
+    background: var(--session-panel);
+    box-shadow: 0 0 8px var(--vscode-widget-shadow, transparent);
+  }
+  .session-context-close {
+    float: right;
+    margin-block-start: 8px;
+  }
+}
+@media (max-width: 759px) {
+  .session-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session-list-separator,
+  .session-list,
+  .session-window :is(.session-start-toolbar, .session-live-controls .session-context-toggle) {
+    display: none;
+  }
+  .session-window .session-mobile-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--session-border);
+  }
+  .session-window .session-list-open button.session-list-close {
+    display: inline-flex;
+  }
+  /* The list as a drawer, as the rail is (the session-narrow-list scene). */
+  .session-list.session-list-open {
+    display: flex;
+    position: fixed;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    z-index: 7;
+    width: min(var(--session-list-width, 268px), 100%);
+    border-inline-end: 1px solid var(--session-border);
+    background: var(--session-panel);
+    box-shadow: 0 0 8px var(--vscode-widget-shadow, transparent);
+  }
+  .session-start {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 420px) {
+  /* The line of key hints gives its rows to the page, so that Approve and Deny are in sight. */
+  .session-keys {
+    display: none;
+  }
+  .session-now > div {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+  .session-now .session-provenance {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .session-step {
+    grid-template-columns: 30px 15px minmax(0, 1fr);
+  }
+  .session-step > .session-provenance {
+    grid-column: 3;
+    justify-self: end;
+  }
+  .session-connect-list li {
+    grid-template-columns: 1fr auto;
+  }
+  .session-connect-list li .session-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

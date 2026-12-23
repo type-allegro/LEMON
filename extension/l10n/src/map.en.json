@@ -1,0 +1,11 @@
+{
+  "map.connecting": "LEMON is still connecting to its host. Open the Project Map again in a moment.",
+  "map.connectingHost": "Connecting to the LEMON host…",
+  "map.hostUnreachable": "The LEMON host is not reachable.",
+  "map.loadFailed": "The Project Map could not be loaded.",
+  "map.notice.desktopDown": "On desktop · it does not answer: Confirm, Change…, Revert and Exclude are off until it is back.",
+  "map.openFailed": "LEMON: The Project Map could not be opened.",
+  "map.panelTitle": "Project Map",
+  "map.panelTitleWorkspace": "Project Map · {name}",
+  "map.workspaceClosed": "This workspace is not open any more."
+}

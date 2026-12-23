@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON beta mockups</title>
+    <link rel="stylesheet" href="themes.css" />
+    <style>
+      /* The harness itself also takes its colors from the chosen theme. */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        height: 100vh;
+        font-family: var(--vscode-font-family);
+        font-size: 13px;
+        color: var(--vscode-foreground);
+        background: var(--vscode-editor-background);
+      }
+      nav {
+        overflow: auto;
+        padding: 16px;
+        background: var(--vscode-sideBar-background);
+        border-right: 1px solid
+          var(--vscode-sideBar-border, var(--vscode-contrastBorder, transparent));
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 4px;
+      }
+      p {
+        margin: 0 0 12px;
+        color: var(--vscode-descriptionForeground);
+      }
+      h2 {
+        font-size: 11px;
+        text-transform: uppercase;
+        margin: 16px 0 6px;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: 3px 8px;
+        text-align: left;
+        width: 100%;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--vscode-list-hoverBackground);
+      }
+      button[aria-pressed="true"] {
+        background: var(--vscode-list-activeSelectionBackground, transparent);
+        color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+        border-color: var(--vscode-contrastActiveBorder, transparent);
+      }
+      button:focus-visible {
+        outline: 1px solid var(--vscode-focusBorder);
+      }
+      .themes {
+        display: flex;
+        gap: 4px;
+      }
+      .themes button {
+        width: auto;
+        border-color: var(
+          --vscode-button-secondaryBorder,
+          var(--vscode-widget-border, transparent)
+        );
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 16px;
+        border-bottom: 1px solid
+          var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+      }
+      .bar a {
+        color: var(--vscode-textLink-foreground);
+      }
+      .stage {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+      iframe {
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        width: 1600px;
+        height: 1000px;
+        border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Screens">
+      <h1>LEMON beta mockups</h1>
+      <p>Static screens for review. Every color is a VS Code theme variable. See README.md.</p>
+      <h2>Theme</h2>
+      <div class="themes" role="group" aria-label="Theme">
+        <button data-theme="dark" aria-pressed="true">Dark</button>
+        <button data-theme="light" aria-pressed="false">Light</button>
+        <button data-theme="hc" aria-pressed="false">High contrast</button>
+      </div>
+      <h2>Screens</h2>
+      <ul id="screens">
+        <li><button data-screen="session" data-state="live">a. Session window</button></li>
+        <li>
+          <button data-screen="session" data-state="new-task">a. Session window: new task</button>
+        </li>
+        <li><button data-screen="start" data-state="first-run">b. First run</button></li>
+        <li><button data-screen="start" data-state="no-session">b. No session</button></li>
+        <li><button data-screen="map" data-state="modules">c. Project Map: modules</button></li>
+        <li><button data-screen="map" data-state="files">c. Project Map: files</button></li>
+        <li>
+          <button data-screen="map" data-state="clusters">c. Project Map: 10 412 files</button>
+        </li>
+        <li><button data-screen="changes" data-state="episode">d. Changes: episode</button></li>
+        <li><button data-screen="changes" data-state="run">d. Changes: Run</button></li>
+        <li><button data-screen="changes" data-state="session">d. Changes: session</button></li>
+        <li><button data-screen="revert" data-state="preview">e. Revert preview</button></li>
+        <li><button data-screen="revert" data-state="refused">e. Revert refused</button></li>
+        <li><button data-screen="impact" data-state="symbol">f. Impact</button></li>
+        <li><button data-screen="run" data-state="running">g. Run: running</button></li>
+        <li><button data-screen="run" data-state="conflict">g. Run: conflict</button></li>
+        <li><button data-screen="run" data-state="apply">g. Run: applied once</button></li>
+        <li>
+          <button data-screen="sidebar" data-state="live">
+            h. Sidebar, status bar, notification
+          </button>
+        </li>
+        <li>
+          <button data-screen="remote" data-state="connected">i. Desktop session: connected</button>
+        </li>
+        <li>
+          <button data-screen="remote" data-state="reconnecting">
+            i. Desktop session: reconnecting
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <main>
+      <div class="bar"><span id="title"></span><a id="open" href="#">Open alone</a></div>
+      <div class="stage"><iframe id="frame" title="Screen"></iframe></div>
+    </main>
+    <script>
+      // State toggles only: which screen, which state, which theme.
+      var current = { screen: "session", state: "live", theme: "dark" };
+      var frame = document.getElementById("frame");
+      function show() {
+        var url =
+          "screens/" + current.screen + ".html?theme=" + current.theme + "&state=" + current.state;
+        frame.src = url;
+        document.getElementById("open").href = url;
+        document.documentElement.setAttribute("data-theme", current.theme);
+        document.querySelectorAll("[data-screen]").forEach(function (b) {
+          var on = b.dataset.screen === current.screen && b.dataset.state === current.state;
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) document.getElementById("title").textContent = b.textContent;
+        });
+        document.querySelectorAll("[data-theme]").forEach(function (b) {
+          if (b.tagName === "BUTTON")
+            b.setAttribute("aria-pressed", b.dataset.theme === current.theme ? "true" : "false");
+        });
+        fit();
+      }
+      function fit() {
+        var stage = frame.parentElement;
+        var scale = Math.min((stage.clientWidth - 32) / 1600, (stage.clientHeight - 32) / 1000, 1);
+        frame.style.transform = "scale(" + scale + ")";
+      }
+      document.querySelectorAll("button[data-screen]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          current.screen = b.dataset.screen;
+          current.state = b.dataset.state;
+          show();
+        });
+      });
+      document.querySelectorAll("button[data-theme]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          current.theme = b.dataset.theme;
+          show();
+        });
+      });
+      window.addEventListener("resize", fit);
+      show();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "title.commits": "Commits",
+  "title.decisions": "Your decisions",
+  "title.edits": "Your edits",
+  "title.episodes#one": "{count} episode",
+  "title.episodes#other": "{count} episodes",
+  "title.revert": "Revert {of}",
+  "title.revertFiles#one": "Revert {count} file from {episodes}",
+  "title.revertFiles#other": "Revert {count} files from {episodes}",
+  "title.revertEdits": "Revert edits in {path} from {episodes}",
+  "title.revertRun": "Revert Run #{number}",
+  "title.revertSession": "Revert session: {title}",
+  "title.session": "Session {id}",
+  "title.telemetry": "Telemetry from {name}",
+  "title.untitled": "{agent} #{number, raw}",
+  "title.thisChange": "this change"
+}

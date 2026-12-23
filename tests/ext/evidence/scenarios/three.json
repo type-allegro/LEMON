@@ -1,0 +1,119 @@
+{
+  "tool": "claude-code",
+  "about": "The three scenario of tests/ext/evidence.mjs: B24/three-tools.json, B24/three-tools.png and B24/three-tools-map.png. Claude Code and Codex started from the window and a person's cursor-agent in the VS Code terminal (after Connect Cursor) work at the same time in one workspace, long enough that the map can show a ring of each at once; `lemon events --json` lists what the three did. The prompts go to the real agents unchanged; the stand-ins play the same steps.",
+  "prompts": {
+    "claude": "Add a new comment line above the first line of src/money.js that names what the file exports, with your Edit tool. Then run sleep 8 on its own in the foreground, read src/money.js again with your Read tool, run sleep 8 on its own once more, read the file once more, and say done. Change nothing else.",
+    "codex": "Add a new comment line above the first line of src/storage.js that names what the file exports. Then run sleep 8 on its own in the foreground, add a second comment line below it that names the file it writes, and say done. Change nothing else.",
+    "cursor": "Add a new comment line above the first line of src/categories.js that names what the file exports, then say done. Change nothing else."
+  },
+  "standin": {
+    "claude": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll add the comment to src/money.js."
+      },
+      {
+        "sleep": 8000
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "sleep 5",
+            "description": "Wait a moment"
+          }
+        }
+      },
+      {
+        "run": "sleep 5"
+      },
+      {
+        "write": {
+          "path": "src/money.js",
+          "text": "@@MONEY@@"
+        }
+      },
+      {
+        "sleep": 9000
+      },
+      {
+        "result": "src/money.js starts with a comment that says what it does."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "codex": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll add the comment to src/storage.js."
+      },
+      {
+        "sleep": 8000
+      },
+      {
+        "approve": {
+          "tool": "Bash"
+        }
+      },
+      {
+        "run": "head -n 20 src/storage.js && git status --short"
+      },
+      {
+        "sleep": 4000
+      },
+      {
+        "write": {
+          "path": "src/storage.js",
+          "text": "@@STORAGE@@"
+        }
+      },
+      {
+        "sleep": 9000
+      },
+      {
+        "result": "src/storage.js starts with a comment that says what it does."
+      },
+      {
+        "expect": "user"
+      }
+    ]
+  },
+  "plays": {
+    "cursor-agent": {
+      "plays": [
+        {
+          "match": "Add a new comment line above the first line of src/categories.js",
+          "actions": [
+            {
+              "text": "I'll add the comment to src/categories.js."
+            },
+            {
+              "read": "src/categories.js"
+            },
+            {
+              "sleep": 15000
+            },
+            {
+              "edit": {
+                "path": "src/categories.js",
+                "find": "// The categories an expense may have.",
+                "replace": "// The fixed list of expense categories.\n// The categories an expense may have."
+              }
+            },
+            {
+              "sleep": 9000
+            },
+            {
+              "result": "src/categories.js starts with a comment that says what it does."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

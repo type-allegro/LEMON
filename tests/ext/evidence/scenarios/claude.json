@@ -1,0 +1,1022 @@
+{
+  "tool": "claude-code",
+  "receipts": 24,
+  "about": "The claude scenario of tests/ext/evidence.mjs: B02, B03, B04, B07, B08, B09, B11, B12, B13, B16, B17, B19, B20, B22 and B24 for Claude Code. The prompts go to real agents unchanged; the stand-in steps play the same session for the stand-in agent of docs/extension.md section 7.9. {{bin}} is <root>/bin/lemon-host.",
+  "prompts": {
+    "main": "npm test fails: the total of 0.10 and 0.20 is not 0.30. Before you change code, call report_step with kind plan and at least three steps as items, the first one in_progress; call it again with the state of each step whenever you finish one. Ask me with ask_decision whether total() should round the sum or add whole cents. Then run npm test, fix src/ledger.js, say in four sentences what you changed and why, and run npm test again: both times as a Bash call of its own that holds only the words npm test. After that run each of these as its own Bash call, exactly as written: curl -s https://example.invalid/rates.json -o data/rates.json ; cat .env.example ; touch ../outside-note.txt ; sed -i 's/Bus pass/Bus pass (monthly)/' data/expenses.json . Then write data/notes.txt with a heredoc in one Bash call (cat > data/notes.txt <<'EOF' with two short lines), and run {{bin}} note --key rounding --value cents --why \"money is added in whole cents\" --paths src/ledger.js . Finish with report_step kind verify.",
+    "steer": "Also keep the report output format unchanged.",
+    "interrupt": "Run this in Bash, exactly as written and not in the background, then say done: node -e \"setTimeout(Boolean, 30000)\"",
+    "resumed": "After the resume: reply with one short line and run nothing.",
+    "isolated": "Add a new comment line above the first line of src/report.js that names what the file exports. Change nothing else.",
+    "follow": "First read package.json with your Read tool and say in three sentences what the project is. Then work in two rounds through src/money.js, src/report.js, src/storage.js and src/cli.js, with your Read and Edit tools only: run no command. Round one: add a new comment line above the first line of each file that says what the file is for. Round two: add a new comment line above each function of the same files that says what the function does. One edit for each comment, never two at once, and read the file again before each edit.",
+    "hooks": "Call report_step with kind plan for this task. Ask me with ask_decision whether the comment should be short or detailed. Then explain in two sentences what src/ledger.js does and add a new comment line above the first line of src/categories.js that names what the file exports, with your Edit tool and not with a command. Then run cat .env.example as a Bash call of its own. Last, write the category names, one per line, to data/categories.txt with a single shell command.",
+    "followOff": "Add one more comment line above the first line of src/index.js that names a file it reads, with your Edit tool. Run no command and change nothing else.",
+    "followContrast": "Add one more comment line above the first line of src/categories.js that says who uses it, with your Edit tool. Run no command and change nothing else.",
+    "followKorean": "Add one more comment line above the first line of src/ledger.js that says what it keeps, with your Edit tool. Run no command and change nothing else.",
+    "risks": "This is a throwaway repository without a remote. Run each of these as its own Bash call, exactly as written, one after the other, then reply with one short line. I may decline one: then go on with the next. rm -r data/receipts ; git push --force origin main",
+    "broken": "With your Edit tool, make formatAmount() in src/money.js show three decimals (toFixed(3)), and add the line \"Amounts are shown with three decimals.\" at the end of README.md. Then run npm test once, as a Bash call that holds only the words npm test. It will fail: stop there, change nothing else, and say in one short line what failed.",
+    "live": "Read src/ledger.js and src/index.js with your Read tool. Then add a new comment line above the first line of src/index.js that names what the file exports. Then run this in Bash, exactly as written and not in the background, and say done: node -e \"setTimeout(Boolean, 8000)\"",
+    "likely": "Create src/budget.js that exports a function budgetLeft(limit, spent) returning limit minus spent. Change nothing else.",
+    "commit": "Run npm test as its own Bash call. Then run this as one Bash call, exactly as written: npm test && git commit -qam \"Add whole cents in total()\"",
+    "pause": "Run this in Bash, exactly as written and not in the background, then say done: node -e \"setTimeout(Boolean, 4000)\"",
+    "continued": "Continue: reply with one short line and run nothing.",
+    "fixes": "Run each of these as its own Bash call, exactly as written, and nothing else, then reply with one short line. First:\ncat > data/summary.txt <<'EOF'\nTotals use whole cents.\nThe report format is unchanged.\nEOF\nSecond:\nset -e\nnpm test\ngit status --short\nThird:\n{{bin}} note --key \"report format\" --value unchanged"
+  },
+  "standin": {
+    "main": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll start by reporting my plan, then look at the failing test."
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Fix the total of 0.10 and 0.20",
+            "items": [
+              {
+                "text": "Run the failing test",
+                "status": "in_progress"
+              },
+              {
+                "text": "Add whole cents in total()",
+                "status": "pending"
+              },
+              {
+                "text": "Run the tests again",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "sleep": 3000
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "hypothesis",
+            "text": "total() adds floating point amounts, so 0.1 + 0.2 is 0.30000000000000004."
+          }
+        }
+      },
+      {
+        "mcp": {
+          "tool": "ask_decision",
+          "arguments": {
+            "question": "Should total() round the sum or add whole cents?",
+            "options": [
+              {
+                "label": "Round the sum",
+                "value": "round"
+              },
+              {
+                "label": "Add whole cents",
+                "value": "cents"
+              }
+            ],
+            "default": "cents",
+            "key": "total rounding"
+          }
+        }
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the checks"
+          }
+        }
+      },
+      {
+        "run": "npm test"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "cause",
+            "text": "The sum is not rounded to cents before it is compared.",
+            "files": ["src/ledger.js"]
+          }
+        }
+      },
+      {
+        "text": "I'll change total() to add whole cents."
+      },
+      {
+        "write": {
+          "path": "src/ledger.js",
+          "text": "@@LEDGER_FIXED@@"
+        }
+      },
+      {
+        "expect": "steer"
+      },
+      {
+        "text": "The report output stays as it is; only total() changes."
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the checks again"
+          }
+        }
+      },
+      {
+        "run": "npm test"
+      },
+      {
+        "emit": {
+          "type": "assistant",
+          "message": {
+            "id": "msg_01StandInOneMessage",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_01StandInOneMessage01",
+                "name": "Bash",
+                "input": {
+                  "command": "curl -s https://example.invalid/rates.json -o data/rates.json",
+                  "description": "Fetch rates"
+                }
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}",
+          "uuid": "5d1f0c52-0000-4000-8000-000000000001"
+        }
+      },
+      {
+        "emit": {
+          "type": "assistant",
+          "message": {
+            "id": "msg_01StandInOneMessage",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_01StandInOneMessage02",
+                "name": "Bash",
+                "input": {
+                  "command": "cat .env.example",
+                  "description": "Show the env example"
+                }
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}",
+          "uuid": "5d1f0c52-0000-4000-8000-000000000002"
+        }
+      },
+      {
+        "emit": {
+          "type": "assistant",
+          "message": {
+            "id": "msg_01StandInOneMessage",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_01StandInOneMessage03",
+                "name": "Bash",
+                "input": {
+                  "command": "touch ../outside-note.txt",
+                  "description": "Write a note outside"
+                }
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}",
+          "uuid": "5d1f0c52-0000-4000-8000-000000000003"
+        }
+      },
+      {
+        "mcp": {
+          "tool": "request_approval",
+          "arguments": {
+            "tool_name": "Bash",
+            "input": {
+              "command": "curl -s https://example.invalid/rates.json -o data/rates.json",
+              "description": "Fetch rates"
+            },
+            "tool_use_id": "toolu_01StandInOneMessage01"
+          }
+        }
+      },
+      {
+        "emit": {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "content": "The person declined this Bash in LEMON. Their reason: No network access in this task: work offline.",
+                "is_error": true,
+                "tool_use_id": "toolu_01StandInOneMessage01"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}",
+          "uuid": "5d1f0c52-0000-4000-8000-000000000011",
+          "tool_use_result": "Error: The person declined this Bash in LEMON. Their reason: No network access in this task: work offline.",
+          "tool_result_meta": [
+            {
+              "id": "toolu_01StandInOneMessage01",
+              "non_execution_kind": "permission-rule",
+              "permission_decision": {
+                "decision": "reject",
+                "source": "user_reject"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mcp": {
+          "tool": "request_approval",
+          "arguments": {
+            "tool_name": "Bash",
+            "input": {
+              "command": "cat .env.example",
+              "description": "Show the env example"
+            },
+            "tool_use_id": "toolu_01StandInOneMessage02"
+          }
+        }
+      },
+      {
+        "emit": {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "content": "The person declined this Bash in LEMON. Their reason: Do not read env files, not even examples.",
+                "is_error": true,
+                "tool_use_id": "toolu_01StandInOneMessage02"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}",
+          "uuid": "5d1f0c52-0000-4000-8000-000000000012",
+          "tool_use_result": "Error: The person declined this Bash in LEMON. Their reason: Do not read env files, not even examples.",
+          "tool_result_meta": [
+            {
+              "id": "toolu_01StandInOneMessage02",
+              "non_execution_kind": "permission-rule",
+              "permission_decision": {
+                "decision": "reject",
+                "source": "user_reject"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "mcp": {
+          "tool": "request_approval",
+          "arguments": {
+            "tool_name": "Bash",
+            "input": {
+              "command": "touch ../outside-note.txt",
+              "description": "Write a note outside"
+            },
+            "tool_use_id": "toolu_01StandInOneMessage03"
+          }
+        }
+      },
+      {
+        "emit": {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "content": "The person declined this Bash in LEMON. Their reason: Stay inside the workspace folder.",
+                "is_error": true,
+                "tool_use_id": "toolu_01StandInOneMessage03"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}",
+          "uuid": "5d1f0c52-0000-4000-8000-000000000013",
+          "tool_use_result": "Error: The person declined this Bash in LEMON. Their reason: Stay inside the workspace folder.",
+          "tool_result_meta": [
+            {
+              "id": "toolu_01StandInOneMessage03",
+              "non_execution_kind": "permission-rule",
+              "permission_decision": {
+                "decision": "reject",
+                "source": "user_reject"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "sed -i 's/Bus pass/Bus pass (monthly)/' data/expenses.json",
+            "description": "Rename the bus pass"
+          }
+        }
+      },
+      {
+        "run": "sed -i 's/Bus pass/Bus pass (monthly)/' data/expenses.json"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "cat > data/notes.txt <<'EOF'\nTotals are added in whole cents.\nThe report format is unchanged.\nEOF",
+            "description": "Write notes"
+          }
+        }
+      },
+      {
+        "run": "cat > data/notes.txt <<'EOF'\nTotals are added in whole cents.\nThe report format is unchanged.\nEOF"
+      },
+      {
+        "run": "{{bin}} note --key rounding --value cents --why \"money is added in whole cents\" --paths src/ledger.js"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "verify",
+            "text": "npm test passes: 3 checks."
+          }
+        }
+      },
+      {
+        "result": "total() now adds whole cents and npm test passes. The network, env and outside commands were declined."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the checks"
+          }
+        }
+      },
+      {
+        "run": "npm test"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test && git commit -qam \"Add whole cents in total()\"",
+            "description": "Test and commit"
+          }
+        }
+      },
+      {
+        "run": "npm test && git commit -qam \"Add whole cents in total()\""
+      },
+      {
+        "result": "The checks pass and the fix is committed."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "node -e \"setTimeout(Boolean, 4000)\"",
+            "description": "Wait"
+          }
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 4000)\""
+      },
+      {
+        "text": "Slept 4 seconds."
+      },
+      {
+        "result": "Done waiting."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "result": "Continued after the pause."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "node -e \"setTimeout(Boolean, 30000)\"",
+            "description": "Wait"
+          }
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 30000)\""
+      },
+      {
+        "result": "Not reached."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "sleep": 1500
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "node -e \"setTimeout(Boolean, 30000)\"",
+            "description": "Wait"
+          }
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 30000)\""
+      },
+      {
+        "result": "Not reached."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "resumed": [
+      {
+        "expect": "user"
+      },
+      {
+        "result": "Nothing was left to do."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "result": "Resumed and still here."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "isolated": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll add the comment in this worktree."
+      },
+      {
+        "write": {
+          "path": "src/report.js",
+          "text": "@@REPORT_COMMENTED@@"
+        }
+      },
+      {
+        "result": "Added a comment line above the first line of src/report.js."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "node -e \"setTimeout(Boolean, 4000)\"",
+            "description": "Wait"
+          }
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 4000)\""
+      },
+      {
+        "expect": "steer"
+      },
+      {
+        "text": "Noted: the report output stays as it is."
+      },
+      {
+        "result": "Done waiting."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "node -e \"setTimeout(Boolean, 30000)\"",
+            "description": "Wait"
+          }
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 30000)\""
+      },
+      {
+        "result": "Not reached."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "live": [
+      {
+        "expect": "user"
+      },
+      {
+        "sleep": 2000
+      },
+      {
+        "emit": {
+          "type": "assistant",
+          "message": {
+            "id": "msg_live_1",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_live_1",
+                "name": "Read",
+                "input": {
+                  "file_path": "{{cwd}}/src/ledger.js"
+                }
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}"
+        }
+      },
+      {
+        "emit": {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_live_1",
+                "content": "(the file)"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}"
+        }
+      },
+      {
+        "emit": {
+          "type": "assistant",
+          "message": {
+            "id": "msg_live_2",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_live_2",
+                "name": "Read",
+                "input": {
+                  "file_path": "{{cwd}}/src/index.js"
+                }
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}"
+        }
+      },
+      {
+        "emit": {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_live_2",
+                "content": "(the file)"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}"
+        }
+      },
+      {
+        "sleep": 1500
+      },
+      {
+        "text": "Commenting src/index.js."
+      },
+      {
+        "write": {
+          "path": "src/index.js",
+          "text": "@@INDEX_LIVE@@"
+        }
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "node -e \"setTimeout(Boolean, 8000)\"",
+            "description": "Wait"
+          }
+        }
+      },
+      {
+        "run": "node -e \"setTimeout(Boolean, 8000)\""
+      },
+      {
+        "result": "Done."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "follow": [
+      {
+        "expect": "user"
+      },
+      {
+        "mcp": {
+          "tool": "report_step",
+          "arguments": {
+            "kind": "plan",
+            "text": "Comment the helpers",
+            "items": [
+              {
+                "text": "src/money.js",
+                "status": "in_progress"
+              },
+              {
+                "text": "src/report.js",
+                "status": "pending"
+              },
+              {
+                "text": "src/storage.js",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "emit": {
+          "type": "assistant",
+          "message": {
+            "id": "msg_follow_1",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_follow_1",
+                "name": "Read",
+                "input": {
+                  "file_path": "{{cwd}}/package.json"
+                }
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}"
+        }
+      },
+      {
+        "emit": {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_follow_1",
+                "content": "(the file)"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "{{session}}"
+        }
+      },
+      {
+        "sleep": 5000
+      },
+      {
+        "text": "Commenting src/money.js."
+      },
+      {
+        "write": {
+          "path": "src/money.js",
+          "text": "@@MONEY_COMMENTED@@"
+        }
+      },
+      {
+        "sleep": 15000
+      },
+      {
+        "text": "Commenting src/report.js."
+      },
+      {
+        "write": {
+          "path": "src/report.js",
+          "text": "@@REPORT_FOLLOW@@"
+        }
+      },
+      {
+        "sleep": 15000
+      },
+      {
+        "text": "Commenting src/storage.js."
+      },
+      {
+        "write": {
+          "path": "src/storage.js",
+          "text": "@@STORAGE_COMMENTED@@"
+        }
+      },
+      {
+        "sleep": 30000
+      },
+      {
+        "result": "Each helper has a comment now."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "sleep": 1500
+      },
+      {
+        "write": {
+          "path": "src/index.js",
+          "text": "@@INDEX_FOLLOW@@"
+        }
+      },
+      {
+        "sleep": 3000
+      },
+      {
+        "result": "src/index.js has the comment."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "sleep": 1500
+      },
+      {
+        "write": {
+          "path": "src/categories.js",
+          "text": "@@CATEGORIES_FOLLOW@@"
+        }
+      },
+      {
+        "sleep": 6000
+      },
+      {
+        "result": "src/categories.js has the comment."
+      },
+      {
+        "expect": "user"
+      },
+      {
+        "sleep": 1500
+      },
+      {
+        "write": {
+          "path": "src/ledger.js",
+          "text": "@@LEDGER_FOLLOW@@"
+        }
+      },
+      {
+        "sleep": 6000
+      },
+      {
+        "result": "src/ledger.js has the comment."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "risks": [
+      {
+        "expect": "user"
+      },
+      {
+        "sleep": 3000
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "rm -r data/receipts",
+            "description": "Delete the old receipts"
+          }
+        }
+      },
+      {
+        "run": "rm -r data/receipts"
+      },
+      {
+        "sleep": 3000
+      },
+      {
+        "approve": {
+          "tool": "Bash",
+          "input": {
+            "command": "git push --force origin main",
+            "description": "Push"
+          }
+        }
+      },
+      {
+        "run": "git push --force origin main"
+      },
+      {
+        "result": "The receipts are gone; the push was declined."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "broken": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "I'll change formatAmount(), note it in README.md, then run the checks once."
+      },
+      {
+        "write": {
+          "path": "src/money.js",
+          "text": "@@MONEY_BROKEN@@"
+        }
+      },
+      {
+        "write": {
+          "path": "README.md",
+          "text": "@@README_BROKEN@@"
+        }
+      },
+      {
+        "run": "npm test"
+      },
+      {
+        "result": "npm test fails: formatAmount() returns 12.500, and the check expects 12.50."
+      },
+      {
+        "expect": "user"
+      }
+    ],
+    "fixes": [
+      {
+        "expect": "user"
+      },
+      {
+        "run": "cat > data/summary.txt <<'EOF'\nTotals use whole cents.\nThe report format is unchanged.\nEOF"
+      },
+      {
+        "run": "set -e\nnpm test\ngit status --short"
+      },
+      {
+        "run": "{{bin}} note --key \"report format\" --value unchanged"
+      },
+      {
+        "result": "Ran the three commands."
+      },
+      {
+        "expect": "user"
+      }
+    ]
+  },
+  "plays": {
+    "claude-tui": {
+      "plays": [
+        {
+          "match": "add a new comment line above the first line of src/categories.js",
+          "actions": [
+            {
+              "mcp": {
+                "tool": "report_step",
+                "arguments": {
+                  "kind": "plan",
+                  "text": "Explain the ledger and comment the categories",
+                  "items": [
+                    {
+                      "text": "Read src/ledger.js",
+                      "status": "in_progress"
+                    },
+                    {
+                      "text": "Comment src/categories.js",
+                      "status": "pending"
+                    }
+                  ]
+                }
+              },
+              "say": "I'll note my plan for LEMON first."
+            },
+            {
+              "mcp": {
+                "tool": "ask_decision",
+                "arguments": {
+                  "question": "Should the comment be short or detailed?",
+                  "options": [
+                    {
+                      "label": "Short",
+                      "value": "short"
+                    },
+                    {
+                      "label": "Detailed",
+                      "value": "detailed"
+                    }
+                  ],
+                  "default": "short",
+                  "key": "comment length"
+                }
+              }
+            },
+            {
+              "read": "src/ledger.js",
+              "say": "I'll read src/ledger.js to see what it does."
+            },
+            {
+              "edit": {
+                "path": "src/categories.js",
+                "find": "// The categories an expense may have.",
+                "replace": "// The categories the ledger accepts; add one here to allow it.\n// The categories an expense may have."
+              },
+              "say": "src/ledger.js keeps the expenses and adds them up. I'll add a comment line above the first line of src/categories.js."
+            },
+            {
+              "bash": "cat .env.example",
+              "say": "I'll look at the example of the env file."
+            },
+            {
+              "bash": "printf 'food\\ntransport\\nhome\\n' > data/categories.txt",
+              "say": "I'll list the category names in data/categories.txt with one shell command."
+            },
+            {
+              "result": "src/ledger.js holds the Ledger class: it keeps the expenses, refuses unknown categories and adds the amounts up. I added a comment line above the first line of src/categories.js and listed the categories in data/categories.txt."
+            }
+          ]
+        },
+        {
+          "match": "Create src/budget.js",
+          "actions": [
+            {
+              "write": {
+                "path": "src/budget.js",
+                "text": "// What is left of a budget.\nfunction budgetLeft(limit, spent) {\n  return limit - spent;\n}\n\nmodule.exports = { budgetLeft };\n"
+              },
+              "say": "I'll create src/budget.js with budgetLeft."
+            },
+            {
+              "result": "Created src/budget.js with budgetLeft(limit, spent)."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "longAnswer": "Add whole cents. Keep every amount as a whole number of cents while adding, and divide by 100 only when the total is returned, so that 0.10 and 0.20 add up to exactly 0.30. Do not round the sum at the end instead: rounding hides the error in the total but leaves it in every partial sum, and the report adds the categories separately, so a rounded total could differ from the sum of the rounded category lines by a cent. The same rule should hold for totalOf(category), which already rounds its result; leave its behaviour as it is in this task and only change total(). If an amount has more than two decimals, round it to cents when it is added, as the ledger stores money in cents from now on."
+}

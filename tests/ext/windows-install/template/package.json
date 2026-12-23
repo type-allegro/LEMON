@@ -1,0 +1,9 @@
+{
+  "name": "expense-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A synthetic expense command line for the Windows evidence of LEMON.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

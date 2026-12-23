@@ -1,0 +1,31 @@
+{
+  "blueprint": {
+    "cases": [],
+    "edges": [],
+    "goal": "Describe what this project must do.",
+    "id": "project-472c39c5ef6242048fb59b946217e195",
+    "items": [],
+    "labels": {
+      "bucket": "Source",
+      "groups": "groups",
+      "key": "Key",
+      "originals": "items",
+      "variant": "Variant"
+    },
+    "name": "Untitled",
+    "nodes": [],
+    "records": [],
+    "revision": 1,
+    "schema": 1
+  },
+  "evaluation": {
+    "checks": [],
+    "code": "const data = {\n  \"focus\": \"\",\n  \"resolvers\": [],\n  \"items\": [],\n  \"cases\": [],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+    "collisions": 0,
+    "groups": [],
+    "originals": 0,
+    "passed": 0,
+    "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+  },
+  "fingerprint": "02890d2be126d8a0a5e267a99d27958c5b050996c43d8ad45f1bcd922dbc65be"
+}

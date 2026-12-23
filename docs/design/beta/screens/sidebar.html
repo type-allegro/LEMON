@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en" data-states="live">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON sidebar, status bar and approval notification</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/sidebar.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item active"><i class="i i-lemon"></i><span class="badge warn">1</span></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <aside class="sidebar">
+        <div class="title">
+          LEMON<span class="actions"
+            ><i class="i i-plus"></i><i class="i i-link-external"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="lemon sbv">
+          <section class="view">
+            <div class="view-header">
+              <i class="i i-chevron-down sm"></i>Project Map<span class="actions"
+                ><i class="i i-screen-full sm"></i
+              ></span>
+            </div>
+            <div class="view-body">
+              <div class="sb-map map a-claude">
+                <svg class="edges" viewBox="0 0 296 206" width="296" height="206">
+                  <defs>
+                    <marker
+                      id="sm"
+                      viewBox="0 0 8 8"
+                      refX="7"
+                      refY="4"
+                      markerWidth="7"
+                      markerHeight="7"
+                      orient="auto"
+                    >
+                      <path class="arrowhead" d="M0 0L8 4L0 8z" />
+                    </marker>
+                    <marker
+                      id="smp"
+                      viewBox="0 0 8 8"
+                      refX="7"
+                      refY="4"
+                      markerWidth="5"
+                      markerHeight="5"
+                      orient="auto"
+                    >
+                      <path class="arrowhead path" d="M0 0L8 4L0 8z" />
+                    </marker>
+                  </defs>
+                  <path class="edge path" d="M148 30 V58" marker-end="url(#smp)" />
+                  <path
+                    class="edge path"
+                    d="M133 86 C 133 102, 51 100, 51 118"
+                    marker-end="url(#smp)"
+                  />
+                  <path class="edge" d="M148 86 V118" marker-end="url(#sm)" />
+                  <path class="edge" d="M196 72 C 212 72, 206 120, 206 176" marker-end="url(#sm)" />
+                  <path class="edge" d="M51 146 C 51 162, 91 160, 91 176" marker-end="url(#sm)" />
+                  <path
+                    class="edge"
+                    d="M148 146 C 148 162, 119 160, 119 176"
+                    marker-end="url(#sm)"
+                  />
+                  <path class="edge" d="M141 190 H170" marker-end="url(#sm)" /></svg
+                ><span class="mnode entry" style="left: 110px; top: 2px; width: 77px">bin/cli</span
+                ><span class="mnode editing" style="left: 100px; top: 58px; width: 95px"
+                  ><i class="i i-edit sm"></i>commands</span
+                ><span class="mnode reading" style="left: 7px; top: 118px; width: 88px"
+                  ><i class="i i-eye sm"></i>budget</span
+                ><span class="mnode failed-node" style="left: 110px; top: 118px; width: 77px"
+                  ><i class="i i-error sm err"></i>report</span
+                ><span class="mnode lane" style="left: 227px; top: 118px; width: 62px"
+                  ><i class="i i-pass sm ok"></i>test</span
+                ><span class="mnode" style="left: 57px; top: 176px; width: 84px">core</span
+                ><span class="mnode" style="left: 170px; top: 176px; width: 73px">io</span>
+              </div>
+              <p class="sb-cap small">
+                <span class="mark sm a-claude">C</span>Editing commands · read budget
+              </p>
+            </div>
+          </section>
+          <section class="view">
+            <div class="view-header">
+              <i class="i i-chevron-down sm"></i>Sessions<span class="count badge">4</span
+              ><span class="actions"><i class="i i-plus sm"></i></span>
+            </div>
+            <ul class="view-body tree">
+              <li class="tw sel a-claude">
+                <span class="mark sm">C</span><span class="ellipsis">Add monthly budget limits</span
+                ><span class="tw-d"><i class="i i-shield sm warn"></i>waiting</span>
+              </li>
+              <li class="tw">
+                <i class="i i-merge sm"></i
+                ><span class="ellipsis">Run #7 · Fix CSV import dates</span
+                ><span class="tw-d">2 agents</span>
+              </li>
+              <li class="tw a-cursor">
+                <span class="mark sm">U</span><span class="ellipsis">Shorter README examples</span
+                ><span class="tw-d"><i class="i i-desktop sm"></i>desktop</span>
+              </li>
+              <li class="tw a-codex">
+                <span class="mark sm">X</span><span class="ellipsis">Speed up report</span
+                ><span class="tw-d"><i class="i i-desktop sm"></i>desktop</span>
+              </li>
+              <li class="tw muted">
+                <i class="i i-chevron-right sm"></i>Recent<span class="tw-d">6</span>
+              </li>
+            </ul>
+          </section>
+          <section class="view">
+            <div class="view-header">
+              <i class="i i-chevron-down sm"></i>Approvals<span class="count badge">1</span>
+            </div>
+            <ul class="view-body tree">
+              <li class="tw tw-ap a-claude">
+                <i class="i i-globe sm warn"></i
+                ><span class="ellipsis"><code>npm install date-fns@4</code></span
+                ><span class="tw-acts"
+                  ><span class="icon-btn" title="Approve (Alt+A)"><i class="i i-check sm"></i></span
+                  ><span class="icon-btn" title="Deny (Alt+D)"><i class="i i-deny sm"></i></span
+                ></span>
+              </li>
+              <li class="tw tw-sub muted small">Claude Code · network · waiting 0:42</li>
+            </ul>
+          </section>
+          <section class="view">
+            <div class="view-header">
+              <i class="i i-chevron-down sm"></i>Changes<span class="count">#14</span
+              ><span class="actions"><i class="i i-discard sm"></i></span>
+            </div>
+            <ul class="view-body tree">
+              <li class="tw">
+                <i class="i i-file sm"></i><span class="ellipsis">limits.ts</span
+                ><span class="tw-d">src/budget</span><span class="tw-n ok">A</span>
+              </li>
+              <li class="tw hover">
+                <i class="i i-file sm"></i><span class="ellipsis">add.ts</span
+                ><span class="tw-d">src/commands</span
+                ><span class="tw-acts"
+                  ><span class="icon-btn" title="Open diff"><i class="i i-diff sm"></i></span
+                  ><span class="icon-btn" title="Revert…"
+                    ><i class="i i-discard sm"></i></span></span
+                ><span class="tw-n">M</span>
+              </li>
+              <li class="tw">
+                <i class="i i-file sm"></i><span class="ellipsis">budget.test.ts</span
+                ><span class="tw-d">test</span><span class="tw-n ok">A</span>
+              </li>
+              <li class="tw">
+                <i class="i i-terminal sm"></i><span class="ellipsis">package.json</span
+                ><span class="tw-d">by npm install</span><span class="tw-n">M</span>
+              </li>
+            </ul>
+          </section>
+          <section class="view">
+            <div class="view-header">
+              <i class="i i-chevron-down sm"></i>Decisions<span class="count badge">1</span
+              ><span class="actions"><i class="i i-plus sm"></i></span>
+            </div>
+            <ul class="view-body tree">
+              <li class="tw muted small tw-g">Needs you</li>
+              <li class="tw">
+                <i class="i i-issue sm assume"></i
+                ><span class="ellipsis">Limits reset on the 1st, local time</span
+                ><span class="tw-acts"
+                  ><span class="icon-btn" title="Confirm"><i class="i i-check sm"></i></span
+                ></span>
+              </li>
+              <li class="tw muted small tw-g">Current</li>
+              <li class="tw">
+                <i class="i i-check sm"></i><span class="ellipsis">Amounts are integer cents</span
+                ><span class="tw-d">you</span>
+              </li>
+              <li class="tw">
+                <i class="i i-check sm"></i
+                ><span class="ellipsis">Import skips rows it cannot read</span
+                ><span class="tw-d">you</span>
+              </li>
+              <li class="tw muted"><i class="i i-chevron-right sm"></i>4 more</li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab active preview"
+            ><i class="i i-file sm"></i><span class="name">add.ts</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><span class="tab-act small"><i class="i i-eye sm"></i>Follow</span
+            ><i class="i i-diff"></i><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="follow-bar">
+            <span class="crumbs small muted"
+              >src <i class="i i-chevron-right sm"></i> commands
+              <i class="i i-chevron-right sm"></i> add.ts
+              <i class="i i-chevron-right sm"></i> addExpense</span
+            >
+            <span class="follow a-claude"
+              ><span class="mark sm">C</span>Following Claude Code<span class="sep">·</span
+              ><span class="link-lens">Stop following</span></span
+            >
+          </div>
+          <div class="code ed">
+            <div class="ln">
+              <span class="gutter">1</span>
+              <pre
+                class="txt"
+              ><span class="tok-k">import</span> { ledger } <span class="tok-k">from</span> <span class="tok-s">"../core/ledger"</span>;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">2</span>
+              <pre
+                class="txt"
+              ><span class="tok-k">import</span> { cents, parseAmount } <span class="tok-k">from</span> <span class="tok-s">"../core/money"</span>;</pre>
+            </div>
+            <div class="ln live a-claude">
+              <span class="gutter">3</span>
+              <pre
+                class="txt"
+              ><span class="tok-k">import</span> { checkLimit, loadLimits } <span class="tok-k">from</span> <span class="tok-s">"../budget/limits"</span>;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">4</span>
+              <pre
+                class="txt"
+              ><span class="tok-k">import</span> { print, warn } <span class="tok-k">from</span> <span class="tok-s">"../io/output"</span>;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">5</span>
+              <pre class="txt"></pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">6</span>
+              <pre
+                class="txt"
+              ><span class="tok-c">/** expense add &lt;amount&gt; &lt;category&gt; [note] */</span></pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">7</span>
+              <pre
+                class="txt"
+              ><span class="tok-k">export async function</span> addExpense(opts: AddOptions) {</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">8</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">const</span> amount = parseAmount(opts.amount);</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">9</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">if</span> (amount === <span class="tok-k">null</span>) {</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">10</span>
+              <pre class="txt">    warn(`Not an amount: ${opts.amount}`);</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">11</span>
+              <pre class="txt">    <span class="tok-k">return null</span>;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">12</span>
+              <pre class="txt">  }</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">13</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">const</span> category = opts.category.toLowerCase();</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">14</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">const</span> note = opts.note ?? <span class="tok-s">""</span>;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">15</span>
+              <pre class="txt"></pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">16</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">const</span> entry = <span class="tok-k">await</span> ledger.add({ amount, category, note });</pre>
+            </div>
+            <div class="lens a-claude">
+              <span class="lens-dot"></span
+              ><span>Claude Code · #14 · step 3: check the limit on add · just now</span
+              ><span class="sep">|</span><a class="link-lens">Why?</a><span class="sep">|</span
+              ><a class="link-lens">Diff</a><span class="sep">|</span
+              ><a class="link-lens">Revert this edit</a>
+            </div>
+            <div class="ln live a-claude">
+              <span class="gutter">17</span>
+              <pre class="txt">  print(`Added ${cents(entry.amount)} to ${category}`);</pre>
+            </div>
+            <div class="ln live a-claude">
+              <span class="gutter">18</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">const</span> status = checkLimit(entry, <span class="tok-k">await</span> loadLimits());</pre>
+            </div>
+            <div class="ln active live a-claude">
+              <span class="gutter">19</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">if</span> (status.over) warn(overMessage(category, status));</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">20</span>
+              <pre class="txt">  <span class="tok-k">return</span> entry;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">21</span>
+              <pre class="txt">}</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">22</span>
+              <pre class="txt"></pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">23</span>
+              <pre
+                class="txt"
+              ><span class="tok-k">function</span> overMessage(category: string, status: LimitStatus) {</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">24</span>
+              <pre
+                class="txt"
+              >  <span class="tok-k">return</span> `${category} is ${cents(status.over)} over its limit`;</pre>
+            </div>
+            <div class="ln">
+              <span class="gutter">25</span>
+              <pre class="txt">}</pre>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-sync"></i></span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb focus"><i class="i i-lemon"></i>4 running</span
+        ><span class="sb warn"><i class="i i-shield"></i>1 approval</span
+        ><span class="sb"><i class="i i-globe"></i>Risk: network</span
+        ><span class="sb"><i class="i i-eye"></i>Following Claude Code</span>
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+      <div class="sb-tip" role="tooltip">
+        <p class="strong">4 sessions running</p>
+        <ul>
+          <li class="a-claude">
+            <span class="mark sm">C</span>Add monthly budget limits<span class="warn-t"
+              ><i class="i i-shield sm"></i>waiting for approval</span
+            >
+          </li>
+          <li>
+            <span class="mark sm run-mark"><i class="i i-merge sm"></i></span>Run #7 · Codex, Claude
+            Code<span class="err-t"><i class="i i-error sm"></i>1 check failed</span>
+          </li>
+          <li class="a-cursor">
+            <span class="mark sm">U</span>Shorter README examples<span class="muted">desktop</span>
+          </li>
+          <li class="a-codex">
+            <span class="mark sm">X</span>Speed up report<span class="muted">desktop</span>
+          </li>
+        </ul>
+        <p class="muted small">Click to open LEMON <span class="kbd">Ctrl+Alt+L</span></p>
+      </div>
+      <div class="toasts" role="alert">
+        <div class="toast">
+          <div class="row">
+            <i class="i i-warning warn-icon"></i>
+            <div class="msg">
+              <p>
+                <span class="strong">Claude Code asks to run</span>
+                <code>npm install date-fns@4</code>
+              </p>
+              <p class="source">Network command · Add monthly budget limits · LEMON</p>
+            </div>
+            <i class="i i-close"></i>
+          </div>
+          <div class="buttons">
+            <span class="btn secondary">Open session</span
+            ><span class="btn secondary"><i class="i i-deny"></i>Deny</span
+            ><span class="btn is-focused"><i class="i i-check"></i>Approve</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

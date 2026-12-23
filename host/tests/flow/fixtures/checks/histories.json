@@ -1,0 +1,107 @@
+[
+  {
+    "name": "one file in each module",
+    "exact": true,
+    "files": {
+      "package.json": "{\"name\":\"w\",\"type\":\"module\"}\n",
+      "src/cli/cli.js": "import '../ledger/ledger.js';\n",
+      "src/ledger/ledger.js": "import '../money/money.js';\n",
+      "src/money/money.js": "import '../units/units.js';\n",
+      "src/units/units.js": "export const units = 1;\n",
+      "src/io/io.js": "export const io = 1;\n",
+      "test/ledger.test.js": "import '../src/ledger/ledger.js';\n",
+      "e2e/io.test.js": "import '../src/io/io.js';\n"
+    },
+    "steps": [
+      { "ago": 55, "who": "one", "edit": "src/ledger/ledger.js" },
+      { "ago": 54, "who": "one", "run": "npm test", "output": "2 passed" },
+      { "ago": 50, "who": "two", "edit": "src/units/units.js" },
+      { "ago": 49, "who": "two", "run": "npm test", "untold": true },
+      { "ago": 48, "who": "two", "run": "npm test" },
+      {
+        "ago": 46,
+        "who": "two",
+        "run": "npm run lint",
+        "failed": true,
+        "output": "src/io/io.js:3:1 no-undef\nassertion failed at audio.js:3"
+      },
+      { "ago": 45, "who": "three", "run": "npm run lint" },
+      {
+        "ago": 43,
+        "who": "one",
+        "run": "npm test",
+        "failed": true,
+        "output": "FAIL test/ledger.test.js > adds\n ✓ e2e/io.test.js (3 tests)\n 1 failed"
+      },
+      { "ago": 40, "who": "one", "edit": "src/money/money.js" },
+      { "ago": 39, "who": "one", "run": "npx vitest run test/ledger.test.js" },
+      { "ago": 37, "who": "two", "edit": "e2e/io.test.js" },
+      { "ago": 36, "who": "one", "run": "npm test  2>&1 | tail -20", "ms": 240000 },
+      { "ago": 34, "who": "three", "run": "npm test" },
+      { "ago": 33, "who": "three", "edit": "src/units/units.js", "by": "the last run" },
+      { "ago": 31, "who": "two", "edit": "src/cli/cli.js" },
+      { "ago": 29, "who": "two", "run": "npm test", "failed": true, "output": "1 failing" },
+      { "ago": 25, "who": "two", "run": "npm test" },
+      { "ago": 20, "who": "one", "edit": "src/io/io.js" },
+      {
+        "ago": 18,
+        "who": "three",
+        "run": "npx vitest run e2e/io.test.js",
+        "failed": true,
+        "output": "at src/io/io.js:1:1"
+      },
+      { "ago": 10, "who": "one", "edit": "src/io/io.js" },
+      { "ago": 5, "who": "one", "run": "npx vitest run e2e/io.test.js" },
+      { "ago": 3, "who": "two", "edit": "src/money/money.js" }
+    ]
+  },
+  {
+    "name": "checks the person ran",
+    "exact": true,
+    "files": {
+      "package.json": "{\"name\":\"w\",\"type\":\"module\"}\n",
+      "src/ledger/ledger.js": "import '../money/money.js';\n",
+      "src/money/money.js": "export const money = 1;\n",
+      "src/io/io.js": "export const io = 1;\n",
+      "test/ledger.test.js": "import '../src/ledger/ledger.js';\n",
+      "e2e/io.test.js": "import '../src/io/io.js';\n"
+    },
+    "steps": [
+      { "ago": 55, "who": "one", "edit": "src/ledger/ledger.js" },
+      { "ago": 54, "who": "one", "run": "npm test", "failed": true, "output": "1 failing" },
+      { "ago": 50, "who": "one", "edit": "src/ledger/ledger.js" },
+      { "ago": 48, "who": "two", "edit": "src/io/io.js" },
+      { "ago": 45, "who": "person", "run": "npm test", "failed": true, "output": "1 failing" },
+      { "ago": 40, "who": "two", "edit": "src/money/money.js" },
+      { "ago": 38, "who": "person", "run": "npm run lint", "failed": true, "ms": 240000 },
+      { "ago": 30, "who": "person", "run": "npm run lint", "failed": true },
+      { "ago": 25, "who": "person", "run": "npm test", "failed": true, "output": "1 failing" },
+      { "ago": 20, "who": "two", "run": "npm run lint" },
+      { "ago": 15, "who": "person", "run": "npm test" },
+      { "ago": 10, "who": "one", "edit": "src/ledger/ledger.js" }
+    ]
+  },
+  {
+    "name": "files that share a module and a tests box",
+    "exact": false,
+    "files": {
+      "package.json": "{\"name\":\"w\",\"type\":\"module\"}\n",
+      "src/cli/cli.js": "import '../core/ledger.js';\n",
+      "src/core/ledger.js": "import '../lib/money.js';\n",
+      "src/core/report.js": "import '../lib/text.js';\n",
+      "src/lib/money.js": "export const money = 1;\n",
+      "src/lib/text.js": "export const text = 1;\n",
+      "test/ledger.test.js": "import '../src/core/ledger.js';\n",
+      "test/report.test.js": "import '../src/core/report.js';\n"
+    },
+    "steps": [
+      { "ago": 50, "who": "one", "edit": "src/core/ledger.js" },
+      { "ago": 49, "who": "one", "run": "npm test" },
+      { "ago": 40, "who": "two", "edit": "src/lib/text.js" },
+      { "ago": 38, "who": "two", "run": "npx vitest run test/report.test.js" },
+      { "ago": 30, "who": "two", "edit": "src/lib/money.js" },
+      { "ago": 20, "who": "one", "run": "npm test" },
+      { "ago": 10, "who": "one", "edit": "test/report.test.js" }
+    ]
+  }
+]

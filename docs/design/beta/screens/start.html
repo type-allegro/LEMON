@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" data-states="first-run no-session">
+  <head>
+    <meta charset="utf-8" />
+    <title>LEMON session window: first run and no session</title>
+    <link rel="stylesheet" href="../themes.css" />
+    <link rel="stylesheet" href="../css/chrome.css" />
+    <link rel="stylesheet" href="../css/icons.css" />
+    <link rel="stylesheet" href="../css/lemon.css" />
+    <link rel="stylesheet" href="../css/session.css" />
+    <script src="../js/state.js"></script>
+  </head>
+  <body>
+    <div class="wb no-sidebar">
+      <header class="titlebar">
+        <span class="app"><i class="i i-remote"></i></span>
+        <span class="menu">File</span><span class="menu">Edit</span
+        ><span class="menu">Selection</span><span class="menu">View</span
+        ><span class="menu">Go</span><span class="menu">Run</span><span class="menu">Terminal</span
+        ><span class="menu">Help</span>
+        <span class="center"><i class="i i-search sm"></i>expense-cli</span>
+        <span class="tools"
+          ><i class="i i-layout-sidebar"></i><i class="i i-layout-panel"></i
+        ></span>
+      </header>
+      <nav class="activitybar" aria-label="Activity bar">
+        <span class="item"><i class="i i-files"></i></span>
+        <span class="item"><i class="i i-search"></i></span>
+        <span class="item"><i class="i i-source-control"></i><span class="badge">3</span></span>
+        <span class="item"><i class="i i-run-debug"></i></span>
+        <span class="item"><i class="i i-extensions"></i></span>
+        <span class="item"><i class="i i-lemon"></i></span>
+        <span class="spacer"></span>
+        <span class="item"><i class="i i-account"></i></span>
+        <span class="item"><i class="i i-gear"></i></span>
+      </nav>
+      <main class="editor">
+        <div class="tabs">
+          <span class="tab active"
+            ><i class="i i-lemon sm"></i><span class="name">LEMON</span
+            ><i class="i i-close sm close"></i
+          ></span>
+          <span class="tab-actions"
+            ><i class="i i-split-editor"></i><i class="i i-ellipsis"></i
+          ></span>
+        </div>
+        <div class="editor-body">
+          <div class="lemon sw">
+            <section class="sw-list" aria-label="Sessions">
+              <div class="list-head">
+                <h2>Sessions</h2>
+                <span class="actions"
+                  ><span class="icon-btn" title="New task (Alt+N)"><i class="i i-plus"></i></span
+                ></span>
+              </div>
+              <div class="list-empty">
+                <i class="i i-pulse lg muted"></i>
+                <p class="strong">No sessions in expense-cli yet</p>
+                <p class="muted small">
+                  Sessions you start here and sessions of Claude Code, Codex or Cursor in a terminal
+                  show up in this list while they run.
+                </p>
+                <span class="link small"
+                  ><i class="i i-history sm"></i> Import a past session…</span
+                >
+              </div>
+            </section>
+
+            <section class="sw-main start" aria-label="Start">
+              <div class="start-body">
+                <h1 data-when="first-run">Watch, approve and undo what agents do in expense-cli</h1>
+                <h1 data-when="no-session">No agent is working in expense-cli</h1>
+                <p class="muted lead" data-when="first-run">
+                  LEMON shows each agent session as it runs: the plan, the step it is on and why,
+                  the files it touches. Risky tools wait for you. Every change can be reverted.
+                </p>
+                <p class="muted lead" data-when="no-session">
+                  Start a task below, or run <code>claude</code>, <code>codex</code> or
+                  <code>cursor-agent</code> in a terminal in this folder. The session appears here
+                  as soon as it starts.
+                </p>
+
+                <ol class="steps-intro" data-when="first-run">
+                  <li class="intro">
+                    <span class="num">1</span>
+                    <div class="intro-body">
+                      <h2>Connect your agents</h2>
+                      <p class="muted small">
+                        Connect adds LEMON's hooks, its MCP server and its approval tool to the
+                        agent's own settings. Disconnect removes them again. No API key is needed;
+                        LEMON uses the login the agent already has.
+                      </p>
+                      <ul class="agents">
+                        <li class="a-claude">
+                          <span class="mark">C</span><span class="ag-name">Claude Code</span
+                          ><span class="muted small">claude 2.1.349 · signed in</span
+                          ><span class="btn sm is-focused">Connect</span>
+                        </li>
+                        <li class="a-codex">
+                          <span class="mark">X</span><span class="ag-name">Codex</span
+                          ><span class="muted small">codex 0.177.4 · signed in</span
+                          ><span class="btn sm secondary">Connect</span>
+                        </li>
+                        <li class="a-cursor">
+                          <span class="mark">U</span><span class="ag-name">Cursor</span
+                          ><span class="muted small">Not found on this computer</span
+                          ><span class="link small">How to install</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+                  <li class="intro">
+                    <span class="num">2</span>
+                    <div class="intro-body">
+                      <h2>Look at the map</h2>
+                      <p class="muted small">
+                        LEMON read 31 files and found 5 modules. The flow starts at
+                        <span class="mono">bin/cli.ts</span>. While an agent works, the map lights
+                        up the file it edits and the files it reads.
+                      </p>
+                    </div>
+                  </li>
+                  <li class="intro">
+                    <span class="num">3</span>
+                    <div class="intro-body">
+                      <h2>Start a task</h2>
+
+                      <div class="composer new-task">
+                        <div class="textarea tall">
+                          <span class="placeholder"
+                            >Describe the task. For example: add a --month filter to expense
+                            list.</span
+                          >
+                        </div>
+                        <div class="nt-row">
+                          <span class="select" title="Agent"
+                            ><span class="mark sm a-claude">C</span>Claude Code<span
+                              class="muted small"
+                              >claude-sonnet-5</span
+                            ><i class="i i-chevron-down sm"></i
+                          ></span>
+                          <span class="seg" title="Where it works"
+                            ><span class="on"><i class="i i-folder sm"></i>This folder</span
+                            ><span><i class="i i-merge sm"></i>Isolated Run</span></span
+                          >
+                          <span class="select"
+                            ><i class="i i-tools sm"></i>Tools: Read, Edit, Bash ask, Web ask<i
+                              class="i i-chevron-down sm"
+                            ></i
+                          ></span>
+                        </div>
+                        <div class="c-bottom">
+                          <span class="muted small"
+                            >This folder: the agent edits expense-cli directly. Isolated Run: each
+                            agent works in its own worktree and nothing reaches main until you
+                            approve.</span
+                          >
+                          <span class="btn"
+                            ><i class="i i-play"></i>Start <span class="kbd">Ctrl+Enter</span></span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                </ol>
+
+                <div data-when="no-session">
+                  <div class="composer new-task is-focused">
+                    <div class="textarea tall">
+                      <span class="placeholder"
+                        >Describe the task. For example: add a --month filter to expense list.</span
+                      >
+                    </div>
+                    <div class="nt-row">
+                      <span class="select" title="Agent"
+                        ><span class="mark sm a-claude">C</span>Claude Code<span class="muted small"
+                          >claude-sonnet-5</span
+                        ><i class="i i-chevron-down sm"></i
+                      ></span>
+                      <span class="seg" title="Where it works"
+                        ><span class="on"><i class="i i-folder sm"></i>This folder</span
+                        ><span><i class="i i-merge sm"></i>Isolated Run</span></span
+                      >
+                      <span class="select"
+                        ><i class="i i-tools sm"></i>Tools: Read, Edit, Bash ask, Web ask<i
+                          class="i i-chevron-down sm"
+                        ></i
+                      ></span>
+                    </div>
+                    <div class="c-bottom">
+                      <span class="muted small"
+                        >This folder: the agent edits expense-cli directly. Isolated Run: each agent
+                        works in its own worktree and nothing reaches main until you approve.</span
+                      >
+                      <span class="btn"
+                        ><i class="i i-play"></i>Start <span class="kbd">Ctrl+Enter</span></span
+                      >
+                    </div>
+                  </div>
+                  <div class="connected">
+                    <span class="muted small">Connected</span>
+                    <span class="chip a-claude"><span class="mark sm">C</span>Claude Code</span>
+                    <span class="chip a-codex"><span class="mark sm">X</span>Codex</span>
+                    <span class="chip neutral muted"
+                      ><span class="mark sm a-cursor">U</span>Cursor not found</span
+                    >
+                    <span class="link small">Manage</span>
+                  </div>
+                  <h2 class="what-h">What you will see once it starts</h2>
+                  <ul class="what">
+                    <li>
+                      <i class="i i-pulse"></i>
+                      <div>
+                        <p class="strong">What it is doing and why</p>
+                        <p class="muted small">
+                          Plan, hypothesis, cause, decision, verify and next, each marked Agent
+                          claim, LEMON inference or Fact.
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <i class="i i-shield"></i>
+                      <div>
+                        <p class="strong">Approvals</p>
+                        <p class="muted small">
+                          Commands and edits you did not allow wait here, in a notification and in
+                          the status bar. <span class="kbd">Alt+A</span> approves,
+                          <span class="kbd">Alt+D</span> denies.
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <i class="i i-map"></i>
+                      <div>
+                        <p class="strong">Where in the code</p>
+                        <p class="muted small">
+                          The file it edits and the files it reads, on the map of how the code calls
+                          itself.
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <i class="i i-discard"></i>
+                      <div>
+                        <p class="strong">Undo</p>
+                        <p class="muted small">
+                          Revert one edit, a file, a task or a whole Run. You see what will change
+                          before anything does.
+                        </p>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <aside class="sw-rail" aria-label="Project">
+              <section>
+                <div class="sec-h">Where in the code <span class="aside link">Open map</span></div>
+                <div class="mini map">
+                  <svg class="edges" viewBox="0 0 324 206" width="324" height="206">
+                    <defs>
+                      <marker
+                        id="m"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="7"
+                        markerHeight="7"
+                        orient="auto"
+                      >
+                        <path class="arrowhead" d="M0 0L8 4L0 8z" />
+                      </marker>
+                      <marker
+                        id="mp"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="5"
+                        markerHeight="5"
+                        orient="auto"
+                      >
+                        <path class="arrowhead path" d="M0 0L8 4L0 8z" />
+                      </marker>
+                    </defs>
+                    <path class="edge" d="M162 30 V58" marker-end="url(#m)" />
+                    <path class="edge" d="M146 86 C 146 102, 56 100, 56 118" marker-end="url(#m)" />
+                    <path class="edge" d="M162 86 V118" marker-end="url(#m)" />
+                    <path
+                      class="edge"
+                      d="M214 72 C 232 72, 226 120, 226 176"
+                      marker-end="url(#m)"
+                    />
+                    <path
+                      class="edge"
+                      d="M56 146 C 56 162, 100 160, 100 176"
+                      marker-end="url(#m)"
+                    />
+                    <path
+                      class="edge"
+                      d="M162 146 C 162 162, 130 160, 130 176"
+                      marker-end="url(#m)"
+                    />
+                    <path class="edge" d="M154 190 H186" marker-end="url(#m)" /></svg
+                  ><span class="mnode entry" style="left: 120px; top: 2px; width: 84px"
+                    >bin/cli</span
+                  ><span class="mnode" style="left: 110px; top: 58px; width: 104px">commands</span
+                  ><span class="mnode" style="left: 8px; top: 118px; width: 96px">budget</span
+                  ><span class="mnode" style="left: 120px; top: 118px; width: 84px">report</span
+                  ><span class="mnode lane" style="left: 248px; top: 118px; width: 68px">test</span
+                  ><span class="mnode" style="left: 62px; top: 176px; width: 92px">core</span
+                  ><span class="mnode" style="left: 186px; top: 176px; width: 80px">io</span>
+                </div>
+                <p class="muted small map-cap">
+                  Entry <span class="mono">bin/cli.ts</span> · 5 modules · 31 files · updated 14:01
+                </p>
+              </section>
+              <section>
+                <div class="sec-h">Approval rules</div>
+                <p class="muted small" data-when="first-run">
+                  None yet. When you choose Always allow, the rule shows here and you can remove it.
+                </p>
+                <ul class="rules" data-when="no-session">
+                  <li>
+                    <i class="i i-check sm ok"></i><code>npm test</code
+                    ><span class="muted small">Claude Code, Codex</span>
+                  </li>
+                  <li>
+                    <i class="i i-check sm ok"></i><code>git status</code
+                    ><span class="muted small">All agents</span>
+                  </li>
+                  <li>
+                    <i class="i i-check sm ok"></i
+                    ><span>Edit files in <span class="mono">src/</span></span
+                    ><span class="muted small">Codex</span>
+                  </li>
+                </ul>
+              </section>
+              <section>
+                <div class="sec-h">Risk signals</div>
+                <p class="muted small">
+                  LEMON tells you when it sees an agent write outside this folder, delete 20 or more
+                  files, run a network command, open .env or key files, or push.
+                </p>
+              </section>
+            </aside>
+
+            <footer class="legend" aria-label="Keyboard shortcuts">
+              <span><i class="i i-keyboard sm"></i></span>
+              <span><span class="kbd">Ctrl+Enter</span>Start</span>
+              <span><span class="kbd">Alt+N</span>New task</span>
+              <span><span class="kbd">Alt+M</span>Map</span>
+              <span><span class="kbd">F6</span>Next area</span>
+              <span class="legend-end"
+                ><span class="kbd">Ctrl+Alt+L</span>Open LEMON from anywhere</span
+              >
+            </footer>
+          </div>
+        </div>
+      </main>
+      <footer class="statusbar">
+        <span class="sb"><i class="i i-branch"></i>main</span
+        ><span class="sb"><i class="i i-sync"></i></span
+        ><span class="sb"><i class="i i-error"></i>0 <i class="i i-warning"></i>0</span
+        ><span class="sb"><i class="i i-lemon"></i>LEMON</span>
+        <span class="right"
+          ><span class="sb">Spaces: 2</span><span class="sb">UTF-8</span><span class="sb">LF</span
+          ><span class="sb">TypeScript</span><span class="sb"><i class="i i-bell"></i></span
+        ></span>
+      </footer>
+    </div>
+  </body>
+</html>

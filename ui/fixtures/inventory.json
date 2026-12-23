@@ -1,0 +1,392 @@
+{
+  "blueprint": {
+    "cases": [
+      {
+        "assertion": "groups",
+        "expected": "5",
+        "field": "",
+        "id": "case-e6f1c629f36c46dfb32002be165f9a92",
+        "inputs": [],
+        "node": "pair",
+        "title": "All locations"
+      },
+      {
+        "assertion": "groups",
+        "expected": "1",
+        "field": "",
+        "id": "case-214c342e365c48e0b6a5b54d666dd22d",
+        "inputs": ["stock-0", "stock-1"],
+        "node": "pair",
+        "title": "Two sizes"
+      },
+      {
+        "assertion": "groups",
+        "expected": "2",
+        "field": "",
+        "id": "case-a7568cccb8cc4c7292a3822020025ae1",
+        "inputs": ["stock-4", "stock-5"],
+        "node": "pair",
+        "title": "Repeated SKU"
+      }
+    ],
+    "edges": [
+      {
+        "from": "reader-A",
+        "id": "ea",
+        "inlet": "in0",
+        "out": "items",
+        "to": "pair"
+      },
+      {
+        "from": "reader-B",
+        "id": "eb",
+        "inlet": "in1",
+        "out": "items",
+        "to": "pair"
+      },
+      {
+        "from": "pair",
+        "id": "eg",
+        "inlet": "groups",
+        "out": "groups",
+        "to": "gallery"
+      },
+      {
+        "from": "pair",
+        "id": "ec",
+        "inlet": "issues",
+        "out": "issues",
+        "to": "check"
+      }
+    ],
+    "goal": "Group sizes by SKU within each warehouse. Preserve every stock entry.",
+    "id": "project-6237aa036eb04ddb8e3e9dc23977fc4e",
+    "items": [
+      {
+        "bucket": "North",
+        "id": "stock-0",
+        "key": "TEE",
+        "source": "reader-A",
+        "variant": "S"
+      },
+      {
+        "bucket": "North",
+        "id": "stock-1",
+        "key": "TEE",
+        "source": "reader-A",
+        "variant": "M"
+      },
+      {
+        "bucket": "South",
+        "id": "stock-2",
+        "key": "TEE",
+        "source": "reader-B",
+        "variant": "M"
+      },
+      {
+        "bucket": "South",
+        "id": "stock-3",
+        "key": "SHOE",
+        "source": "reader-B",
+        "variant": "L"
+      },
+      {
+        "bucket": "North",
+        "id": "stock-4",
+        "key": "BAG",
+        "source": "reader-A",
+        "variant": "XL"
+      },
+      {
+        "bucket": "South",
+        "id": "stock-5",
+        "key": "BAG",
+        "source": "reader-B",
+        "variant": "XS"
+      }
+    ],
+    "labels": {
+      "bucket": "Warehouse",
+      "groups": "products",
+      "key": "SKU",
+      "originals": "entries",
+      "variant": "Size"
+    },
+    "name": "supply-desk",
+    "nodes": [
+      {
+        "detail": "North depot for the inventory ledger",
+        "folded": false,
+        "id": "reader-A",
+        "kind": "source",
+        "title": "North depot",
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "detail": "South depot for the inventory ledger",
+        "folded": false,
+        "id": "reader-B",
+        "kind": "source",
+        "title": "South depot",
+        "x": 0.0,
+        "y": 260.0
+      },
+      {
+        "detail": "Stock groups for the inventory ledger",
+        "folded": false,
+        "id": "pair",
+        "kind": "resolver",
+        "title": "Stock groups",
+        "x": 350.0,
+        "y": 118.0
+      },
+      {
+        "detail": "Catalog for the inventory ledger",
+        "folded": false,
+        "id": "gallery",
+        "kind": "gallery",
+        "title": "Catalog",
+        "x": 700.0,
+        "y": 0.0
+      },
+      {
+        "detail": "SKU conflicts for the inventory ledger",
+        "folded": false,
+        "id": "check",
+        "kind": "check",
+        "title": "SKU conflicts",
+        "x": 700.0,
+        "y": 260.0
+      }
+    ],
+    "records": [
+      {
+        "field": "retention",
+        "id": "record-52cb01d8bfa14aa7b7be55b9806df33b",
+        "kind": "decision",
+        "node": "pair",
+        "origin": "direct",
+        "reason": "Inventory import",
+        "supersedes": null,
+        "value": "Keep every stock entry."
+      },
+      {
+        "field": "scope",
+        "id": "record-0978381ace5c4847b9c391af09834ce4",
+        "kind": "guard",
+        "node": "pair",
+        "origin": "direct",
+        "reason": "Inventory import",
+        "supersedes": null,
+        "value": "Never place orders."
+      },
+      {
+        "field": "partition",
+        "id": "record-838941519c0644d88cd6f98cd222b63a",
+        "kind": "assumption",
+        "node": "pair",
+        "origin": "agent",
+        "reason": "Inventory import",
+        "supersedes": null,
+        "value": "key"
+      },
+      {
+        "field": "preview",
+        "id": "record-b4a8faf789f84fc899a9f5982dc354f1",
+        "kind": "assumption",
+        "node": "pair",
+        "origin": "agent",
+        "reason": "Inventory import",
+        "supersedes": null,
+        "value": "M"
+      }
+    ],
+    "revision": 1,
+    "schema": 1
+  },
+  "evaluation": {
+    "checks": [
+      {
+        "expected": "5",
+        "id": "case-e6f1c629f36c46dfb32002be165f9a92",
+        "inputs": [],
+        "node": "pair",
+        "observed": "3",
+        "passed": false,
+        "title": "All locations"
+      },
+      {
+        "expected": "1",
+        "id": "case-214c342e365c48e0b6a5b54d666dd22d",
+        "inputs": ["stock-0", "stock-1"],
+        "node": "pair",
+        "observed": "1",
+        "passed": true,
+        "title": "Two sizes"
+      },
+      {
+        "expected": "2",
+        "id": "case-a7568cccb8cc4c7292a3822020025ae1",
+        "inputs": ["stock-4", "stock-5"],
+        "node": "pair",
+        "observed": "1",
+        "passed": false,
+        "title": "Repeated SKU"
+      }
+    ],
+    "code": "const data = {\n  \"focus\": \"pair\",\n  \"resolvers\": [\n    {\n      \"id\": \"pair\",\n      \"sources\": [\n        \"reader-A\",\n        \"reader-B\"\n      ],\n      \"consumers\": [\n        \"check\",\n        \"gallery\"\n      ],\n      \"partition\": \"key\",\n      \"preview\": \"M\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"stock-0\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"TEE\",\n      \"variant\": \"S\"\n    },\n    {\n      \"id\": \"stock-1\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"TEE\",\n      \"variant\": \"M\"\n    },\n    {\n      \"id\": \"stock-2\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"TEE\",\n      \"variant\": \"M\"\n    },\n    {\n      \"id\": \"stock-3\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"SHOE\",\n      \"variant\": \"L\"\n    },\n    {\n      \"id\": \"stock-4\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"BAG\",\n      \"variant\": \"XL\"\n    },\n    {\n      \"id\": \"stock-5\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"BAG\",\n      \"variant\": \"XS\"\n    }\n  ],\n  \"cases\": [\n    {\n      \"id\": \"case-e6f1c629f36c46dfb32002be165f9a92\",\n      \"node\": \"pair\",\n      \"title\": \"All locations\",\n      \"inputs\": [],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"5\"\n    },\n    {\n      \"id\": \"case-214c342e365c48e0b6a5b54d666dd22d\",\n      \"node\": \"pair\",\n      \"title\": \"Two sizes\",\n      \"inputs\": [\n        \"stock-0\",\n        \"stock-1\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"case-a7568cccb8cc4c7292a3822020025ae1\",\n      \"node\": \"pair\",\n      \"title\": \"Repeated SKU\",\n      \"inputs\": [\n        \"stock-4\",\n        \"stock-5\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"2\"\n    }\n  ],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+    "collisions": 2,
+    "groups": [
+      {
+        "collision": true,
+        "inputs": ["stock-0", "stock-1", "stock-2"],
+        "preview": "stock-1"
+      },
+      {
+        "collision": false,
+        "inputs": ["stock-3"],
+        "preview": "stock-3"
+      },
+      {
+        "collision": true,
+        "inputs": ["stock-4", "stock-5"],
+        "preview": "stock-4"
+      }
+    ],
+    "originals": 6,
+    "passed": 1,
+    "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+  },
+  "fingerprint": "af35c2afe832d9a70f3aca4f8d1a3758dfd57ce2d12b791ae56caff62777a024",
+  "impact": {
+    "affected": ["check", "gallery"],
+    "after": {
+      "checks": [
+        {
+          "expected": "5",
+          "id": "case-e6f1c629f36c46dfb32002be165f9a92",
+          "inputs": [],
+          "node": "pair",
+          "observed": "5",
+          "passed": true,
+          "title": "All locations"
+        },
+        {
+          "expected": "1",
+          "id": "case-214c342e365c48e0b6a5b54d666dd22d",
+          "inputs": ["stock-0", "stock-1"],
+          "node": "pair",
+          "observed": "1",
+          "passed": true,
+          "title": "Two sizes"
+        },
+        {
+          "expected": "2",
+          "id": "case-a7568cccb8cc4c7292a3822020025ae1",
+          "inputs": ["stock-4", "stock-5"],
+          "node": "pair",
+          "observed": "2",
+          "passed": true,
+          "title": "Repeated SKU"
+        }
+      ],
+      "code": "const data = {\n  \"focus\": \"pair\",\n  \"resolvers\": [\n    {\n      \"id\": \"pair\",\n      \"sources\": [\n        \"reader-A\",\n        \"reader-B\"\n      ],\n      \"consumers\": [\n        \"check\",\n        \"gallery\"\n      ],\n      \"partition\": \"bucket+key\",\n      \"preview\": \"M\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"stock-0\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"TEE\",\n      \"variant\": \"S\"\n    },\n    {\n      \"id\": \"stock-1\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"TEE\",\n      \"variant\": \"M\"\n    },\n    {\n      \"id\": \"stock-2\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"TEE\",\n      \"variant\": \"M\"\n    },\n    {\n      \"id\": \"stock-3\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"SHOE\",\n      \"variant\": \"L\"\n    },\n    {\n      \"id\": \"stock-4\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"BAG\",\n      \"variant\": \"XL\"\n    },\n    {\n      \"id\": \"stock-5\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"BAG\",\n      \"variant\": \"XS\"\n    }\n  ],\n  \"cases\": [\n    {\n      \"id\": \"case-e6f1c629f36c46dfb32002be165f9a92\",\n      \"node\": \"pair\",\n      \"title\": \"All locations\",\n      \"inputs\": [],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"5\"\n    },\n    {\n      \"id\": \"case-214c342e365c48e0b6a5b54d666dd22d\",\n      \"node\": \"pair\",\n      \"title\": \"Two sizes\",\n      \"inputs\": [\n        \"stock-0\",\n        \"stock-1\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"case-a7568cccb8cc4c7292a3822020025ae1\",\n      \"node\": \"pair\",\n      \"title\": \"Repeated SKU\",\n      \"inputs\": [\n        \"stock-4\",\n        \"stock-5\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"2\"\n    }\n  ],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+      "collisions": 0,
+      "groups": [
+        {
+          "collision": false,
+          "inputs": ["stock-0", "stock-1"],
+          "preview": "stock-1"
+        },
+        {
+          "collision": false,
+          "inputs": ["stock-2"],
+          "preview": "stock-2"
+        },
+        {
+          "collision": false,
+          "inputs": ["stock-3"],
+          "preview": "stock-3"
+        },
+        {
+          "collision": false,
+          "inputs": ["stock-4"],
+          "preview": "stock-4"
+        },
+        {
+          "collision": false,
+          "inputs": ["stock-5"],
+          "preview": "stock-5"
+        }
+      ],
+      "originals": 6,
+      "passed": 3,
+      "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+    },
+    "before": {
+      "checks": [
+        {
+          "expected": "5",
+          "id": "case-e6f1c629f36c46dfb32002be165f9a92",
+          "inputs": [],
+          "node": "pair",
+          "observed": "3",
+          "passed": false,
+          "title": "All locations"
+        },
+        {
+          "expected": "1",
+          "id": "case-214c342e365c48e0b6a5b54d666dd22d",
+          "inputs": ["stock-0", "stock-1"],
+          "node": "pair",
+          "observed": "1",
+          "passed": true,
+          "title": "Two sizes"
+        },
+        {
+          "expected": "2",
+          "id": "case-a7568cccb8cc4c7292a3822020025ae1",
+          "inputs": ["stock-4", "stock-5"],
+          "node": "pair",
+          "observed": "1",
+          "passed": false,
+          "title": "Repeated SKU"
+        }
+      ],
+      "code": "const data = {\n  \"focus\": \"pair\",\n  \"resolvers\": [\n    {\n      \"id\": \"pair\",\n      \"sources\": [\n        \"reader-A\",\n        \"reader-B\"\n      ],\n      \"consumers\": [\n        \"check\",\n        \"gallery\"\n      ],\n      \"partition\": \"key\",\n      \"preview\": \"M\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"stock-0\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"TEE\",\n      \"variant\": \"S\"\n    },\n    {\n      \"id\": \"stock-1\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"TEE\",\n      \"variant\": \"M\"\n    },\n    {\n      \"id\": \"stock-2\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"TEE\",\n      \"variant\": \"M\"\n    },\n    {\n      \"id\": \"stock-3\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"SHOE\",\n      \"variant\": \"L\"\n    },\n    {\n      \"id\": \"stock-4\",\n      \"source\": \"reader-A\",\n      \"bucket\": \"North\",\n      \"key\": \"BAG\",\n      \"variant\": \"XL\"\n    },\n    {\n      \"id\": \"stock-5\",\n      \"source\": \"reader-B\",\n      \"bucket\": \"South\",\n      \"key\": \"BAG\",\n      \"variant\": \"XS\"\n    }\n  ],\n  \"cases\": [\n    {\n      \"id\": \"case-e6f1c629f36c46dfb32002be165f9a92\",\n      \"node\": \"pair\",\n      \"title\": \"All locations\",\n      \"inputs\": [],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"5\"\n    },\n    {\n      \"id\": \"case-214c342e365c48e0b6a5b54d666dd22d\",\n      \"node\": \"pair\",\n      \"title\": \"Two sizes\",\n      \"inputs\": [\n        \"stock-0\",\n        \"stock-1\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"1\"\n    },\n    {\n      \"id\": \"case-a7568cccb8cc4c7292a3822020025ae1\",\n      \"node\": \"pair\",\n      \"title\": \"Repeated SKU\",\n      \"inputs\": [\n        \"stock-4\",\n        \"stock-5\"\n      ],\n      \"assertion\": \"groups\",\n      \"field\": \"\",\n      \"expected\": \"2\"\n    }\n  ],\n  \"fields\": []\n};\n\nfunction adjacent(node) {\n  return data.resolvers.find(r =>\n    r.id === node || r.sources.includes(node) || r.consumers.includes(node));\n}\n\nfunction matchesVariant(variant, expected) {\n  return variant === expected || (expected === \"RAW\" && !/^jpe?g$/i.test(variant));\n}\n\n// Input rows are ordered by stable ID. A Map retains the first row's\n// position, and JSON arrays distinguish tuples even with embedded separators.\nfunction select(resolver, inputs) {\n  const wanted = new Set(inputs);\n  const groups = new Map();\n  for (const item of data.items) {\n    if (!resolver.sources.includes(item.source)) continue;\n    if (inputs.length && !wanted.delete(item.id)) continue;\n    const key = resolver.partition === \"bucket+key\"\n      ? JSON.stringify([item.bucket, item.key]) : item.key;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(item);\n  }\n  if (wanted.size) return null;\n  return Array.from(groups.values(), rows => ({\n    rows,\n    preview: rows.find(i => i.variant === resolver.preview)\n      ?? rows.find(i => matchesVariant(i.variant, resolver.preview))\n      ?? rows[0],\n    collision: rows.some(i => i.bucket !== rows[0].bucket),\n  }));\n}\n\nfunction originals(groups) {\n  return groups.reduce((total, group) => total + group.rows.length, 0);\n}\n\nfunction collisions(groups) {\n  return groups.filter(g => g.collision).length;\n}\n\nfunction check({ id, node, title, inputs, assertion, field, expected }) {\n  const result = { id, node, title, inputs: [...inputs], expected, passed: false };\n  const resolver = adjacent(node);\n  if (assertion === \"value\") {\n    if (inputs.length && (!resolver || !select(resolver, inputs))) {\n      return { ...result, observed: \"Missing or disconnected input\" };\n    }\n    const row = data.fields.find(([n, f]) => n === node && f === field);\n    if (!row) return { ...result, observed: \"Missing field\" };\n    return { ...result, observed: row[2], passed: row[2] === expected };\n  }\n  if (!resolver) return { ...result, observed: \"No connected resolver\" };\n  const groups = select(resolver, inputs);\n  if (!groups) return { ...result, observed: \"Missing or disconnected input\" };\n  if (assertion === \"preview\") {\n    if (!groups.length) return { ...result, observed: \"No preview\" };\n    if (expected === \"$preference\") {\n      expected = resolver.preview ?? groups[0].rows[0].variant;\n    }\n    const observed = groups[0].preview.variant;\n    return { ...result, expected, observed, passed: matchesVariant(observed, expected) };\n  }\n  const count = assertion === \"groups\" ? groups.length\n    : assertion === \"originals\" ? originals(groups) : collisions(groups);\n  const observed = String(count);\n  return { ...result, observed, passed: observed === expected };\n}\n\nexport function run() {\n  const resolver = adjacent(data.focus) ?? data.resolvers[0];\n  const groups = resolver ? select(resolver, []) : [];\n  const checks = data.cases.map(check);\n  return {\n    originals: originals(groups),\n    groups: groups.map(({ rows, preview, collision }) => ({\n      inputs: rows.map(item => item.id), preview: preview.id, collision,\n    })),\n    collisions: collisions(groups),\n    checks,\n    passed: checks.filter(c => c.passed).length,\n  };\n}\n",
+      "collisions": 2,
+      "groups": [
+        {
+          "collision": true,
+          "inputs": ["stock-0", "stock-1", "stock-2"],
+          "preview": "stock-1"
+        },
+        {
+          "collision": false,
+          "inputs": ["stock-3"],
+          "preview": "stock-3"
+        },
+        {
+          "collision": true,
+          "inputs": ["stock-4", "stock-5"],
+          "preview": "stock-4"
+        }
+      ],
+      "originals": 6,
+      "passed": 1,
+      "testCode": "import { run } from \"./blueprint.mjs\";\n\nconst result = run();\nconsole.log(JSON.stringify(result));\nif (result.checks.some(check => !check.passed)) process.exitCode = 1;\n"
+    },
+    "preserved": [
+      "record-52cb01d8bfa14aa7b7be55b9806df33b",
+      "record-0978381ace5c4847b9c391af09834ce4",
+      "record-b4a8faf789f84fc899a9f5982dc354f1"
+    ],
+    "proposal": {
+      "field": "partition",
+      "node": "pair",
+      "reason": "Use Warehouse and SKU together to keep distinct products separate.",
+      "value": "bucket+key"
+    }
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "measuredAt": "2026-12-15T22:11:46.845Z",
+  "what": "Frame times are requestAnimationFrame intervals (one 60 Hz frame is 16.7 ms), so 16.7 is the floor. mainThreadMsPerFrame is the browser's own task time divided by frames and shows the headroom under that floor.",
+  "build": "production build",
+  "browser": "Chromium 159.0.8154.6 (headless)",
+  "environment": {
+    "platform": "linux",
+    "os": {
+      "release": "7.0.0-48-generic",
+      "build": null,
+      "version": "#48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 13:12:37 UTC 2026",
+      "distro": "Ubuntu 26.04.1 LTS"
+    },
+    "arch": "x64",
+    "cpu": { "model": "12th Gen Intel(R) Core(TM) i7-12700H", "logicalCores": 20 },
+    "memoryGiB": 14.74,
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "git": "2.53.0",
+    "cargo": "1.100.0",
+    "rustc": "1.100.0",
+    "gpu": "Intel Corporation Alder Lake-P GT2 [Iris Xe Graphics]",
+    "screenScale": null
+  },
+  "warnings": [],
+  "sizes": {
+    "100": {
+      "nodes": 100,
+      "loads": [
+        { "fromNavigationMs": 136.7, "fromMountMs": 67.5 },
+        { "fromNavigationMs": 143.7, "fromMountMs": 85.1 },
+        { "fromNavigationMs": 142.9, "fromMountMs": 87.4 }
+      ],
+      "viewport": { "width": 1280, "height": 800 },
+      "dom": {
+        "fitAll": {
+          "cards": 100,
+          "tinyCards": 100,
+          "cables": 83,
+          "elements": 751,
+          "offscreenCards": 0,
+          "zoom": 0.26628895184135976
+        },
+        "zoom100": {
+          "cards": 8,
+          "tinyCards": 0,
+          "cables": 8,
+          "elements": 406,
+          "offscreenCards": 0,
+          "zoom": 1
+        },
+        "zoom100AfterInteraction": {
+          "cards": 8,
+          "tinyCards": 0,
+          "cables": 8,
+          "elements": 406,
+          "offscreenCards": 0,
+          "zoom": 1
+        }
+      },
+      "frames": {
+        "idle": {
+          "frames": 59,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 0.15,
+          "scriptMsPerFrame": 0.02,
+          "styleAndLayoutMsPerFrame": 0,
+          "name": "idle"
+        },
+        "pan": {
+          "frames": 240,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 0.95,
+          "scriptMsPerFrame": 0.21,
+          "styleAndLayoutMsPerFrame": 0.06,
+          "name": "pan"
+        },
+        "zoom": {
+          "frames": 180,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 2.48,
+          "scriptMsPerFrame": 1.53,
+          "styleAndLayoutMsPerFrame": 0.11,
+          "name": "zoom"
+        },
+        "drag20": {
+          "frames": 240,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 1.51,
+          "scriptMsPerFrame": 0.69,
+          "styleAndLayoutMsPerFrame": 0.09,
+          "name": "drag of 20 selected cards"
+        }
+      },
+      "edges": 83,
+      "drag": { "editsEmitted": 1, "movedCards": 20, "selected": 20 },
+      "firstInteractiveMs": { "fromNavigationMedian": 142.9, "fromMountMedian": 85.1 }
+    },
+    "1000": {
+      "nodes": 1000,
+      "loads": [
+        { "fromNavigationMs": 319.5, "fromMountMs": 263.2 },
+        { "fromNavigationMs": 368.7, "fromMountMs": 311.8 },
+        { "fromNavigationMs": 338.6, "fromMountMs": 279.6 }
+      ],
+      "viewport": { "width": 1280, "height": 800 },
+      "dom": {
+        "fitAll": {
+          "cards": 1000,
+          "tinyCards": 1000,
+          "cables": 835,
+          "elements": 7311,
+          "offscreenCards": 0,
+          "zoom": 0.0909970958373669
+        },
+        "zoom100": {
+          "cards": 8,
+          "tinyCards": 0,
+          "cables": 8,
+          "elements": 406,
+          "offscreenCards": 0,
+          "zoom": 1
+        },
+        "zoom100AfterInteraction": {
+          "cards": 8,
+          "tinyCards": 0,
+          "cables": 8,
+          "elements": 406,
+          "offscreenCards": 0,
+          "zoom": 1
+        }
+      },
+      "frames": {
+        "idle": {
+          "frames": 59,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 0.34,
+          "scriptMsPerFrame": 0.02,
+          "styleAndLayoutMsPerFrame": 0,
+          "name": "idle"
+        },
+        "pan": {
+          "frames": 240,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 0.96,
+          "scriptMsPerFrame": 0.28,
+          "styleAndLayoutMsPerFrame": 0.05,
+          "name": "pan"
+        },
+        "zoom": {
+          "frames": 204,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "maxMs": 66.6,
+          "over33Ms": 4,
+          "mainThreadMsPerFrame": 8.91,
+          "scriptMsPerFrame": 5.73,
+          "styleAndLayoutMsPerFrame": 0.32,
+          "name": "zoom"
+        },
+        "drag20": {
+          "frames": 240,
+          "medianMs": 16.7,
+          "p95Ms": 16.73,
+          "maxMs": 16.8,
+          "over33Ms": 0,
+          "mainThreadMsPerFrame": 2.04,
+          "scriptMsPerFrame": 1.18,
+          "styleAndLayoutMsPerFrame": 0.09,
+          "name": "drag of 20 selected cards"
+        }
+      },
+      "edges": 835,
+      "drag": { "editsEmitted": 1, "movedCards": 20, "selected": 20 },
+      "firstInteractiveMs": { "fromNavigationMedian": 338.6, "fromMountMedian": 279.6 }
+    }
+  }
+}

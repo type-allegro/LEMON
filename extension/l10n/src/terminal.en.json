@@ -1,0 +1,7 @@
+{
+  "terminal.noIntegration.label": "Terminal not recorded",
+  "terminal.noIntegration.name": "LEMON terminal recording",
+  "terminal.noIntegration.openSetting": "Open terminal.integrated.shellIntegration.enabled",
+  "terminal.noIntegration.tooltip": "LEMON records terminal commands only where VS Code shell integration is on.",
+  "terminal.uncertain": "(command text uncertain)"
+}

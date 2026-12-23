@@ -1,0 +1,225 @@
+/* The risk chips and the RISK region (docs/extension.md sections 6.10 and 16.3): theme variables
+   with fallbacks and codicons only. No color carries meaning alone: every chip has an icon and
+   words, a danger chip a double border, and the severity is written in the label. */
+
+.rk-chips,
+.rk-region {
+  --rk-border: var(
+    --vscode-widget-border,
+    var(--vscode-contrastBorder, var(--vscode-panel-border, currentColor))
+  );
+  --rk-muted: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  --rk-warn: var(
+    --vscode-editorWarning-foreground,
+    var(--vscode-problemsWarningIcon-foreground, var(--vscode-foreground))
+  );
+  --rk-danger: var(
+    --vscode-lemon-risk,
+    var(--vscode-errorForeground, var(--vscode-editorError-foreground, var(--vscode-foreground)))
+  );
+  color: var(--vscode-foreground);
+  font-size: var(--vscode-font-size, 13px);
+}
+
+.rk-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk-item {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.rk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 0 6px;
+  border: 1px solid var(--rk-warn);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92em;
+  line-height: 1.6;
+}
+
+.rk-chip.rk-warn .codicon {
+  color: var(--rk-warn);
+}
+
+.rk-chip.rk-danger {
+  border: 3px double var(--rk-danger);
+  padding: 0 4px;
+}
+
+.rk-chip.rk-danger .codicon {
+  color: var(--rk-danger);
+}
+
+/* The compact mark of a session row and the session header: a neutral sign and `2 risks` in the
+   worst chip's border (a single warning line, the double danger line); the kinds are in the
+   tooltip and the accessible name (N3-P2-3). */
+.rk-mark {
+  --rk-warn: var(
+    --vscode-editorWarning-foreground,
+    var(--vscode-problemsWarningIcon-foreground, var(--vscode-foreground))
+  );
+  --rk-danger: var(
+    --vscode-lemon-risk,
+    var(--vscode-errorForeground, var(--vscode-editorError-foreground, var(--vscode-foreground)))
+  );
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--rk-warn);
+  border-radius: 3px;
+  font-size: 0.85em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* The sign names no kind and so takes the mark's text color; the border carries the severity. */
+.rk-mark .codicon {
+  font-size: 1em;
+  color: inherit;
+}
+
+.rk-mark.rk-danger {
+  border: 3px double var(--rk-danger);
+  padding: 0 2px;
+}
+
+button.rk-chip {
+  cursor: pointer;
+}
+
+button.rk-chip:hover {
+  background: var(--vscode-toolbar-hoverBackground, transparent);
+}
+
+button.rk-chip:focus-visible,
+.rk-link:focus-visible,
+.rk-more:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, currentColor);
+  outline-offset: 1px;
+}
+
+.rk-word {
+  overflow-wrap: anywhere;
+}
+
+.rk-region {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* The look of the heading and of its count is the one of webview.css. */
+.rk-title {
+  margin: 0;
+}
+
+.rk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk-row,
+.rk-link,
+.rk-clear {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.rk-row {
+  min-width: 0;
+}
+
+.rk-row.rk-danger .rk-text {
+  font-weight: 600;
+}
+
+.rk-link {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rk-link:hover :is(.rk-text, .rk-keep) {
+  text-decoration: underline;
+}
+
+/* A file name or a short command moves to the next line whole; one wider than the row still
+   breaks inside it. */
+.rk-keep {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* No last line of one word under the sentence. */
+.rk-clear .rk-text {
+  text-wrap: balance;
+}
+
+.rk-icon.rk-warn {
+  color: var(--rk-warn);
+}
+
+.rk-icon.rk-danger {
+  color: var(--rk-danger);
+}
+
+.rk-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rk-clear {
+  margin: 0;
+  color: var(--rk-muted);
+}
+
+.rk-more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vscode-textLink-foreground, currentColor);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

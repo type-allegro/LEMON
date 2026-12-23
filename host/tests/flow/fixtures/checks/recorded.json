@@ -1,0 +1,3902 @@
+[
+  {
+    "exact": true,
+    "graph": {
+      "edges": [
+        {
+          "from": "m:src/cli/",
+          "to": "m:src/ledger/"
+        },
+        {
+          "from": "m:src/ledger/",
+          "to": "m:src/money/"
+        },
+        {
+          "from": "m:src/money/",
+          "to": "m:src/units/"
+        },
+        {
+          "from": "t:e2e/",
+          "to": "m:src/io/"
+        },
+        {
+          "from": "t:test/",
+          "to": "m:src/ledger/"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "d:src/",
+          "level": "folder",
+          "open": true,
+          "path": "src",
+          "tests": null
+        },
+        {
+          "id": "m:src/cli/",
+          "level": "module",
+          "open": false,
+          "path": "src/cli",
+          "tests": null
+        },
+        {
+          "id": "m:src/io/",
+          "level": "module",
+          "open": false,
+          "path": "src/io",
+          "tests": null
+        },
+        {
+          "id": "m:src/ledger/",
+          "level": "module",
+          "open": false,
+          "path": "src/ledger",
+          "tests": null
+        },
+        {
+          "id": "m:src/money/",
+          "level": "module",
+          "open": false,
+          "path": "src/money",
+          "tests": null
+        },
+        {
+          "id": "m:src/units/",
+          "level": "module",
+          "open": false,
+          "path": "src/units",
+          "tests": null
+        },
+        {
+          "id": "o:/",
+          "level": "other",
+          "open": false,
+          "path": "",
+          "tests": null
+        },
+        {
+          "id": "t:e2e/",
+          "level": "tests",
+          "open": false,
+          "path": "e2e",
+          "tests": [
+            {
+              "path": "e2e/io.test.js",
+              "result": "not-run"
+            }
+          ]
+        },
+        {
+          "id": "t:test/",
+          "level": "tests",
+          "open": false,
+          "path": "test",
+          "tests": [
+            {
+              "path": "test/ledger.test.js",
+              "result": "not-run"
+            }
+          ]
+        }
+      ]
+    },
+    "moments": [
+      {
+        "answer": {
+          "began": {},
+          "nodes": [],
+          "seq": 1,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": null,
+                  "check": null,
+                  "path": "e2e/io.test.js",
+                  "result": "not-run"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": null,
+                  "check": null,
+                  "path": "test/ledger.test.js",
+                  "result": "not-run"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797296700001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/ledger/ledger.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/ledger/ledger.js"],
+            "id": 1,
+            "kind": "edit",
+            "seq": 1,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 2,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 2,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797296760000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": "2 passed"
+            },
+            "episode": null,
+            "files": [],
+            "id": 2,
+            "kind": "command",
+            "seq": 2,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 2,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297000001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:10"
+              }
+            }
+          ],
+          "seq": 3,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797297000001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297000001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/units/units.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/units/units.js"],
+            "id": 3,
+            "kind": "edit",
+            "seq": 3,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "4": 1797297059000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 2,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297000001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:10"
+              }
+            }
+          ],
+          "seq": 4,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797297000001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297060000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": null,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 4,
+            "kind": "command",
+            "seq": 4,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 5,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297120000,
+              "check": 5,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 5,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297119000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297119000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297120000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 5,
+            "kind": "command",
+            "seq": 5,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 6,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797296760000,
+              "check": 5,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 6,
+              "node": "m:src/units/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 6,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297119000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297119000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297240000,
+            "detail": {
+              "check": true,
+              "command": "npm run lint",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "src/io/io.js:3:1 no-undef\nassertion failed at audio.js:3"
+            },
+            "episode": null,
+            "files": [],
+            "id": 6,
+            "kind": "command",
+            "seq": 6,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 5,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797296760000,
+              "check": 5,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 5,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 7,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297119000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297119000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297300000,
+            "detail": {
+              "check": true,
+              "command": "npm run lint",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 7,
+            "kind": "command",
+            "seq": 7,
+            "session": 3
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 8,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297420000,
+              "check": 8,
+              "node": "m:src/ledger/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 8,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297419000,
+                  "check": 8,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297419000,
+                  "check": 8,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297420000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "FAIL test/ledger.test.js > adds\n ✓ e2e/io.test.js (3 tests)\n 1 failed"
+            },
+            "episode": null,
+            "files": [],
+            "id": 8,
+            "kind": "command",
+            "seq": 8,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 8,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297420000,
+              "check": 8,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297600001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:20"
+              }
+            }
+          ],
+          "seq": 9,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297419000,
+                  "check": 8,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297419000,
+                  "check": 8,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297600001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/money/money.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/money/money.js"],
+            "id": 9,
+            "kind": "edit",
+            "seq": 9,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 8,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297660000,
+              "check": 10,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297660000,
+              "check": 10,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 10,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 10,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297419000,
+                  "check": 8,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297659000,
+                  "check": 10,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297660000,
+            "detail": {
+              "check": true,
+              "command": "npx vitest run test/ledger.test.js",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 10,
+            "kind": "command",
+            "seq": 10,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297660000,
+              "check": 10,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297660000,
+              "check": 10,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 10,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 11,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297419000,
+                  "check": 8,
+                  "path": "e2e/io.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": 1797297780001
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297659000,
+                  "check": 10,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297780001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "e2e/io.test.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["e2e/io.test.js"],
+            "id": 11,
+            "kind": "edit",
+            "seq": 11,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297840000,
+              "check": 12,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 12,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 12,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 12,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297600000,
+                  "check": 12,
+                  "path": "e2e/io.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": 1797297780001
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297600000,
+                  "check": 12,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297840000,
+            "detail": {
+              "check": true,
+              "command": "npm test  2>&1 | tail -20",
+              "declined": false,
+              "durationMs": 240000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 12,
+            "kind": "command",
+            "seq": 12,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 13,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 13,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 13,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 13,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 13,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297959000,
+                  "check": 13,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297959000,
+                  "check": 13,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297960000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 13,
+            "kind": "command",
+            "seq": 13,
+            "session": 3
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 13,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 13,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 13,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 13,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 14,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297959000,
+                  "check": 13,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297959000,
+                  "check": 13,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298020001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/units/units.js",
+              "removed": 0,
+              "via": 13
+            },
+            "episode": null,
+            "files": ["src/units/units.js"],
+            "id": 14,
+            "kind": "edit",
+            "seq": 14,
+            "session": 3
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797297240000,
+              "check": 13,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 13,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 13,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 13,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 15,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297959000,
+                  "check": 13,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297959000,
+                  "check": 13,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298140001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/cli/cli.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/cli/cli.js"],
+            "id": 15,
+            "kind": "edit",
+            "seq": 15,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298260000,
+              "check": 16,
+              "node": "m:src/cli/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 12,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797298020001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:27"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 12,
+              "node": "m:src/money/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797298020001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:27"
+              }
+            },
+            {
+              "at": 1797298260000,
+              "check": 16,
+              "node": "m:src/units/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 16,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298259000,
+                  "check": 16,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298259000,
+                  "check": 16,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298260000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "1 failing"
+            },
+            "episode": null,
+            "files": [],
+            "id": 16,
+            "kind": "command",
+            "seq": 16,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "17": 1797298499000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/cli/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 17,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 17,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298500000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 17,
+            "kind": "command",
+            "seq": 17,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "17": 1797298499000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/cli/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297240000,
+              "check": 7,
+              "node": "m:src/io/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797298800001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:40"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 18,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "e2e/io.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": 1797298800001
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298800001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/io/io.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/io/io.js"],
+            "id": 18,
+            "kind": "edit",
+            "seq": 18,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "17": 1797298499000,
+            "19": 1797298919000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/cli/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298920000,
+              "check": 19,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298920000,
+              "check": 19,
+              "node": "m:src/units/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 19,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298919000,
+                  "check": 19,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298920000,
+            "detail": {
+              "check": true,
+              "command": "npx vitest run e2e/io.test.js",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "at src/io/io.js:1:1"
+            },
+            "episode": null,
+            "files": [],
+            "id": 19,
+            "kind": "command",
+            "seq": 19,
+            "session": 3
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "17": 1797298499000,
+            "19": 1797298919000,
+            "2": 1797296759000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/cli/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298920000,
+              "check": 19,
+              "node": "m:src/io/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797299400001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:50"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297840000,
+              "check": 17,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298920000,
+              "check": 19,
+              "node": "m:src/units/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 20,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298919000,
+                  "check": 19,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797299400001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/io/io.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/io/io.js"],
+            "id": 20,
+            "kind": "edit",
+            "seq": 20,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "17": 1797298499000,
+            "19": 1797298919000,
+            "2": 1797296759000,
+            "21": 1797299699000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/cli/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299700000,
+              "check": 21,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299700000,
+              "check": 17,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299700000,
+              "check": 17,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797298920000,
+              "check": 17,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 21,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797299699000,
+                  "check": 21,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797299700000,
+            "detail": {
+              "check": true,
+              "command": "npx vitest run e2e/io.test.js",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 21,
+            "kind": "command",
+            "seq": 21,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797297659000,
+            "12": 1797297600000,
+            "13": 1797297959000,
+            "16": 1797298259000,
+            "17": 1797298499000,
+            "19": 1797298919000,
+            "2": 1797296759000,
+            "21": 1797299699000,
+            "4": 1797297059000,
+            "5": 1797297119000,
+            "6": 1797297239000,
+            "7": 1797297299000,
+            "8": 1797297419000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 17,
+              "node": "m:src/cli/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797299820001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:57"
+              }
+            },
+            {
+              "at": 1797299700000,
+              "check": 21,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299700000,
+              "check": 21,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797299820001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:57"
+              }
+            },
+            {
+              "at": 1797299700000,
+              "check": 21,
+              "node": "m:src/money/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797299820001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:57"
+              }
+            },
+            {
+              "at": 1797298920000,
+              "check": 21,
+              "node": "m:src/units/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 22,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797299699000,
+                  "check": 21,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 17,
+                  "path": "test/ledger.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797299820001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797299820001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/money/money.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/money/money.js"],
+            "id": 22,
+            "kind": "edit",
+            "seq": 22,
+            "session": 2
+          }
+        ]
+      }
+    ],
+    "name": "one file in each module",
+    "now": 1797300000000
+  },
+  {
+    "exact": true,
+    "graph": {
+      "edges": [
+        {
+          "from": "m:src/ledger/",
+          "to": "m:src/money/"
+        },
+        {
+          "from": "t:e2e/",
+          "to": "m:src/io/"
+        },
+        {
+          "from": "t:test/",
+          "to": "m:src/ledger/"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "d:src/",
+          "level": "folder",
+          "open": true,
+          "path": "src",
+          "tests": null
+        },
+        {
+          "id": "m:src/io/",
+          "level": "module",
+          "open": false,
+          "path": "src/io",
+          "tests": null
+        },
+        {
+          "id": "m:src/ledger/",
+          "level": "module",
+          "open": false,
+          "path": "src/ledger",
+          "tests": null
+        },
+        {
+          "id": "m:src/money/",
+          "level": "module",
+          "open": false,
+          "path": "src/money",
+          "tests": null
+        },
+        {
+          "id": "o:/",
+          "level": "other",
+          "open": false,
+          "path": "",
+          "tests": null
+        },
+        {
+          "id": "t:e2e/",
+          "level": "tests",
+          "open": false,
+          "path": "e2e",
+          "tests": [
+            {
+              "path": "e2e/io.test.js",
+              "result": "not-run"
+            }
+          ]
+        },
+        {
+          "id": "t:test/",
+          "level": "tests",
+          "open": false,
+          "path": "test",
+          "tests": [
+            {
+              "path": "test/ledger.test.js",
+              "result": "not-run"
+            }
+          ]
+        }
+      ]
+    },
+    "moments": [
+      {
+        "answer": {
+          "began": {},
+          "nodes": [],
+          "seq": 1,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": null,
+                  "check": null,
+                  "path": "e2e/io.test.js",
+                  "result": "not-run"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": null,
+                  "check": null,
+                  "path": "test/ledger.test.js",
+                  "result": "not-run"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797296700001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/ledger/ledger.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/ledger/ledger.js"],
+            "id": 1,
+            "kind": "edit",
+            "seq": 1,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 2,
+              "node": "m:src/ledger/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 2,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797296760000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "1 failing"
+            },
+            "episode": null,
+            "files": [],
+            "id": 2,
+            "kind": "command",
+            "seq": 2,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 2,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297000001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:10"
+              }
+            }
+          ],
+          "seq": 3,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297000001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/ledger/ledger.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/ledger/ledger.js"],
+            "id": 3,
+            "kind": "edit",
+            "seq": 3,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000
+          },
+          "nodes": [
+            {
+              "at": 1797296760000,
+              "check": 2,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297000001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:10"
+              }
+            }
+          ],
+          "seq": 4,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797296759000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297120001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/io/io.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/io/io.js"],
+            "id": 4,
+            "kind": "edit",
+            "seq": 4,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "5": 1797297299000
+          },
+          "nodes": [
+            {
+              "at": 1797297300000,
+              "check": 5,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797297300000,
+              "check": 5,
+              "node": "m:src/ledger/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 5,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "actor": "person",
+            "at": 1797297300000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "1 failing",
+              "terminal": "bash"
+            },
+            "episode": null,
+            "files": [],
+            "id": 5,
+            "kind": "command",
+            "seq": 5,
+            "session": 4
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "5": 1797297299000
+          },
+          "nodes": [
+            {
+              "at": 1797297300000,
+              "check": 5,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797297300000,
+              "check": 5,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297600001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:20"
+              }
+            }
+          ],
+          "seq": 6,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297600001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/money/money.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/money/money.js"],
+            "id": 6,
+            "kind": "edit",
+            "seq": 6,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "5": 1797297299000,
+            "7": 1797297480000
+          },
+          "nodes": [
+            {
+              "at": 1797297720000,
+              "check": 7,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 2
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "2 checks failed"
+              }
+            },
+            {
+              "at": 1797297720000,
+              "check": 7,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297600001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:20"
+              }
+            }
+          ],
+          "seq": 7,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "actor": "person",
+            "at": 1797297720000,
+            "detail": {
+              "check": true,
+              "command": "npm run lint",
+              "declined": false,
+              "durationMs": 240000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "",
+              "terminal": "bash"
+            },
+            "episode": null,
+            "files": [],
+            "id": 7,
+            "kind": "command",
+            "seq": 7,
+            "session": 4
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "5": 1797297299000,
+            "7": 1797297480000,
+            "8": 1797298199000
+          },
+          "nodes": [
+            {
+              "at": 1797298200000,
+              "check": 8,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 2
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "2 checks failed"
+              }
+            },
+            {
+              "at": 1797298200000,
+              "check": 8,
+              "node": "m:src/ledger/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797298200000,
+              "check": 8,
+              "node": "m:src/money/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 8,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797297299000,
+                  "check": 5,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "actor": "person",
+            "at": 1797298200000,
+            "detail": {
+              "check": true,
+              "command": "npm run lint",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "",
+              "terminal": "bash"
+            },
+            "episode": null,
+            "files": [],
+            "id": 8,
+            "kind": "command",
+            "seq": 8,
+            "session": 4
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797296759000,
+            "5": 1797297299000,
+            "7": 1797297480000,
+            "8": 1797298199000,
+            "9": 1797298499000
+          },
+          "nodes": [
+            {
+              "at": 1797298500000,
+              "check": 9,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 2
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "2 checks failed"
+              }
+            },
+            {
+              "at": 1797298500000,
+              "check": 9,
+              "node": "m:src/ledger/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 2
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "2 checks failed"
+              }
+            },
+            {
+              "at": 1797298500000,
+              "check": 9,
+              "node": "m:src/money/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 2
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "2 checks failed"
+              }
+            }
+          ],
+          "seq": 9,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 9,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 9,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "actor": "person",
+            "at": 1797298500000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 1,
+              "failed": true,
+              "kind": "command",
+              "output": "1 failing",
+              "terminal": "bash"
+            },
+            "episode": null,
+            "files": [],
+            "id": 9,
+            "kind": "command",
+            "seq": 9,
+            "session": 4
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797298799000,
+            "2": 1797296759000,
+            "5": 1797297299000,
+            "7": 1797297480000,
+            "8": 1797298199000,
+            "9": 1797298499000
+          },
+          "nodes": [
+            {
+              "at": 1797298800000,
+              "check": 9,
+              "node": "m:src/io/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797298500000,
+              "check": 9,
+              "node": "m:src/ledger/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            },
+            {
+              "at": 1797298800000,
+              "check": 9,
+              "node": "m:src/money/",
+              "state": "failed",
+              "text": {
+                "args": {
+                  "count": 1
+                },
+                "code": "flow.overlay.checksFailed",
+                "text": "1 check failed"
+              }
+            }
+          ],
+          "seq": 10,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 9,
+                  "path": "e2e/io.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797298499000,
+                  "check": 9,
+                  "path": "test/ledger.test.js",
+                  "result": "failed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298800000,
+            "detail": {
+              "check": true,
+              "command": "npm run lint",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 10,
+            "kind": "command",
+            "seq": 10,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797298799000,
+            "11": 1797299099000,
+            "2": 1797296759000,
+            "5": 1797297299000,
+            "7": 1797297480000,
+            "8": 1797298199000,
+            "9": 1797298499000
+          },
+          "nodes": [
+            {
+              "at": 1797299100000,
+              "check": 11,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299100000,
+              "check": 11,
+              "node": "m:src/ledger/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299100000,
+              "check": 11,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 11,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797299099000,
+                  "check": 11,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797299099000,
+                  "check": 11,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "actor": "person",
+            "at": 1797299100000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": "",
+              "terminal": "bash"
+            },
+            "episode": null,
+            "files": [],
+            "id": 11,
+            "kind": "command",
+            "seq": 11,
+            "session": 4
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "10": 1797298799000,
+            "11": 1797299099000,
+            "2": 1797296759000,
+            "5": 1797297299000,
+            "7": 1797297480000,
+            "8": 1797298199000,
+            "9": 1797298499000
+          },
+          "nodes": [
+            {
+              "at": 1797299100000,
+              "check": 11,
+              "node": "m:src/io/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797299100000,
+              "check": 11,
+              "node": "m:src/ledger/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797299400001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:50"
+              }
+            },
+            {
+              "at": 1797299100000,
+              "check": 11,
+              "node": "m:src/money/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 12,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797299099000,
+                  "check": 11,
+                  "path": "e2e/io.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:e2e/",
+              "since": null
+            },
+            {
+              "files": [
+                {
+                  "began": 1797299099000,
+                  "check": 11,
+                  "path": "test/ledger.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797299400001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797299400001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/ledger/ledger.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/ledger/ledger.js"],
+            "id": 12,
+            "kind": "edit",
+            "seq": 12,
+            "session": 1
+          }
+        ]
+      }
+    ],
+    "name": "checks the person ran",
+    "now": 1797300000000
+  },
+  {
+    "exact": false,
+    "graph": {
+      "edges": [
+        {
+          "from": "m:src/cli/",
+          "to": "m:src/core/"
+        },
+        {
+          "from": "m:src/core/",
+          "to": "m:src/lib/"
+        },
+        {
+          "from": "t:test/",
+          "to": "m:src/core/"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "d:src/",
+          "level": "folder",
+          "open": true,
+          "path": "src",
+          "tests": null
+        },
+        {
+          "id": "m:src/cli/",
+          "level": "module",
+          "open": false,
+          "path": "src/cli",
+          "tests": null
+        },
+        {
+          "id": "m:src/core/",
+          "level": "module",
+          "open": false,
+          "path": "src/core",
+          "tests": null
+        },
+        {
+          "id": "m:src/lib/",
+          "level": "module",
+          "open": false,
+          "path": "src/lib",
+          "tests": null
+        },
+        {
+          "id": "o:/",
+          "level": "other",
+          "open": false,
+          "path": "",
+          "tests": null
+        },
+        {
+          "id": "t:test/",
+          "level": "tests",
+          "open": false,
+          "path": "test",
+          "tests": [
+            {
+              "path": "test/ledger.test.js",
+              "result": "not-run"
+            },
+            {
+              "path": "test/report.test.js",
+              "result": "not-run"
+            }
+          ]
+        }
+      ]
+    },
+    "moments": [
+      {
+        "answer": {
+          "began": {},
+          "nodes": [],
+          "seq": 1,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": null,
+                  "check": null,
+                  "path": "test/ledger.test.js",
+                  "result": "not-run"
+                },
+                {
+                  "began": null,
+                  "check": null,
+                  "path": "test/report.test.js",
+                  "result": "not-run"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297000001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/core/ledger.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/core/ledger.js"],
+            "id": 1,
+            "kind": "edit",
+            "seq": 1,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797297059000
+          },
+          "nodes": [
+            {
+              "at": 1797297060000,
+              "check": 2,
+              "node": "m:src/core/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 2,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297059000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                },
+                {
+                  "began": 1797297059000,
+                  "check": 2,
+                  "path": "test/report.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297060000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 2,
+            "kind": "command",
+            "seq": 2,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797297059000
+          },
+          "nodes": [
+            {
+              "at": 1797297060000,
+              "check": 2,
+              "node": "m:src/core/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297600001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:20"
+              }
+            }
+          ],
+          "seq": 3,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297059000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                },
+                {
+                  "began": 1797297059000,
+                  "check": 2,
+                  "path": "test/report.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797297600001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297600001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/lib/text.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/lib/text.js"],
+            "id": 3,
+            "kind": "edit",
+            "seq": 3,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797297059000,
+            "4": 1797297719000
+          },
+          "nodes": [
+            {
+              "at": 1797297060000,
+              "check": 2,
+              "node": "m:src/core/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297720000,
+              "check": 2,
+              "node": "m:src/lib/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 4,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297059000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                },
+                {
+                  "began": 1797297719000,
+                  "check": 4,
+                  "path": "test/report.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797297720000,
+            "detail": {
+              "check": true,
+              "command": "npx vitest run test/report.test.js",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 4,
+            "kind": "command",
+            "seq": 4,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797297059000,
+            "4": 1797297719000
+          },
+          "nodes": [
+            {
+              "at": 1797297060000,
+              "check": 2,
+              "node": "m:src/core/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797297600001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:20"
+              }
+            },
+            {
+              "at": 1797297720000,
+              "check": 4,
+              "node": "m:src/lib/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797298200001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:30"
+              }
+            }
+          ],
+          "seq": 5,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797297059000,
+                  "check": 2,
+                  "path": "test/ledger.test.js",
+                  "result": "stale"
+                },
+                {
+                  "began": 1797297719000,
+                  "check": 4,
+                  "path": "test/report.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797298200001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298200001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "src/lib/money.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["src/lib/money.js"],
+            "id": 5,
+            "kind": "edit",
+            "seq": 5,
+            "session": 2
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797297059000,
+            "4": 1797297719000,
+            "6": 1797298799000
+          },
+          "nodes": [
+            {
+              "at": 1797298800000,
+              "check": 6,
+              "node": "m:src/core/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297720000,
+              "check": 6,
+              "node": "m:src/lib/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            }
+          ],
+          "seq": 6,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298799000,
+                  "check": 6,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                },
+                {
+                  "began": 1797298799000,
+                  "check": 6,
+                  "path": "test/report.test.js",
+                  "result": "passed"
+                }
+              ],
+              "node": "t:test/",
+              "since": null
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797298800000,
+            "detail": {
+              "check": true,
+              "command": "npm test",
+              "declined": false,
+              "durationMs": 1000,
+              "exitCode": 0,
+              "failed": false,
+              "kind": "command",
+              "output": ""
+            },
+            "episode": null,
+            "files": [],
+            "id": 6,
+            "kind": "command",
+            "seq": 6,
+            "session": 1
+          }
+        ]
+      },
+      {
+        "answer": {
+          "began": {
+            "2": 1797297059000,
+            "4": 1797297719000,
+            "6": 1797298799000
+          },
+          "nodes": [
+            {
+              "at": 1797298800000,
+              "check": 6,
+              "node": "m:src/core/",
+              "state": "passed",
+              "text": {
+                "args": {},
+                "code": "flow.overlay.checksPassed",
+                "text": "Tests pass"
+              }
+            },
+            {
+              "at": 1797297720000,
+              "check": 4,
+              "node": "m:src/lib/",
+              "state": "stale",
+              "text": {
+                "args": {
+                  "time": 1797298200001
+                },
+                "code": "flow.overlay.checksStale",
+                "text": "Checks stale since 01:30"
+              }
+            }
+          ],
+          "seq": 7,
+          "tests": [
+            {
+              "files": [
+                {
+                  "began": 1797298799000,
+                  "check": 6,
+                  "path": "test/ledger.test.js",
+                  "result": "passed"
+                },
+                {
+                  "began": 1797298799000,
+                  "check": 6,
+                  "path": "test/report.test.js",
+                  "result": "stale"
+                }
+              ],
+              "node": "t:test/",
+              "since": 1797299400001
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 1797299400001,
+            "detail": {
+              "added": 1,
+              "kind": "edit",
+              "path": "test/report.test.js",
+              "removed": 0
+            },
+            "episode": null,
+            "files": ["test/report.test.js"],
+            "id": 7,
+            "kind": "edit",
+            "seq": 7,
+            "session": 1
+          }
+        ]
+      }
+    ],
+    "name": "files that share a module and a tests box",
+    "now": 1797300000000
+  }
+]

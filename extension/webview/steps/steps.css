@@ -1,0 +1,311 @@
+/* Interpretation steps, the plan of the context rail and the steps of an agent card (docs/extension.md
+   sections 6.4, 9.1 and 14.7). Colors come only from --vscode-* theme variables, with fallbacks for
+   themes that omit them. No color carries meaning alone: every badge is written out and its border
+   differs (solid Fact, dashed Agent claim, dotted LEMON inference). */
+
+.lm-steps,
+.lm-plan,
+.lm-agent-steps {
+  --lm-steps-muted: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  --lm-steps-border: var(
+    --vscode-widget-border,
+    var(--vscode-panel-border, var(--vscode-contrastBorder, currentColor))
+  );
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px);
+}
+
+.lm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lm-step {
+  display: grid;
+  grid-template-columns: 3.5em 1.4em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.lm-step-time {
+  color: var(--lm-steps-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The same time as the row above: the cell keeps its place and says nothing new. */
+.lm-step-time-same {
+  visibility: hidden;
+}
+
+.lm-step-icon {
+  color: var(--lm-steps-muted);
+}
+
+.lm-step-kind {
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* A check that failed reads as failed before its words do: a red ✕ and a red VERIFY; one that
+   passed, and FIXED, are green; a DECISION has the assumption color (session-live-*.png). The
+   icon and the word always come together, so the color is never the only cue. A request the
+   person declined and a stop they asked for are their choice, not an error: DECLINED and STOPPED
+   with their icons keep the neutral colors (N3-P2-5, N4-P2-5). */
+.lm-step:is([data-outcome="failed"], [data-kind="blocked"]:not([data-choice])) > .lm-step-icon,
+.lm-step:is([data-outcome="failed"], [data-kind="blocked"]:not([data-choice]))
+  > .lm-step-main
+  .lm-step-kind {
+  color: var(--vscode-errorForeground, var(--vscode-foreground));
+}
+/* The icon and the word of what passed have one green (G8-DESIGN-8 P2-15): testing.iconPassed is a
+   mint of 1.89:1 on a light editor, so it only stands in where a theme has no other. */
+.lm-step:is([data-outcome="passed"], [data-kind="fixed"]) > .lm-step-icon,
+.lm-step:is([data-outcome="passed"], [data-kind="fixed"]) > .lm-step-main .lm-step-kind {
+  color: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+}
+.lm-step[data-kind="decision"] > .lm-step-icon,
+.lm-step[data-kind="decision"] > .lm-step-main .lm-step-kind {
+  color: var(
+    --vscode-lemon-assumption,
+    var(--vscode-problemsWarningIcon-foreground, var(--vscode-editorWarning-foreground))
+  );
+}
+
+.lm-step-text {
+  overflow-wrap: anywhere;
+}
+
+.lm-step-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lm-step-items,
+.lm-plan-items,
+.lm-agent-list,
+.lm-step-events ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lm-step-items {
+  color: var(--lm-steps-muted);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+.lm-step-items li,
+.lm-plan-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.lm-step-events {
+  color: var(--lm-steps-muted);
+  font-size: calc(var(--vscode-font-size, 13px) * 12 / 13);
+}
+
+/* A folded event has the columns of a step: its time, the icon of what it records, its words. */
+.lm-step-events > ul > li {
+  display: grid;
+  grid-template-columns: 3.5em 1.4em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-block: 5px;
+}
+
+.lm-step-events > ul > li > .codicon {
+  font-size: calc(var(--vscode-font-size, 13px) * 14 / 13);
+}
+
+.lm-step-event {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lm-step-events summary {
+  cursor: pointer;
+}
+
+.lm-step-events summary:focus-visible,
+.lm-step-replaced summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+.lm-step-replaced {
+  color: var(--lm-steps-muted);
+  list-style: none;
+}
+
+/* The provenance badge. */
+.lm-prov {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: calc(var(--vscode-font-size, 13px) * 11 / 13);
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--lm-steps-muted);
+}
+
+/* An agent's claim is gray with a dashed outline in every view, whichever tool made it: the claim is
+   the agent's word, not LEMON's, and a tool's color would say who, not how sure (section 9.1). */
+.lm-prov-claim {
+  border-style: dashed;
+}
+
+.lm-prov-inference {
+  border-style: dotted;
+  color: var(--vscode-lemon-inference, var(--vscode-descriptionForeground));
+}
+
+.lm-prov-fact {
+  border-style: solid;
+  color: var(--vscode-lemon-fact, var(--vscode-descriptionForeground));
+}
+
+/* PLAN in the context rail. */
+.lm-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lm-plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* The look of the heading and of its count is the one of webview.css. */
+.lm-plan-heading {
+  margin: 0;
+}
+
+.lm-plan-empty,
+.lm-plan-source {
+  margin: 0;
+  color: var(--lm-steps-muted);
+}
+
+/* The track is the fill's color at a third over the editor background, so the part done stands
+   out in every theme: in High Contrast the widget border and the progress bar are one color and
+   a track of the border read as a full bar. */
+.lm-plan-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(
+    in srgb,
+    var(--vscode-progressBar-background, var(--vscode-foreground)) 30%,
+    var(--vscode-editor-background, transparent)
+  );
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+  box-sizing: content-box;
+  overflow: hidden;
+}
+
+.lm-plan-bar-fill {
+  height: 100%;
+  background: var(--vscode-progressBar-background, var(--vscode-foreground));
+}
+
+.lm-plan-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lm-plan-in_progress .lm-plan-text {
+  font-weight: 700;
+}
+
+.lm-plan-completed .codicon-pass {
+  color: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+}
+
+.lm-plan-blocked .codicon-error {
+  color: var(--vscode-lemon-risk, var(--vscode-errorForeground));
+}
+
+/* An agent card of a Run. */
+.lm-agent-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lm-agent-plan {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.lm-agent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lm-agent-list li {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* A check's icon sits before its word in the first column, and both take the outcome's color: the
+   same $(pass) and $(error) as the timeline's VERIFY row (section 6.4). */
+.lm-agent-list .lm-step-mark {
+  margin-right: 4px;
+  font-size: 1em;
+}
+.lm-agent-list li[data-outcome="failed"] .lm-step-kind {
+  color: var(--vscode-errorForeground, var(--vscode-foreground));
+}
+.lm-agent-list li[data-outcome="passed"] :is(.lm-step-kind, .lm-step-mark) {
+  color: var(
+    --vscode-gitDecoration-addedResourceForeground,
+    var(--vscode-testing-iconPassed, var(--vscode-foreground))
+  );
+}
+
+/* Words for screen readers: the state beside an icon. */
+.lm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .lm-prov {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

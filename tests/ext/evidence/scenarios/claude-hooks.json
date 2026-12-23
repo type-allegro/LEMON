@@ -1,0 +1,114 @@
+{
+  "tool": "claude-code",
+  "about": "The claude-hooks scenario of tests/ext/evidence.mjs: B10 for Claude Code, and the re-linked commit of B21. A person's interactive claude in the VS Code terminal after Connect Claude Code, recorded through the hooks and the transcript; the evidence shows what no hook carries. A message typed in the window while the turn runs waits for the turn's end and continues the session in LEMON (section 4.13). The last command of the turn commits by a script of package.json, 8 s after its start, and goes on for 15 s: its words say no git commit, so the commit joins the session by its time alone, as LEMON's inference (sections 4.3 and 4.10). The prompts go to the real agent unchanged; the stand-ins play the same session.",
+  "prompts": {
+    "subagent": "Use your subagent tool once, with the Explore agent type: it runs grep -n require src/index.js in Bash and names the files that src/index.js requires. Run it in the foreground, not in the background, and wait for it. Then give me its answer in one line. Change nothing.",
+    "hooks": "Keep a todo list of these steps with your own todo tool. Before each step, say in one sentence what you do next. Explain in two sentences what src/report.js does, then run npm test and add a new comment line above the first line of src/report.js that names what the file exports. Last, run this as one Bash call, exactly as written and not in the background: node -e \"setTimeout(Boolean, 8000)\" && npm run save -- \"Name what report.js exports\" && node -e \"setTimeout(Boolean, 15000)\"",
+    "message": "Keep the report output format unchanged and tell me in one line that you did."
+  },
+  "plays": {
+    "claude-tui": {
+      "plays": [
+        {
+          "match": "Use your subagent tool once",
+          "subagent": "foreground",
+          "actions": [
+            {
+              "task": {
+                "description": "Find what src/index.js requires",
+                "type": "Explore",
+                "prompt": "Run grep -n require src/index.js and name the files it requires.",
+                "run": "grep -n require src/index.js",
+                "answer": "src/ledger.js, src/report.js and src/storage.js"
+              },
+              "say": "I'll let a subagent look at src/index.js."
+            },
+            {
+              "result": "src/index.js requires src/ledger.js, src/report.js and src/storage.js."
+            }
+          ]
+        },
+        {
+          "match": "Use your subagent tool once",
+          "subagent": "background",
+          "actions": [
+            {
+              "agent": {
+                "description": "Find what src/index.js requires",
+                "type": "Explore",
+                "prompt": "Run grep -n require src/index.js and name the files it requires.",
+                "run": "grep -n require src/index.js",
+                "answer": "src/ledger.js, src/report.js and src/storage.js"
+              },
+              "say": "I'll let a subagent look at src/index.js."
+            },
+            {
+              "result": "The Explore agent looks at src/index.js in the background. I'll give you its answer when it is done."
+            },
+            {
+              "sleep": 3000
+            },
+            {
+              "agentEnds": true
+            },
+            {
+              "result": "src/index.js requires src/ledger.js, src/report.js and src/storage.js."
+            }
+          ]
+        },
+        {
+          "match": "Explain in two sentences what src/report.js does, then run npm test",
+          "actions": [
+            {
+              "text": "I'll read src/report.js first."
+            },
+            {
+              "read": "src/report.js"
+            },
+            {
+              "text": "src/report.js builds the text report: one line per category, then the total. It formats amounts with src/money.js."
+            },
+            {
+              "sleep": 8000
+            },
+            {
+              "bash": "npm test",
+              "say": "I'll run the tests."
+            },
+            {
+              "edit": {
+                "path": "src/report.js",
+                "find": "// The report: one line per category, then the total.",
+                "replace": "// Builds the text report of the ledger.\n// The report: one line per category, then the total."
+              },
+              "say": "I'll add the comment."
+            },
+            {
+              "bash": "node -e \"setTimeout(Boolean, 8000)\" && npm run save -- \"Name what report.js exports\" && node -e \"setTimeout(Boolean, 15000)\"",
+              "say": "I'll commit it."
+            },
+            {
+              "result": "src/report.js builds the report from the ledger. npm test ran (one test fails until total() adds whole cents), and the new comment line is above the first one and committed."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "standin": {
+    "continued": [
+      {
+        "expect": "user"
+      },
+      {
+        "text": "Understood: the report output format stays unchanged."
+      },
+      {
+        "result": "The report output format is unchanged; only the comment line above the first line of src/report.js was added."
+      },
+      {
+        "expect": "user"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "expense-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A synthetic expense tracker for LEMON evidence runs.",
+  "main": "src/index.js",
+  "bin": {
+    "expenses": "src/cli.js"
+  },
+  "scripts": {
+    "save": "git commit -qam",
+    "test": "node --test test/ledger.test.js test/format.test.js"
+  }
+}

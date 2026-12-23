@@ -1,0 +1,284 @@
+/* Changes: files with who, step, instruction, checks and confidence; diff of the selected file. */
+
+.changes {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 52px;
+  height: 100%;
+}
+.ch-head {
+  padding: 12px 20px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ch-head p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ch-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ch-filters {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.ch-body {
+  display: grid;
+  grid-template-columns: 600px minmax(0, 1fr);
+  min-height: 0;
+}
+.ch-list {
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--surface);
+}
+.ch-cols {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 14px 6px 44px;
+  border-bottom: 1px solid var(--border);
+}
+.ch-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.ch-row .toggle {
+  margin-top: 2px;
+}
+.ch-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ch-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ch-path {
+  font-weight: 600;
+}
+.ch-pm {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.ch-who,
+.ch-instr {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ch-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 14px 4px;
+}
+.fst {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+}
+.fst-added {
+  color: var(--ok);
+}
+.fst-modified {
+  color: var(--vscode-foreground);
+}
+.ch-diff {
+  padding: 14px 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ch-diff > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.d-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.d-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+}
+.d-why {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diff .hunk .mark {
+  margin-right: -2px;
+}
+.d-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ch-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.ch-buttons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Revert preview */
+.revert {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) 52px;
+  height: 100%;
+}
+.rv-head {
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rv-head p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rv-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rv-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 14px 24px 0;
+  padding: 10px 14px 10px 16px;
+}
+.rv-banner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rv-body {
+  display: grid;
+  grid-template-columns: 520px minmax(0, 1fr);
+  gap: 24px;
+  padding: 14px 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+.rv-list ul {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rv-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.rv-item:last-child {
+  border-bottom: 0;
+}
+.rv-detail {
+  margin-left: auto;
+}
+.rv-act {
+  width: 62px;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rv-act.del {
+  color: var(--err);
+}
+.rv-item.bad .rv-act {
+  color: var(--err);
+}
+.rv-side {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rv-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rv-diff > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rv-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.rv-compare > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rv-compare p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rv-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.rv-ways p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rv-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}

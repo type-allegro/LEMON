@@ -1,0 +1,105 @@
+{
+  "tool": "all",
+  "about": "The import scenario of tests/ext/evidence.mjs: B18. Two sessions of each tool are made before Connect, outside VS Code (claude -p, codex exec, cursor-agent -p); one of them is chosen from the list of LEMON: Import a Past Session. The prompts go to real agents unchanged; the stand-ins play the same sessions.",
+  "prompts": {
+    "other": "Reply with the single word ready. Run nothing and change nothing.",
+    "claude": "Create src/budget.js that exports a function budgetLeft(limit, spent) returning limit minus spent. Change nothing else.",
+    "codex": "Add a new comment line above the first line of src/storage.js that names what the file exports. Change nothing else.",
+    "cursor": "Add a new comment line above the first line of src/categories.js that names what the file exports. Change nothing else."
+  },
+  "plays": {
+    "claude-tui": {
+      "plays": [
+        {
+          "match": "Reply with the single word ready",
+          "actions": [
+            {
+              "result": "ready"
+            }
+          ]
+        },
+        {
+          "match": "Create src/budget.js that exports a function budgetLeft",
+          "actions": [
+            {
+              "bash": "git ls-files",
+              "say": "I'll look at the files first."
+            },
+            {
+              "text": "I'll create src/budget.js with budgetLeft."
+            },
+            {
+              "write": {
+                "path": "src/budget.js",
+                "text": "// What is left of a budget.\nfunction budgetLeft(limit, spent) {\n  return limit - spent;\n}\n\nmodule.exports = { budgetLeft };\n"
+              }
+            },
+            {
+              "result": "Created src/budget.js with budgetLeft(limit, spent)."
+            }
+          ]
+        }
+      ]
+    },
+    "codex-tui": {
+      "plays": [
+        {
+          "match": "Reply with the single word ready",
+          "actions": [
+            {
+              "result": "ready"
+            }
+          ]
+        },
+        {
+          "match": "Add a new comment line above the first line of src/storage.js",
+          "actions": [
+            {
+              "text": "I'll add the comment to src/storage.js."
+            },
+            {
+              "edit": {
+                "path": "src/storage.js",
+                "find": "// Reads and writes data/expenses.json.",
+                "replace": "// Keeps the expenses on disk.\n// Reads and writes data/expenses.json."
+              }
+            },
+            {
+              "result": "Added a comment line above the first line of src/storage.js."
+            }
+          ]
+        }
+      ]
+    },
+    "cursor-agent": {
+      "plays": [
+        {
+          "match": "Reply with the single word ready",
+          "actions": [
+            {
+              "result": "ready"
+            }
+          ]
+        },
+        {
+          "match": "Add a new comment line above the first line of src/categories.js",
+          "actions": [
+            {
+              "text": "I'll add the comment to src/categories.js."
+            },
+            {
+              "edit": {
+                "path": "src/categories.js",
+                "find": "// The categories an expense may have.",
+                "replace": "// The list of allowed expense categories.\n// The categories an expense may have."
+              }
+            },
+            {
+              "result": "Added a comment line above the first line of src/categories.js."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

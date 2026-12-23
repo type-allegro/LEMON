@@ -1,0 +1,14 @@
+{
+  "common.decisionsNeedYou#other": "확인할 결정 {count}개",
+  "file.refused.linkOut": "{path}: 프로젝트 밖을 가리키는 링크라서 LEMON이 열지 않습니다.",
+  "file.refused.none": "이 위치에 파일이 없습니다: {path}",
+  "file.refused.otherTree": "이 폴더는 이 프로젝트의 체크아웃이 아닙니다.",
+  "file.refused.unreadable": "LEMON이 읽을 수 없는 파일입니다: {path}",
+  "common.ok": "확인",
+  "common.session.unlinked": "연결되지 않은 MCP 호출",
+  "common.windowTitle": "LEMON",
+  "common.commandFailed": "명령을 실행하지 못했습니다.",
+  "common.recording.paused": "LEMON이 기록을 일시 중지했습니다. 저장한 내용과 커밋을 기록하지 않습니다.",
+  "common.recording.resumed": "LEMON이 저장한 내용과 커밋을 다시 기록합니다.",
+  "common.thisComputer": "이 컴퓨터"
+}

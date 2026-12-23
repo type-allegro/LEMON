@@ -1,0 +1,6 @@
+[
+  { "amount": 12.5, "category": "food", "date": "2026-11-04" },
+  { "amount": 48, "category": "travel", "date": "2026-11-18" },
+  { "amount": 7.25, "category": "food", "date": "2026-12-01" },
+  { "amount": 30, "category": "home", "date": "2026-12-02" }
+]

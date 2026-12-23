@@ -1,0 +1,15 @@
+**
+!package.json
+!package.nls.json
+!package.nls.ko.json
+!CHANGELOG.md
+!LICENSE.txt
+!THIRD-PARTY-NOTICES.txt
+!l10n/bundle.l10n.json
+!l10n/bundle.l10n.ko.json
+!l10n/webview.l10n.json
+!l10n/webview.l10n.ko.json
+!out/src/**
+!out/webview/**
+!media/**
+!bin/**
