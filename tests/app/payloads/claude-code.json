@@ -1,0 +1,475 @@
+[
+  {
+    "event": "UserPromptSubmit",
+    "about": "the person typed /lemon app; it comes just before the expansion",
+    "payload": {
+      "hook_event_name": "UserPromptSubmit",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000001",
+      "permission_mode": "default",
+      "prompt": "/lemon app Run exactly this command with the Bash tool: touch made-1.txt  Then tell me the code word of the app and stop.",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "UserPromptExpansion",
+    "about": "the call",
+    "payload": {
+      "hook_event_name": "UserPromptExpansion",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000001",
+      "permission_mode": "default",
+      "expansion_type": "slash_command",
+      "command_name": "lemon",
+      "command_args": "app Run exactly this command with the Bash tool: touch made-1.txt  Then tell me the code word of the app and stop.",
+      "command_source": "userSettings",
+      "prompt": "/lemon app Run exactly this command with the Bash tool: touch made-1.txt  Then tell me the code word of the app and stop.",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a command",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000001",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "touch made-1.txt",
+        "description": "Create empty file made-1.txt in the working directory"
+      },
+      "permission_suggestions": [
+        {
+          "type": "addDirectories",
+          "directories": ["/work/cli"],
+          "destination": "session"
+        },
+        {
+          "type": "setMode",
+          "mode": "acceptEdits",
+          "destination": "session"
+        }
+      ],
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a command of a subagent",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000002",
+      "permission_mode": "default",
+      "agent_id": "a000000000000001",
+      "agent_type": "general-purpose",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "touch made-2.txt",
+        "description": "Create empty file made-2.txt in working directory"
+      },
+      "permission_suggestions": [
+        {
+          "type": "addDirectories",
+          "directories": ["/work/cli"],
+          "destination": "session"
+        },
+        {
+          "type": "setMode",
+          "mode": "acceptEdits",
+          "destination": "session"
+        }
+      ],
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a new file",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000002",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000003",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "Write",
+      "tool_input": {
+        "file_path": "/home/person/.claude/plans/short-plan.md",
+        "content": "# Plan: create hello.txt\n\n## Context\nThe user wants a file named `hello.txt` containing the word `hi`. This is a one-step change, so no exploration was done.\n\n## Steps\n1. Create `hello.txt` in the working directory (`/work/cli`) with the content `hi`.\n\n## Verification\nRead `hello.txt` back and confirm it contains exactly `hi`.\n"
+      },
+      "permission_suggestions": [
+        {
+          "type": "setMode",
+          "mode": "acceptEdits",
+          "destination": "session"
+        },
+        {
+          "type": "addDirectories",
+          "directories": ["/home/person/.claude/plans", "/home/person/.claude/plans"],
+          "destination": "session"
+        }
+      ],
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000002.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "an edit",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000003",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000004",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "/home/person/.claude/plans/short-plan.md",
+        "old_string": "1. Create `hello.txt` in the project root with the content `hi`.\n\n# Verification\n\nRead `hello.txt` back and confirm it contains `hi`.",
+        "new_string": "1. Create `hello.txt` in the project root with the content `hi`.\n2. Create `bye.txt` in the project root with the content `bye`.\n\n# Verification\n\nRead `hello.txt` and `bye.txt` back and confirm they contain `hi` and `bye`.",
+        "replace_all": false
+      },
+      "permission_suggestions": [
+        {
+          "type": "setMode",
+          "mode": "acceptEdits",
+          "destination": "session"
+        },
+        {
+          "type": "addDirectories",
+          "directories": ["/home/person/.claude/plans", "/home/person/.claude/plans"],
+          "destination": "session"
+        }
+      ],
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000003.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a plan to start",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000002",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000003",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "ExitPlanMode",
+      "tool_input": {
+        "plan": "# Plan: create hello.txt\n\n## Context\nThe user wants a file named `hello.txt` containing the word `hi`. This is a one-step change, so no exploration was done.\n\n## Steps\n1. Create `hello.txt` in the working directory (`/work/cli`) with the content `hi`.\n\n## Verification\nRead `hello.txt` back and confirm it contains exactly `hi`.\n",
+        "planFilePath": "/home/person/.claude/plans/short-plan.md"
+      },
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000002.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "questions",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000004",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000005",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "AskUserQuestion",
+      "tool_input": {
+        "questions": [
+          {
+            "question": "Which color?",
+            "header": "Color",
+            "options": [
+              {
+                "label": "Red",
+                "description": "Choose red"
+              },
+              {
+                "label": "Blue",
+                "description": "Choose blue"
+              }
+            ],
+            "multiSelect": false
+          },
+          {
+            "question": "Which size?",
+            "header": "Size",
+            "options": [
+              {
+                "label": "Small",
+                "description": "Choose small"
+              },
+              {
+                "label": "Large",
+                "description": "Choose large"
+              }
+            ],
+            "multiSelect": false
+          },
+          {
+            "question": "Which extras?",
+            "header": "Extras",
+            "options": [
+              {
+                "label": "Lid",
+                "description": "Add a lid"
+              },
+              {
+                "label": "Handle",
+                "description": "Add a handle"
+              },
+              {
+                "label": "Box",
+                "description": "Add a box"
+              }
+            ],
+            "multiSelect": true
+          }
+        ]
+      },
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000004.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a web search",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000005",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000006",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "WebSearch",
+      "tool_input": {
+        "query": "electron window focus wayland",
+        "mode": "standard"
+      },
+      "permission_suggestions": [
+        {
+          "type": "addRules",
+          "rules": [
+            {
+              "toolName": "WebSearch"
+            }
+          ],
+          "behavior": "allow",
+          "destination": "localSettings"
+        }
+      ],
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000005.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a tool of an MCP server",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000005",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000006",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "tool_name": "mcp__lemonade__report_plan",
+      "tool_input": {
+        "text": "hello"
+      },
+      "permission_suggestions": [
+        {
+          "type": "addRules",
+          "rules": [
+            {
+              "toolName": "mcp__lemonade__report_plan"
+            }
+          ],
+          "behavior": "allow",
+          "destination": "localSettings"
+        }
+      ],
+      "mcp_server": {
+        "name": "lemonade",
+        "source": "dynamic"
+      },
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000005.jsonl"
+    }
+  },
+  {
+    "event": "Interrupt",
+    "about": "Esc while a request waits",
+    "payload": {
+      "hook_event_name": "Interrupt",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000006",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000007",
+      "permission_mode": "plan",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "source": "user",
+      "reason": "permission_denied",
+      "via": "terminal",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000006.jsonl"
+    }
+  },
+  {
+    "event": "SessionStart",
+    "about": "a new conversation",
+    "payload": {
+      "hook_event_name": "SessionStart",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000002",
+      "cwd": "/work/cli",
+      "source": "startup",
+      "model": "claude-haiku-5-5",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000002.jsonl"
+    }
+  },
+  {
+    "event": "SessionStart",
+    "about": "after /compact, the same ID",
+    "payload": {
+      "hook_event_name": "SessionStart",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000008",
+      "source": "compact",
+      "model": "claude-haiku-5-5",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "SessionStart",
+    "about": "after /clear, a new ID",
+    "payload": {
+      "hook_event_name": "SessionStart",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000007",
+      "cwd": "/work/cli",
+      "source": "clear",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000007.jsonl"
+    }
+  },
+  {
+    "event": "SessionStart",
+    "about": "after /resume",
+    "payload": {
+      "hook_event_name": "SessionStart",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000009",
+      "source": "resume",
+      "model": "claude-haiku-5-5",
+      "seconds_since_last_response": 9,
+      "context_tokens": 52198,
+      "prompt_cache_likely_expired": false,
+      "estimated_cache_write_usd": 0.0104,
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "SessionEnd",
+    "about": "/clear",
+    "payload": {
+      "hook_event_name": "SessionEnd",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000010",
+      "reason": "clear",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "SessionEnd",
+    "about": "/resume to another conversation",
+    "payload": {
+      "hook_event_name": "SessionEnd",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000007",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000009",
+      "reason": "resume",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000007.jsonl"
+    }
+  },
+  {
+    "event": "SessionEnd",
+    "about": "/exit",
+    "payload": {
+      "hook_event_name": "SessionEnd",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000001",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000011",
+      "reason": "prompt_input_exit",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000001.jsonl"
+    }
+  },
+  {
+    "event": "SessionEnd",
+    "about": "the process was ended",
+    "payload": {
+      "hook_event_name": "SessionEnd",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000006",
+      "cwd": "/work/cli",
+      "prompt_id": "0a1b2c3d-1111-4000-8000-000000000007",
+      "reason": "other",
+      "transcript_path": "/home/person/.claude/projects/-work-cli/0a1b2c3d-0000-4000-8000-000000000006.jsonl"
+    }
+  }
+]

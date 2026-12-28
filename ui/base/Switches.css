@@ -1,0 +1,176 @@
+.ui-segmented {
+  flex: none;
+  display: flex;
+  min-height: 24px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+}
+.ui-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  color: var(--text-second);
+  white-space: nowrap;
+}
+.ui-segment-fixed {
+  justify-content: center;
+  padding: 0;
+}
+.ui-segment-button {
+  padding: 0 7px;
+}
+.ui-segment-button:has(> code) {
+  padding: 0 6px;
+}
+.ui-segment-button:disabled {
+  opacity: 0.45;
+}
+.ui-segment + .ui-segment {
+  border-left: 1px solid var(--line-firm);
+}
+.ui-segment:first-child {
+  border-radius: var(--radius-small) 0 0 var(--radius-small);
+}
+.ui-segment:last-child {
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+.ui-segment:has(:checked) {
+  background: var(--surface-picked);
+  color: var(--text);
+  font-weight: var(--weight-firm);
+}
+.ui-segment:is(:focus-visible, :has(:focus-visible)) {
+  z-index: 1;
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: 1px;
+}
+/* The input covers its cell: the whole cell takes the press, and the ring is drawn by the cell. */
+.ui-segment > input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  outline: none;
+}
+
+.ui-choices {
+  display: grid;
+  gap: 10px;
+}
+.ui-choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ui-choice small {
+  display: block;
+  color: var(--text-second);
+  font-size: inherit;
+}
+.ui-choice:has(:disabled) {
+  opacity: 0.45;
+}
+
+.ui-radio {
+  flex: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--text-third);
+  border-radius: 50%;
+}
+.ui-radio:checked {
+  border-color: var(--strong);
+}
+.ui-radio:checked::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--strong);
+}
+
+.ui-check {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.ui-check > input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  border: 1.5px solid var(--text-third);
+  border-radius: var(--radius);
+}
+.ui-check > input:checked {
+  border-color: var(--strong);
+  background: var(--strong);
+}
+.ui-check > svg {
+  position: relative;
+  color: var(--on-strong);
+  pointer-events: none;
+  visibility: hidden;
+}
+.ui-check > input:checked + svg {
+  visibility: visible;
+}
+
+.ui-switch {
+  flex: none;
+  appearance: none;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border: 1.5px solid var(--text-third);
+  border-radius: 9px;
+}
+.ui-switch::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--text-third);
+  transition: translate var(--time-quick);
+}
+.ui-switch:checked {
+  border-color: var(--strong);
+  background: var(--strong);
+}
+.ui-switch:checked::after {
+  background: var(--on-strong);
+  translate: 14px 0;
+}
+
+.ui-toggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 7px;
+  border-radius: var(--radius);
+  color: var(--text-third);
+  white-space: nowrap;
+}
+.ui-toggle[aria-pressed="true"] {
+  background: var(--surface-picked);
+  color: var(--text);
+}
+.ui-toggle:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .ui-toggle:hover:not(:disabled) {
+    color: var(--text);
+  }
+}

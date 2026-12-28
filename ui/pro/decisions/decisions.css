@@ -1,0 +1,274 @@
+/* ---- in the centre ---- */
+.decisions {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  container-type: inline-size;
+  background: var(--surface-map);
+}
+.decisions .ui-pane-head {
+  height: 34px;
+  padding: 0 12px;
+}
+.decisions .ui-pane-head > small {
+  margin-left: 7px;
+  font-size: var(--type-bar);
+}
+.decisions .ui-table {
+  table-layout: fixed;
+}
+@media (hover: hover) {
+  .decisions .ui-table tbody :is(tr:has(.decisions-text):hover > td, th:hover) {
+    background: var(--surface-picked);
+  }
+}
+.decisions-mark,
+.decisions-from {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.decisions-mark {
+  color: var(--text-second);
+}
+.decisions-open {
+  color: var(--text);
+  font-weight: var(--weight-firm);
+}
+/* As high as one line, so that a row keeps its height, and as wide as its cell to be pressed. */
+.decisions-text {
+  display: block;
+  width: 100%;
+}
+.decisions-text > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.decisions .ui-table td:has(> .decisions-text) {
+  padding-block: 4px;
+}
+.decisions-file {
+  max-width: 100%;
+  border-radius: var(--radius-clip);
+}
+@media (hover: hover) {
+  .decisions-file:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.decisions-more {
+  color: var(--text-third);
+  white-space: nowrap;
+}
+
+/* The last row of the table has a line already. */
+.decisions .ui-fold {
+  border-top: 0;
+}
+.decisions .ui-fold > button {
+  height: 32px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+/* ---- permissions ---- */
+.decisions-may {
+  margin-top: 26px;
+  border-top: 1px solid var(--line-soft);
+}
+/* The line above it is a part of its height. */
+.decisions .decisions-may > .ui-pane-head {
+  height: 33px;
+}
+.decisions-may:focus-visible {
+  outline-offset: -2px;
+}
+.decisions-may .ui-table thead td {
+  height: 28px;
+  background: var(--surface-pane);
+}
+.decisions-may .ui-table :is(td, th) + :is(td, th) {
+  width: 176px;
+  border-left: 1px solid var(--line-soft);
+}
+.decisions-may .ui-table tbody :is(th, td) {
+  height: 32px;
+}
+.decisions-may .ui-table tbody th {
+  position: relative;
+  background: none;
+  color: var(--text);
+}
+.decisions-may .ui-table tbody th code {
+  color: var(--text-second);
+}
+.decisions-may-open {
+  display: block;
+  width: 100%;
+}
+/* The whole cell opens the menu of the row. */
+.decisions-may-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.decisions-may-open:focus-visible {
+  outline: none;
+}
+.decisions-may-open:focus-visible::after {
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: -2px;
+}
+.decisions-allowed {
+  color: var(--text);
+}
+.decisions-allowed > svg {
+  color: var(--added);
+}
+.decisions-mark:not(.decisions-allowed, .decisions-open) > svg {
+  color: var(--text-third);
+}
+.decisions-may .ui-table .decisions-may-cursor {
+  padding-top: 9px;
+  color: var(--text-third);
+  vertical-align: top;
+}
+
+/* A narrow pane: the files stand in the properties, and the picture says where it comes from. */
+@container (max-width: 700px) {
+  .decisions .ui-table :is(th, td):nth-child(4):nth-last-child(2) {
+    display: none;
+  }
+  .decisions-may .ui-table :is(td, th) + :is(td, th) {
+    width: 112px;
+  }
+}
+
+/* ---- at the right ---- */
+.decisions-properties {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.decisions-words {
+  padding: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.decisions-words > .ui-buttons {
+  margin-top: 8px;
+}
+.decisions-why {
+  align-content: center;
+  min-height: 24px;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.decisions-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+  border-radius: var(--radius-clip);
+}
+.decisions-link > svg:not(.ui-mark) {
+  color: var(--text-third);
+}
+.decisions-link > :is(span:not(.ui-marks), code) {
+  min-width: 0;
+}
+@media (hover: hover) {
+  .decisions-link:hover > :is(span:not(.ui-marks), code) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ---- after an earlier time ---- */
+.decisions-since {
+  flex: 0 1 auto;
+  padding: 10px 0 11px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.decisions-since-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 12px;
+}
+.decisions-since-row > time {
+  flex: none;
+  color: var(--text-second);
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+.decisions-since-row > svg:not(.ui-mark) {
+  color: var(--text-third);
+}
+.decisions-since-row > code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.decisions-since-row > .ui-counts {
+  margin-left: auto;
+}
+.decisions-acts {
+  flex: none;
+  padding: 12px;
+}
+.decisions-acts .ui-button {
+  min-height: 30px;
+}
+
+/* ---- earlier plans ---- */
+.settings-pages .ui-row:has(> .decisions-plan-row) {
+  padding-block: 7px;
+}
+@media (max-width: 759px) {
+  .settings:has(.decisions-plan) {
+    grid-template-rows: 52px minmax(0, 1fr);
+  }
+}
+.decisions-plan-row {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.decisions-plan-row > small {
+  color: var(--text-second);
+  font-size: var(--type-status);
+  font-weight: var(--weight-text);
+}
+.decisions-plan {
+  padding: 16px 24px 20px;
+}
+.decisions-plan:focus-visible {
+  outline-offset: -2px;
+}
+.decisions-plan > h3 {
+  font-size: var(--type-head);
+  line-height: var(--type-head-line);
+  font-weight: var(--weight-head);
+}
+.decisions-plan > p {
+  margin: 3px 0 8px;
+  color: var(--text-second);
+}
+.decisions-plan > .ui-section {
+  padding-inline: 0;
+}
+.decisions-plan .ui-lines > li {
+  align-items: baseline;
+}
+.decisions-plan .ui-lines > li > svg {
+  translate: 0 2px;
+}
+.decisions-plan .ui-lines small {
+  display: block;
+  color: var(--text-second);
+}

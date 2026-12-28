@@ -1,0 +1,14 @@
+/.lemon-dev/
+/LEMON-START/
+/node_modules/
+/target/
+/dist/
+/out/
+/artifacts/
+/coverage/
+/test-results/
+*.tsbuildinfo
+.DS_Store
+*.local
+*.log
+/.impeccable/

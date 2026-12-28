@@ -1,0 +1,34 @@
+.ui-logo {
+  fill: var(--text);
+}
+.ui-logo-peel {
+  fill: var(--logo-peel);
+}
+.ui-name {
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.ui-word {
+  overflow: visible;
+  fill: currentColor;
+}
+
+.ui-mark {
+  width: var(--mark);
+  height: var(--mark);
+}
+.ui-mark-claude-code {
+  fill: var(--mark-claude-code);
+}
+.ui-mark-codex {
+  fill: var(--mark-codex);
+}
+.ui-mark-cursor {
+  fill: var(--mark-cursor);
+}
+.ui-marks {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}

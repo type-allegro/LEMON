@@ -1,0 +1,64 @@
+.ui-notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin-bottom: 1px;
+  padding: 4px 8px 4px 16px;
+  background: var(--surface-box);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* It is as wide as the window: a ring around it would be outside. */
+.ui-notice:focus-visible {
+  outline-offset: -2px;
+}
+.ui-notice > :is(svg:not(.ui-mark), .ui-turning) {
+  color: var(--text-second);
+}
+.ui-notice > p {
+  min-width: 0;
+  color: var(--text-second);
+}
+.ui-notice > .ui-button {
+  flex: none;
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.ui-notice-close {
+  margin-left: auto;
+}
+
+@media (max-width: 759px) {
+  .ui-notice {
+    flex-wrap: wrap;
+    row-gap: 7px;
+    padding: 9px 8px 10px 14px;
+  }
+  /* The line of the title is full, so the buttons stand below it. */
+  .ui-notice > b {
+    flex: 1 1 calc(100% - 62px);
+    min-width: 0;
+  }
+  .ui-notice:not(:has(> .ui-notice-close)) {
+    padding-right: 14px;
+  }
+  .ui-notice > p:not(.ui-notice-why) {
+    display: none;
+  }
+  .ui-notice > :is(.ui-notice-why, .ui-button) {
+    order: 3;
+    margin-left: 24px;
+  }
+  /* It belongs to the line above it. */
+  .ui-notice-why {
+    flex: 1 1 calc(100% - 24px);
+    margin-top: -4px;
+    overflow-wrap: anywhere;
+  }
+  .ui-notice-close {
+    order: 2;
+  }
+}

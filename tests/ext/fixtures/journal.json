@@ -1,0 +1,272 @@
+{
+  "workspaceId": "ws-fixture-0001",
+  "workspaceSeq": 12,
+  "statusSeq": 12,
+  "sessions": [
+    {
+      "id": 1,
+      "number": 1,
+      "workspace": "ws-fixture-0001",
+      "actor": "claude-code",
+      "tool": "claude-code",
+      "agentSession": "11111111-aaaa-bbbb-cccc-000000000001",
+      "title": "Fix flaky checkout test",
+      "model": "model-x",
+      "tree": "",
+      "branch": "main",
+      "state": "running",
+      "started": "now-252000",
+      "updated": "now-5000",
+      "ended": null,
+      "counts": { "episodes": 1, "prompts": 1, "edits": 1, "commands": 1, "failures": 0 },
+      "verification": {
+        "state": "passed",
+        "checks": [
+          { "command": "npm test", "exitCode": 0, "failed": false, "at": "now-20000", "event": 4 }
+        ]
+      },
+      "origin": "hook",
+      "control": "observed",
+      "process": null,
+      "run": null,
+      "usage": null,
+      "plan": [],
+      "now": null,
+      "risk": 0,
+      "hooksMissing": false,
+      "episodes": [1],
+      "host": "local",
+      "seq": 10
+    },
+    {
+      "id": 2,
+      "number": 1,
+      "workspace": "ws-fixture-0001",
+      "actor": "codex",
+      "tool": "codex",
+      "agentSession": "22222222-aaaa-bbbb-cccc-000000000002",
+      "title": "Split order store",
+      "model": null,
+      "tree": "",
+      "branch": "main",
+      "state": "ended",
+      "started": "now-90000000",
+      "updated": "now-89000000",
+      "ended": "now-89000000",
+      "counts": { "episodes": 1, "prompts": 1, "edits": 2, "commands": 0, "failures": 0 },
+      "verification": { "state": "none", "checks": [] },
+      "origin": "hook",
+      "control": "observed",
+      "process": null,
+      "run": null,
+      "usage": null,
+      "plan": [],
+      "now": null,
+      "risk": 0,
+      "hooksMissing": false,
+      "episodes": [2],
+      "host": "local",
+      "seq": 3
+    }
+  ],
+  "episodes": [
+    {
+      "id": 1,
+      "number": 1,
+      "workspace": "ws-fixture-0001",
+      "session": 1,
+      "actor": "claude-code",
+      "title": "Fix flaky checkout test",
+      "instruction": 1,
+      "via": "agent-ui",
+      "state": "running",
+      "started": "now-250000",
+      "ended": null,
+      "counts": { "edits": 1, "commands": 1, "failures": 0 },
+      "verification": {
+        "state": "passed",
+        "checks": [
+          { "command": "npm test", "exitCode": 0, "failed": false, "at": "now-20000", "event": 4 }
+        ]
+      },
+      "seq": 10
+    },
+    {
+      "id": 2,
+      "number": 1,
+      "workspace": "ws-fixture-0001",
+      "session": 2,
+      "actor": "codex",
+      "title": "Split order store",
+      "instruction": null,
+      "via": "agent-ui",
+      "state": "done",
+      "started": "now-90000000",
+      "ended": "now-89000000",
+      "counts": { "edits": 2, "commands": 0, "failures": 0 },
+      "verification": { "state": "none", "checks": [] },
+      "seq": 3
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "number": 1,
+      "workspace": "ws-fixture-0001",
+      "key": "retry limit",
+      "value": "3",
+      "status": "assumption",
+      "actor": "claude-code",
+      "session": 1,
+      "episode": 1,
+      "event": 5,
+      "rationale": "3 tries cover the slow runs I saw",
+      "paths": ["src/retry.ts"],
+      "supersedes": null,
+      "replacedBy": null,
+      "created": "now-60000",
+      "confirmed": null,
+      "seq": 11
+    },
+    {
+      "id": 2,
+      "number": 2,
+      "workspace": "ws-fixture-0001",
+      "key": "currency rounding",
+      "value": "half-even",
+      "status": "decided",
+      "actor": "person",
+      "session": null,
+      "episode": null,
+      "event": null,
+      "rationale": null,
+      "paths": [],
+      "supersedes": null,
+      "replacedBy": null,
+      "created": "now-172800000",
+      "confirmed": null,
+      "seq": 2
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "seq": 1,
+      "workspace": "ws-fixture-0001",
+      "session": 1,
+      "episode": 1,
+      "at": "now-250000",
+      "actor": "claude-code",
+      "kind": "prompt",
+      "summary": "The checkout test fails about 1 in 5 runs. Find the cause and fix it.",
+      "summaryCode": null,
+      "files": [],
+      "detail": {
+        "kind": "prompt",
+        "text": "The checkout test fails about 1 in 5 runs. Find the cause and fix it.",
+        "via": "agent-ui"
+      },
+      "call": null,
+      "confidence": null,
+      "step": null
+    },
+    {
+      "id": 2,
+      "seq": 2,
+      "workspace": "ws-fixture-0001",
+      "session": 1,
+      "episode": 1,
+      "at": "now-120000",
+      "actor": "claude-code",
+      "kind": "edit",
+      "summary": "Edited src/retry.ts +6 -0",
+      "summaryCode": null,
+      "files": ["src/retry.ts"],
+      "detail": { "kind": "edit", "path": "src/retry.ts", "added": 6, "removed": 0, "version": 20 },
+      "call": null,
+      "confidence": null,
+      "step": null
+    },
+    {
+      "id": 4,
+      "seq": 4,
+      "workspace": "ws-fixture-0001",
+      "session": 1,
+      "episode": 1,
+      "at": "now-20000",
+      "actor": "claude-code",
+      "kind": "command",
+      "summary": "Ran npm test",
+      "summaryCode": null,
+      "files": [],
+      "detail": {
+        "kind": "command",
+        "command": "npm test",
+        "exitCode": 0,
+        "failed": false,
+        "check": true,
+        "output": "10 passed",
+        "durationMs": 1200,
+        "declined": false
+      },
+      "call": null,
+      "confidence": null,
+      "step": null
+    },
+    {
+      "id": 12,
+      "seq": 12,
+      "workspace": "ws-fixture-0001",
+      "session": 1,
+      "episode": 1,
+      "at": "now-5000",
+      "actor": "claude-code",
+      "kind": "message",
+      "summary": "The payment mock answers after the client timeout.",
+      "summaryCode": null,
+      "files": [],
+      "detail": {
+        "kind": "message",
+        "text": "The payment mock answers after the client timeout. I retry on timeout only.",
+        "phase": "final"
+      },
+      "call": null,
+      "confidence": null,
+      "step": null
+    }
+  ],
+  "blame": {
+    "src/retry.ts": {
+      "known": true,
+      "ranges": [
+        {
+          "start": 3,
+          "end": 8,
+          "event": 2,
+          "session": 1,
+          "episode": 1,
+          "actor": "claude-code",
+          "at": "now-120000",
+          "exact": true,
+          "confidence": null,
+          "unattributed": false
+        }
+      ]
+    }
+  },
+  "versions": {
+    "20": {
+      "version": {
+        "id": 20,
+        "workspace": "ws-fixture-0001",
+        "tree": "",
+        "path": "src/retry.ts",
+        "seq": 2,
+        "event": 2,
+        "hash": "0000000000000000000000000000000000000000000000000000000000000020"
+      },
+      "text": "export const after = 2;\n",
+      "previous": "export const before = 1;\n"
+    }
+  }
+}

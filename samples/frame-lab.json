@@ -1,0 +1,29 @@
+{
+  "fixture": "frame-lab",
+  "purpose": "Synthetic acceptance example for LEMON. This file does not define the product storage schema.",
+  "inputs": [
+    {"id":"a1", "card":"A", "stem":"DSC_0142", "ext":"ARW"},
+    {"id":"a2", "card":"A", "stem":"DSC_0142", "ext":"JPG"},
+    {"id":"a3", "card":"A", "stem":"DSC_0143", "ext":"ARW"},
+    {"id":"b1", "card":"B", "stem":"DSC_0143", "ext":"JPG"},
+    {"id":"b2", "card":"B", "stem":"DSC_0144", "ext":"ARW"}
+  ],
+  "records": [
+    {"id":"D01","source":"user","rule":"Keep every original file."},
+    {"id":"D02","source":"user","rule":"Show each distinct shot once."},
+    {"id":"G03","source":"user","scope":"Leave export and deletion untouched."},
+    {"id":"A04","source":"agent_assumption","rule":"Group by filename stem across cards."},
+    {"id":"E05","source":"observed_before","inputs":["a3","b1"],"expected_shots":2,"observed_shots":1},
+    {"id":"D04","source":"user_confirmation","supersedes":"A04","rule":"For these inputs, group by card and filename stem."}
+  ],
+  "unchanged": {"preview_preference":"JPG","preview_provenance":"agent_assumption","preserved_originals":5},
+  "tests_in_order": ["RAW + JPEG on one card","Same name across cards","Standalone RAW","Preferred preview"],
+  "before": {"key":["stem"],"groups":[["a1","a2"],["a3","b1"],["b2"]],"photos":3,"collisions":1,"passed":[true,false,true,true]},
+  "after": {"key":["card","stem"],"groups":[["a1","a2"],["a3"],["b1"],["b2"]],"photos":4,"collisions":0,"passed":[true,true,true,true]},
+  "guards": [
+    "Previewing an impact does not change the committed policy.",
+    "A completed check cannot silently promote A04 into a human decision.",
+    "Changing the preview preference after dispatch requires rechecking the candidate.",
+    "Moving a node without changing semantics preserves the candidate."
+  ]
+}

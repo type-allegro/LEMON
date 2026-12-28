@@ -1,0 +1,59 @@
+/* In a narrow bar the last parts leave as a whole: they go to a second line, which is not seen. */
+.status {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 16px;
+  overflow: hidden;
+  padding: 0 12px;
+  color: var(--text-second);
+  font-size: var(--type-status);
+  white-space: nowrap;
+}
+.status > span {
+  flex: none;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status code {
+  font-size: var(--type-note);
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-third);
+}
+.status-dot[data-on] {
+  background: var(--added);
+}
+.status-checks > svg {
+  color: var(--removed);
+}
+.status-checks[data-ok="true"] > svg {
+  color: var(--added);
+}
+/* The one text that can be long gives way to the others, down to its icon. */
+.status > .status-sandbox {
+  flex: 100 1 19px;
+  min-width: 13px;
+  max-width: max-content;
+}
+/* Some letters of it would say nothing: there the icon stands alone, and its words at the pointer. */
+@container (max-width: 560px) {
+  .status > .status-sandbox {
+    flex: none;
+    gap: 0;
+  }
+  .status-sandbox > .ui-cut {
+    visibility: hidden;
+    width: 0;
+  }
+}
+/* The bar cuts what stands out of it. */
+.status > .status-sandbox:focus-visible {
+  outline-offset: -2px;
+}

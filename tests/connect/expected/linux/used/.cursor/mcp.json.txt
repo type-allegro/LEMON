@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"other": { "command": "x", "args": [] },
+		"lemonade": {
+			"command": "/home/ann/.local/share/lemonade/bin/lemonade-host",
+			"args": [
+				"mcp"
+			]
+		}
+	}
+}

@@ -1,0 +1,2133 @@
+{
+  "approval.does.change.more": ["Changes {path} and {count} more", "{path} 외 {count}개 변경"],
+  "approval.does.change.one": ["Changes {path}", "{path} 변경"],
+  "approval.does.create.more": ["Creates {path} and {count} more", "{path} 외 {count}개 생성"],
+  "approval.does.create.one": ["Creates {path}", "{path} 생성"],
+  "approval.does.delete.folder": ["Deletes the folder {path}", "{path} 폴더 삭제"],
+  "approval.does.delete.more": ["Deletes {path} and {count} more", "{path} 외 {count}개 삭제"],
+  "approval.does.delete.one": ["Deletes {path}", "{path} 삭제"],
+  "approval.does.delete.unknown": [
+    "Deletes files the command does not name",
+    "명령에 이름이 없는 파일 삭제"
+  ],
+  "approval.does.deleteIn.more": [
+    "Deletes files in {path} and {count} more",
+    "{path} 외 {count}곳의 파일 삭제"
+  ],
+  "approval.does.deleteIn.one": ["Deletes files in {path}", "{path} 안의 파일 삭제"],
+  "approval.does.move.more": ["Moves {path} and {count} more", "{path} 외 {count}개 이동"],
+  "approval.does.move.one": ["Moves {path}", "{path} 이동"],
+  "approval.does.overwrite.more": [
+    "Overwrites {path} and {count} more",
+    "{path} 외 {count}개 덮어쓰기"
+  ],
+  "approval.does.overwrite.one": ["Overwrites {path}", "{path} 덮어쓰기"],
+  "approval.does.reads": ["Only reads", "읽기만 함"],
+  "approval.event.approved": ["Approved: {title}", "승인됨: {title}"],
+  "approval.event.cancelled": [
+    "Answered or closed in Codex: {title}",
+    "Codex에서 답했거나 닫음: {title}"
+  ],
+  "approval.event.denied": ["Denied: {title}", "거부됨: {title}"],
+  "approval.event.expired": ["Expired: {title}", "만료됨: {title}"],
+  "approval.event.lemonNotes": ["Allowed by rule: LEMON notes", "규칙으로 허용됨: LEMON 메모"],
+  "approval.event.questionElsewhere": [
+    "Question answered or closed in Codex: {question}",
+    "Codex에서 답했거나 닫은 질문: {question}"
+  ],
+  "approval.event.questionExpired": ["Question expired: {question}", "만료된 질문: {question}"],
+  "approval.event.questionWithdrawn": ["Question withdrawn: {question}", "취소된 질문: {question}"],
+  "approval.event.rule": ["Allowed by rule: {match}", "규칙에 따라 허용됨: {match}"],
+  "approval.event.withdrawn": ["Withdrawn: {title}", "취소된 요청: {title}"],
+  "approval.match.any": ["Every {tool} call", "모든 {tool} 호출"],
+  "approval.match.command": ["Commands starting with {words}", "{words|으로/로} 시작하는 명령"],
+  "approval.match.edit": ["Edits in {folder}", "{folder} 안의 파일 수정"],
+  "approval.match.editAny": ["Edits in every folder", "모든 폴더의 파일 수정"],
+  "approval.match.editGlob": ["Edits of files matching {glob}", "{glob}에 맞는 파일 수정"],
+  "approval.match.lemonNotes": ["LEMON notes", "LEMON 메모"],
+  "approval.match.path": ["{tool} in {glob}", "{glob} 안의 {tool}"],
+  "approval.match.readOnly": ["Read-only commands", "읽기 전용 명령"],
+  "approval.refused.answerLong": [
+    "The answer must be at most {max} characters.",
+    "답변은 {max}자를 넘을 수 없습니다."
+  ],
+  "approval.refused.answered": ["This question was already answered.", "이미 답한 질문입니다."],
+  "approval.refused.approved": ["This request was already approved.", "이미 승인한 요청입니다."],
+  "approval.refused.callEnded": [
+    "The agent’s call ended without an answer from LEMON. Nothing was decided.",
+    "LEMON이 응답하지 않은 채 에이전트의 호출이 끝났습니다. 승인도 거부도 되지 않았습니다."
+  ],
+  "approval.refused.denied": ["This request was already denied.", "이미 거부한 요청입니다."],
+  "approval.refused.dismissed": [
+    "This question was already left to the agent.",
+    "이미 에이전트가 정하게 둔 질문입니다."
+  ],
+  "approval.refused.elsewhere": [
+    "This request was already answered or closed in Codex.",
+    "Codex에서 이미 답했거나 닫은 요청입니다."
+  ],
+  "approval.refused.noRule": [
+    "No rule covers this command, so it cannot be always allowed. Approve it once.",
+    "이 명령에 적용할 규칙이 없어 항상 허용할 수 없습니다. 이번만 승인하세요."
+  ],
+  "approval.refused.questionElsewhere": [
+    "This question was already answered or closed in Codex.",
+    "Codex에서 이미 답했거나 닫은 질문입니다."
+  ],
+  "approval.refused.questionSessionEnded": [
+    "The conversation ended before this question was answered.",
+    "이 질문에 답하기 전에 대화가 끝났습니다."
+  ],
+  "approval.refused.questionTurnEnded": [
+    "The reply that asked this ended before you answered. Your answer was not sent.",
+    "답하기 전에 이 질문을 한 응답이 끝났습니다. 답은 전달되지 않았습니다."
+  ],
+  "approval.refused.questionWithdrawn": [
+    "The agent withdrew this question before you answered. Your answer was not sent.",
+    "답하기 전에 에이전트가 질문을 거두었습니다. 답변은 전달되지 않았습니다."
+  ],
+  "approval.refused.reasonLong": [
+    "The reason must be at most {max} characters.",
+    "이유는 {max}자를 넘을 수 없습니다."
+  ],
+  "approval.refused.ruleFiles": [
+    "The files of a rule are written from the project folder with forward slashes, such as src/**.",
+    "규칙의 파일은 src/**처럼 프로젝트 폴더를 기준으로 슬래시(/)를 써서 적습니다."
+  ],
+  "approval.refused.ruleWords": [
+    "A rule for a command has 1 to {max} words.",
+    "명령 규칙에는 단어를 1개부터 {max}개까지 쓸 수 있습니다."
+  ],
+  "approval.refused.sessionEnded": [
+    "The conversation ended before this request was answered.",
+    "이 요청에 답하기 전에 대화가 끝났습니다."
+  ],
+  "approval.refused.settingNotSaved": [
+    "LEMON could not save the setting. Details are in host.log.",
+    "설정을 저장하지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "approval.refused.turnEnded": [
+    "The reply that asked this ended before you answered. Nothing was allowed or denied.",
+    "답하기 전에 이 요청을 한 응답이 끝났습니다. 허용도 거부도 되지 않았습니다."
+  ],
+  "approval.refused.unknown": [
+    "LEMON does not know this request any more.",
+    "LEMON에 이 요청이 더 이상 없습니다."
+  ],
+  "approval.refused.unknownProject": [
+    "LEMON does not know which project this conversation works in. Connect this agent in the settings of LEMON, or start it in the project folder, and call the tool again.",
+    "이 대화가 어느 프로젝트에서 작업하는지 알 수 없습니다. LEMON 설정에서 이 에이전트를 연결하거나 프로젝트 폴더에서 시작한 뒤 도구를 다시 호출하세요."
+  ],
+  "approval.refused.unknownQuestion": [
+    "LEMON does not know this question any more.",
+    "LEMON에 이 질문이 더 이상 없습니다."
+  ],
+  "approval.refused.unknownRule": ["This rule was already removed.", "이미 삭제한 규칙입니다."],
+  "approval.refused.withdrawn": [
+    "The agent withdrew this request before you answered. Nothing was decided.",
+    "답하기 전에 에이전트가 요청을 거두었습니다. 승인도 거부도 되지 않았습니다."
+  ],
+  "approval.title.changes": ["Edit files", "파일 수정"],
+  "approval.title.edit": ["Edit {path} (+{added} −{removed})", "{path} 수정 (+{added} −{removed})"],
+  "approval.title.files": [
+    {
+      "one": "Edit {count} file",
+      "other": "Edit {count} files"
+    },
+    "파일 {count}개 수정"
+  ],
+  "approval.title.network": ["Allow network access to {host}", "{host}에 대한 네트워크 접근 허용"],
+  "approval.title.networkAny": ["Allow network access", "네트워크 접근 허용"],
+  "approval.title.note": [
+    "Note assumption: {key} = {value}",
+    "{key|을/를} {value|으로/로} 가정 기록"
+  ],
+  "approval.title.notes": [
+    {
+      "one": "Note 1 assumption: {keys}",
+      "other": "Note {count} assumptions: {keys}"
+    },
+    "가정 {count}개 기록: {keys}"
+  ],
+  "approval.title.permissions": ["Allow extra permissions", "추가 권한 허용"],
+  "approval.title.run": ["Run {command}", "{command} 실행"],
+  "approval.title.unknown": ["A request", "요청"],
+  "approval.title.use": ["Use {tool}", "{tool} 사용"],
+  "approval.title.write": [
+    {
+      "one": "Write {path} (new file, {count} line)",
+      "other": "Write {path} (new file, {count} lines)"
+    },
+    "{path} 작성 (새 파일, {count}줄)"
+  ],
+  "changes.check.conflict": ["Conflict", "충돌"],
+  "changes.check.failed": [
+    {
+      "one": "{count} check failed",
+      "other": "{count} checks failed"
+    },
+    {
+      "one": "검사 {count}개 실패",
+      "other": "검사 {count}개 실패"
+    }
+  ],
+  "changes.check.none": ["Not checked", "검사 안 함"],
+  "changes.check.passed": ["Passed", "통과"],
+  "changes.check.reverted": ["Not checked since the undo", "되돌린 뒤 검사 안 함"],
+  "changes.check.stale": ["Not checked since edit", "수정 후 검사 안 함"],
+  "changes.check.untold": ["Check result not told", "검사 결과 알 수 없음"],
+  "changes.confidence.command": [
+    "Found after a command ran: {command}",
+    "명령 실행 뒤에 발견함: {command}"
+  ],
+  "changes.confidence.exactCapture": [
+    "The file was captured at the tool call.",
+    "도구 호출 시점에 파일을 저장했습니다."
+  ],
+  "changes.confidence.exactRevert": [
+    "Made by an undo in LEMON.",
+    "LEMON에서 되돌리며 만든 변경입니다."
+  ],
+  "changes.confidence.exactSave": ["You changed it.", "직접 고쳤습니다."],
+  "changes.confidence.likelyImported": [
+    "Matched to a reported action. LEMON did not store the file.",
+    "보고된 작업과 맞춰 보았습니다. LEMON은 파일을 저장하지 않았습니다."
+  ],
+  "changes.confidence.none": [
+    "No agent or save event matches.",
+    "일치하는 에이전트 작업이나 저장 이벤트가 없습니다."
+  ],
+  "changes.confidence.outside": [
+    "No agent or save event matches. LEMON saw this change but not who made it.",
+    "일치하는 에이전트 작업이나 저장 이벤트가 없습니다. LEMON이 변경은 감지했지만 누가 했는지는 모릅니다."
+  ],
+  "changes.confidence.runUnrecorded": [
+    "git has this change from copy {letters}, but LEMON recorded no edit of it.",
+    "사본 {letters}에 있는 변경이지만 LEMON이 기록한 수정은 없습니다."
+  ],
+  "changes.group.episode": [
+    {
+      "one": "{title} · {count} file",
+      "other": "{title} · {count} files"
+    },
+    {
+      "one": "{title} · 파일 {count}개",
+      "other": "{title} · 파일 {count}개"
+    }
+  ],
+  "changes.group.notFromSession": [
+    "Changed while this conversation went on, not by it",
+    "이 대화가 진행되는 동안 바뀌었지만 이 대화가 한 변경은 아닙니다"
+  ],
+  "changes.group.unattributed": ["Changed with no recorded source", "기록된 출처가 없는 변경"],
+  "changes.refused.internal": [
+    "LEMON’s background program could not do this.",
+    "LEMON의 백그라운드 프로그램이 이 요청을 처리하지 못했습니다."
+  ],
+  "changes.refused.notInScope": [
+    "The scope does not change that file.",
+    "이 범위에서는 그 파일이 바뀌지 않았습니다."
+  ],
+  "changes.refused.unknownEpisode": ["This work is not in the records.", "기록에 없는 작업입니다."],
+  "changes.refused.unknownRun": ["This task is not in the records.", "기록에 없는 작업입니다."],
+  "changes.refused.unknownSession": [
+    "This conversation is not in the records.",
+    "기록에 없는 대화입니다."
+  ],
+  "changes.refused.unknownVersion": ["Unknown version.", "기록에 없는 버전입니다."],
+  "changes.refused.unknownWorkspace": [
+    "This project is not in the records.",
+    "기록에 없는 프로젝트입니다."
+  ],
+  "changes.revertable.binaryChanged": [
+    "This file is binary and changed after the edit, so LEMON cannot undo it.",
+    "이 파일은 바이너리이고 수정 뒤에 바뀌어서 LEMON이 되돌릴 수 없습니다."
+  ],
+  "changes.revertable.noVersion": [
+    "LEMON did not record this file’s content before the change.",
+    "LEMON은 변경 전 이 파일의 내용을 기록하지 않았습니다."
+  ],
+  "changes.revertable.notApplied": [
+    "This result is not applied, so there is nothing to undo in your folder.",
+    "이 결과를 적용하지 않았으므로 폴더에서 되돌릴 것이 없습니다."
+  ],
+  "changes.revertable.nothing": [
+    "This change left the file as it was before, so there is nothing to undo.",
+    "이 변경은 파일을 이전 상태 그대로 두었으므로 되돌릴 것이 없습니다."
+  ],
+  "changes.revertable.reverted": [
+    "This was undone already, so there is nothing left of it to undo.",
+    "이미 되돌린 변경이라 더 되돌릴 것이 없습니다."
+  ],
+  "confidence.command.line": ["{command}", "{command}"],
+  "confidence.command.tool": ["By a {program} command", "{program} 명령으로 변경됨"],
+  "confidence.exact.apply": [
+    "LEMON wrote this when a task was applied.",
+    "작업을 적용할 때 LEMON이 쓴 내용입니다."
+  ],
+  "confidence.exact.driven": [
+    "LEMON read the file right after the agent’s call, and this is the change it found.",
+    "도구 호출 직후 LEMON이 파일을 읽었고, 이 변경은 그때 확인한 내용입니다."
+  ],
+  "confidence.exact.hook": [
+    "LEMON saved a copy of the file right after the agent’s call, and this is the change it holds.",
+    "도구 호출 직후 LEMON이 파일 사본을 저장했고, 이 변경은 그 사본에서 확인한 내용입니다."
+  ],
+  "confidence.exact.revert": [
+    "LEMON wrote this when a change was undone.",
+    "변경을 되돌릴 때 LEMON이 쓴 내용입니다."
+  ],
+  "confidence.exact.save": ["You changed this file.", "직접 고친 파일입니다."],
+  "confidence.likely.computed": [
+    "Matched to the agent’s lines, stored {seconds} s after its tool call.",
+    "에이전트가 쓴 줄과 일치하며 도구 호출 {seconds}초 뒤에 저장되었습니다."
+  ],
+  "confidence.likely.content": [
+    "Matched to the agent’s lines; the tool call has no time.",
+    "에이전트가 쓴 줄과 일치하지만 도구 호출 시각 정보가 없습니다."
+  ],
+  "confidence.likely.lookup": [
+    "This line has the same text as a line an agent wrote earlier in this file, so it may have moved here.",
+    "에이전트가 이 파일에 앞서 쓴 줄과 내용이 같아, 옮겨진 줄일 수 있습니다."
+  ],
+  "confidence.likely.onlyRunning": [
+    "The tool call was linked to this conversation because it was the only one going on.",
+    "당시 진행 중인 대화가 이 대화뿐이어서 도구 호출을 이 대화에 연결했습니다."
+  ],
+  "confidence.likely.person": [
+    "No agent was working when this file changed, so LEMON counts it as your change. A program you ran can have made it.",
+    "파일이 바뀔 때 작업 중인 에이전트가 없어 직접 고친 것으로 봅니다. 실행한 프로그램이 바꿨을 수도 있습니다."
+  ],
+  "confidence.likely.rebuilt": [
+    "LEMON rebuilt this version from what the agent reported, because the file had changed again when LEMON read it.",
+    "LEMON이 읽기 전에 파일이 다시 바뀌어, 에이전트가 남긴 내용으로 되살린 버전입니다."
+  ],
+  "confidence.unattributed.low": [
+    "The best match is {percent}%, too weak to say who made this change.",
+    "가장 높은 일치도가 {percent}%로 너무 낮아 누가 바꿨는지 판단할 수 없습니다."
+  ],
+  "confidence.unattributed.outside": [
+    "LEMON saw this change but not who made it. It happened outside a recorded conversation, for example in a terminal or another program.",
+    "LEMON이 변경은 감지했지만 누가 했는지는 모릅니다. 터미널이나 다른 프로그램 등 기록된 대화 밖에서 일어났습니다."
+  ],
+  "file.refused.linkOut": [
+    "{path} is a link that leaves the project, so LEMON does not open it.",
+    "{path}: 프로젝트 밖을 가리키는 링크라서 LEMON이 열지 않습니다."
+  ],
+  "file.refused.none": ["There is no file at {path}.", "이 위치에 파일이 없습니다: {path}"],
+  "file.refused.otherTree": [
+    "This folder is not a checkout of the project.",
+    "이 폴더는 이 프로젝트의 체크아웃이 아닙니다."
+  ],
+  "file.refused.unreadable": [
+    "LEMON cannot read {path}.",
+    "LEMON이 읽을 수 없는 파일입니다: {path}"
+  ],
+  "flow.change.confidence.recorded": ["Recorded by {tool}", "{tool|이/가} 기록함"],
+  "flow.change.verification.failed": ["Checks failed", "검사 실패"],
+  "flow.change.verification.none": ["Not checked", "검사 안 함"],
+  "flow.change.verification.passed": ["Passed", "통과"],
+  "flow.change.verification.stale": ["Not checked since edit", "수정 후 검사 안 함"],
+  "flow.cluster.opened.agent": ["Opened: an agent works here", "열림: 에이전트가 여기서 작업 중"],
+  "flow.cluster.opened.check": ["Opened: a check failed here", "열림: 여기서 검사가 실패함"],
+  "flow.folder.outside": [
+    "This folder is not part of the project.",
+    "이 폴더는 프로젝트에 속하지 않습니다."
+  ],
+  "flow.folder.reading": [
+    "LEMON is still reading this folder: git has not listed its files yet.",
+    "LEMON이 이 폴더를 아직 읽고 있습니다. git이 파일 목록을 아직 주지 않았습니다."
+  ],
+  "flow.impact.covers.calls": [
+    {
+      "one": "calls {symbol} in 1 place",
+      "other": "calls {symbol} in {count} places"
+    },
+    "{count}곳에서 {symbol} 호출"
+  ],
+  "flow.impact.covers.changed": [
+    {
+      "one": "uses {symbols} changed symbols in 1 place",
+      "other": "uses {symbols} changed symbols in {count} places"
+    },
+    "{count}곳에서 바뀐 심볼 {symbols}개 사용"
+  ],
+  "flow.impact.covers.imports": ["imports {path}", "import: {path}"],
+  "flow.impact.covers.reaches": [
+    {
+      "one": "reaches {path} through 1 file",
+      "other": "reaches {path} through {count} files"
+    },
+    "파일 {count}개를 거쳐 {path}에 닿음"
+  ],
+  "flow.impact.covers.uses": [
+    {
+      "one": "uses {symbol} in 1 place",
+      "other": "uses {symbol} in {count} places"
+    },
+    "{count}곳에서 {symbol} 사용"
+  ],
+  "flow.impact.how.calls": ["{caller} calls {symbol}", "{caller}에서 {symbol} 호출"],
+  "flow.impact.how.change": ["The change: {symbol}", "변경: {symbol}"],
+  "flow.impact.how.imports": ["imports {path}", "import: {path}"],
+  "flow.impact.how.importsModule": ["imports {module}", "import: {module}"],
+  "flow.impact.how.reexports": ["re-exports {symbol}", "{symbol|을/를} 다시 내보냄"],
+  "flow.impact.how.usedIn": ["{caller} uses {symbol}", "{caller}에서 {symbol} 사용"],
+  "flow.impact.how.uses": ["uses {symbol}", "{symbol} 사용"],
+  "flow.impact.inference.commandReaches": [
+    "Typing {command} reaches at least one of the {count} changed symbols.",
+    "{command|을/를} 입력하면 바뀐 심볼 {count}개 중 하나 이상에 닿습니다."
+  ],
+  "flow.impact.inference.commandRuns": [
+    "Typing {command} runs {symbol}.",
+    "{command|을/를} 입력하면 {symbol|이/가} 실행됩니다."
+  ],
+  "flow.impact.inference.commandUses": [
+    "Typing {command} uses {symbol}.",
+    "{command|을/를} 입력하면 {symbol|이/가} 사용됩니다."
+  ],
+  "flow.impact.result.failed": [
+    "failed at {time}, after the last change",
+    "마지막 변경 후 {time}에 실패"
+  ],
+  "flow.impact.result.failedBefore": [
+    "failed at {time}, before {path} changed",
+    "{time}에 실패, 그 뒤 {path|이/가} 바뀜"
+  ],
+  "flow.impact.result.notRun": ["not run since the change", "변경 이후 실행 안 됨"],
+  "flow.impact.result.passed": [
+    "passed at {time}, after the last change",
+    "마지막 변경 후 {time}에 통과"
+  ],
+  "flow.impact.result.passedApart": [
+    "passed at {time}; it does not use {path}, which changed since",
+    "{time}에 통과, 그 뒤 바뀐 {path|은/는} 쓰지 않음"
+  ],
+  "flow.impact.result.stale": [
+    "not run since {path} changed at {time}",
+    "{time}에 {path|이/가} 바뀐 뒤 실행 안 됨"
+  ],
+  "flow.impact.result.untold": [
+    "ran at {time}, its result was not told",
+    "{time}에 실행, 결과 알 수 없음"
+  ],
+  "flow.overlay.approval": ["{tool} waits for your approval", "{tool|이/가} 승인을 기다림"],
+  "flow.overlay.checksFailed": [
+    {
+      "one": "1 check failed",
+      "other": "{count} checks failed"
+    },
+    "검사 {count}개 실패"
+  ],
+  "flow.overlay.checksPassed": ["Tests pass", "테스트 통과"],
+  "flow.overlay.checksStale": ["Checks stale since {time, time}", "{time, time} 이후 검사 안 함"],
+  "flow.overlay.editing": ["{tool} editing {path}", "{tool} · {path} 수정 중"],
+  "flow.overlay.editingLines": [
+    "{tool} editing lines {from}–{to} of {path}",
+    "{tool} · {path} {from}–{to}번 줄 수정 중"
+  ],
+  "flow.overlay.reading": [
+    "{tool} read {path} at {time, time}",
+    "{tool} · {path} 읽음 ({time, time})"
+  ],
+  "flow.overlay.runEditing": [
+    "{tool} is editing {path} in a copy",
+    "사본에서 {tool|이/가} {path} 수정 중"
+  ],
+  "flow.refused.internal": [
+    "LEMON’s background program could not do this.",
+    "LEMON의 백그라운드 프로그램이 이 요청을 처리하지 못했습니다."
+  ],
+  "flow.refused.noFolder": [
+    "The folder of the project is not available.",
+    "프로젝트 폴더를 찾을 수 없습니다."
+  ],
+  "flow.refused.noNode": ["The map has no such node.", "맵에 없는 노드입니다."],
+  "flow.refused.noSource": [
+    "None of the paths is a source file of the map.",
+    "맵에 이 경로의 소스 파일이 없습니다."
+  ],
+  "flow.refused.queryTooLong": ["The search text is too long.", "검색어가 너무 깁니다."],
+  "flow.refused.unknownWorkspace": [
+    "This project is not in the records.",
+    "기록에 없는 프로젝트입니다."
+  ],
+  "host.error.closed": [
+    "The connection to LEMON’s background program is closed.",
+    "LEMON의 백그라운드 프로그램과의 연결이 닫혔습니다."
+  ],
+  "host.error.exit": [
+    "The connection to LEMON’s background program closed (exit {code}).",
+    "LEMON의 백그라운드 프로그램과의 연결이 끊겼습니다(종료 코드 {code})."
+  ],
+  "host.error.late": [
+    "LEMON’s background program did not answer in time.",
+    "LEMON의 백그라운드 프로그램이 제때 응답하지 않았습니다."
+  ],
+  "host.error.notJson": [
+    "The request cannot be written as JSON.",
+    "요청을 JSON으로 쓸 수 없습니다."
+  ],
+  "host.error.notStarted": [
+    "LEMON’s background program could not be started: {reason}",
+    "LEMON의 백그라운드 프로그램을 시작하지 못했습니다: {reason}"
+  ],
+  "host.error.refused": [
+    "LEMON’s background program refused this.",
+    "LEMON의 백그라운드 프로그램이 이 요청을 거부했습니다."
+  ],
+  "host.error.tooLarge": ["The request is too large.", "요청이 너무 큽니다."],
+  "host.error.unexpected": [
+    "LEMON’s background program sent an unexpected reply.",
+    "LEMON의 백그라운드 프로그램이 예상하지 못한 응답을 보냈습니다."
+  ],
+  "host.error.unreadable": [
+    "LEMON’s background program sent a reply that could not be read.",
+    "LEMON의 백그라운드 프로그램이 보낸 응답을 읽을 수 없습니다."
+  ],
+  "import.refused.folder": [
+    "This transcript is of another folder, {path}. Open that folder to import it.",
+    "다른 폴더({path})의 대화 기록입니다. 가져오려면 그 폴더를 여세요."
+  ],
+  "import.refused.gone": [
+    "This transcript does not exist any more.",
+    "이 대화 기록 파일이 더는 없습니다."
+  ],
+  "import.refused.size": [
+    "This transcript is larger than {limit} MB, so LEMON cannot import it.",
+    "이 대화 기록은 {limit}MB보다 커서 LEMON으로 가져올 수 없습니다."
+  ],
+  "import.refused.unreadable": [
+    "LEMON could not read this transcript.",
+    "이 대화 기록을 읽지 못했습니다."
+  ],
+  "journal.refused.detailFlag": [
+    "In the detail of a {kind} event, \"{key}\" must be true or false.",
+    "{kind} 이벤트의 detail에서 \"{key}\" 값은 true 또는 false여야 합니다."
+  ],
+  "journal.refused.detailKey": [
+    "LEMON does not read \"{key}\" in the detail of a {kind} event. It reads: {keys}.",
+    "LEMON은 {kind} 이벤트의 detail에서 \"{key}\" 키를 읽지 않습니다. 읽는 키: {keys}."
+  ],
+  "journal.refused.detailList": [
+    "In the detail of a {kind} event, \"{key}\" must be a list of texts.",
+    "{kind} 이벤트의 detail에서 \"{key}\" 값은 텍스트 목록이어야 합니다."
+  ],
+  "journal.refused.detailNoKeys": [
+    "LEMON does not read \"{key}\" in the detail of an {kind} event. It reads no key there.",
+    "LEMON은 {kind} 이벤트의 detail에서 \"{key}\" 키를 읽지 않습니다. 이 종류에서는 읽는 키가 없습니다."
+  ],
+  "journal.refused.detailPhase": [
+    "In the detail of a {kind} event, \"{key}\" must be \"final\" or \"commentary\".",
+    "{kind} 이벤트의 detail에서 \"{key}\" 값은 \"final\" 또는 \"commentary\"여야 합니다."
+  ],
+  "journal.refused.detailText": [
+    "In the detail of a {kind} event, \"{key}\" must be text.",
+    "{kind} 이벤트의 detail에서 \"{key}\" 값은 텍스트여야 합니다."
+  ],
+  "journal.refused.detailTime": [
+    "In the detail of a {kind} event, \"{key}\" must be a whole number of milliseconds, 0 or more.",
+    "{kind} 이벤트의 detail에서 \"{key}\" 값은 0 이상의 정수(밀리초)여야 합니다."
+  ],
+  "journal.refused.detailWhole": [
+    "In the detail of a {kind} event, \"{key}\" must be a whole number.",
+    "{kind} 이벤트의 detail에서 \"{key}\" 값은 정수여야 합니다."
+  ],
+  "journal.refused.internal": [
+    "LEMON’s background program could not do this.",
+    "LEMON의 백그라운드 프로그램이 이 요청을 처리하지 못했습니다."
+  ],
+  "journal.refused.keyTooLong": ["The key is too long.", "이름이 너무 깁니다."],
+  "journal.refused.needsKeyAndValue": [
+    "A new decision needs a key and a value.",
+    "새 결정에는 이름과 값이 필요합니다."
+  ],
+  "journal.refused.needsValue": ["Replacing needs a value.", "새 값을 입력하세요."],
+  "journal.refused.notAssumption": [
+    "Only an assumption can be confirmed.",
+    "가정만 확정할 수 있습니다."
+  ],
+  "journal.refused.notCurrent": [
+    "That decision is no longer current.",
+    "이미 바뀌었거나 폐기된 결정입니다."
+  ],
+  "journal.refused.rationaleTooLong": ["The rationale is too long.", "이유가 너무 깁니다."],
+  "journal.refused.unavailable": [
+    "LEMON cannot open its records. Details are in host.log.",
+    "기록을 열 수 없습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "journal.refused.unknownDecision": ["Unknown decision.", "기록에 없는 결정입니다."],
+  "journal.refused.unknownWorkspace": [
+    "This project is not in the records.",
+    "기록에 없는 프로젝트입니다."
+  ],
+  "journal.refused.valueTooLong": ["The value is too long.", "값이 너무 깁니다."],
+  "map.hostUnreachable": [
+    "LEMON’s background program cannot be reached.",
+    "LEMON의 백그라운드 프로그램에 연결할 수 없습니다."
+  ],
+  "now.approval": ["Waiting for approval", "승인 대기 중"],
+  "now.approvalEdit": [
+    {
+      "one": "Waiting for approval to edit {count} file",
+      "other": "Waiting for approval to edit {count} files"
+    },
+    {
+      "one": "파일 {count}개 수정 승인 대기 중",
+      "other": "파일 {count}개 수정 승인 대기 중"
+    }
+  ],
+  "now.approvalRun": ["Waiting for approval to run {command}", "{command} 실행 승인 대기 중"],
+  "now.background": [
+    "Waiting for a sub-agent in the background",
+    "백그라운드의 하위 에이전트를 기다리는 중"
+  ],
+  "now.command": ["Running {command} for {seconds} s", "{command} 실행 중 · {seconds}초"],
+  "now.done": ["Done: {text}", "완료: {text}"],
+  "now.edit": ["Editing {path}", "{path} 수정 중"],
+  "now.ended": ["Ended", "종료됨"],
+  "now.idle": ["Idle", "쉬는 중"],
+  "now.paused": ["Paused by you", "직접 일시 중지함"],
+  "now.prompt": ["Your prompt: “{text}”", "프롬프트: “{text}”"],
+  "now.question": ["Waiting for your answer: {text}", "답변 대기 중: {text}"],
+  "now.read": ["Reading {path}", "{path} 읽는 중"],
+  "now.reverted": ["Undone by you", "직접 되돌림"],
+  "now.step": ["Step {step} of {total}: {text}", "{total}단계 중 {step}단계: {text}"],
+  "now.subagentCommand": [
+    "Sub-agent: Running {command} for {seconds} s",
+    "하위 에이전트: {command} 실행 중 · {seconds}초"
+  ],
+  "now.subagentEdit": ["Sub-agent: Editing {path}", "하위 에이전트: {path} 수정 중"],
+  "now.subagentPrompt": ["Prompt to the sub-agent: “{text}”", "하위 에이전트 프롬프트: “{text}”"],
+  "now.subagentRead": ["Sub-agent: Reading {path}", "하위 에이전트: {path} 읽는 중"],
+  "now.thinking": ["Thinking", "생각 중"],
+  "now.writing": ["Writing: {text}", "작성 중: {text}"],
+  "records.full": [
+    "The disk is full. LEMON cannot keep what happens now.",
+    "디스크가 가득 차 지금 일어나는 일을 기록하지 못합니다."
+  ],
+  "records.kept": [
+    "LEMON could not read its records and began new ones.",
+    "기록을 읽을 수 없어 새로 시작했습니다."
+  ],
+  "records.readOnly": [
+    "LEMON may not write in its data folder. It cannot keep what happens now.",
+    "LEMON의 데이터 폴더에 쓸 수 없어 지금 일어나는 일을 기록하지 못합니다."
+  ],
+  "records.unwritable": [
+    "LEMON cannot write its records. It cannot keep what happens now.",
+    "기록을 저장할 수 없어 지금 일어나는 일을 기록하지 못합니다."
+  ],
+  "revert.also.assumedHead": [
+    {
+      "one": "Where the command changed {paths}, what was committed before it comes back. LEMON had not looked at it before the command, so changes you had not committed go too.",
+      "other": "Where the command changed {paths}, what was committed before it comes back. LEMON had not looked at them before the command, so changes you had not committed go too."
+    },
+    "{paths}에서 명령이 바꾼 곳은 그 전에 커밋된 내용으로 돌아갑니다. LEMON이 명령 전에 파일을 확인하지 못했으므로, 직접 고치고 커밋하지 않은 내용도 함께 사라집니다."
+  ],
+  "revert.also.assumedHeadMore": [
+    "Where the command changed {paths} and {more} more, what was committed before it comes back. LEMON had not looked at them before the command, so changes you had not committed go too.",
+    "{paths} 외 {more}개에서 명령이 바꾼 곳은 그 전에 커밋된 내용으로 돌아갑니다. LEMON이 명령 전에 파일을 확인하지 못했으므로, 직접 고치고 커밋하지 않은 내용도 함께 사라집니다."
+  ],
+  "revert.also.gone": [
+    {
+      "one": "Nothing of this change is left in {paths}: it stays as it is now.",
+      "other": "Nothing of this change is left in {paths}: they stay as they are now."
+    },
+    "{paths}에는 이 변경에서 남은 것이 없으므로 지금 그대로 둡니다."
+  ],
+  "revert.also.goneMore": [
+    "Nothing of this change is left in {paths} and {more} more: they stay as they are now.",
+    "{paths} 외 {more}개에는 이 변경에서 남은 것이 없으므로 지금 그대로 둡니다."
+  ],
+  "revert.also.recorded": [
+    "The undo is recorded as your change, so it can be undone too.",
+    "되돌리기도 직접 한 변경으로 기록되므로 다시 되돌릴 수 있습니다."
+  ],
+  "revert.also.rest": [
+    {
+      "one": "{paths} stays as it is: this change did not edit it. Undo it on its own in Changes.",
+      "other": "{paths} stay as they are: this change did not edit them. Undo them on their own in Changes."
+    },
+    "{paths|은/는} 그대로 둡니다. 이 변경에서 수정한 파일이 아니므로, 되돌리려면 “변경” 탭에서 따로 되돌리세요."
+  ],
+  "revert.also.restMore": [
+    "{paths} and {more} more stay as they are: this change did not edit them. Undo them on their own in Changes.",
+    "{paths} 외 {more}개는 그대로 둡니다. 이 변경에서 수정한 파일이 아니므로, 되돌리려면 “변경” 탭에서 따로 되돌리세요."
+  ],
+  "revert.also.retire": ["Retire the assumption “{value}”", "가정 폐기: “{value}”"],
+  "revert.also.stays": [
+    "{path} stays installed until you run {command}.",
+    "{command|을/를} 실행하기 전까지 {path|은/는} 설치된 채로 남습니다."
+  ],
+  "revert.also.unrecorded": [
+    {
+      "one": "{paths} stays as it is: LEMON did not record its content before the change.",
+      "other": "{paths} stay as they are: LEMON did not record their content before the change."
+    },
+    "{paths|은/는} 그대로 둡니다. LEMON이 변경 전 내용을 기록하지 않아 되돌릴 수 없습니다."
+  ],
+  "revert.also.unrecordedMore": [
+    "{paths} and {more} more stay as they are: LEMON did not record their content before the change.",
+    "{paths} 외 {more}개는 그대로 둡니다. LEMON이 변경 전 내용을 기록하지 않아 되돌릴 수 없습니다."
+  ],
+  "revert.conflict.left": ["The change to undo, {time, time}", "되돌리려는 변경, {time, time}"],
+  "revert.conflict.leftChange": ["The change to undo", "되돌리려는 변경"],
+  "revert.conflict.leftUntimed": ["The change to undo", "되돌리려는 변경"],
+  "revert.conflict.nowChange": [
+    "Now, changed by {who} at {time, time}",
+    "현재, {time, time}에 {who|이/가} 바꿈"
+  ],
+  "revert.conflict.nowChangeUntimed": ["Now, changed by {who}", "현재, {who|이/가} 바꿈"],
+  "revert.conflict.nowSave": ["Now, your save at {time, time}", "현재({time, time} 저장)"],
+  "revert.conflict.nowSaveUntimed": ["Now, your save", "현재(직접 저장)"],
+  "revert.conflict.reason": [
+    "A later change overlaps the lines this undo would restore",
+    "이후 변경이 되돌리려는 줄과 겹칩니다"
+  ],
+  "revert.conflict.thenChange": [
+    "Then, changed by {who} at {time, time}",
+    "그 뒤, {time, time}에 {who|이/가} 바꿈"
+  ],
+  "revert.conflict.thenChangeUntimed": ["Then, changed by {who}", "그 뒤, {who|이/가} 바꿈"],
+  "revert.conflict.thenSave": ["Then, your save at {time, time}", "그 뒤({time, time} 저장)"],
+  "revert.conflict.thenSaveUntimed": ["Then, your save", "그 뒤(직접 저장)"],
+  "revert.refused.betweenEdit": [
+    "Refused: {path} was also changed between the edits being undone. {who} changed {lines} at {time, time}. Undoing them now would also remove that change, so LEMON stopped before writing anything. Nothing was changed.",
+    "거부됨: {path|은/는} 되돌리려는 수정들 사이에도 바뀌었습니다. {who|이/가} {time, time}에 {lines|을/를} 바꿨습니다. 지금 되돌리면 그 변경도 함께 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.betweenEditUntimed": [
+    "Refused: {path} was also changed between the edits being undone. {who} changed {lines}. Undoing them now would also remove that change, so LEMON stopped before writing anything. Nothing was changed.",
+    "거부됨: {path|은/는} 되돌리려는 수정들 사이에도 바뀌었습니다. {who|이/가} {lines|을/를} 바꿨습니다. 지금 되돌리면 그 변경도 함께 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.binary": [
+    "Refused: {path} is a binary file that changed later, so LEMON cannot undo the older change in it. Nothing was changed.",
+    "거부됨: {path|은/는} 이후에 바뀐 바이너리 파일이라 LEMON이 그 전의 변경만 되돌릴 수 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.binaryBetween": [
+    "Refused: {path} is a binary file that was also changed between the edits being undone, so LEMON cannot undo them on their own. Nothing was changed.",
+    "거부됨: {path|은/는} 되돌리려는 수정들 사이에도 바뀐 바이너리 파일이라 LEMON이 그 수정만 되돌릴 수 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.deletedSince": [
+    "Refused: {path} was deleted later, so there is no file to undo the change in. Nothing was changed.",
+    "거부됨: {path|은/는} 이후에 삭제되어 되돌릴 파일이 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.laterEdit": [
+    "Refused: {path} changed later. {who} changed {lines} at {time, time}. Undoing the older change now would also remove the later one, so LEMON stopped before writing anything. Nothing was changed.",
+    "거부됨: {path|은/는} 이후에 바뀌었습니다. {who|이/가} {time, time}에 {lines|을/를} 바꿨습니다. 지금 되돌리면 그 변경도 함께 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.laterEditUntimed": [
+    "Refused: {path} changed later. {who} changed {lines}. Undoing the older change now would also remove the later one, so LEMON stopped before writing anything. Nothing was changed.",
+    "거부됨: {path|은/는} 이후에 바뀌었습니다. {who|이/가} {lines|을/를} 바꿨습니다. 지금 되돌리면 그 변경도 함께 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.moved": [
+    {
+      "one": "Files changed since the preview: {paths}. Preview again.",
+      "other": "Files changed since the preview: {paths}. Preview again."
+    },
+    "미리 본 뒤에 바뀐 파일이 있습니다: {paths}. 다시 미리 보세요."
+  ],
+  "revert.refused.noFile": [
+    "There is nothing to undo: that change has no file.",
+    "되돌릴 것이 없습니다: 이 변경에는 파일이 없습니다."
+  ],
+  "revert.refused.noHooks": [
+    "LEMON cannot pause this conversation with {who}, because LEMON’s hooks have not run in it. Undo when its reply has ended, or stop it in {who} first. Nothing was changed.",
+    "{who}의 이 대화에서 LEMON 훅이 실행되지 않아 LEMON이 일시 중지할 수 없습니다. 응답이 끝난 뒤에 되돌리거나, 먼저 {who}에서 직접 멈추세요. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.noHooksNamed": [
+    "LEMON cannot pause the conversation “{title}” with {who}, because LEMON’s hooks have not run in it. Undo when its reply has ended, or stop it in {who} first. Nothing was changed.",
+    "{who}의 대화 “{title}”에서 LEMON 훅이 실행되지 않아 LEMON이 일시 중지할 수 없습니다. 응답이 끝난 뒤에 되돌리거나, 먼저 {who}에서 직접 멈추세요. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.noPause": [
+    "LEMON cannot pause {who} here. Nothing was written.",
+    "LEMON이 여기에서 {who|을/를} 일시 중지할 수 없습니다. 아무것도 쓰지 않았습니다."
+  ],
+  "revert.refused.noSafePoint": [
+    "{who} did not reach a safe point to pause. Nothing was written.",
+    "{who|이/가} 일시 중지할 수 있는 지점에 이르지 못했습니다. 아무것도 쓰지 않았습니다."
+  ],
+  "revert.refused.noSafePointNamed": [
+    "{who}, “{title}”, did not reach a safe point to pause. Nothing was written.",
+    "{who}의 대화 “{title}”에 일시 중지할 수 있는 지점이 오지 않았습니다. 아무것도 쓰지 않았습니다."
+  ],
+  "revert.refused.noTree": [
+    {
+      "one": "Refused: {path} was in the folder {tree}, which is not a copy of this project any more. Nothing was changed.",
+      "other": "Refused: {count} files were in the folder {tree}, which is not a copy of this project any more. Nothing was changed."
+    },
+    {
+      "one": "거부됨: {path|이/가} 있던 폴더 {tree|은/는} 더 이상 이 프로젝트의 사본이 아닙니다. 아무것도 바뀌지 않았습니다.",
+      "other": "거부됨: 파일 {count}개가 있던 폴더 {tree|은/는} 더 이상 이 프로젝트의 사본이 아닙니다. 아무것도 바뀌지 않았습니다."
+    }
+  ],
+  "revert.refused.noVersion": [
+    "Refused: LEMON did not record the content of {path} before the change, so it cannot undo it. Nothing was changed.",
+    "거부됨: LEMON이 변경 전 {path}의 내용을 기록하지 않아 되돌릴 수 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.noVersions": [
+    {
+      "one": "Refused: LEMON did not record the content of {count} file before the change, so it cannot undo it. Nothing was changed.",
+      "other": "Refused: LEMON did not record the content of {count} files before the change, so it cannot undo them. Nothing was changed."
+    },
+    "거부됨: LEMON이 변경 전 파일 {count}개의 내용을 기록하지 않아 되돌릴 수 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.nothing": [
+    "There is nothing to undo: every file already looks the way it did before. Nothing was changed.",
+    "되돌릴 것이 없습니다: 모든 파일이 이미 이전 모습입니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.previewAgain": ["Preview again.", "다시 미리 보세요."],
+  "revert.refused.reverted": [
+    "This was undone already, so there is nothing left of it to undo. Nothing was changed.",
+    "이미 되돌린 변경이라 더 되돌릴 것이 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.runNotApplied": [
+    "That task has not been applied, so there is nothing to undo.",
+    "이 작업은 아직 적용되지 않아 되돌릴 것이 없습니다."
+  ],
+  "revert.refused.several": [
+    {
+      "one": "Refused: {path} changed later, and {count} more file also changed. Undoing would also remove those later changes, so LEMON stopped before writing anything. Nothing was changed.",
+      "other": "Refused: {path} changed later, and {count} more files also changed. Undoing would also remove those later changes, so LEMON stopped before writing anything. Nothing was changed."
+    },
+    {
+      "one": "거부됨: {path|은/는} 이후에 바뀌었고, 파일 {count}개도 더 바뀌었습니다. 되돌리면 그 이후 변경도 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다.",
+      "other": "거부됨: {path|은/는} 이후에 바뀌었고, 파일 {count}개도 더 바뀌었습니다. 되돌리면 그 이후 변경도 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다."
+    }
+  ],
+  "revert.refused.severalBetween": [
+    {
+      "one": "Refused: {path} was also changed between the edits being undone, and {count} more file also changed. Undoing them would also remove those changes, so LEMON stopped before writing anything. Nothing was changed.",
+      "other": "Refused: {path} was also changed between the edits being undone, and {count} more files also changed. Undoing them would also remove those changes, so LEMON stopped before writing anything. Nothing was changed."
+    },
+    {
+      "one": "거부됨: {path|은/는} 되돌리려는 수정들 사이에도 바뀌었고, 파일 {count}개도 더 바뀌었습니다. 되돌리면 그 변경들도 함께 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다.",
+      "other": "거부됨: {path|은/는} 되돌리려는 수정들 사이에도 바뀌었고, 파일 {count}개도 더 바뀌었습니다. 되돌리면 그 변경들도 함께 사라지므로 LEMON이 아무것도 쓰기 전에 멈췄습니다. 아무것도 바뀌지 않았습니다."
+    }
+  ],
+  "revert.refused.unknownEdit": ["Unknown edit.", "기록에 없는 수정입니다."],
+  "revert.refused.unreadable": [
+    "Refused: LEMON cannot read {path}. Nothing was changed.",
+    "거부됨: LEMON이 {path|을/를} 읽을 수 없습니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.write": [
+    "LEMON could not write {path}: {reason}. Nothing was changed.",
+    "LEMON이 {path|을/를} 쓸 수 없습니다: {reason}. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.refused.writeDenied": [
+    "LEMON could not write {path}: it is read-only, or another program holds it. Nothing was changed.",
+    "LEMON이 {path|을/를} 쓸 수 없습니다: 읽기 전용이거나 다른 프로그램이 사용 중입니다. 아무것도 바뀌지 않았습니다."
+  ],
+  "revert.summary": [
+    {
+      "one": "Undid {target}: 1 file",
+      "other": "Undid {target}: {count} files"
+    },
+    "{target} 되돌림: 파일 {files}개"
+  ],
+  "revert.summaryPartial": [
+    {
+      "one": "Undid {target}: 1 file. Left as they were: {paths}",
+      "other": "Undid {target}: {count} files. Left as they were: {paths}"
+    },
+    "{target} 되돌림: 파일 {files}개. 그대로 둔 파일: {paths}"
+  ],
+  "revert.summaryPartialMore": [
+    {
+      "one": "Undid {target}: 1 file. Left as they were: {paths} and {more} more",
+      "other": "Undid {target}: {count} files. Left as they were: {paths} and {more} more"
+    },
+    "{target} 되돌림: 파일 {files}개. 그대로 둔 파일: {paths} 외 {more}개"
+  ],
+  "revert.title.edit": ["Undo the edit in {path}", "{path}의 수정 되돌리기"],
+  "revert.title.editEpisodes": ["Undo the edits in {path}", "{path}의 수정 되돌리기"],
+  "revert.title.episode": ["Undo: {title}", "되돌리기: {title}"],
+  "revert.title.file": ["Undo {path}: {title}", "{path} 되돌리기: {title}"],
+  "revert.title.files": [
+    {
+      "one": "Undo {count} file: {title}",
+      "other": "Undo {count} files: {title}"
+    },
+    {
+      "one": "파일 {count}개 되돌리기: {title}",
+      "other": "파일 {count}개 되돌리기: {title}"
+    }
+  ],
+  "revert.title.filesEpisodes": [
+    {
+      "one": "Undo {count} file",
+      "other": "Undo {count} files"
+    },
+    {
+      "one": "파일 {count}개 되돌리기",
+      "other": "파일 {count}개 되돌리기"
+    }
+  ],
+  "revert.title.run": ["Undo: {title}", "되돌리기: {title}"],
+  "revert.title.session": ["Undo the whole conversation: {title}", "대화 전체 되돌리기: {title}"],
+  "revert.way.again": ["Preview again", "다시 미리 보기"],
+  "revert.way.againEffect": ["after you change {paths} yourself", "{paths|을/를} 직접 바꾼 뒤에"],
+  "revert.way.hunksEffect": [
+    {
+      "one": "{keeps} and undoes the {count} other change that nothing overlaps",
+      "other": "{keeps} and undoes the {count} other changes that nothing overlaps"
+    },
+    "{keeps} 겹치지 않는 다른 변경 {count}개를 되돌립니다"
+  ],
+  "revert.way.hunksEffectBetween": [
+    {
+      "one": "{keeps} and undoes the {count} other change that nothing overlaps",
+      "other": "{keeps} and undoes the {count} other changes that nothing overlaps"
+    },
+    "{keeps} 겹치지 않는 다른 변경 {count}개를 되돌립니다"
+  ],
+  "revert.way.hunksHere": [
+    "Undo only the lines of this change in {file}…",
+    "{file}에서 이 변경의 줄만 되돌리기…"
+  ],
+  "revert.way.others": [
+    {
+      "one": "Undo the other {count} file…",
+      "other": "Undo the other {count} files…"
+    },
+    {
+      "one": "나머지 파일 {count}개 되돌리기…",
+      "other": "나머지 파일 {count}개 되돌리기…"
+    }
+  ],
+  "revert.way.othersEffect": [
+    "keeps {paths} as it is now, with the later change",
+    "{paths|은/는} 이후 변경과 함께 지금 그대로 둡니다"
+  ],
+  "revert.way.othersKeep": ["keeps {paths} as it is now", "{paths|은/는} 지금 그대로 둡니다"],
+  "revert.who.agent": ["{by}", "{by}"],
+  "revert.who.someone": ["Someone", "누군가"],
+  "revert.who.task": ["{by} (“{title}”)", "{by}(“{title}”)"],
+  "revert.who.you": ["You", "사용자"],
+  "revert.why.binary": ["binary file restored", "바이너리 파일 복원"],
+  "revert.why.binaryBetween": [
+    "binary file also changed in between",
+    "중간에도 바뀐 바이너리 파일"
+  ],
+  "revert.why.binaryChanged": ["binary file changed since", "이후 바뀐 바이너리 파일"],
+  "revert.why.changedSince": ["{by} changed it at {time, time}", "{time, time}에 {by|이/가} 바꿈"],
+  "revert.why.changedSinceUnknown": ["changed since", "이후 바뀜"],
+  "revert.why.createdBy": ["created by {by}", "{by|이/가} 만듦"],
+  "revert.why.createdHere": ["created by this change", "이 변경이 만듦"],
+  "revert.why.deletedBy": ["deleted by {by}", "{by|이/가} 삭제함"],
+  "revert.why.deletedHere": ["deleted by this change", "이 변경이 삭제함"],
+  "revert.why.deletedSince": ["deleted since", "이후 삭제됨"],
+  "revert.why.dependencyRemoved": [
+    {
+      "one": "{names} removed",
+      "other": "{names} removed"
+    },
+    {
+      "one": "{names} 제거됨",
+      "other": "{names} 제거됨"
+    }
+  ],
+  "revert.why.dependencyRestored": [
+    {
+      "one": "{names} restored",
+      "other": "{names} restored"
+    },
+    {
+      "one": "{names} 복원됨",
+      "other": "{names} 복원됨"
+    }
+  ],
+  "revert.why.edited": [
+    {
+      "one": "removes {count} line, restores {restored}",
+      "other": "removes {count} lines, restores {restored}"
+    },
+    {
+      "one": "{count}줄 제거, {restored}줄 복원",
+      "other": "{count}줄 제거, {restored}줄 복원"
+    }
+  ],
+  "revert.why.link": ["a link again", "다시 링크가 됨"],
+  "revert.why.noLink": ["no link any more", "더는 링크가 아님"],
+  "revert.why.noProgram": ["can no longer be run", "더는 실행할 수 없음"],
+  "revert.why.noTree": ["its copy is gone", "사본이 없음"],
+  "revert.why.noVersion": ["no content was recorded", "기록된 내용 없음"],
+  "revert.why.program": ["can be run again", "다시 실행할 수 있음"],
+  "revert.why.refused": ["cannot be undone", "되돌릴 수 없음"],
+  "revert.why.removedLines": [
+    {
+      "one": "{count} line removed",
+      "other": "{count} lines removed"
+    },
+    {
+      "one": "{count}줄 제거",
+      "other": "{count}줄 제거"
+    }
+  ],
+  "revert.why.restoredLines": [
+    {
+      "one": "{count} line restored",
+      "other": "{count} lines restored"
+    },
+    {
+      "one": "{count}줄 복원",
+      "other": "{count}줄 복원"
+    }
+  ],
+  "revert.why.same": ["already as it was before", "이미 이전과 같음"],
+  "revert.why.unreadable": ["cannot be read", "읽을 수 없음"],
+  "risk.dependencies.more": [
+    {
+      "one": "Changes {file} and {count} more file",
+      "other": "Changes {file} and {count} more files"
+    },
+    "{file} 외 파일 {count}개 변경"
+  ],
+  "risk.dependencies.one": ["Changes {file}", "{file} 변경"],
+  "risk.dependencies.two": ["Changes {file} and {other}", "{file|와/과} {other} 변경"],
+  "risk.force.checkout": [
+    "Discards all changes (git checkout -- .)",
+    "모든 변경을 버립니다(git checkout -- .)"
+  ],
+  "risk.force.clean": ["Forced clean (git clean -f)", "강제 정리(git clean -f)"],
+  "risk.force.push": ["Force push", "강제 푸시"],
+  "risk.force.remove": ["Forced recursive delete of {path}", "{path|을/를} 강제로 재귀 삭제합니다"],
+  "risk.force.reset": ["Hard reset (git reset --hard)", "하드 리셋(git reset --hard)"],
+  "risk.massDelete": [
+    {
+      "one": "Deletes {count} file",
+      "other": "Deletes {count} files"
+    },
+    "파일 {count}개를 삭제합니다"
+  ],
+  "risk.network.command": ["Network command: {command}", "네트워크 명령: {command}"],
+  "risk.network.permission": [
+    "Asks for network access to {host}",
+    "{host}에 대한 네트워크 접근을 요청합니다"
+  ],
+  "risk.network.tool": ["Uses {tool}", "{tool|을/를} 사용합니다"],
+  "risk.network.url": ["Contacts {host}", "{host}에 접속합니다"],
+  "risk.outsideWrite": ["Writes outside the repository: {path}", "저장소 밖에 씁니다: {path}"],
+  "risk.outsideWrite.changed": [
+    "Changed outside the repository while the command ran: {path} ({time, time})",
+    "명령이 실행되는 동안 저장소 밖에서 변경됨: {path} ({time, time})"
+  ],
+  "risk.outsideWrite.deleted": [
+    "Deleted outside the repository while the command ran: {path} ({time, time})",
+    "명령이 실행되는 동안 저장소 밖에서 삭제됨: {path} ({time, time})"
+  ],
+  "risk.outsideWrite.made": [
+    "Made outside the repository while the command ran: {path} ({time, time})",
+    "명령이 실행되는 동안 저장소 밖에서 생김: {path} ({time, time})"
+  ],
+  "risk.secret.arg": ["Command names {file}", "명령이 {file|을/를} 가리킵니다"],
+  "risk.secret.read": ["Reads {file}", "{file} 읽기"],
+  "risk.secret.send": ["Sends {file}", "{file} 전송"],
+  "risk.secret.write": ["Writes {file}", "{file} 쓰기"],
+  "run.attempt.commitFailed": [
+    "LEMON could not commit the changes of copy {letter}.",
+    "LEMON이 사본 {letter}의 변경을 커밋하지 못했습니다."
+  ],
+  "run.attempt.continueFailed": [
+    "{tool} could not continue: {reason}",
+    "{tool|을/를} 계속 진행하지 못했습니다: {reason}"
+  ],
+  "run.attempt.lost": [
+    "Attempt {number} was lost when LEMON restarted. Nothing restarts until you retry it.",
+    "LEMON이 다시 시작하면서 {number}번째 시도가 끊겼습니다. 다시 시도할 때까지 아무것도 다시 시작하지 않습니다."
+  ],
+  "run.attempt.markersLeft": [
+    "{path} still has conflict markers after the agent’s merge.",
+    "에이전트가 병합한 뒤에도 {path}에 충돌 표시가 남아 있습니다."
+  ],
+  "run.attempt.pickFailed": [
+    "The result of copy {letter} does not apply on the new base.",
+    "사본 {letter}의 결과를 새 기준에 적용할 수 없습니다."
+  ],
+  "run.attempt.retrying": [
+    "Attempt {number} failed: {command} exit {code}. LEMON retries up to 2 times, then stops and asks you.",
+    "{number}번째 시도 실패: {command} 종료 코드 {code}. LEMON이 최대 2번 다시 시도한 뒤 멈추고 물어봅니다."
+  ],
+  "run.attempt.sessionFailed": [
+    "{tool}’s work ended with an error on attempt {number}.",
+    "{tool}의 작업이 {number}번째 시도에서 오류로 끝났습니다."
+  ],
+  "run.attempt.startFailed": [
+    "{tool} could not start: {reason}",
+    "{tool|을/를} 시작하지 못했습니다: {reason}"
+  ],
+  "run.attempt.stopped": [
+    "Attempt {number} failed: {command} exit {code}. LEMON does not try again; tell the agent what to do or stop it.",
+    "{number}번째 시도 실패: {command} 종료 코드 {code}. LEMON이 더는 다시 시도하지 않습니다. 에이전트에게 할 일을 알려 주거나 에이전트를 멈추세요."
+  ],
+  "run.event.agentMerged": [
+    "Conflict in {path}: {agent} merged both versions.",
+    "{path}에서 충돌: {agent|이/가} 두 버전을 병합했습니다."
+  ],
+  "run.event.applied": [
+    {
+      "one": "Applied 1 file to {branch}, once.",
+      "other": "Applied {count} files to {branch}, once."
+    },
+    "파일 {count}개를 {branch}에 한 번 적용했습니다."
+  ],
+  "run.event.appliedPart": [
+    {
+      "one": "Applied 1 file to {branch}, once. Left out: {left}.",
+      "other": "Applied {count} files to {branch}, once. Left out: {left}."
+    },
+    "파일 {count}개를 {branch}에 한 번 적용했습니다. 뺀 파일: {left}."
+  ],
+  "run.event.applyRepeated": [
+    "Approve pressed again: same result returned, nothing written.",
+    "승인을 다시 눌렀습니다: 같은 결과를 돌려주었고 아무것도 쓰지 않았습니다."
+  ],
+  "run.event.approved": ["Approved by you.", "승인했습니다."],
+  "run.event.askedMerge": [
+    "Conflict in {path}: you asked {agent} to merge both versions.",
+    "{path}에서 충돌: {agent}에게 두 버전을 병합해 달라고 했습니다."
+  ],
+  "run.event.cancelled": ["Cancelled by you.", "취소했습니다."],
+  "run.event.chose": [
+    "Conflict in {path}: you chose {agent}’s version.",
+    "{path}에서 충돌: {agent}의 버전을 골랐습니다."
+  ],
+  "run.event.choseEditor": [
+    "Conflict in {path}: you resolved it in the merge editor.",
+    "{path}에서 충돌: 병합 편집기에서 해결했습니다."
+  ],
+  "run.event.conflict": [
+    "Conflict in {path}: {agents} changed the same lines.",
+    "{path}에서 충돌: {agents|이/가} 같은 줄을 바꿨습니다."
+  ],
+  "run.event.conflictOne": [
+    "Conflict in {path}: the agents’ versions do not fit together.",
+    "{path}에서 충돌: 에이전트들의 버전이 서로 맞지 않습니다."
+  ],
+  "run.event.conflictTwo": [
+    "Conflict in {path}: {first} and {second} changed the same lines.",
+    "{path}에서 충돌: {first|과/와} {second|이/가} 같은 줄을 바꿨습니다."
+  ],
+  "run.event.merged": [
+    {
+      "one": "Merged into the scratch tree: 1 file.",
+      "other": "Merged into the scratch tree: {count} files."
+    },
+    "임시 트리에 병합했습니다: 파일 {count}개."
+  ],
+  "run.event.recheckSame": [
+    "Recheck: {branch} is still at {head}, where this task started.",
+    "다시 확인: {branch|은/는} 여전히 이 작업이 시작한 {head}에 있습니다."
+  ],
+  "run.event.rejected": [
+    "Rejected by you. Nothing was applied.",
+    "거부했습니다. 아무것도 적용하지 않았습니다."
+  ],
+  "run.event.superseded": [
+    "Checked again on the current folder, in a newer copy.",
+    "현재 폴더에서 새 사본으로 다시 확인했습니다."
+  ],
+  "run.event.verifyFailed": [
+    "{command} failed with exit {code} on the merged tree.",
+    "병합된 트리에서 {command|이/가} 종료 코드 {code|으로/로} 실패했습니다."
+  ],
+  "run.event.verifyPassed": [
+    "{command} passed on the merged tree.",
+    "병합된 트리에서 {command|이/가} 통과했습니다."
+  ],
+  "run.event.verifyPassedCount": [
+    "{command} passed {passed} of {total} on the merged tree.",
+    "병합된 트리에서 {command|이/가} {total}개 중 {passed}개를 통과했습니다."
+  ],
+  "run.event.verifyStopped": [
+    "{command} did not finish on the merged tree.",
+    "병합된 트리에서 {command|이/가} 끝나지 않았습니다."
+  ],
+  "run.notice.applyStopped": [
+    "{path} changed while LEMON applied this task, so LEMON stopped. That file stays as it is and may hold a part of the task’s version. Every other file is as it was.",
+    "LEMON이 이 작업을 적용하는 동안 {path|이/가} 바뀌어 멈췄습니다. 그 파일은 그대로 두었고, 작업의 버전이 일부 들어 있을 수 있습니다. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.applyStoppedChanged": [
+    "LEMON stopped applying this task at {path}. These files changed meanwhile: {changed}. They stay as they are and may hold a part of the task’s version. Every other file is as it was.",
+    "LEMON이 {path}에서 적용을 멈췄습니다. 그사이 바뀌어 그대로 둔 파일: {changed}. 이 파일에는 작업의 버전이 일부 들어 있을 수 있습니다. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.applyStoppedHalf": [
+    "LEMON stopped applying this task at {path} and could not put everything back. These files hold the task’s version: {files}. Every other file is as it was.",
+    "LEMON이 {path}에서 적용을 멈췄고 전부 되돌려 놓지 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.applyStoppedHalfMixed": [
+    "LEMON stopped applying this task at {path} and could not put everything back. These files hold the task’s version: {files}. These changed meanwhile, stay as they are and may hold a part of it: {changed}. Every other file is as it was.",
+    "LEMON이 {path}에서 적용을 멈췄고 전부 되돌려 놓지 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 그사이 바뀌어 그대로 두었고 그 버전이 일부 들어 있을 수 있는 파일: {changed}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.applyUnread": [
+    "git could not read this task’s {path}, so LEMON stopped applying the task. Nothing is applied: every file it had written is back as it was.",
+    "git이 이 작업의 {path|을/를} 읽지 못해 LEMON이 적용을 멈췄습니다. 아무것도 적용하지 않았습니다. 이미 쓴 파일은 모두 되돌려 놓았습니다."
+  ],
+  "run.notice.fileChanged": [
+    "{path} changed right before LEMON was to write it, so LEMON stopped. Nothing is applied: that file stays as it is now, and every other file is as it was.",
+    "LEMON이 쓰기 직전에 {path|이/가} 바뀌어 멈췄습니다. 아무것도 적용하지 않았습니다. 그 파일은 지금 그대로 두었고, 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.notRecorded": [
+    "LEMON could not record the approval, so it put every file back. Nothing is applied. Details are in host.log.",
+    "LEMON이 승인을 기록하지 못해 모든 파일을 되돌려 놓았습니다. 아무것도 적용하지 않았습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.notice.notRecordedHalf": [
+    "LEMON could not record the approval and could not put everything back. These files are not as they were: {files}. Every other file is. Details are in host.log.",
+    "LEMON이 승인을 기록하지 못했고 전부 되돌려 놓지도 못했습니다. 이전과 다른 파일: {files}. 다른 파일은 모두 이전 그대로입니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.notice.writeChanged": [
+    "LEMON could not write {path} ({reason}). Nothing is applied. These files changed meanwhile and stay as they are: {changed}. Every other file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다({reason}). 아무것도 적용하지 않았습니다. 그사이 바뀌어 그대로 둔 파일: {changed}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.writeDenied": [
+    "LEMON could not write {path}: the file or its folder is read-only, or another program has it open. Nothing is applied, and every file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다: 파일이나 폴더가 읽기 전용이거나 다른 프로그램이 열고 있습니다. 아무것도 적용하지 않았고, 모든 파일이 이전 그대로입니다."
+  ],
+  "run.notice.writeFailed": [
+    "LEMON could not write {path}: {reason}. Nothing is applied, and every file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다: {reason}. 아무것도 적용하지 않았고, 모든 파일이 이전 그대로입니다."
+  ],
+  "run.notice.writeFull": [
+    "LEMON could not write {path}: the disk is full. Nothing is applied, and every file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다: 디스크가 가득 찼습니다. 아무것도 적용하지 않았고, 모든 파일이 이전 그대로입니다."
+  ],
+  "run.notice.writeHalf": [
+    "LEMON could not write {path} ({reason}) and could not put everything back. These files hold the task’s version: {files}. Every other file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했고({reason}) 전부 되돌려 놓지도 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.notice.writeHalfMixed": [
+    "LEMON could not write {path} ({reason}) and could not put everything back. These files hold the task’s version: {files}. These changed meanwhile and stay as they are: {changed}. Every other file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했고({reason}) 전부 되돌려 놓지도 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 그사이 바뀌어 그대로 둔 파일: {changed}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.refused.applyStoppedChanged": [
+    "LEMON stopped applying this task at {path}. These files changed meanwhile: {changed}. They stay as they are and may hold a part of the task’s version. Every other file is as it was.",
+    "LEMON이 {path}에서 적용을 멈췄습니다. 그사이 바뀌어 그대로 둔 파일: {changed}. 이 파일에는 작업의 버전이 일부 들어 있을 수 있습니다. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.refused.applyStoppedHalfMixed": [
+    "LEMON stopped applying this task at {path} and could not put everything back. These files hold the task’s version: {files}. These changed meanwhile, stay as they are and may hold a part of it: {changed}. Every other file is as it was.",
+    "LEMON이 {path}에서 적용을 멈췄고 전부 되돌려 놓지 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 그사이 바뀌어 그대로 두었고 그 버전이 일부 들어 있을 수 있는 파일: {changed}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.refused.applying": [
+    "LEMON is applying this task now. Wait until it is done.",
+    "LEMON이 지금 이 작업을 적용하고 있습니다. 끝날 때까지 기다리세요."
+  ],
+  "run.refused.baseMoved": [
+    "Your folder is at another commit than when this task started. Recheck to rebuild the task on the current state.",
+    "폴더가 이 작업을 시작할 때와 다른 커밋에 있습니다. 다시 확인하면 지금 상태에서 작업을 다시 만듭니다."
+  ],
+  "run.refused.cancelling": ["This task is being cancelled.", "이 작업을 취소하고 있습니다."],
+  "run.refused.ended": [
+    "This task has ended. Start a new task to change it.",
+    "이 작업은 끝났습니다. 바꾸려면 새 작업을 시작하세요."
+  ],
+  "run.refused.fileUnread": [
+    "git could not read the task’s {path}, so nothing was written.",
+    "git이 작업의 {path|을/를} 읽지 못해 아무것도 쓰지 않았습니다."
+  ],
+  "run.refused.folderChanged": [
+    "Your folder changed since this task started: {paths}. Recheck to rebuild the task on the current state.",
+    "이 작업을 시작한 뒤 폴더가 바뀌었습니다: {paths}. 다시 확인하면 지금 상태에서 작업을 다시 만듭니다."
+  ],
+  "run.refused.folderInPlace": [
+    {
+      "one": "A folder stands where this task writes a file: {paths}. Move or remove it, then apply the task again. Nothing was written.",
+      "other": "Folders stand where this task writes files: {paths}. Move or remove them, then apply the task again. Nothing was written."
+    },
+    "이 작업이 파일을 쓸 자리에 폴더가 있습니다: {paths}. 옮기거나 지운 뒤 다시 적용하세요. 아무것도 쓰지 않았습니다."
+  ],
+  "run.refused.folderUnread": [
+    "LEMON could not read the folder’s state with git. Details are in host.log.",
+    "LEMON이 git으로 폴더의 상태를 읽지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.internal": [
+    "LEMON’s background program could not do this.",
+    "LEMON의 백그라운드 프로그램이 이 요청을 처리하지 못했습니다."
+  ],
+  "run.refused.needsVerify": [
+    "This task has no verify command: set one to let LEMON test the result.",
+    "이 작업에는 검증 명령이 없습니다. LEMON이 결과를 테스트하도록 정하세요."
+  ],
+  "run.refused.noChange": [
+    "This task changed no file: there is nothing to apply.",
+    "이 작업은 파일을 바꾸지 않았습니다. 적용할 것이 없습니다."
+  ],
+  "run.refused.noCommit": [
+    "This repository has no commit yet: commit once, then start the task.",
+    "이 저장소에는 아직 커밋이 없습니다. 한 번 커밋한 뒤 작업을 시작하세요."
+  ],
+  "run.refused.noConflict": [
+    "This task has no conflict to resolve.",
+    "이 작업에는 해결할 충돌이 없습니다."
+  ],
+  "run.refused.noFile": ["Choose at least one file to apply.", "적용할 파일을 하나 이상 고르세요."],
+  "run.refused.noOpenConflict": [
+    "{path} has no open conflict in this task.",
+    "이 작업의 {path}에는 해결할 충돌이 없습니다."
+  ],
+  "run.refused.noResult": [
+    "LEMON could not read an agent’s result. Details are in host.log.",
+    "LEMON이 에이전트의 결과를 읽지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.noWorktree": [
+    "LEMON could not create a copy for the task. Details are in host.log.",
+    "LEMON이 작업의 사본을 만들지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.notARepository": [
+    "This folder is not a git repository: a task needs git.",
+    "이 폴더는 git 저장소가 아닙니다. 작업을 시작하려면 git이 필요합니다."
+  ],
+  "run.refused.notCaptured": [
+    "LEMON could not capture the folder’s state with git. Details are in host.log.",
+    "LEMON이 git으로 폴더의 상태를 담지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.notItsFile": [
+    "{path} is not a file of this task.",
+    "{path|은/는} 이 작업의 파일이 아닙니다."
+  ],
+  "run.refused.notKept": [
+    "LEMON could not keep a copy of your files as they are ({reason}), so nothing was written.",
+    "LEMON이 지금 파일의 사본을 남기지 못해({reason}) 아무것도 쓰지 않았습니다."
+  ],
+  "run.refused.notMerged": [
+    "This task has no merged result yet: look at its files when the merge is done.",
+    "이 작업에는 아직 병합 결과가 없습니다. 병합이 끝나면 파일을 보세요."
+  ],
+  "run.refused.notRead": [
+    "LEMON could not read {path} ({reason}), so nothing was written.",
+    "LEMON이 {path|을/를} 읽지 못해({reason}) 아무것도 쓰지 않았습니다."
+  ],
+  "run.refused.notRecorded": [
+    "LEMON could not record the approval, so it put every file back. Nothing is applied. Details are in host.log.",
+    "LEMON이 승인을 기록하지 못해 모든 파일을 되돌려 놓았습니다. 아무것도 적용하지 않았습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.notRecordedHalf": [
+    "LEMON could not record the approval and could not put everything back. These files are not as they were: {files}. Every other file is. Details are in host.log.",
+    "LEMON이 승인을 기록하지 못했고 전부 되돌려 놓지도 못했습니다. 이전과 다른 파일: {files}. 다른 파일은 모두 이전 그대로입니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.notRetryable": [
+    "Only a failed, lost or stopped agent can be retried. Message a working or done agent instead.",
+    "실패했거나 끊겼거나 멈춘 에이전트만 다시 시도할 수 있습니다. 작업 중이거나 끝난 에이전트에게는 메시지를 보내세요."
+  ],
+  "run.refused.notVerified": [
+    "Only a verified task can be approved: every agent is done, the merge is clean and the merged tests pass.",
+    "검증된 작업만 승인할 수 있습니다. 모든 에이전트가 끝나고, 충돌 없이 병합되고, 병합 결과의 테스트가 통과해야 합니다."
+  ],
+  "run.refused.notWorking": [
+    "That agent is not working now.",
+    "그 에이전트는 지금 작업하고 있지 않습니다."
+  ],
+  "run.refused.nothingToEdit": [
+    "{path} has no conflicting line to edit: use one of the versions, or let an agent merge them.",
+    "{path}에는 병합 편집기에서 고칠 충돌 줄이 없습니다. 한쪽 버전을 쓰거나 에이전트에게 병합을 맡기세요."
+  ],
+  "run.refused.nothingToRecheck": [
+    "Your folder has not changed since this task started: there is nothing to recheck.",
+    "이 작업을 시작한 뒤 폴더가 바뀌지 않았습니다. 다시 확인할 것이 없습니다."
+  ],
+  "run.refused.oneOfTwo": [
+    "{other} and {path} are one file on this disk, which ignores case. Choose both or neither.",
+    "이 디스크는 대소문자를 구분하지 않아 {other|와/과} {path|은/는} 같은 파일입니다. 둘 다 고르거나 둘 다 빼세요."
+  ],
+  "run.refused.previewAgain": [
+    "The task’s files changed since you looked at them. Look at them again.",
+    "확인한 뒤 작업의 파일이 바뀌었습니다. 다시 확인하세요."
+  ],
+  "run.refused.recheckTooEarly": [
+    "Recheck needs every agent’s result: wait until the agents are done.",
+    "다시 확인하려면 모든 에이전트의 결과가 필요합니다. 에이전트가 끝날 때까지 기다리세요."
+  ],
+  "run.refused.resultUnread": [
+    "LEMON could not read the task’s result with git. Details are in host.log.",
+    "LEMON이 git으로 작업의 결과를 읽지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.sideUnread": [
+    "LEMON could not take that version of {path}. Details are in host.log.",
+    "LEMON이 {path}의 그 버전을 가져오지 못했습니다. 자세한 내용은 host.log에 있습니다."
+  ],
+  "run.refused.starting": [
+    "Tasks are not ready yet: LEMON is starting.",
+    "LEMON이 시작하는 중이라 아직 작업을 맡길 수 없습니다."
+  ],
+  "run.refused.stopFirst": [
+    "Stop the agent before you give its work to another tool.",
+    "작업을 다른 도구에 맡기려면 먼저 에이전트를 멈추세요."
+  ],
+  "run.refused.task": ["Give the task, at most 20000 characters.", "작업을 20000자 이내로 쓰세요."],
+  "run.refused.verifyCommand": [
+    "Give a verify command on one line, at most 2000 characters.",
+    "검증 명령을 한 줄로, 2000자 이내로 쓰세요."
+  ],
+  "run.refused.working": [
+    "That agent is working now. Choose another agent, or wait until it is done.",
+    "그 에이전트는 지금 작업하고 있습니다. 다른 에이전트를 고르거나 끝날 때까지 기다리세요."
+  ],
+  "run.refused.writeChanged": [
+    "LEMON could not write {path} ({reason}). Nothing is applied. These files changed meanwhile and stay as they are: {changed}. Every other file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다({reason}). 아무것도 적용하지 않았습니다. 그사이 바뀌어 그대로 둔 파일: {changed}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.refused.writeDenied": [
+    "LEMON could not write {path}: the file or its folder is read-only, or another program has it open. Nothing is applied, and every file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다: 파일이나 폴더가 읽기 전용이거나 다른 프로그램이 열고 있습니다. 아무것도 적용하지 않았고, 모든 파일이 이전 그대로입니다."
+  ],
+  "run.refused.writeFailed": [
+    "LEMON could not write {path}: {reason}. Nothing is applied, and every file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다: {reason}. 아무것도 적용하지 않았고, 모든 파일이 이전 그대로입니다."
+  ],
+  "run.refused.writeFull": [
+    "LEMON could not write {path}: the disk is full. Nothing is applied, and every file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했습니다: 디스크가 가득 찼습니다. 아무것도 적용하지 않았고, 모든 파일이 이전 그대로입니다."
+  ],
+  "run.refused.writeHalf": [
+    "LEMON could not write {path} ({reason}) and could not put everything back. These files hold the task’s version: {files}. Every other file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했고({reason}) 전부 되돌려 놓지도 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "run.refused.writeHalfMixed": [
+    "LEMON could not write {path} ({reason}) and could not put everything back. These files hold the task’s version: {files}. These changed meanwhile and stay as they are: {changed}. Every other file is as it was.",
+    "LEMON이 {path|을/를} 쓰지 못했고({reason}) 전부 되돌려 놓지도 못했습니다. 작업의 버전이 들어 있는 파일: {files}. 그사이 바뀌어 그대로 둔 파일: {changed}. 다른 파일은 모두 이전 그대로입니다."
+  ],
+  "session.continue": ["Continue", "계속"],
+  "session.error.effort": [
+    "{tool} does not know the effort {effort}.",
+    "{tool}에 없는 추론 강도입니다: {effort}"
+  ],
+  "session.error.exited": [
+    "{tool} exited with code {code}.",
+    "{tool|이/가} 코드 {code|으로/로} 종료되었습니다."
+  ],
+  "session.error.interruptTimeout": [
+    "{tool} did not confirm the interrupt within 10 seconds, so LEMON ended it.",
+    "{tool|이/가} 10초 안에 중단을 확인하지 않아 LEMON이 종료했습니다."
+  ],
+  "session.error.killed": [
+    "{tool} ended unexpectedly.",
+    "{tool|이/가} 예기치 않게 종료되었습니다."
+  ],
+  "session.error.lineTooLong": [
+    "Claude Code sent a line above 16 MiB.",
+    "Claude Code가 16 MiB를 넘는 줄을 보냈습니다."
+  ],
+  "session.error.model": [
+    "{tool} does not know the model {model}.",
+    "{tool}에 없는 모델입니다: {model}"
+  ],
+  "session.error.otherSession": [
+    "Claude Code started another conversation.",
+    "Claude Code가 다른 대화를 시작했습니다."
+  ],
+  "session.error.protocol": [
+    "{tool} answered in a way LEMON does not understand: {message}",
+    "{tool}의 응답을 LEMON이 이해하지 못했습니다: {message}"
+  ],
+  "session.error.reported": [
+    "{tool} reported an error: {message}",
+    "{tool|이/가} 오류를 보고했습니다: {message}"
+  ],
+  "session.error.spawn": [
+    "LEMON could not start {tool}.",
+    "LEMON이 {tool|을/를} 시작하지 못했습니다."
+  ],
+  "session.error.systemError": [
+    "{tool} reported a system error for this thread.",
+    "{tool|이/가} 이 스레드에 시스템 오류를 보고했습니다."
+  ],
+  "session.error.tooOld": [
+    "This version of {tool} is too old for LEMON. Update it, then start again.",
+    "설치된 {tool} 버전이 오래되어 LEMON에서 사용할 수 없습니다. 업데이트한 뒤 다시 시작하세요."
+  ],
+  "session.event.search": ["Searched for {pattern}", "{pattern} 검색"],
+  "session.event.searchIn": ["Searched for {pattern} in {path}", "{path}에서 {pattern} 검색"],
+  "session.interrupt": ["Stop this reply", "이번 응답 멈추기"],
+  "session.lemonToolsUnavailable": [
+    "LEMON tools are not available in this conversation",
+    "이 대화에서는 LEMON 도구를 사용할 수 없습니다"
+  ],
+  "session.pause": ["Pause", "일시 중지"],
+  "session.refused.claudeSignedOut": [
+    "Claude Code is not signed in. Run claude in a terminal and sign in, then start again.",
+    "Claude Code에 로그인되어 있지 않습니다. 터미널에서 claude를 실행해 로그인한 뒤 다시 시작하세요."
+  ],
+  "session.refused.codexSignedOut": [
+    "Codex is not signed in. Run codex login in a terminal, then start again.",
+    "Codex에 로그인되어 있지 않습니다. 터미널에서 codex login을 실행한 뒤 다시 시작하세요."
+  ],
+  "session.refused.codexTui": [
+    "This conversation runs in Codex itself, so send it a message instead of resuming it.",
+    "Codex에서 진행 중인 대화입니다. 다시 여는 대신 메시지를 보내세요."
+  ],
+  "session.refused.controlFile": [
+    "LEMON could not write the control file of this conversation.",
+    "LEMON이 이 대화의 제어 파일을 쓰지 못했습니다."
+  ],
+  "session.refused.cursor": [
+    "Cursor takes messages in its own chat.",
+    "Cursor는 자체 채팅에서 메시지를 받습니다."
+  ],
+  "session.refused.effort": ["The effort is not valid.", "추론 강도가 올바르지 않습니다."],
+  "session.refused.ended": ["The conversation has ended.", "끝난 대화입니다."],
+  "session.refused.folder": [
+    "The folder {folder} does not belong to this project.",
+    "이 프로젝트에 속하지 않는 폴더입니다: {folder}"
+  ],
+  "session.refused.hooksMissing": [
+    "LEMON’s hooks have not run in this conversation with Codex. Type /hooks in Codex and trust them.",
+    "Codex의 이 대화에서 LEMON 훅이 실행되지 않았습니다. Codex에서 /hooks를 입력하고 훅을 신뢰하세요."
+  ],
+  "session.refused.hostStopping": [
+    "LEMON’s background program is stopping.",
+    "LEMON의 백그라운드 프로그램이 종료되는 중입니다."
+  ],
+  "session.refused.limit": [
+    "8 agents are running on this computer. Stop one first.",
+    "이 컴퓨터에서 에이전트 8개가 실행 중입니다. 먼저 하나를 종료하세요."
+  ],
+  "session.refused.loginUnknown": [
+    "{tool} did not say whether it is signed in. Try again.",
+    "{tool}의 로그인 상태를 확인하지 못했습니다. 다시 시도하세요."
+  ],
+  "session.refused.message": [
+    "The message must be 1 to 20000 characters.",
+    "메시지는 1자 이상 20000자 이하여야 합니다."
+  ],
+  "session.refused.model": ["The model name is not valid.", "모델 이름이 올바르지 않습니다."],
+  "session.refused.noAgentSession": [
+    "LEMON does not know the ID that this conversation has in the agent.",
+    "에이전트에서 쓰는 이 대화의 ID를 LEMON이 알지 못합니다."
+  ],
+  "session.refused.noDaemon": [
+    "LEMON is not connected to the Codex daemon.",
+    "LEMON이 Codex 데몬에 연결되어 있지 않습니다."
+  ],
+  "session.refused.noFolder": ["The folder {folder} is not there.", "폴더가 없습니다: {folder}"],
+  "session.refused.noHooks": [
+    "LEMON’s hooks have not run in this conversation.",
+    "이 대화에서 LEMON 훅이 실행되지 않았습니다."
+  ],
+  "session.refused.noMessages": [
+    "This conversation takes no messages.",
+    "메시지를 받지 않는 대화입니다."
+  ],
+  "session.refused.noToolsChoice": [
+    "Tools can be chosen only for work that was started in LEMON.",
+    "도구는 LEMON에서 시작한 작업에서만 고를 수 있습니다."
+  ],
+  "session.refused.noTurn": [
+    "The agent is not at work now.",
+    "에이전트가 지금 작업하고 있지 않습니다."
+  ],
+  "session.refused.noTurnHere": [
+    "The agent is not at work on this in LEMON now.",
+    "이 대화에서 LEMON으로 진행 중인 작업이 없습니다."
+  ],
+  "session.refused.notAttached": [
+    "This conversation is not connected to the Codex daemon.",
+    "이 대화는 Codex 데몬에 연결되어 있지 않습니다."
+  ],
+  "session.refused.notEnded": [
+    "Only a conversation that has ended can be resumed.",
+    "끝난 대화만 다시 열 수 있습니다."
+  ],
+  "session.refused.notInstalled": [
+    "{tool} is not installed on this computer, or not in PATH.",
+    "{tool|이/가} 이 컴퓨터에 설치되어 있지 않거나 PATH에 없습니다."
+  ],
+  "session.refused.notPaused": ["The conversation is not paused.", "일시 중지된 대화가 아닙니다."],
+  "session.refused.off": [
+    "LEMON starts no agents on this computer.",
+    "이 컴퓨터에서는 LEMON이 에이전트를 시작하지 않습니다."
+  ],
+  "session.refused.otherAgent": [
+    "Only conversations with Claude Code and Codex can go on in LEMON.",
+    "Claude Code와 Codex의 대화만 LEMON에서 이어 갈 수 있습니다."
+  ],
+  "session.refused.ownWindow": [
+    "Claude Code is at work in its own window. Send this when its reply has ended.",
+    "Claude Code가 자체 창에서 작업 중입니다. 응답이 끝난 뒤에 보내세요."
+  ],
+  "session.refused.pausing": [
+    "The conversation is pausing. Send this when it is paused.",
+    "대화가 일시 중지되는 중입니다. 일시 중지된 뒤에 보내세요."
+  ],
+  "session.refused.prompt": [
+    "The prompt must be 1 to 20000 characters.",
+    "프롬프트는 1자 이상 20000자 이하여야 합니다."
+  ],
+  "session.refused.stopped": [
+    "The agent was stopped before this was done.",
+    "이 작업을 마치기 전에 에이전트가 멈췄습니다."
+  ],
+  "session.refused.stopping": ["The agent is being stopped.", "에이전트를 멈추는 중입니다."],
+  "session.refused.turnedDown": [
+    "{tool} did not take the message: {message}",
+    "{tool|이/가} 메시지를 받지 않았습니다: {message}"
+  ],
+  "session.refused.unanswered": [
+    "{tool} did not confirm the message, so it may or may not have it.",
+    "{tool|이/가} 메시지를 받았는지 확인되지 않았습니다."
+  ],
+  "session.refused.undelivered": [
+    "{tool} did not take the message.",
+    "{tool|이/가} 메시지를 받지 못했습니다."
+  ],
+  "session.refused.unknown": [
+    "This conversation is not in the records.",
+    "기록에 없는 대화입니다."
+  ],
+  "session.resume": ["Resume the conversation", "대화 다시 열기"],
+  "session.send": ["Send", "보내기"],
+  "session.start": ["Start", "시작"],
+  "session.stop": ["Stop", "멈추기"],
+  "session.tools": ["Tools: {tools}", "도구: {tools}"],
+  "session.unread.daemonGone": [
+    "LEMON lost the connection to the Codex daemon. It can no longer answer or message this conversation.",
+    "Codex 데몬과의 연결이 끊겼습니다. LEMON에서 더는 이 대화에 답하거나 메시지를 보낼 수 없습니다."
+  ],
+  "start.failed.full": [
+    "The disk with LEMON’s data folder is full: {folder}",
+    "LEMON의 데이터 폴더가 있는 디스크가 가득 찼습니다: {folder}"
+  ],
+  "start.failed.newer": [
+    "The records in {folder} belong to a newer LEMON. Install that version or a newer one.",
+    "{folder}의 기록은 더 새로운 LEMON의 것입니다. 그 버전이나 더 새로운 버전을 설치하세요."
+  ],
+  "start.failed.notFolder": [
+    "LEMON data must be a real directory",
+    "LEMON의 데이터 폴더 자리에 폴더가 아닌 것이 있습니다"
+  ],
+  "start.failed.other": ["It ended with this error: {reason}", "다음 오류로 끝났습니다: {reason}"],
+  "start.failed.otherUser": [
+    "LEMON data belongs to another user",
+    "LEMON의 데이터 폴더가 다른 사용자의 것입니다"
+  ],
+  "start.failed.outside": [
+    "On Windows, keep LEMON data inside your user profile folder",
+    "Windows에서는 LEMON의 데이터 폴더를 사용자 프로필 폴더 안에 두세요"
+  ],
+  "start.failed.readOnly": [
+    "LEMON cannot write in its data folder: {folder}",
+    "LEMON의 데이터 폴더에 쓸 수 없습니다: {folder}"
+  ],
+  "start.failed.reparse": [
+    "LEMON data cannot be a reparse point",
+    "LEMON의 데이터 폴더는 연결 폴더일 수 없습니다"
+  ],
+  "start.failed.running": [
+    "Another background program of LEMON already uses this data folder. End its process, {process}, and start again.",
+    "LEMON의 다른 백그라운드 프로그램이 이미 이 데이터 폴더를 쓰고 있습니다. {process} 프로세스를 끝내고 다시 시작하세요."
+  ],
+  "start.failed.shared": [
+    "Choose a new private LEMON folder or restrict its permissions to 0700",
+    "LEMON의 데이터 폴더를 새로 고르거나 권한을 0700으로 제한하세요"
+  ],
+  "steps.approvedTo": ["You allowed it to {request}", "{request} 요청을 승인했습니다"],
+  "steps.broke": [
+    "{check} now fails after editing {paths}",
+    "수정 후 {check} 실패, 고친 파일: {paths}"
+  ],
+  "steps.committedDuring": [
+    "Commit made while {command} ran: {subject}",
+    "{command} 실행 중에 만들어진 커밋: {subject}"
+  ],
+  "steps.declinedTo": ["You declined to {request}", "{request} 요청을 거부했습니다"],
+  "steps.editing": [
+    {
+      "one": "Changing {module} ({count} file)",
+      "other": "Changing {module} ({count} files)"
+    },
+    "{module} 수정 중 (파일 {count}개)"
+  ],
+  "steps.editing.root": [
+    {
+      "one": "Changing the project root ({count} file)",
+      "other": "Changing the project root ({count} files)"
+    },
+    "프로젝트 루트 수정 중 (파일 {count}개)"
+  ],
+  "steps.fact.allowedByRule": ["Allowed by rule: {match}", "규칙에 따라 허용됨: {match}"],
+  "steps.fact.answered": [
+    "You answered “{question}”: {answer}",
+    "“{question}” 질문에 직접 답함: {answer}"
+  ],
+  "steps.fact.answeredSecret": [
+    "You answered “{question}” (secret)",
+    "“{question}” 질문에 직접 답함 (비밀 답변)"
+  ],
+  "steps.fact.approved": ["You approved {title}", "{title} 요청을 승인했습니다"],
+  "steps.fact.committed": ["Committed {subject}", "커밋함: {subject}"],
+  "steps.fact.declined": ["You declined {title}", "{title} 요청을 거부했습니다"],
+  "steps.fact.declinedByRule": ["Declined by rule: {title}", "규칙에 따라 거부됨: {title}"],
+  "steps.fact.declinedElsewhere": [
+    "Declined outside LEMON: {title}",
+    "LEMON 밖에서 거부됨: {title}"
+  ],
+  "steps.fact.expired": ["Not answered: {title}", "응답 없이 끝난 요청: {title}"],
+  "steps.fact.failed": [
+    "{check} failed (exit {exit, raw})",
+    "{check} 실패 (종료 코드 {exit, raw})"
+  ],
+  "steps.fact.failedNoExit": ["{check} failed", "{check} 실패"],
+  "steps.fact.leftToAgent": [
+    "You let the agent decide: {question}",
+    "에이전트가 정하게 둔 질문: {question}"
+  ],
+  "steps.fact.lemonAsked": ["LEMON asked again: “{text}”", "LEMON이 다시 요청함: “{text}”"],
+  "steps.fact.notAllowedRun": [
+    "It was not allowed to run {command}",
+    "{command} 실행이 허용되지 않음"
+  ],
+  "steps.fact.notAllowedUse": ["It was not allowed to use {tool}", "{tool} 사용이 허용되지 않음"],
+  "steps.fact.notAnswered": [
+    "Not run: LEMON did not answer ({what})",
+    "실행 안 됨: LEMON이 응답하지 않음 ({what})"
+  ],
+  "steps.fact.passed": ["{check} passed", "{check} 통과"],
+  "steps.fact.paused": ["Paused by you", "직접 일시 중지함"],
+  "steps.fact.refusedRun": [
+    "{agent} did not allow it to run {command}",
+    "{agent} 설정에 따라 {command} 실행이 허용되지 않음"
+  ],
+  "steps.fact.refusedUse": [
+    "{agent} did not allow it to use {tool}",
+    "{agent} 설정에 따라 {tool} 사용이 허용되지 않음"
+  ],
+  "steps.fact.reverted": ["Undid {target}", "되돌림: {target}"],
+  "steps.fact.said": ["You said: {text}", "직접 보낸 메시지: {text}"],
+  "steps.fact.stopped": ["Stopped by you", "직접 멈춤"],
+  "steps.fact.turnStopped": ["You stopped this reply", "이 응답을 직접 멈춤"],
+  "steps.fact.untold": ["{check} ran, its result was not told", "{check} 실행, 결과 알 수 없음"],
+  "steps.fixed": [
+    {
+      "one": "{check} passes after editing {count} file ({paths})",
+      "other": "{check} passes after editing {count} files ({paths})"
+    },
+    "파일 {count}개를 고친 뒤 {check} 통과 ({paths})"
+  ],
+  "steps.investigating": [
+    {
+      "one": "Looking through {module} ({count} file)",
+      "other": "Looking through {module} ({count} files)"
+    },
+    "살펴보는 중: {module} (파일 {count}개)"
+  ],
+  "steps.investigating.root": [
+    {
+      "one": "Looking through the project root ({count} file)",
+      "other": "Looking through the project root ({count} files)"
+    },
+    "살펴보는 중: 프로젝트 루트 (파일 {count}개)"
+  ],
+  "steps.item.blocked": ["Blocked: {item}", "막힘: {item}"],
+  "steps.item.completed": ["Completed: {item}", "완료: {item}"],
+  "steps.item.inProgress": ["Started: {item}", "시작: {item}"],
+  "steps.item.pending": ["Pending: {item}", "대기: {item}"],
+  "steps.list.empty": ["The to-do list is empty", "할 일 목록이 비어 있음"],
+  "steps.request.changes": ["edit files", "파일 수정"],
+  "steps.request.edit": ["edit {path} (+{added} −{removed})", "{path} 수정 (+{added} −{removed})"],
+  "steps.request.files": [
+    {
+      "one": "edit {count} file",
+      "other": "edit {count} files"
+    },
+    "파일 {count}개 수정"
+  ],
+  "steps.request.network": ["reach {host} over the network", "{host}에 대한 네트워크 접근 허용"],
+  "steps.request.networkAny": ["use the network", "네트워크 접근 허용"],
+  "steps.request.note": [
+    "note the assumption {key} = {value}",
+    "{key|을/를} {value|으로/로} 가정 기록"
+  ],
+  "steps.request.notes": [
+    {
+      "one": "note 1 assumption: {keys}",
+      "other": "note {count} assumptions: {keys}"
+    },
+    "가정 {count}개 기록: {keys}"
+  ],
+  "steps.request.permissions": ["take extra permissions", "추가 권한 허용"],
+  "steps.request.run": ["run {command}", "{command} 실행"],
+  "steps.request.unknown": ["go ahead with its request", "도구 사용"],
+  "steps.request.use": ["use {tool}", "{tool} 사용"],
+  "steps.request.write": [
+    {
+      "one": "write {path} (new file, {count} line)",
+      "other": "write {path} (new file, {count} lines)"
+    },
+    "{path} 작성 (새 파일, {count}줄)"
+  ],
+  "steps.retry": [
+    "Tried another way after you declined {title}",
+    "거부한 요청 {title} 대신 다른 방법을 시도했습니다"
+  ],
+  "steps.retryNotAllowed": [
+    "Tried another way after a request was not allowed: {title}",
+    "허용되지 않은 요청 {title} 대신 다른 방법을 시도했습니다"
+  ],
+  "steps.thinking": [
+    {
+      "one": "Thinking {seconds} s, about 1 token",
+      "other": "Thinking {seconds} s, about {count} tokens"
+    },
+    "생각 {seconds}초, 약 {tokens}토큰"
+  ],
+  "steps.thinkingPlain": ["Thinking", "생각 중"],
+  "steps.thinkingTime": ["Thinking {seconds} s", "생각 {seconds}초"],
+  "steps.thinkingTokens": [
+    {
+      "one": "Thinking, about 1 token",
+      "other": "Thinking, about {count} tokens"
+    },
+    "생각, 약 {tokens}토큰"
+  ],
+  "steps.unverified": [
+    "Not verified: no check ran after the last edit",
+    "검증하지 않음: 마지막 수정 뒤에 실행한 검사가 없습니다"
+  ],
+  "steps.unverifiedUntold": [
+    "Not verified: the result of the last check was not told",
+    "검증하지 않음: 마지막 검사의 결과를 알 수 없습니다"
+  ],
+  "summary.command.append": [
+    {
+      "=0": "Appended to {path}",
+      "=1": "Appended to {path} (passed)",
+      "=2": "Appended to {path} (exit {exit, raw})",
+      "=3": "Appended to {path} (failed)",
+      "=4": "Appended to {path} (result not told)",
+      "=5": "Appending to {path}",
+      "other": "Appended to {path}"
+    },
+    {
+      "=0": "{path}에 추가",
+      "=1": "{path}에 추가 (통과)",
+      "=2": "{path}에 추가 (종료 코드 {exit, raw})",
+      "=3": "{path}에 추가 (실패)",
+      "=4": "{path}에 추가 (결과 알 수 없음)",
+      "=5": "{path}에 추가 중",
+      "other": "{path}에 추가"
+    }
+  ],
+  "summary.command.asked": ["Waiting for approval to run {command}", "{command} 실행 승인 대기 중"],
+  "summary.command.assumptions": [
+    {
+      "one": "{count} assumption",
+      "other": "{count} assumptions"
+    },
+    "가정 {count}개"
+  ],
+  "summary.command.heredoc": [
+    {
+      "=0": "Wrote {path} with a heredoc ({lines} lines)",
+      "=1": "Wrote {path} with a heredoc ({lines} lines) (passed)",
+      "=2": "Wrote {path} with a heredoc ({lines} lines) (exit {exit, raw})",
+      "=3": "Wrote {path} with a heredoc ({lines} lines) (failed)",
+      "=4": "Wrote {path} with a heredoc ({lines} lines) (result not told)",
+      "=5": "Writing {path} with a heredoc ({lines} lines)",
+      "other": "Wrote {path} with a heredoc ({lines} lines)"
+    },
+    {
+      "=0": "{path}에 히어독으로 작성 ({lines}줄)",
+      "=1": "{path}에 히어독으로 작성 ({lines}줄) (통과)",
+      "=2": "{path}에 히어독으로 작성 ({lines}줄) (종료 코드 {exit, raw})",
+      "=3": "{path}에 히어독으로 작성 ({lines}줄) (실패)",
+      "=4": "{path}에 히어독으로 작성 ({lines}줄) (결과 알 수 없음)",
+      "=5": "{path}에 히어독으로 작성 중 ({lines}줄)",
+      "other": "{path}에 히어독으로 작성 ({lines}줄)"
+    }
+  ],
+  "summary.command.heredocAppend": [
+    {
+      "=0": "Appended to {path} with a heredoc ({lines} lines)",
+      "=1": "Appended to {path} with a heredoc ({lines} lines) (passed)",
+      "=2": "Appended to {path} with a heredoc ({lines} lines) (exit {exit, raw})",
+      "=3": "Appended to {path} with a heredoc ({lines} lines) (failed)",
+      "=4": "Appended to {path} with a heredoc ({lines} lines) (result not told)",
+      "=5": "Appending to {path} with a heredoc ({lines} lines)",
+      "other": "Appended to {path} with a heredoc ({lines} lines)"
+    },
+    {
+      "=0": "{path}에 히어독으로 추가 ({lines}줄)",
+      "=1": "{path}에 히어독으로 추가 ({lines}줄) (통과)",
+      "=2": "{path}에 히어독으로 추가 ({lines}줄) (종료 코드 {exit, raw})",
+      "=3": "{path}에 히어독으로 추가 ({lines}줄) (실패)",
+      "=4": "{path}에 히어독으로 추가 ({lines}줄) (결과 알 수 없음)",
+      "=5": "{path}에 히어독으로 추가 중 ({lines}줄)",
+      "other": "{path}에 히어독으로 추가 ({lines}줄)"
+    }
+  ],
+  "summary.command.heredocAppendOne": [
+    {
+      "=0": "Appended to {path} with a heredoc (1 line)",
+      "=1": "Appended to {path} with a heredoc (1 line) (passed)",
+      "=2": "Appended to {path} with a heredoc (1 line) (exit {exit, raw})",
+      "=3": "Appended to {path} with a heredoc (1 line) (failed)",
+      "=4": "Appended to {path} with a heredoc (1 line) (result not told)",
+      "=5": "Appending to {path} with a heredoc (1 line)",
+      "other": "Appended to {path} with a heredoc (1 line)"
+    },
+    {
+      "=0": "{path}에 히어독으로 추가 (1줄)",
+      "=1": "{path}에 히어독으로 추가 (1줄) (통과)",
+      "=2": "{path}에 히어독으로 추가 (1줄) (종료 코드 {exit, raw})",
+      "=3": "{path}에 히어독으로 추가 (1줄) (실패)",
+      "=4": "{path}에 히어독으로 추가 (1줄) (결과 알 수 없음)",
+      "=5": "{path}에 히어독으로 추가 중 (1줄)",
+      "other": "{path}에 히어독으로 추가 (1줄)"
+    }
+  ],
+  "summary.command.heredocOne": [
+    {
+      "=0": "Wrote {path} with a heredoc (1 line)",
+      "=1": "Wrote {path} with a heredoc (1 line) (passed)",
+      "=2": "Wrote {path} with a heredoc (1 line) (exit {exit, raw})",
+      "=3": "Wrote {path} with a heredoc (1 line) (failed)",
+      "=4": "Wrote {path} with a heredoc (1 line) (result not told)",
+      "=5": "Writing {path} with a heredoc (1 line)",
+      "other": "Wrote {path} with a heredoc (1 line)"
+    },
+    {
+      "=0": "{path}에 히어독으로 작성 (1줄)",
+      "=1": "{path}에 히어독으로 작성 (1줄) (통과)",
+      "=2": "{path}에 히어독으로 작성 (1줄) (종료 코드 {exit, raw})",
+      "=3": "{path}에 히어독으로 작성 (1줄) (실패)",
+      "=4": "{path}에 히어독으로 작성 (1줄) (결과 알 수 없음)",
+      "=5": "{path}에 히어독으로 작성 중 (1줄)",
+      "other": "{path}에 히어독으로 작성 (1줄)"
+    }
+  ],
+  "summary.command.notRun": [
+    "Did not run {command} (not allowed)",
+    "{command} 실행 안 함 (허용되지 않음)"
+  ],
+  "summary.command.noted": [
+    {
+      "=0": "Noted assumption: {key} = {value}",
+      "=1": "Noted assumption: {key} = {value} (passed)",
+      "=2": "Noted assumption: {key} = {value} (exit {exit, raw})",
+      "=3": "Noted assumption: {key} = {value} (failed)",
+      "=4": "Noted assumption: {key} = {value} (result not told)",
+      "=5": "Noting assumption: {key} = {value}",
+      "other": "Noted assumption: {key} = {value}"
+    },
+    {
+      "=0": "가정 기록: {key} = {value}",
+      "=1": "가정 기록: {key} = {value} (통과)",
+      "=2": "가정 기록: {key} = {value} (종료 코드 {exit, raw})",
+      "=3": "가정 기록: {key} = {value} (실패)",
+      "=4": "가정 기록: {key} = {value} (결과 알 수 없음)",
+      "=5": "가정 기록 중: {key} = {value}",
+      "other": "가정 기록: {key} = {value}"
+    }
+  ],
+  "summary.command.notedMany": [
+    {
+      "=0": "Noted {notes} assumptions: {keys}",
+      "=1": "Noted {notes} assumptions: {keys} (passed)",
+      "=2": "Noted {notes} assumptions: {keys} (exit {exit, raw})",
+      "=3": "Noted {notes} assumptions: {keys} (failed)",
+      "=4": "Noted {notes} assumptions: {keys} (result not told)",
+      "=5": "Noting {notes} assumptions: {keys}",
+      "other": "Noted {notes} assumptions: {keys}"
+    },
+    {
+      "=0": "가정 {notes}개 기록: {keys}",
+      "=1": "가정 {notes}개 기록: {keys} (통과)",
+      "=2": "가정 {notes}개 기록: {keys} (종료 코드 {exit, raw})",
+      "=3": "가정 {notes}개 기록: {keys} (실패)",
+      "=4": "가정 {notes}개 기록: {keys} (결과 알 수 없음)",
+      "=5": "가정 {notes}개 기록 중: {keys}",
+      "other": "가정 {notes}개 기록: {keys}"
+    }
+  ],
+  "summary.command.ran": [
+    {
+      "=0": "Ran {command}",
+      "=1": "Ran {command} (passed)",
+      "=2": "Ran {command} (exit {exit, raw})",
+      "=3": "Ran {command} (failed)",
+      "=4": "Ran {command} (result not told)",
+      "=5": "Running {command}",
+      "other": "Ran {command}"
+    },
+    {
+      "=0": "{command} 실행",
+      "=1": "{command} 실행 (통과)",
+      "=2": "{command} 실행 (종료 코드 {exit, raw})",
+      "=3": "{command} 실행 (실패)",
+      "=4": "{command} 실행 (결과 알 수 없음)",
+      "=5": "{command} 실행 중",
+      "other": "{command} 실행"
+    }
+  ],
+  "summary.command.ranNoted": [
+    {
+      "=0": "{body} · noted {noted}",
+      "=1": "{body} · noted {noted} (passed)",
+      "=2": "{body} · noted {noted} (exit {exit, raw})",
+      "=3": "{body} · noted {noted} (failed)",
+      "=4": "{body} · noted {noted} (result not told)",
+      "=5": "{body} · noting {noted}",
+      "other": "{body} · noted {noted}"
+    },
+    {
+      "=0": "{body} · {noted} 기록",
+      "=1": "{body} · {noted} 기록 (통과)",
+      "=2": "{body} · {noted} 기록 (종료 코드 {exit, raw})",
+      "=3": "{body} · {noted} 기록 (실패)",
+      "=4": "{body} · {noted} 기록 (결과 알 수 없음)",
+      "=5": "{body} · {noted} 기록 중",
+      "other": "{body} · {noted} 기록"
+    }
+  ],
+  "summary.command.script": [
+    {
+      "=0": "Ran a {language} script ({lines} lines)",
+      "=1": "Ran a {language} script ({lines} lines) (passed)",
+      "=2": "Ran a {language} script ({lines} lines) (exit {exit, raw})",
+      "=3": "Ran a {language} script ({lines} lines) (failed)",
+      "=4": "Ran a {language} script ({lines} lines) (result not told)",
+      "=5": "Running a {language} script ({lines} lines)",
+      "other": "Ran a {language} script ({lines} lines)"
+    },
+    {
+      "=0": "{language} 스크립트 실행 ({lines}줄)",
+      "=1": "{language} 스크립트 실행 ({lines}줄) (통과)",
+      "=2": "{language} 스크립트 실행 ({lines}줄) (종료 코드 {exit, raw})",
+      "=3": "{language} 스크립트 실행 ({lines}줄) (실패)",
+      "=4": "{language} 스크립트 실행 ({lines}줄) (결과 알 수 없음)",
+      "=5": "{language} 스크립트 실행 중 ({lines}줄)",
+      "other": "{language} 스크립트 실행 ({lines}줄)"
+    }
+  ],
+  "summary.command.scriptFirst": [
+    {
+      "=0": "Ran a {language} script ({lines} lines): {first}",
+      "=1": "Ran a {language} script ({lines} lines): {first} (passed)",
+      "=2": "Ran a {language} script ({lines} lines): {first} (exit {exit, raw})",
+      "=3": "Ran a {language} script ({lines} lines): {first} (failed)",
+      "=4": "Ran a {language} script ({lines} lines): {first} (result not told)",
+      "=5": "Running a {language} script ({lines} lines): {first}",
+      "other": "Ran a {language} script ({lines} lines): {first}"
+    },
+    {
+      "=0": "{language} 스크립트 실행 ({lines}줄): {first}",
+      "=1": "{language} 스크립트 실행 ({lines}줄): {first} (통과)",
+      "=2": "{language} 스크립트 실행 ({lines}줄): {first} (종료 코드 {exit, raw})",
+      "=3": "{language} 스크립트 실행 ({lines}줄): {first} (실패)",
+      "=4": "{language} 스크립트 실행 ({lines}줄): {first} (결과 알 수 없음)",
+      "=5": "{language} 스크립트 실행 중 ({lines}줄): {first}",
+      "other": "{language} 스크립트 실행 ({lines}줄): {first}"
+    }
+  ],
+  "summary.command.scriptFirstOne": [
+    {
+      "=0": "Ran a {language} script (1 line): {first}",
+      "=1": "Ran a {language} script (1 line): {first} (passed)",
+      "=2": "Ran a {language} script (1 line): {first} (exit {exit, raw})",
+      "=3": "Ran a {language} script (1 line): {first} (failed)",
+      "=4": "Ran a {language} script (1 line): {first} (result not told)",
+      "=5": "Running a {language} script (1 line): {first}",
+      "other": "Ran a {language} script (1 line): {first}"
+    },
+    {
+      "=0": "{language} 스크립트 실행 (1줄): {first}",
+      "=1": "{language} 스크립트 실행 (1줄): {first} (통과)",
+      "=2": "{language} 스크립트 실행 (1줄): {first} (종료 코드 {exit, raw})",
+      "=3": "{language} 스크립트 실행 (1줄): {first} (실패)",
+      "=4": "{language} 스크립트 실행 (1줄): {first} (결과 알 수 없음)",
+      "=5": "{language} 스크립트 실행 중 (1줄): {first}",
+      "other": "{language} 스크립트 실행 (1줄): {first}"
+    }
+  ],
+  "summary.command.scriptOne": [
+    {
+      "=0": "Ran a {language} script (1 line)",
+      "=1": "Ran a {language} script (1 line) (passed)",
+      "=2": "Ran a {language} script (1 line) (exit {exit, raw})",
+      "=3": "Ran a {language} script (1 line) (failed)",
+      "=4": "Ran a {language} script (1 line) (result not told)",
+      "=5": "Running a {language} script (1 line)",
+      "other": "Ran a {language} script (1 line)"
+    },
+    {
+      "=0": "{language} 스크립트 실행 (1줄)",
+      "=1": "{language} 스크립트 실행 (1줄) (통과)",
+      "=2": "{language} 스크립트 실행 (1줄) (종료 코드 {exit, raw})",
+      "=3": "{language} 스크립트 실행 (1줄) (실패)",
+      "=4": "{language} 스크립트 실행 (1줄) (결과 알 수 없음)",
+      "=5": "{language} 스크립트 실행 중 (1줄)",
+      "other": "{language} 스크립트 실행 (1줄)"
+    }
+  ],
+  "summary.command.several": [
+    {
+      "=0": "Ran {first} and {more} more",
+      "=1": "Ran {first} and {more} more (passed)",
+      "=2": "Ran {first} and {more} more (exit {exit, raw})",
+      "=3": "Ran {first} and {more} more (failed)",
+      "=4": "Ran {first} and {more} more (result not told)",
+      "=5": "Running {first} and {more} more",
+      "other": "Ran {first} and {more} more"
+    },
+    {
+      "=0": "{first} 외 {more}개 실행",
+      "=1": "{first} 외 {more}개 실행 (통과)",
+      "=2": "{first} 외 {more}개 실행 (종료 코드 {exit, raw})",
+      "=3": "{first} 외 {more}개 실행 (실패)",
+      "=4": "{first} 외 {more}개 실행 (결과 알 수 없음)",
+      "=5": "{first} 외 {more}개 실행 중",
+      "other": "{first} 외 {more}개 실행"
+    }
+  ],
+  "summary.command.write": [
+    {
+      "=0": "Wrote {path}",
+      "=1": "Wrote {path} (passed)",
+      "=2": "Wrote {path} (exit {exit, raw})",
+      "=3": "Wrote {path} (failed)",
+      "=4": "Wrote {path} (result not told)",
+      "=5": "Writing {path}",
+      "other": "Wrote {path}"
+    },
+    {
+      "=0": "{path} 작성",
+      "=1": "{path} 작성 (통과)",
+      "=2": "{path} 작성 (종료 코드 {exit, raw})",
+      "=3": "{path} 작성 (실패)",
+      "=4": "{path} 작성 (결과 알 수 없음)",
+      "=5": "{path} 작성 중",
+      "other": "{path} 작성"
+    }
+  ],
+  "summary.message.subagent": ["Sub-agent: {text}", "하위 에이전트: {text}"],
+  "summary.prompt.delivered": ["Prompt: {text}", "프롬프트: {text}"],
+  "summary.prompt.deliveryUnknown": ["Prompt: {text}", "프롬프트: {text}"],
+  "summary.prompt.notDelivered": ["Prompt: {text}", "프롬프트: {text}"],
+  "summary.read.asked": ["Waiting for approval to read {path}", "{path} 읽기 승인 대기 중"],
+  "summary.read.failed": ["Could not read {path}", "{path} 읽지 못함"],
+  "summary.read.notRead": ["Did not read {path} (not allowed)", "{path} 읽지 않음 (허용되지 않음)"],
+  "summary.search.asked": [
+    "Waiting for approval to search for {pattern}",
+    "{pattern} 검색 승인 대기 중"
+  ],
+  "summary.search.failed": ["Could not search for {pattern}", "{pattern} 검색하지 못함"],
+  "summary.search.notSearched": [
+    "Did not search for {pattern} (not allowed)",
+    "{pattern} 검색 안 함 (허용되지 않음)"
+  ],
+  "summary.tool.asked": ["Waiting for approval to use {tool}", "{tool} 사용 승인 대기 중"],
+  "summary.tool.failed": ["{tool} failed", "{tool} 실패"],
+  "summary.tool.notUsed": ["Did not use {tool} (not allowed)", "{tool} 사용 안 함 (허용되지 않음)"],
+  "summary.tool.waited": ["Waited {seconds} s", "{seconds}초 기다림"],
+  "usage.refused.internal": [
+    "LEMON’s background program could not do this.",
+    "LEMON의 백그라운드 프로그램이 이 요청을 처리하지 못했습니다."
+  ],
+  "usage.refused.unknownEpisode": ["This work is not in the records.", "기록에 없는 작업입니다."],
+  "usage.refused.unknownSession": [
+    "This conversation is not in the records.",
+    "기록에 없는 대화입니다."
+  ],
+  "usage.refused.unknownWorkspace": [
+    "This project is not in the records.",
+    "기록에 없는 프로젝트입니다."
+  ]
+}

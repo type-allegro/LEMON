@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "module": "CommonJS",
+    "moduleResolution": "Bundler",
+    "outDir": "dist/cjs",
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"]
+}

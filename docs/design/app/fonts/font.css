@@ -1,0 +1,7 @@
+/* Public Sans, Pretendard and JetBrains Mono: SIL Open Font License 1.1. License texts are beside this file. */
+@font-face { font-family: "Public Sans"; src: url("PublicSans-latin.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("Pretendard-Regular.otf") format("opentype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("Pretendard-Medium.otf") format("opentype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("Pretendard-SemiBold.otf") format("opentype"); font-weight: 600 660; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("Pretendard-Bold.otf") format("opentype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("JetBrainsMono-latin.woff2") format("woff2"); font-weight: 100 800; font-display: block; }

@@ -1,0 +1,102 @@
+.start-find {
+  top: min(74px, 10vh);
+  width: 620px;
+  max-height: calc(100vh - min(74px, 10vh) - 12px);
+}
+/* The field is its head. A screen reader has the name from it all the same, and Escape closes it. */
+.start-find > header {
+  display: none;
+}
+.start-find > .ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.start-find .ui-field {
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  font-size: var(--type-head);
+}
+.start-find .ui-field > svg {
+  width: 16px;
+  height: 16px;
+}
+/* It is the only place the focus can be: a line says so in the place of a ring around the head. */
+.start-find .ui-field:has(> input:focus-visible) {
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--strong);
+}
+
+.start-find [role="listbox"] {
+  min-height: 0;
+  overflow: hidden auto;
+}
+.start-find [role="listbox"]:not(:empty) {
+  padding-bottom: 6px;
+}
+.start-find h3 {
+  padding: 9px 14px 4px;
+  color: var(--text-third);
+  font-size: var(--type-status);
+  line-height: var(--type-text-line);
+  font-weight: var(--weight-text);
+}
+.start-find-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.start-find-row[aria-selected="true"] {
+  background: var(--surface-picked);
+  box-shadow: inset 2px 0 0 var(--strong);
+}
+.start-find-row > svg:not(.ui-mark) {
+  color: var(--text-third);
+}
+.start-find-row > :is(code, span) {
+  min-width: 40px;
+}
+.start-find-row > small {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-bar);
+}
+.start-find-row :is(code, small) {
+  color: var(--text-second);
+}
+.start-find-row mark {
+  background: none;
+  color: var(--text);
+  font-weight: var(--weight-heavy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.start-find-row > kbd {
+  flex: none;
+  margin-left: auto;
+}
+.start-find-none:not(:empty) {
+  padding: 13px 14px;
+  color: var(--text-second);
+}
+
+@media (max-width: 759px) {
+  .start-find {
+    inset: var(--bar-title) 0 0;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    translate: none;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}

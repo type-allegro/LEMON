@@ -1,0 +1,51 @@
+.ui-field-box {
+  min-width: 0;
+}
+.ui-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--field);
+  padding: 0 var(--field-side);
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-field);
+}
+.ui-field > svg {
+  color: var(--text-third);
+}
+.ui-field > :is(input, textarea) {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.ui-field:has(> :is(input, textarea):focus-visible) {
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: 0;
+}
+.ui-field:has(> :is(input, textarea):disabled) {
+  opacity: 0.6;
+}
+.ui-field-wrong {
+  border-color: var(--removed);
+}
+.ui-field-problem {
+  margin-top: 5px;
+  color: var(--removed);
+}
+
+.ui-field-grow {
+  align-items: flex-end;
+}
+.ui-field-grow > textarea {
+  field-sizing: content;
+  align-self: center;
+  max-height: 40vh;
+  padding: calc((var(--field) - 2px - var(--type-text-line)) / 2) 0;
+  white-space: pre-wrap;
+}
+.ui-field-grow > button {
+  height: calc(var(--field) - 2px);
+  /* The picture in the button stands where the text would end. */
+  margin-right: -7px;
+}

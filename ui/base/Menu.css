@@ -1,0 +1,98 @@
+.ui-menu {
+  z-index: 30;
+  min-width: min(212px, var(--radix-popper-available-width));
+  max-width: min(440px, calc(100vw - 12px), var(--radix-popper-available-width));
+  max-height: var(--radix-popper-available-height);
+  overflow: hidden auto;
+  padding: 4px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-box);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu);
+  outline: none;
+}
+.ui-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-small);
+  outline: none;
+  user-select: none;
+}
+.ui-menu-row > svg:not(.ui-mark) {
+  color: var(--text-second);
+}
+.ui-menu-row > .ui-menu-end {
+  flex: none;
+  margin-left: auto;
+}
+.ui-menu-row > .ui-count {
+  margin-left: auto;
+}
+.ui-menu-row > .ui-count + .ui-menu-end {
+  margin-left: 0;
+}
+.ui-menu-danger,
+.ui-menu-danger > svg:not(.ui-mark) {
+  color: var(--removed);
+}
+.ui-menu-row[data-disabled] {
+  opacity: 0.45;
+}
+.ui-menu-row:is([data-highlighted], [data-state="open"]) {
+  background: var(--strong);
+  color: var(--on-strong);
+  font-weight: var(--weight-firm);
+}
+.ui-menu-row:is([data-highlighted], [data-state="open"]) :is(kbd, svg:not(.ui-mark)) {
+  color: inherit;
+}
+.ui-menu-row:is([data-highlighted], [data-state="open"]) :is(.ui-mark-codex, .ui-mark-cursor) {
+  fill: currentColor;
+}
+/* As the button that opens the menu of the branch: the name in front, and quietly whose it is. */
+.ui-menu-row > .ui-cut:has(+ .ui-menu-behind) {
+  font-weight: var(--weight-firm);
+}
+.ui-menu-behind {
+  display: flex;
+  min-width: 0;
+  margin-left: 8px;
+  color: var(--text-second);
+  font-size: var(--type-bar);
+  font-weight: var(--weight-text);
+}
+.ui-menu-row:is([data-highlighted], [data-state="open"]) .ui-menu-behind {
+  color: inherit;
+}
+.ui-menu-line {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line-firm);
+}
+[data-mode="lite"] .ui-menu-row {
+  height: 30px;
+}
+.ui-menu-note {
+  color: var(--text-second);
+  font-size: var(--type-note);
+}
+.ui-menu-row:is([data-highlighted], [data-state="open"]) .ui-menu-note {
+  color: inherit;
+}
+.ui-menu-title {
+  padding: 4px 10px 6px;
+  color: var(--text-second);
+  font-size: var(--type-bar);
+  line-height: var(--type-text-line);
+}
+.ui-menu-code {
+  font: var(--weight-code) var(--type-code) / 18px var(--font-code);
+  font-variant-ligatures: none;
+}
+.ui-menu .ui-menu-row:has(> .ui-menu-code) {
+  height: 30px;
+  padding: 0 10px;
+}

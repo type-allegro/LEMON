@@ -1,0 +1,22 @@
+.ui-slide {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 0 auto;
+  width: min(var(--panel-request), 100%);
+  overflow: hidden auto;
+  border-left: 1px solid var(--surface-seam);
+  background: var(--surface-pane);
+  translate: 100% 0;
+  transition: translate var(--time-slide) var(--ease-slide);
+}
+.ui-slide-open {
+  translate: 0 0;
+}
+@starting-style {
+  .ui-slide-comes {
+    translate: 100% 0;
+  }
+}
+.ui-slide:focus-visible {
+  outline-offset: -2px;
+}

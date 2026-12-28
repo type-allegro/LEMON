@@ -1,0 +1,239 @@
+.ui-title {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--bar-title);
+  margin-bottom: 1px;
+  background: var(--surface-bar);
+  font-size: var(--type-bar);
+  line-height: var(--type-bar-line);
+  -webkit-app-region: drag;
+}
+.ui-title :is(button, .ui-segmented) {
+  -webkit-app-region: no-drag;
+}
+/* The system takes every press on a place that drags the window. A press beside an open menu has to
+   come to the page, which closes the menu. */
+:root:has([role="menu"][data-state="open"]) .ui-title {
+  -webkit-app-region: no-drag;
+}
+.ui-title:focus-visible {
+  outline-offset: -2px;
+}
+
+.ui-title-start {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding-left: 12px;
+}
+.ui-title-start > .ui-logo {
+  margin-right: 6px;
+}
+.ui-title-start > .ui-name {
+  margin-left: 2px;
+}
+.ui-title-setup .ui-name {
+  margin: 0 6px 0 8px;
+  font-size: var(--type-name);
+  line-height: var(--type-name-line);
+}
+
+/* The project and its branch: a name that opens a menu. */
+.ui-pull {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius);
+  font-weight: var(--weight-firm);
+}
+/* A longer name is cut here (docs/desktop.md 11.2). The whole of it is in the tooltip. */
+.ui-pull > .ui-cut {
+  max-width: 232px;
+}
+.ui-pull-branch > .ui-cut {
+  max-width: 168px;
+}
+.ui-pull > svg {
+  flex: none;
+}
+.ui-pull > svg:last-child {
+  color: var(--text-third);
+}
+.ui-pull code {
+  font-size: var(--type-bar);
+}
+.ui-pull-branch {
+  color: var(--text-second);
+  font-weight: var(--weight-text);
+}
+.ui-title-branch {
+  flex-shrink: 4;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ui-title-branch code {
+  display: flex;
+}
+@media (hover: hover) {
+  .ui-pull:hover {
+    background: var(--surface-picked);
+  }
+}
+.ui-pull[data-state="open"] {
+  background: var(--surface-picked);
+}
+
+/* The folder above stands beside the name it tells apart, the count at the end of the row. */
+.ui-menu .ui-menu-row:has(.ui-project-above) > .ui-menu-end {
+  margin-left: 8px;
+}
+.ui-menu .ui-menu-row:has(.ui-project-above) > .ui-count {
+  order: 1;
+}
+
+.ui-title-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+}
+.ui-title-end > .ui-rule {
+  margin: 0 4px 0 8px;
+}
+.ui-title-end > .ui-segmented {
+  margin: 0 6px 0 8px;
+}
+.ui-title-panels {
+  display: flex;
+  gap: 3px;
+}
+.ui-title .ui-icon-button:not([aria-pressed="true"], .ui-find-small) {
+  color: var(--text-third);
+}
+.ui-title .ui-icon-button.ui-find-small {
+  color: var(--text);
+}
+
+/* In the middle of the window, whatever stands on both sides. A long name ends before it. */
+.ui-title-pro > .ui-title-start {
+  max-width: calc(50% - 194px);
+}
+.ui-title-pro > .ui-title-end {
+  margin-left: auto;
+}
+.ui-find {
+  position: absolute;
+  left: calc(50% - 190px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 380px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-field);
+  color: var(--text-third);
+}
+.ui-find > kbd {
+  flex: none;
+  margin-left: auto;
+}
+.ui-icon-button.ui-find-small {
+  display: none;
+}
+:is(.ui-find, .ui-find-small):disabled {
+  opacity: 0.45;
+}
+
+.ui-window-buttons {
+  flex: none;
+  display: flex;
+  height: 100%;
+  margin-left: 11px;
+}
+.ui-window-buttons > button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  color: var(--text-second);
+}
+.ui-window-buttons > button:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .ui-window-buttons > button:hover {
+    background: var(--surface-picked);
+    color: var(--text);
+  }
+}
+
+/* Between the full bar and the narrow one the finder gives way before it covers anything. */
+@media (max-width: 1179px) {
+  .ui-title-pro > .ui-title-start {
+    max-width: none;
+  }
+  .ui-find {
+    position: static;
+    width: 260px;
+    margin-right: 8px;
+  }
+}
+@media (max-width: 899px) {
+  .ui-find {
+    display: none;
+  }
+  .ui-icon-button.ui-find-small {
+    display: grid;
+  }
+}
+
+/* Below 760 pixels the panels are tabs, so their switches go, and the branch with them. */
+@media (max-width: 759px) {
+  .ui-title-panels,
+  .ui-title-branch {
+    display: none;
+  }
+}
+
+/* A small window at a large size of the interface: the switch gets a line of its own. */
+@media (max-width: 419px) {
+  .ui-title:not(.ui-title-setup) {
+    flex-wrap: wrap;
+    height: calc(2 * var(--bar-title));
+  }
+  .ui-title:not(.ui-title-setup) > * {
+    height: var(--bar-title);
+  }
+  .ui-title-end {
+    order: 1;
+    flex: 1 0 100%;
+    padding: 0 8px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .ui-title-end > .ui-rule {
+    display: none;
+  }
+  .ui-title-end > .ui-segmented {
+    margin-left: 0;
+  }
+  .ui-title-end > .ui-icon-button:last-child {
+    margin-left: auto;
+  }
+  .ui-window-buttons {
+    margin-left: 0;
+  }
+  .ui-window-buttons > button {
+    width: 34px;
+  }
+}

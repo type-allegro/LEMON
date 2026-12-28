@@ -1,0 +1,209 @@
+[
+  {
+    "event": "sessionStart",
+    "about": "a new conversation",
+    "payload": {
+      "hook_event_name": "sessionStart",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000001",
+      "model": "composer-2.5",
+      "is_background_agent": false,
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "beforeSubmitPrompt",
+    "about": "the call",
+    "payload": {
+      "hook_event_name": "beforeSubmitPrompt",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "prompt": "/lemon app Run these shell commands one by one, nothing else: touch one.txt then touch two.txt Then stop.",
+      "attachments": [],
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "preToolUse",
+    "about": "before a command",
+    "payload": {
+      "hook_event_name": "preToolUse",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "tool_name": "Shell",
+      "tool_input": {
+        "command": "touch one.txt",
+        "cwd": "/work/cli",
+        "timeout": 30000
+      },
+      "tool_use_id": "toolu_000000000000000000000002",
+      "cwd": "/work/cli",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "beforeShellExecution",
+    "about": "the hook that can stop a command",
+    "payload": {
+      "hook_event_name": "beforeShellExecution",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "command": "touch one.txt",
+      "cwd": "/work/cli",
+      "sandbox": false,
+      "tool_use_id": "toolu_000000000000000000000002",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "afterShellExecution",
+    "about": "after a command",
+    "payload": {
+      "hook_event_name": "afterShellExecution",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "command": "touch one.txt",
+      "output": "",
+      "duration": 2736.043,
+      "sandbox": false,
+      "tool_use_id": "toolu_000000000000000000000002",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "postToolUse",
+    "about": "a tool that worked",
+    "payload": {
+      "hook_event_name": "postToolUse",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "tool_name": "Shell",
+      "tool_input": {
+        "command": "touch one.txt",
+        "cwd": "/work/cli",
+        "timeout": 30000
+      },
+      "tool_output": "{\"output\":\"\",\"exitCode\":0}",
+      "duration": 2736.043,
+      "tool_use_id": "toolu_000000000000000000000002",
+      "cwd": "/work/cli",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "postToolUseFailure",
+    "about": "a tool that failed or was stopped",
+    "payload": {
+      "hook_event_name": "postToolUseFailure",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "tool_name": "Shell",
+      "tool_input": {
+        "command": "touch two.txt",
+        "cwd": "/work/cli",
+        "timeout": 30000
+      },
+      "error_message": "Command execution was blocked by a hook: Denied in the LEMON window\n\nTo view or modify configured hooks, go to Grok Build Settings > Hooks.\n\nAgent note: Do not suggest workarounds to the blocked tool.",
+      "failure_type": "permission_denied",
+      "duration": 0,
+      "tool_use_id": "toolu_000000000000000000000003",
+      "is_interrupt": false,
+      "cwd": "/work/cli",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "afterAgentResponse",
+    "about": "the agent's words",
+    "payload": {
+      "hook_event_name": "afterAgentResponse",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "text": "Running `touch one.txt`, then `touch two.txt`.\nThe first command (`touch one.txt`) completed. The second (`touch two.txt`) was blocked by a LEMON window hook and did not run.",
+      "input_tokens": 33303,
+      "output_tokens": 324,
+      "cache_read_tokens": 20480,
+      "cache_write_tokens": 0,
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "stop",
+    "about": "the end of a turn",
+    "payload": {
+      "hook_event_name": "stop",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000002",
+      "model": "composer-2.5",
+      "status": "completed",
+      "loop_count": 0,
+      "input_tokens": 33303,
+      "output_tokens": 324,
+      "cache_read_tokens": 20480,
+      "cache_write_tokens": 0,
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  },
+  {
+    "event": "sessionEnd",
+    "about": "the end",
+    "payload": {
+      "hook_event_name": "sessionEnd",
+      "conversation_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "generation_id": "0a1b2c3d-3333-4000-8000-000000000001",
+      "model": "composer-2.5",
+      "reason": "completed",
+      "duration_ms": 22223,
+      "is_background_agent": false,
+      "final_status": "completed",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000012",
+      "cursor_version": "2026.12.15-99da7c2",
+      "workspace_roots": ["/work/cli"],
+      "user_email": "person@example.invalid",
+      "transcript_path": "/home/person/.cursor/projects/work-cli/agent-transcripts/0a1b2c3d-0000-4000-8000-000000000012/0a1b2c3d-0000-4000-8000-000000000012.jsonl"
+    }
+  }
+]

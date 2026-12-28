@@ -1,0 +1,41 @@
+.ui-command {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-field);
+}
+.ui-command > :is(s, code) {
+  font: var(--weight-code) var(--type-bar) / 18px var(--font-code);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+}
+.ui-command > s {
+  flex: none;
+  color: var(--text-third);
+  text-decoration: none;
+}
+.ui-command > code {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+}
+[data-mode="lite"] .ui-command {
+  padding: 9px 12px;
+}
+[data-mode="lite"] .ui-command > :is(s, code) {
+  font-size: var(--type-code);
+  line-height: 20px;
+}
+.ui-command > button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  background: var(--surface-field);
+  opacity: 0;
+}
+.ui-command:is(:hover, :focus-within) > button {
+  opacity: 1;
+}

@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.5.0
+rootdir: /home/user/notes
+collected 4 items
+
+tests/test_names.py .                                                    [ 25%]
+tests/test_total.py F.F                                                  [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_adds_the_amounts _____________________________
+
+    def test_adds_the_amounts():
+>       assert total([2, 3]) == 5
+E       assert 6 == 5
+E        +  where 6 = total([2, 3])
+
+tests/test_total.py:5: AssertionError
+_______________________ TestMonths.test_reads_a_short_date _______________________
+
+self = <tests.test_total.TestMonths object at 0x7f0c1c0b2d50>
+
+    def test_reads_a_short_date(self):
+>       assert month_of("25-12") == "2025-12"
+
+tests/test_total.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+date = '25-12'
+
+    def month_of(date):
+        year, month = date.split("-")[:2]
+        if len(year) != 4:
+>           raise ValueError(f"Invalid date: {date}")
+E           ValueError: Invalid date: 25-12
+
+notes/total.py:8: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_total.py::test_adds_the_amounts - assert 6 == 5
+FAILED tests/test_total.py::TestMonths::test_reads_a_short_date - ValueError: Invalid date: 25-12
+========================= 2 failed, 2 passed in 0.03s ==========================

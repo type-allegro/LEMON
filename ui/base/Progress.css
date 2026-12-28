@@ -1,0 +1,22 @@
+.ui-bar {
+  height: 4px;
+  background: var(--step-todo-line);
+}
+.ui-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--way-walked);
+  transition: width var(--time-slide) var(--ease-slide);
+}
+
+.ui-ring {
+  rotate: -90deg;
+}
+.ui-ring > circle {
+  fill: none;
+  stroke: var(--step-todo-line);
+}
+.ui-ring > .ui-ring-done {
+  stroke: var(--way-walked);
+  transition: stroke-dasharray var(--time-slide) var(--ease-slide);
+}

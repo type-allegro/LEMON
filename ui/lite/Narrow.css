@@ -1,0 +1,79 @@
+/* The narrow window: the features as filled bars above the request (docs/desktop.md 11.8). */
+.lite > .lite-narrow {
+  flex: 1 1 auto;
+  overflow: hidden auto;
+  padding: 14px 24px 23px;
+  background: var(--surface-map);
+  background-image:
+    linear-gradient(var(--line-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+/* With a request below it the list takes what it needs, up to half of the window. In a low one only
+   its head has to stay: the request is what the person came for. */
+.lite > .lite-narrow:not(:last-child) {
+  flex: 0 0 auto;
+  max-height: min(50%, max(104px, 100% - 306px));
+}
+.lite > .lite-asks {
+  flex: 1 1 0;
+  border-top: 1px solid var(--surface-seam);
+}
+
+.lite-narrow > .lite-head {
+  flex: none;
+  width: 100%;
+  margin: 0;
+}
+.lite-narrow > .lite-head > .ui-bar {
+  width: 100%;
+  margin-top: 8px;
+}
+.lite-narrow > .lite-head > .lite-line {
+  top: 32px;
+  right: 0;
+  left: auto;
+  max-width: calc(100% - 150px);
+}
+.lite-narrow > ul {
+  flex: none;
+  display: grid;
+  /* A long name is cut inside its row and does not make the row wider than the window. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin-top: 15px;
+}
+.lite-row {
+  position: static;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+}
+.lite-row > .lite-name {
+  flex: none;
+  width: 119px;
+}
+.lite-row > .ui-marks {
+  margin-right: 6px;
+}
+.lite-row-now {
+  flex: 1;
+  color: var(--text-second);
+}
+.lite-row.lite-waiting > .lite-row-now {
+  color: var(--wait-text);
+  font-weight: var(--weight-firm);
+}
+.lite-row > em {
+  flex: none;
+  margin-left: 8px;
+}
+.lite-row > svg {
+  margin-left: 8px;
+  color: var(--text-third);
+}
+.lite-narrow > .lite-reading,
+.lite-narrow > .lite-unread {
+  margin-top: 14px;
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "event": "UserPromptSubmit",
+    "about": "the call",
+    "payload": {
+      "hook_event_name": "UserPromptSubmit",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000008",
+      "turn_id": "0a1b2c3d-2222-7000-8000-000000000001",
+      "cwd": "/work/cli",
+      "model": "gpt-6-luna",
+      "permission_mode": "default",
+      "prompt": "$lemon app SCRIPT: [[\"run\", \"touch /var/tmp/lemonade-one.txt\", {\"sandbox_permissions\": \"require_escalated\", \"justification\": \"Do you want to create the file?\"}], [\"run\", \"touch /var/tmp/lemonade-two.txt\", {\"sandbox_permissions\": \"require_escalated\", \"justification\": \"Do you want to create the file?\"}], [\"tools\", \"\"], [\"say\", \"codex is done\"]]",
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000008.jsonl"
+    }
+  },
+  {
+    "event": "SessionStart",
+    "about": "it comes with the first prompt",
+    "payload": {
+      "hook_event_name": "SessionStart",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000008",
+      "cwd": "/work/cli",
+      "model": "gpt-6-luna",
+      "permission_mode": "default",
+      "source": "startup",
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000008.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a command",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000008",
+      "turn_id": "0a1b2c3d-2222-7000-8000-000000000001",
+      "cwd": "/work/cli",
+      "model": "gpt-6-luna",
+      "permission_mode": "default",
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "touch /var/tmp/lemonade-one.txt",
+        "description": "Do you want to create the file?",
+        "sandbox_permissions": "require_escalated"
+      },
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000008.jsonl"
+    }
+  },
+  {
+    "event": "PermissionRequest",
+    "about": "a tool of an MCP server",
+    "payload": {
+      "hook_event_name": "PermissionRequest",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000009",
+      "turn_id": "0a1b2c3d-2222-7000-8000-000000000002",
+      "cwd": "/work/cli",
+      "model": "gpt-6-luna",
+      "permission_mode": "default",
+      "tool_name": "mcp__lemonade__report_plan",
+      "tool_input": {
+        "text": "hello"
+      },
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000009.jsonl"
+    }
+  },
+  {
+    "event": "PostToolUse",
+    "about": "a question of Codex's own",
+    "payload": {
+      "hook_event_name": "PostToolUse",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000010",
+      "turn_id": "0a1b2c3d-2222-7000-8000-000000000003",
+      "cwd": "/work/cli",
+      "model": "gpt-6-luna",
+      "permission_mode": "default",
+      "tool_name": "request_user_input_async",
+      "tool_input": {
+        "questions": [
+          {
+            "title": "Which color?",
+            "options": ["Red", "Blue"]
+          }
+        ]
+      },
+      "tool_response": "{\"accepted\":true}",
+      "tool_use_id": "toolu_000000000000000000000001",
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000010.jsonl"
+    }
+  },
+  {
+    "event": "Interrupt",
+    "about": "Esc",
+    "payload": {
+      "hook_event_name": "Interrupt",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000011",
+      "turn_id": "0a1b2c3d-2222-7000-8000-000000000004",
+      "cwd": "/work/cli",
+      "model": "gpt-6-luna",
+      "permission_mode": "default",
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000011.jsonl"
+    }
+  },
+  {
+    "event": "SessionEnd",
+    "about": "the end, or 30 minutes without work",
+    "payload": {
+      "hook_event_name": "SessionEnd",
+      "session_id": "0a1b2c3d-0000-4000-8000-000000000008",
+      "cwd": "/work/cli",
+      "reason": "other",
+      "transcript_path": "/home/person/.codex/sessions/2026/12/25/rollout-2026-12-25T05-40-00-0a1b2c3d-0000-4000-8000-000000000008.jsonl"
+    }
+  }
+]

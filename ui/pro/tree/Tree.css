@@ -1,0 +1,59 @@
+.tree {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 5px;
+}
+.tree-row {
+  /* The row says how deep it is. */
+  --depth: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  min-height: 0;
+  padding: 0 10px 0 calc(8px + var(--depth) * 14px);
+  white-space: nowrap;
+}
+.tree-row > svg:not(.ui-mark) {
+  flex: none;
+  color: var(--text-third);
+}
+.tree-row > .ui-cut {
+  flex: 1;
+}
+.tree-folder > .ui-cut {
+  color: var(--text-second);
+}
+.tree-twist {
+  flex: none;
+  width: 12px;
+}
+.tree-letter {
+  flex: none;
+  width: 10px;
+  text-align: center;
+  font: var(--weight-firm) var(--type-note) / 16px var(--font-code);
+  color: var(--text-second);
+}
+.tree-added {
+  color: var(--added);
+}
+.tree-deleted {
+  color: var(--removed);
+}
+/* A filter that is on is not to be missed: files are not there because of it. */
+.tree-filtered {
+  color: var(--text);
+  background: var(--surface-picked);
+}
+.tree-copies {
+  flex: none;
+  max-height: 40%;
+  padding: 5px 0;
+  overflow: hidden auto;
+}
+.tree-copies > li {
+  height: 21px;
+}

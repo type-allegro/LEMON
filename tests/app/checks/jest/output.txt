@@ -1,0 +1,69 @@
+PASS test/names.test.js
+FAIL test/total.test.js
+  ● Console
+
+    console.log
+      two amounts
+
+      at Object.log (test/total.test.js:4:11)
+
+  ● adds the amounts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 6
+
+      2 |
+      3 | test("adds the amounts", () => {
+    > 4 |   expect(total([2, 3])).toBe(5);
+        |                         ^
+      5 | });
+      6 |
+      7 | describe("months", () => {
+
+      at Object.toBe (test/total.test.js:4:25)
+
+  ● months › reads a short date
+
+    RangeError: Invalid date: 25-12
+
+      4 |
+      5 | function monthOf(date) {
+    > 6 |   if (!/^\d{4}-\d{2}/.test(date)) throw new RangeError(`Invalid date: ${date}`);
+        |                                          ^
+      7 |   return date.slice(0, 7);
+      8 | }
+      9 |
+
+      at monthOf (src/total.js:6:42)
+      at Object.<anonymous> (test/total.test.js:12:12)
+      at Promise.then.completed (node_modules/jest-circus/build/utils.js:298:28)
+
+FAIL test/broken.test.js
+  ● Test suite failed to run
+
+    Cannot find module '../src/gone' from 'test/broken.test.js'
+
+    > 1 | const { gone } = require("../src/gone");
+        |                  ^
+      2 |
+      3 | test("is gone", () => gone());
+
+      at Resolver._throwModNotFoundError (node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.require (test/broken.test.js:1:18)
+
+Summary of all failing tests
+FAIL test/total.test.js
+  ● adds the amounts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 6
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        0.412 s
+Ran all test suites.

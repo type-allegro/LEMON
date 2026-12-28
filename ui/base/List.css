@@ -1,0 +1,19 @@
+.ui-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 12px;
+}
+.ui-row[aria-current] {
+  background: var(--surface-picked);
+}
+.ui-row:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .ui-row:hover {
+    background: var(--surface-picked);
+  }
+}

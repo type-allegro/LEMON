@@ -1,0 +1,296 @@
+/* A window of 640 by 480, as wide as its card: at 56 percent in the window of the setup. */
+.picture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 640px;
+  height: 480px;
+  scale: calc(100cqw / 641px);
+  transform-origin: 0 0;
+  background: var(--surface-map);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 16px;
+}
+.picture > :is(div, svg) {
+  position: absolute;
+}
+.picture > svg {
+  left: 0;
+  top: 0;
+  fill: none;
+  stroke: var(--way-ahead);
+  stroke-width: 1.5;
+}
+.picture-walked {
+  stroke: var(--way-walked);
+  stroke-width: 2;
+}
+
+.picture-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--surface-seam);
+  background: var(--surface-bar);
+}
+.picture-bar > span {
+  display: flex;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+}
+.picture-bar i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 18px;
+  color: var(--text-second);
+}
+.picture-bar i[data-on] {
+  background: var(--surface-picked);
+  color: var(--text);
+}
+
+.picture-map {
+  border-right: 1px solid var(--surface-seam);
+  background: var(--surface-map);
+  background-image:
+    linear-gradient(var(--line-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.picture-asks {
+  padding: 14px 13px;
+  border-left: 1px solid var(--surface-seam);
+  background: var(--surface-pane);
+}
+.picture-asks > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-second);
+}
+.picture-asks > b {
+  display: block;
+  margin: 5px 0 9px;
+  font-size: 15.5px;
+  line-height: 20px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.picture-asks > code {
+  display: block;
+  overflow: hidden;
+  padding: 5px 7px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-small);
+  background: var(--surface-field);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.picture-asks > div {
+  display: flex;
+  gap: 6px;
+  margin-top: 11px;
+}
+.picture-asks :is(u, s) {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border-radius: var(--radius);
+  font-weight: 640;
+  text-decoration: none;
+}
+.picture-asks u {
+  flex: 1;
+  background: var(--wait);
+  color: var(--on-wait);
+}
+.picture-asks s {
+  padding: 0 11px;
+  border: 1px solid var(--line-firm);
+}
+
+/* Lite */
+.picture-percent {
+  font-size: 27px;
+  line-height: 30px;
+  font-weight: 660;
+  letter-spacing: -0.03em;
+}
+.picture-percent > i {
+  font-size: 16px;
+}
+.picture-progress {
+  background: var(--step-todo-line);
+}
+.picture-progress > i {
+  display: block;
+  width: 54%;
+  height: 100%;
+  background: var(--way-walked);
+}
+.picture-step {
+  padding: 5px 8px;
+  border: 1px solid var(--step-todo-line);
+  border-radius: var(--radius-small);
+  background: var(--step-todo);
+  color: var(--text-second);
+  white-space: nowrap;
+}
+.picture-step > b {
+  font-weight: 620;
+}
+.picture-step > svg {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  color: var(--text-third);
+}
+.picture-step > p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  font-size: 12px;
+}
+.picture-step-done {
+  border-color: var(--line-firm);
+  background: var(--step-solid);
+  color: var(--text);
+}
+.picture-step-doing {
+  border: 1.5px solid var(--strong);
+  background: linear-gradient(90deg, var(--step-solid) 60%, transparent 60%), var(--step-todo);
+  color: var(--text);
+}
+.picture-step-wait {
+  border: 2px solid var(--wait);
+  background: var(--wait-fill);
+  color: var(--text);
+}
+.picture-step-wait > p {
+  color: var(--wait-text);
+  font-weight: 620;
+}
+
+/* Pro */
+.picture-tree {
+  padding-top: 7px;
+  border-right: 1px solid var(--surface-seam);
+  background: var(--surface-pane);
+  font-size: 11.5px;
+}
+.picture-tree > p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 18.5px;
+  padding-right: 8px;
+}
+.picture-tree > p[data-folder] {
+  color: var(--text-second);
+}
+.picture-tree .ui-mark {
+  margin-left: auto;
+}
+.picture-tree i {
+  margin-left: auto;
+  color: var(--wait-text);
+  font: 600 10.5px / 1 var(--font-code);
+}
+.picture-tree .ui-mark + i {
+  margin-left: 0;
+}
+.picture-tree i[data-git="A"] {
+  color: var(--added);
+}
+.picture-folder {
+  overflow: hidden;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-small);
+  background: var(--surface-box);
+  font-size: 11px;
+}
+.picture-folder > header {
+  height: 17px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-raised);
+  font-weight: 640;
+}
+.picture-folder > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 17px;
+  padding: 0 6px;
+}
+.picture-folder em {
+  margin-left: auto;
+  color: var(--added);
+}
+.picture-folder em[data-less] {
+  color: var(--removed);
+}
+.picture-folder > p[data-waits] {
+  height: 34px;
+  padding-top: 1px;
+  border-radius: var(--radius-small);
+  background: var(--wait-fill);
+  box-shadow: inset 0 0 0 1.5px var(--wait);
+}
+.picture-folder span {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: -2px;
+  color: var(--wait-text);
+  font-weight: 620;
+}
+
+.picture-timeline {
+  border-top: 1px solid var(--surface-seam);
+  background: var(--surface-pane);
+}
+.picture-timeline > header {
+  display: flex;
+  align-items: center;
+  height: 21px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11px;
+}
+.picture-timeline b {
+  width: 124px;
+  padding-left: 9px;
+}
+.picture-timeline span {
+  width: 142px;
+  color: var(--text-third);
+}
+.picture-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 9px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.picture-clip {
+  border-radius: var(--radius-clip);
+  background: var(--agent, var(--wait));
+}
+.picture-clip-low {
+  background: var(--agent-low);
+}
+.picture-now {
+  background: var(--strong);
+}

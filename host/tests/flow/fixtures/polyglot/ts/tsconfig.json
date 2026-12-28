@@ -1,0 +1,11 @@
+{
+  // Synthetic: a baseUrl, a wildcard path and an exact one; comments and trailing commas.
+  // prettier-ignore
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@lib/*": ["src/lib/*"],
+      "@fmt": ["src/util/fmt.ts"],
+    },
+  }
+}

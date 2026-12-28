@@ -1,0 +1,16 @@
+{␍
+  "numStartups": 12,␍
+  "mcpServers": {␍
+    "other": { "command": "x" },␍
+    "lemonade": {␍
+      "type": "stdio",␍
+      "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",␍
+      "args": [␍
+        "mcp"␍
+      ]␍
+    }␍
+  },␍
+  "projects": {␍
+    "/elsewhere": { "allowedTools": [] }␍
+  }␍
+}␍

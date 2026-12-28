@@ -1,0 +1,8 @@
+.ui-time {
+  flex: none;
+  white-space: nowrap;
+}
+.ui-time-waiting {
+  color: var(--wait-text);
+  font-weight: var(--weight-firm);
+}

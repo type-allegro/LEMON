@@ -1,0 +1,53 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "commandWindows": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "commandWindows": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "timeout": 600,
+            "statusMessage": "Waiting for your answer in the LEMON window"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "commandWindows": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "commandWindows": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

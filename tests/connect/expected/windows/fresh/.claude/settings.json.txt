@@ -1,0 +1,70 @@
+{
+  "hooks": {
+    "UserPromptExpansion": [
+      {
+        "matcher": "lemon",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+            "args": [
+              "hook",
+              "claude-code"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+            "args": [
+              "hook",
+              "claude-code"
+            ],
+            "timeout": 86400
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+            "args": [
+              "hook",
+              "claude-code"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+            "args": [
+              "hook",
+              "claude-code"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "mcp__lemonade"
+    ]
+  }
+}

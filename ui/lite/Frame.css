@@ -1,0 +1,78 @@
+/* The frame of the map. The stage moves `lite-world` and `lite-ground`, and nothing else moves when
+   the person looks around (docs/desktop.md 11.4 and 17). */
+.lite-map {
+  /* The width beside the request panel, in the size of the header. */
+  --room: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--surface-map);
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+/* The ground covers a ring of the map itself, so it is drawn over what the map draws. */
+.lite-map:focus-visible {
+  outline: none;
+}
+.lite-map:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: var(--focus-width) solid var(--strong);
+  pointer-events: none;
+}
+.lite-map[data-drags] {
+  cursor: grabbing;
+}
+
+/* Larger than the map by what a square of it is moved and made smaller. */
+.lite-ground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 0.75 + 40px);
+  height: calc(100% / 0.75 + 40px);
+  background-image:
+    linear-gradient(var(--line-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  transform-origin: 0 0;
+}
+.lite-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.lite-head-place {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: var(--room);
+  /* A block that stands beside the words of the header can be pressed (Header.css). */
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.lite-foot {
+  position: absolute;
+  z-index: 2;
+  bottom: 18px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lite-fit.ui-icon-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+  color: var(--text-second);
+}

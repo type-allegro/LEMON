@@ -1,0 +1,7 @@
+# Added by LEMON. Disconnect Codex in LEMON to remove it.
+[mcp_servers.lemonade]
+command = "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe"
+args = ["mcp"]
+startup_timeout_sec = 10
+tool_timeout_sec = 86400
+default_tools_approval_mode = "approve"

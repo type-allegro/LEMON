@@ -1,0 +1,9 @@
+ok  	example.com/notes/names	0.002s
+--- FAIL: TestAddsTheAmounts (0.00s)
+    total_test.go:7: Total(2, 3) = 6, want 5
+--- FAIL: TestMonths (0.00s)
+    --- FAIL: TestMonths/adds_nothing (0.00s)
+        total_test.go:19: Total() = 1, want 0
+FAIL
+FAIL	example.com/notes/total	0.003s
+FAIL

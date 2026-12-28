@@ -1,0 +1,196 @@
+// What the person sees when the host or its records are lost, or belong to a newer LEMON
+// (docs/desktop.md sections 14.1, 14.3, 16.1 and 16.2): the real window with the real host and the hooks
+// of an agent.
+import assert from "node:assert/strict";
+import {
+  copyFileSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import test from "node:test";
+import { runHook, startHook } from "../app/support.mjs";
+import { sent } from "../app/stand-in-host.mjs";
+import { scratch, serve } from "../host.mjs";
+import { ends, goesOn, halts, hostOf, keepsOpen } from "../stable/system.mjs";
+import { act, appEnv, dispose, launch, makeBox, result, waitFor, withApp, within } from "./app.mjs";
+import { playHost } from "./played.mjs";
+
+const STORE = "journal.sqlite";
+
+/** The hook of a conversation in which the person typed `/lemon app`. Resolves its folder. */
+async function called(box, conversation) {
+  const cwd = join(realpathSync(box.dir), "project " + conversation);
+  mkdirSync(cwd, { recursive: true });
+  const payload = sent("claude-code", "UserPromptExpansion", { session_id: conversation, cwd });
+  const { code } = await runHook(box.root, "claude-code", payload, { env: appEnv(box) });
+  assert.equal(code, 0);
+  return cwd;
+}
+
+/** Kills the host of the window, and waits until the next one is there. */
+async function killHost(page, box) {
+  const host = await hostOf(box.root);
+  await page.evaluate(() => {
+    window.states = [];
+    window.lemonade.on((event) => event.type === "host" && window.states.push(event.host.state));
+  });
+  assert.ok(await ends(host), "the host ran");
+  await waitFor(
+    () => page.evaluate(() => window.states.join(" ") === "ready away ready"),
+    "the host to go and come back",
+    15_000,
+  );
+}
+
+test("a request whose host was killed goes back to the terminal, and the next one is asked here", async () => {
+  await withApp(async ({ page, box }) => {
+    const cwd = await called(box, "lost-1");
+    const ask = (command) =>
+      startHook(
+        box.root,
+        "claude-code",
+        sent("claude-code", "PermissionRequest", {
+          ...{ session_id: "lost-1", cwd, tool_name: "Bash", tool_input: { command } },
+        }),
+        { env: appEnv(box) },
+      );
+    const asks = page.locator(".asks");
+    const lost = ask("npm install left-pad");
+    await asks.getByText("npm install left-pad", { exact: true }).waitFor();
+    const killed = killHost(page, box);
+    // What fails first is what the test says: the window is closed after it, which ends this wait too.
+    killed.catch(() => {});
+    // The hook says nothing, so the agent asks where it asked before LEMON was there.
+    const { code, stdout } = await within(lost.done, 1_000, "the hook to step aside");
+    assert.deepEqual([code, stdout], [0, ""]);
+    await killed;
+    await asks.getByText("Waiting in Claude Code").waitFor();
+    assert.equal(await asks.getByRole("button", { name: "Allow once" }).count(), 0);
+
+    const next = ask("npm test");
+    await asks.getByText("npm test", { exact: true }).waitFor();
+    await asks.getByRole("button", { name: "Allow once" }).click();
+    const { json } = await within(next.done, 5_000, "the answer");
+    assert.deepEqual(json.hookSpecificOutput.decision, { behavior: "allow" });
+  });
+});
+
+/** A store with a WAL beside it, as a host leaves it that is killed: its three files in `folder`. */
+function leavesStore(folder) {
+  const from = scratch("store");
+  const db = new DatabaseSync(join(from, STORE));
+  db.exec("PRAGMA journal_mode=WAL; CREATE TABLE one (words TEXT)");
+  db.exec("PRAGMA wal_checkpoint(TRUNCATE); INSERT INTO one VALUES ('kept in the WAL')");
+  for (const end of ["", "-wal", "-shm"])
+    copyFileSync(join(from, STORE + end), join(folder, STORE + end));
+  db.close();
+  rmSync(from, { recursive: true, force: true });
+}
+
+test("records that cannot be read are kept, the window says where, and new ones begin", async () => {
+  const box = makeBox();
+  leavesStore(box.root);
+  const damaged = "These are no records.\n".repeat(500);
+  writeFileSync(join(box.root, STORE), damaged, { mode: 0o600 });
+  const wal = readFileSync(join(box.root, STORE + "-wal"));
+  assert.ok(wal.includes("kept in the WAL"));
+  // As a backup reads it, on Windows: then nobody can remove or change this file.
+  const held = await keepsOpen(join(box.root, STORE + "-shm"));
+  try {
+    const first = await launch(box, { ready: false });
+    const line = (page) => page.locator(".ui-notice", { hasText: "could not read its records" });
+    await line(first.page).waitFor();
+    const kept = readdirSync(box.root).filter((name) =>
+      /^journal\.sqlite\.damaged-\d+$/.test(name),
+    );
+    assert.equal(kept.length, 1);
+    assert.equal(readFileSync(join(box.root, kept[0]), "utf8"), damaged);
+    assert.ok(readFileSync(join(box.root, kept[0] + "-wal")).equals(wal), "with its WAL");
+    await line(first.page).getByText(join(box.root, kept[0])).waitFor();
+    await held.stop();
+    // The new records take what comes.
+    const cwd = await called(box, "lost-2");
+    const isThere = async () =>
+      (await result(first.page, "app.state")).projects.some((project) => project.root === cwd);
+    await waitFor(isThere, "the project of the call");
+    await line(first.page).getByRole("button").last().click();
+    await line(first.page).waitFor({ state: "detached" });
+    await first.close();
+    // It is said once.
+    const next = await launch(box);
+    await next.page.getByText("project lost-2").first().waitFor();
+    assert.equal(await line(next.page).count(), 0);
+    await next.close();
+  } finally {
+    await held.stop();
+    await dispose(box);
+  }
+});
+
+test("a window that meets a newer LEMON says so and touches neither its program nor its records", async () => {
+  const box = makeBox();
+  const bin = join(box.root, "bin");
+  // Newer than this window can speak with. It lies where an install puts it.
+  const newer = { version: "9.0.0", app: 2 };
+  const host = playHost(bin, { now: newer, next: newer });
+  writeFileSync(join(bin, "version"), "9.0.0\n");
+  leavesStore(box.root);
+  const files = [host.program, join(bin, "version")];
+  for (const end of ["", "-wal", "-shm"]) files.push(join(box.root, STORE + end));
+  const bytes = () => files.map((file) => readFileSync(file));
+  const before = bytes();
+  const about = async (options, which) => {
+    const { page, close } = await launch(box, { ready: false, ...options });
+    const card = page.locator(".versions-card");
+    await card.getByRole("heading", { name: "Install the newer LEMON" }).waitFor();
+    await card.getByText("9.0.0", { exact: true }).waitFor();
+    await close();
+    for (const [n, now] of bytes().entries())
+      assert.ok(now.equals(before[n]), `${files[n]}, a newer one that ${which}`);
+  };
+  try {
+    // The program of the window reaches the played host only when it is a played one too.
+    await about({ env: { LEMONADE_HOST_BIN: host.program } }, "runs");
+    host.write(null);
+    await about({}, "is only installed");
+  } finally {
+    host.write(null);
+    await dispose(box);
+  }
+});
+
+test("a host that stands still is named, with what the list of the system's programs calls it", async () => {
+  const box = makeBox();
+  const { process: child, client } = await serve(box.root, undefined, appEnv(box));
+  const host = await hostOf(box.root);
+  try {
+    await client.close();
+    assert.ok(await halts(host));
+    const { page, close } = await launch(box, { ready: false });
+    const name = process.platform === "win32" ? "lemonade-host.exe" : "lemonade-host serve";
+    const notice = page.locator(".ui-notice");
+    // The window asks it for twenty seconds before it says so.
+    const says = (text) => notice.getByText(text).waitFor({ timeout: 45_000 });
+    await says("LEMON’s background program did not start.");
+    await says(`End its process, ${name}, and start again.`);
+    const korean = await act(page, { do: "settings", change: { language: "ko" } });
+    assert.ok(korean.ok, JSON.stringify(korean));
+    await says("LEMON의 백그라운드 프로그램이 시작되지 않았습니다.");
+    await says(`${name} 프로세스를 끝내고 다시 시작하세요.`);
+    // The person does what it says.
+    assert.ok(await ends(host));
+    await notice.getByRole("button", { name: "다시 시작" }).click();
+    await page.locator('.window[data-host="ready"]').waitFor({ timeout: 30_000 });
+    await close();
+  } finally {
+    await goesOn(host);
+    child.kill("SIGKILL");
+    await dispose(box);
+  }
+});

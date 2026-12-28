@@ -1,0 +1,109 @@
+.ui-code-keyword {
+  color: var(--code-keyword);
+}
+.ui-code-string {
+  color: var(--code-string);
+}
+.ui-code-call {
+  color: var(--code-call);
+}
+.ui-code-comment {
+  color: var(--code-comment);
+}
+.ui-code-number {
+  color: var(--code-number);
+}
+
+.ui-diff-line {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 8px;
+  font: var(--weight-code) var(--type-status) / 19px var(--font-code);
+  font-variant-ligatures: none;
+  letter-spacing: -0.01em;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+.ui-diff-line > :is(s, u) {
+  color: var(--text-third);
+  text-decoration: none;
+}
+.ui-diff-line.ui-added {
+  background: var(--added-fill);
+}
+.ui-diff-line.ui-removed {
+  background: var(--removed-fill);
+}
+.ui-diff-line.ui-added > s {
+  color: var(--added);
+}
+.ui-diff-line.ui-removed > s {
+  color: var(--removed);
+}
+.ui-diff-line:is(.ui-added, .ui-removed) > u {
+  color: var(--text-second);
+}
+.ui-removed .ui-code-comment {
+  color: var(--text-second);
+}
+/* The stronger ground says what changed. The colours of the words would be hard to read on it. */
+.ui-code-mark {
+  border-radius: var(--radius-clip);
+  color: var(--text);
+}
+.ui-added .ui-code-mark {
+  background: var(--added-mark);
+}
+.ui-removed .ui-code-mark {
+  background: var(--removed-mark);
+}
+
+/* With one number: code on the map. With two: a whole change. */
+.ui-diff-line[data-numbers] {
+  padding-left: 0;
+}
+.ui-diff-line > u {
+  padding-right: 8px;
+  text-align: right;
+}
+.ui-diff-line[data-numbers="1"] {
+  grid-template-columns: 32px 14px 1fr;
+}
+.ui-diff-line[data-numbers="2"] {
+  grid-template-columns: 42px 42px 22px 1fr;
+  font-size: var(--type-bar);
+  line-height: 21px;
+}
+.ui-diff-line[data-numbers="2"] > u {
+  padding-right: 9px;
+  font-size: var(--type-note);
+}
+.ui-diff-line[data-numbers="2"] > s {
+  text-align: center;
+}
+
+.ui-small-diff {
+  overflow: hidden;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-field);
+}
+.ui-small-diff > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-second);
+}
+.ui-small-diff > p > .ui-counts {
+  margin-left: auto;
+}
+.ui-small-diff-lines {
+  overflow-x: auto;
+}
+.ui-small-diff-lines:focus-visible {
+  outline-offset: -2px;
+}

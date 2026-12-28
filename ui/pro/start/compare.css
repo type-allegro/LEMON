@@ -1,0 +1,171 @@
+.start-compare {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.start-crumb,
+.start-taken {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-second);
+}
+.start-crumb > code {
+  color: var(--text);
+}
+.start-crumb > svg {
+  color: var(--text-third);
+}
+.start-taken > svg {
+  color: var(--added);
+}
+
+.start-table-place {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.start-table {
+  /* What only a screen reader reads stays inside of what scrolls. */
+  position: relative;
+  /* What comes into view is not under the names of the rows. */
+  scroll-padding-left: 112px;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  overflow: auto;
+  background: var(--surface-map);
+}
+/* The names of the rows cover a ring of the table itself, so it is drawn over them. */
+.start-table:focus-visible {
+  outline: none;
+}
+.start-table-place:has(> .start-table:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: var(--focus-width) solid var(--strong);
+  pointer-events: none;
+}
+.start-table > [role="row"] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  border-bottom: 1px solid var(--line-soft);
+}
+.start-table > [role="row"] > * {
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-right: 1px solid var(--line-soft);
+}
+.start-table > [role="row"] > :last-child {
+  border-right: 0;
+}
+/* The names of the rows stay while the versions are scrolled. */
+.start-table > [role="row"] > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-map);
+  color: var(--text-third);
+}
+.start-table > .start-table-top,
+.start-table > .start-table-top > :first-child {
+  background: var(--surface-pane);
+}
+.start-table > .start-table-top > * {
+  min-height: 44px;
+  padding-block: 5px;
+}
+.start-table-top b {
+  flex: none;
+}
+.start-table-top small {
+  min-width: 0;
+  color: var(--text-second);
+  font-size: var(--type-bar);
+}
+.start-table > .start-table-wait > * {
+  grid-column: 1 / -1;
+  color: var(--text-second);
+}
+
+.start-table > [role="row"] > .start-source {
+  display: block;
+  padding: 0;
+  background: var(--surface-field);
+}
+.start-source > div {
+  max-height: 60vh;
+  padding: 9px 0;
+  overflow: auto;
+}
+.start-source > div:focus-visible {
+  outline-offset: -2px;
+}
+.start-source > div > div {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  width: max-content;
+  min-width: 100%;
+  padding-right: 8px;
+  font: var(--weight-code) var(--type-status) / 19px var(--font-code);
+  font-variant-ligatures: none;
+  letter-spacing: -0.01em;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+.start-source s {
+  padding-right: 10px;
+  color: var(--text-third);
+  text-align: right;
+  text-decoration: none;
+}
+
+.start-answer {
+  font-size: 13px;
+}
+.start-table .start-quiet {
+  color: var(--text-third);
+}
+.start-table .start-fails {
+  color: var(--removed);
+}
+.start-table .start-passes > svg {
+  color: var(--added);
+}
+.start-table > [role="row"] > :is(.start-passes, .start-fails) {
+  gap: 5px;
+}
+.start-table > [role="row"] > .start-differs {
+  position: relative;
+  background: var(--wait-fill);
+}
+.start-differs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--wait);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.start-table .start-differs > :is(code, span) {
+  color: var(--wait-text);
+  font-weight: var(--weight-firm);
+}
+.start-assumed {
+  display: grid;
+  gap: 4px;
+  padding: 7px 0;
+  text-wrap: pretty;
+}

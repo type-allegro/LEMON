@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "expect": "user"
+    },
+    {
+      "approve": {
+        "tool": "Bash",
+        "input": {
+          "command": "touch unanswered.txt",
+          "description": "Wait for an answer"
+        }
+      }
+    },
+    {
+      "run": "touch unanswered.txt"
+    },
+    {
+      "result": "Not reached."
+    },
+    {
+      "expect": "user"
+    },
+    {
+      "result": "Still here."
+    }
+  ]
+}

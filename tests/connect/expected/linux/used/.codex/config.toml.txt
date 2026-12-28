@@ -1,0 +1,15 @@
+model = "gpt-x"␍
+␍
+[mcp_servers.other]␍
+command = "other" # mine␍
+␍
+[projects."/p"]␍
+trust_level = "trusted"␍
+␍
+# Added by LEMON. Disconnect Codex in LEMON to remove it.␍
+[mcp_servers.lemonade]␍
+command = "/home/ann/.local/share/lemonade/bin/lemonade-host"␍
+args = ["mcp"]␍
+startup_timeout_sec = 10␍
+tool_timeout_sec = 86400␍
+default_tools_approval_mode = "approve"␍

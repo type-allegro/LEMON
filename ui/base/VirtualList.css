@@ -1,0 +1,29 @@
+.ui-virtual {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* The browser would move the list itself when a row above changes. The rows have their places. */
+  overflow-anchor: none;
+}
+/* The ring stands around the row the keys are at, and around the list only while none is in sight. */
+.ui-virtual:focus-visible {
+  outline-offset: -2px;
+}
+.ui-virtual[data-at]:focus-visible {
+  outline: none;
+}
+.ui-virtual-all {
+  position: relative;
+}
+.ui-virtual-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.ui-virtual-row[aria-selected="true"] {
+  background: var(--surface-picked);
+}
+.ui-virtual:focus-visible .ui-virtual-row[data-active] {
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: -2px;
+}

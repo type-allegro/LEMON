@@ -1,0 +1,549 @@
+/* A window of 1120 by 700. Lite stands on the plan map with a sheet of paper, Pro is a pane beside a
+   docked list. The heading, the cards and the buttons are at the same place in both. */
+.setup {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 816px);
+  align-content: start;
+  padding-right: 40px;
+  overflow: auto;
+}
+[data-mode="lite"] .setup {
+  background: var(--surface-map);
+  background-image:
+    linear-gradient(var(--line-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* ---- the way through ---- */
+.setup-way {
+  position: relative;
+}
+.setup-way li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: var(--type-name);
+  line-height: var(--type-name-line);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.setup-way li > em {
+  margin-left: auto;
+  color: var(--text-second);
+}
+.setup-way li > svg {
+  margin-left: auto;
+  color: var(--text-third);
+}
+.setup-way li > em ~ svg {
+  margin-left: 7px;
+}
+
+[data-mode="lite"] .setup-way > ol {
+  display: grid;
+  gap: 30px;
+  width: 180px;
+  margin: 36px 0 0 40px;
+}
+[data-mode="lite"] .setup-way li {
+  height: 44px;
+  padding: 0 11px 0 12px;
+  border: 1px solid var(--step-todo-line);
+  border-radius: var(--radius);
+  background: var(--step-todo);
+  color: var(--text-second);
+}
+[data-mode="lite"] .setup-way li[data-state="done"] {
+  border-color: var(--line-firm);
+  background: var(--step-solid);
+  color: var(--text);
+}
+[data-mode="lite"] .setup-way li[data-state="doing"] {
+  padding: 0 10.5px 0 11.5px;
+  border: 1.5px solid var(--strong);
+  background: var(--surface-box);
+  color: var(--text);
+}
+.setup-roads {
+  position: absolute;
+  left: 0;
+  top: 0;
+  fill: none;
+  stroke: var(--way-ahead);
+  stroke-width: 1.5;
+}
+.setup-walked {
+  stroke: var(--way-walked);
+  stroke-width: 2;
+}
+
+[data-mode="pro"] .setup-way {
+  position: sticky;
+  top: 0;
+  width: 232px;
+  height: calc(100vh - var(--bar-title) - 1px);
+  border-right: 1px solid var(--surface-seam);
+  background: var(--surface-bar);
+}
+[data-mode="pro"] .setup-way > h2 {
+  display: flex;
+  align-items: center;
+  height: 33px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--surface-seam);
+  font-size: 13px;
+  font-weight: 620;
+}
+[data-mode="pro"] .setup-way > ol {
+  display: grid;
+  gap: 2px;
+  width: 216px;
+  margin: 8px 0 0 8px;
+}
+[data-mode="pro"] .setup-way li {
+  height: 32px;
+  padding: 0 11px 0 12px;
+  border-radius: var(--radius);
+  color: var(--text-second);
+}
+[data-mode="pro"] .setup-way li > b {
+  font-weight: 560;
+}
+[data-mode="pro"] .setup-way li[data-state="done"] {
+  color: var(--text);
+}
+[data-mode="pro"] .setup-way li[data-state="doing"] {
+  background: var(--surface-picked);
+  color: var(--text);
+}
+[data-mode="pro"] .setup-way li[data-state="doing"] > b {
+  font-weight: 660;
+}
+
+/* ---- the question ---- */
+.setup-box {
+  display: flex;
+  flex-direction: column;
+  height: min(589px, calc(100vh - var(--bar-title) - 73px));
+  min-height: 480px;
+  margin: 36px 0;
+  padding: 29px 33px 27px;
+  outline-offset: -2px;
+}
+[data-mode="lite"] .setup-box {
+  padding: 28px 32px 26px;
+  border: 1px solid var(--strong);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+}
+.setup-box > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+.setup-box h1 {
+  font-size: var(--type-page);
+  line-height: var(--type-page-line);
+  font-weight: var(--weight-page);
+  letter-spacing: -0.022em;
+}
+.setup-body {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px 14px;
+  overflow: hidden auto;
+}
+.setup-box > footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.setup-box > footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.setup-box > footer > div:last-child {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.setup-box > footer .ui-button-quiet {
+  padding: 0 12px;
+}
+.setup-box > footer > div:first-child .ui-button-quiet {
+  margin-left: -12px;
+}
+.setup-box > footer .ui-segmented {
+  min-height: 34px;
+}
+.setup-box > footer .ui-segment {
+  padding: 0 13px;
+  font-size: 13px;
+}
+.setup-look {
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+.setup-note {
+  margin-top: 18px;
+  color: var(--text-second);
+  font-size: var(--type-name);
+  line-height: 21px;
+}
+
+/* ---- the two modes ---- */
+.setup-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  /* Room for the rim of a card. */
+  margin: 0 -4px;
+  padding: 22px 4px 0;
+}
+.setup-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-box);
+  background: var(--surface-box);
+}
+.setup-card > input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  appearance: none;
+  outline: none;
+}
+.setup-card:has(:checked) {
+  border-color: var(--window-strong);
+  box-shadow: 0 0 0 2px var(--window-strong);
+}
+.setup-card:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--window-strong);
+  outline-offset: 3px;
+}
+/* White beside a dark window is the brightest thing on the screen, and it is not the chosen one. */
+:root[data-theme="dark"] .setup-card[data-theme="light"]:not(:has(:checked)) {
+  filter: brightness(0.9);
+}
+/* The picture has the width of its card in any window. */
+.setup-picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 362 / 271;
+  container-type: inline-size;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-map);
+}
+.setup-name {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-height: 84px;
+  padding: 27px 52px 12px 22px;
+}
+.setup-name > span {
+  color: var(--text-second);
+  font-size: var(--type-name);
+}
+.setup-name > i {
+  position: absolute;
+  right: 20px;
+  top: 30px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--text-third);
+  border-radius: 50%;
+}
+.setup-card:has(:checked) .setup-name > i {
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--on-strong);
+}
+
+/* ---- the agents ---- */
+:is(.setup-lines, .setup-table) .ui-choice,
+:is(.setup-lines, .setup-table) .ui-choice > span:last-child {
+  display: contents;
+}
+/* What it lacks is said beside it, and the box is empty: it does not have to be hard to read too. */
+:is(.setup-lines, .setup-table) .ui-choice:has(:disabled) {
+  opacity: 1;
+}
+
+.setup-lines {
+  margin-top: 22px;
+  border-top: 1px solid var(--line-soft);
+}
+.setup-lines > li {
+  border-bottom: 1px solid var(--line-soft);
+}
+.setup-wait {
+  min-height: 80px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.setup-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 80px;
+  padding: 12px 0;
+}
+.setup-line .ui-check {
+  width: 20px;
+  height: 20px;
+}
+.setup-line .ui-mark {
+  width: 24px;
+  height: 24px;
+}
+.setup-line b {
+  font-size: 16px;
+  font-weight: 620;
+}
+.setup-line > span {
+  color: var(--text-second);
+  font-size: var(--type-name);
+}
+.setup-line > :last-child {
+  margin-left: auto;
+}
+.setup-line > .ui-button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.setup-more {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  border-radius: var(--radius);
+  color: var(--text-second);
+  font-size: 13px;
+}
+.setup-files {
+  margin: -10px 0 18px 72px;
+  font-size: 13px;
+  line-height: 26px;
+}
+.setup-files > div {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+.setup-files code {
+  font-size: 13px;
+}
+.setup-files dd {
+  color: var(--text-second);
+}
+.setup-files small {
+  margin-left: 10px;
+  font-size: 12px;
+}
+
+.setup-table {
+  margin-top: 22px;
+  border-top: 1px solid var(--line-firm);
+  font-size: 13px;
+  line-height: 20px;
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: 30px 128px 74px 104px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+/* It stays while the files of the agents go by below it. */
+.setup-row-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  align-items: center;
+  height: 30px;
+  padding: 0;
+  background: var(--surface-bar);
+  color: var(--text-second);
+  font-size: 12px;
+}
+.setup-row-head > :first-child {
+  grid-column: 2;
+}
+.setup-row > div:first-child {
+  grid-column: 1 / 3;
+  display: grid;
+  grid-template-columns: 42px 25px minmax(0, 1fr);
+  align-content: start;
+  column-gap: 0;
+}
+.setup-row .ui-check {
+  margin: 1px 0 0 10px;
+}
+.setup-row .ui-mark {
+  align-self: center;
+  width: 16px;
+  height: 16px;
+}
+.setup-row b {
+  font-weight: 640;
+}
+.setup-row > span {
+  color: var(--text-second);
+}
+.setup-row p {
+  display: flex;
+  gap: 10px;
+}
+.setup-row code {
+  font-size: 12px;
+  line-height: 20px;
+}
+.setup-row small {
+  flex: none;
+  color: var(--text-second);
+  font-size: 12px;
+}
+.setup-row .ui-button {
+  min-height: 30px;
+  margin: -5px 0;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+/* The files of three agents can fill the page. Between them and the buttons it is always seen, and the
+   last file above it is cut where the list goes on. */
+.setup-problems {
+  flex: none;
+  max-height: 45%;
+  overflow: hidden auto;
+  scroll-margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.setup-problems:not(:empty) {
+  margin: 0 -4px;
+  padding: 12px 4px 18px;
+  border-top: 1px solid var(--line-firm);
+}
+.setup-problems li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-top: 6px;
+}
+.setup-problems code {
+  font-size: 12.5px;
+}
+.setup-problems li > span {
+  flex: 1 1 100%;
+  padding-left: 22px;
+  color: var(--text-second);
+}
+
+/* A smaller window, or a larger size of the interface: the way goes over the question. */
+@media (max-width: 1059px) {
+  .setup,
+  [data-mode] .setup {
+    display: block;
+    padding: 0;
+  }
+  [data-mode] .setup-way {
+    position: static;
+    width: auto;
+    height: auto;
+    border: 0;
+  }
+  [data-mode] .setup-way > h2,
+  .setup-roads {
+    display: none;
+  }
+  [data-mode] .setup-way > ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    padding: 12px 16px;
+  }
+  [data-mode] .setup-way li {
+    gap: 8px;
+    height: 32px;
+  }
+  [data-mode] .setup-way li > * {
+    margin: 0;
+  }
+  [data-mode] .setup-box {
+    height: auto;
+    min-height: 0;
+    margin: 4px 16px 16px;
+    padding: 20px;
+  }
+  .setup-body,
+  .setup-problems {
+    max-height: none;
+    overflow: visible;
+  }
+  [data-mode="pro"] .setup-box {
+    padding: 12px 4px;
+  }
+}
+/* One below the other, each with the upper part of its picture, so that the page is not too long. */
+@media (max-width: 599px) {
+  .setup-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .setup-picture {
+    aspect-ratio: 362 / 150;
+  }
+}
+@media (max-width: 759px) {
+  .setup-cards {
+    gap: 14px;
+  }
+  .setup-files {
+    margin-left: 34px;
+  }
+  .setup-files > div {
+    grid-template-columns: minmax(0, 1fr);
+    line-height: 19px;
+    padding: 4px 0;
+  }
+  .setup-row {
+    grid-template-columns: 30px auto auto minmax(0, 1fr);
+  }
+  .setup-row-head {
+    display: none;
+  }
+  .setup-row > div:last-child {
+    grid-column: 2 / -1;
+    margin-top: 6px;
+  }
+  .setup-row .ui-button {
+    margin: 2px 0 0;
+  }
+  /* Without a version the state stands beside the name. */
+  .setup-row > span:empty {
+    display: none;
+  }
+}

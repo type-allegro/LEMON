@@ -1,0 +1,74 @@
+/* Nothing waits: a request that just ended takes its own height and not that of the panel. */
+.ui-none + .asks {
+  flex: none;
+  container-type: normal;
+}
+.side-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.side-fold {
+  max-height: 40vh;
+  padding-bottom: 8px;
+  overflow: hidden auto;
+}
+
+/* The rows of a section go from edge to edge, so that the pointer marks all of one. */
+.ui-section > .side-rows {
+  margin: 0 -12px;
+}
+.side-rows .ui-row {
+  gap: 8px;
+}
+.side-says {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 12px;
+}
+.side-rows :is(.ui-row, .side-says) > svg:not(.ui-mark) {
+  color: var(--text-third);
+}
+.side-rows .ui-row > svg.side-passed {
+  color: var(--added);
+}
+.side-rows .ui-row > svg.side-failed {
+  color: var(--removed);
+}
+.side-text {
+  min-width: 0;
+  text-wrap: balance;
+}
+.side-name {
+  min-width: 0;
+  color: var(--code-call);
+}
+.side-rest {
+  color: var(--text-second);
+}
+.side-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--text-second);
+}
+.side-time {
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+.side-bad {
+  color: var(--removed);
+}
+/* What a test wrote keeps its columns, and a long line goes on below itself. */
+.side-said {
+  margin: 7px 12px 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-field);
+  font: var(--weight-code) var(--type-code) / 18px var(--font-code);
+  white-space: pre-wrap;
+}

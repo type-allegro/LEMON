@@ -1,0 +1,53 @@
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.app-place {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--surface-pane);
+}
+.app-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-pane);
+}
+
+/* The last state while the host is away. It loses its colour and not its contrast: it is still read. */
+.window:not([data-host="ready"]) .app-screen-last {
+  filter: grayscale(1);
+}
+
+/* The settings: a page over the window, or the whole window below its bar when it is narrow. */
+.app-settings {
+  top: min(84px, 10vh);
+  width: 800px;
+  height: 620px;
+  max-height: calc(100vh - min(84px, 10vh) - 12px);
+}
+.app-settings > .ui-dialog-body {
+  display: flex;
+  overflow: hidden;
+}
+@media (max-width: 759px) {
+  .app-settings {
+    inset: var(--bar-title) 0 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    translate: none;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}

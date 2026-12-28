@@ -1,0 +1,250 @@
+/* The blocks (docs/desktop.md 11.2, 11.4 and 11.5). See-through grey is to do, solid is done, a block
+   in progress fills from the left, and yellow waits for the person. */
+.lite-block {
+  --share: 0%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--step-todo-line);
+  border-radius: var(--radius);
+  background: var(--step-todo);
+  color: var(--text-second);
+}
+/* The whole block is the button, so the whole block has the ring. */
+.lite-block:has(> .lite-face:focus-visible) {
+  z-index: 1;
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: 2px;
+}
+.lite-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border-radius: inherit;
+}
+.lite-face:focus-visible {
+  outline: none;
+}
+.lite-name {
+  display: block;
+  font-size: var(--type-name);
+  line-height: var(--type-name-line);
+  font-weight: var(--weight-firm);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.lite-now {
+  font-size: var(--type-text);
+  line-height: 19px;
+  color: var(--text-second);
+}
+.lite-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--type-count);
+  line-height: 18px;
+  color: var(--text-second);
+  white-space: nowrap;
+}
+.lite-time {
+  margin-left: auto;
+}
+.lite-face > svg {
+  position: absolute;
+  top: 12px;
+  right: 11px;
+  color: var(--text-third);
+}
+.lite-mark {
+  position: absolute;
+  top: 12px;
+  right: 32px;
+}
+
+.lite-done {
+  border-color: var(--line-firm);
+  background: var(--step-solid);
+  color: var(--text);
+}
+.lite-doing {
+  border: 1.5px solid var(--strong);
+  background:
+    linear-gradient(90deg, var(--step-solid) var(--share), transparent var(--share)),
+    var(--step-todo);
+  color: var(--text);
+}
+.lite-waiting {
+  border: 2px solid var(--wait);
+  background: var(--wait-fill);
+  color: var(--text);
+}
+.lite-waiting .lite-face {
+  padding: 9.5px 11.5px;
+}
+.lite-waiting .lite-who {
+  color: var(--wait-text);
+  font-weight: var(--weight-firm);
+}
+.lite-later {
+  border-width: 1.5px;
+  background: var(--wait-fill-later);
+}
+.lite-stopped {
+  border: 1px solid var(--line-firm);
+}
+.lite-stopped > .lite-face {
+  padding: 10.5px 12.5px;
+}
+.lite-dropped {
+  border-style: dashed;
+  background: none;
+}
+.lite-dropped .lite-name {
+  font-weight: var(--weight-text);
+  color: var(--text-third);
+  text-decoration: line-through;
+}
+
+/* A name that needs two lines, or a block that has less to say than the others. Opened, it has more. */
+.lite-middle:not(.lite-opened) > .lite-face {
+  justify-content: center;
+  padding-block: 0;
+}
+/* As wide as the map makes it (11.3), from the first moment: whether the name is cut is seen before. */
+.lite-long {
+  width: 180px;
+}
+.lite-long .lite-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 17px;
+  white-space: normal;
+}
+/* The room of letters.ts. */
+.lite-long.lite-done .lite-name {
+  padding-right: 18px;
+}
+.lite-long.lite-by .lite-name {
+  padding-right: 40px;
+}
+
+.lite-goal {
+  display: grid;
+  place-items: center;
+  font-size: var(--type-name);
+  line-height: var(--type-name-line);
+  letter-spacing: -0.01em;
+}
+.lite-goal > b {
+  max-width: calc(100% - 12px);
+  font-weight: var(--weight-head);
+}
+
+/* From afar. */
+.lite-feature > .lite-face {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 11px 0 12px;
+}
+.lite-feature.lite-done > .lite-face {
+  padding-right: 32px;
+}
+.lite-feature > .lite-face > svg {
+  top: 14px;
+}
+.lite-at {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  font-size: var(--type-count);
+}
+
+/* Opened: above what stands beside it. */
+.lite-opened {
+  z-index: 3;
+  overflow: clip;
+  background: var(--step-solid);
+}
+.lite-opened > .lite-face {
+  height: auto;
+  padding-bottom: 0;
+}
+.lite-opened .lite-name {
+  white-space: normal;
+}
+.lite-more {
+  /* The room above its first row is a part of its height, which the map asks for. */
+  display: flow-root;
+  padding: 0 12px;
+}
+.lite-more-waiting {
+  padding: 0 11.5px;
+}
+.lite-tasks {
+  max-height: calc(8 * 24px + 11px);
+  overflow: hidden auto;
+  padding: 7px 0 4px;
+}
+.lite-tasks > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  color: var(--text-second);
+}
+.lite-tasks em {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--type-count);
+  font-weight: var(--weight-text);
+  color: var(--text-second);
+}
+.lite-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+}
+.lite-dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--text-third);
+  border-radius: 50%;
+}
+.lite-task-now {
+  font-weight: var(--weight-firm);
+}
+.lite-tasks > .lite-task-now {
+  color: var(--text);
+}
+.lite-task-now > .lite-dot::after {
+  border-color: var(--strong);
+  background: var(--strong);
+}
+.lite-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% + 24px);
+  height: 34px;
+  margin: 9px -12px 0;
+  padding: 0 12px;
+  border-top: 1px solid var(--line-soft);
+  font-weight: var(--weight-firm);
+  color: var(--text);
+}
+.lite-code:focus-visible {
+  outline-offset: -3px;
+}

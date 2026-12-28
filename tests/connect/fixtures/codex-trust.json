@@ -1,0 +1,76 @@
+{
+  "about": "Written by Codex 0.180.0: a hooks.json and the hashes it stored for it in hooks.state",
+  "hooks": {
+    "hooks": {
+      "UserPromptSubmit": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "\"/opt/sample/bin/lemonade-host\" hook codex",
+              "timeout": 10
+            }
+          ]
+        }
+      ],
+      "PermissionRequest": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "/opt/sample/other-tool",
+              "timeout": 5,
+              "statusMessage": "Asking"
+            },
+            { "type": "command", "command": "/opt/sample/no-timeout" }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "\"/opt/sample/bin/lemonade-host\" hook codex",
+              "timeout": 600
+            }
+          ]
+        }
+      ],
+      "SessionStart": [
+        {
+          "matcher": "startup",
+          "hooks": [{ "type": "command", "command": "/opt/sample/other-tool", "timeout": 5 }]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "\"/opt/sample/bin/lemonade-host\" hook codex",
+              "timeout": 10
+            }
+          ]
+        }
+      ],
+      "SessionEnd": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "\"/opt/sample/bin/lemonade-host\" hook codex",
+              "timeout": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "state": {
+    "user_prompt_submit:0:0": "sha256:1fea9dbc449fb08551e8d9acbdc679ba41c4c59538b47075f4789bad8b888f17",
+    "permission_request:0:0": "sha256:84f1046c72fb03b5cdec278bec9fafe94df782c19907a6251861add607c17a69",
+    "permission_request:0:1": "sha256:64236cc70e6ec69994a11c580992d5a76a1b28ec6dd8f5979920af74ec7c3af4",
+    "permission_request:1:0": "sha256:dfdcfa4ac4af550c8f7da4394737c4b5f6d9b49785565052876cb0efbfe376ea",
+    "session_start:0:0": "sha256:706c0a21e22ac03c94fa074db64522dd9b811210cfea22e38faf1aa8c500ced7",
+    "session_start:1:0": "sha256:ece69effb2063e4eb8b1bc2fdb074223015ab03247fc1caedfdc084f8cf3add1",
+    "session_end:0:0": "sha256:780db3a0b88cb0b39bfb833446ae6d32cc1383d0ede3f90f8ac7d8733c1cbac6"
+  }
+}

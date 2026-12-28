@@ -1,0 +1,616 @@
+/* The requests. One scroller for all: the open card stays at its top while the rows go by below it.
+   Without a mode in the selector it holds for Lite; Pro is one step smaller. */
+.asks {
+  /* The card measures itself by the height of the panel, which a window may make very low. */
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.asks-card {
+  /* The height of its buttons, which the card writes on itself. */
+  --asks-buttons: 70px;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  /* Room for the next row, so it is seen that there is one. In a very low panel the card takes all of
+     it, for a field and its buttons, and the rows are scrolled to. */
+  max-height: max(100cqh - 70px, min(100cqh, 236px));
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-pane);
+}
+.asks-card:only-child {
+  max-height: 100cqh;
+}
+.asks-card:focus-visible,
+.asks-body:focus-visible {
+  outline-offset: -2px;
+}
+.asks-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 22px 0 0 24px;
+  overflow: hidden auto;
+}
+.asks-body[data-scrolls] {
+  border-bottom: 1px solid var(--line-soft);
+}
+/* As wide as the foot, whether there is a bar beside it or not. The width of the panel has the bar of
+   the panel in it, so with both bars what is left counts. */
+.asks-inside {
+  display: flow-root;
+  width: min(100cqw - 46px, 100% - 14px);
+}
+.asks-body[data-scrolls] > .asks-inside {
+  padding-bottom: 16px;
+}
+.asks-foot {
+  flex: none;
+  padding: 0 22px 24px 24px;
+}
+.asks-foot > .ui-buttons {
+  margin-top: 16px;
+}
+
+.asks-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 7px;
+}
+.asks-head > h2 {
+  grid-area: 2 / 1 / auto / -1;
+  margin-top: 8px;
+  font-size: var(--type-title);
+  line-height: var(--type-title-line);
+  font-weight: var(--weight-head);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.asks-head > .ui-time {
+  grid-area: 1 / 2;
+}
+.asks-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text-second);
+}
+.asks-head > .asks-who {
+  grid-area: 1 / 1;
+}
+/* A long name leaves room for who asks, and what they do gives way to a short one. */
+.asks-project {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 60%;
+  margin-right: 4px;
+  color: var(--text);
+}
+.asks-project > svg {
+  flex: none;
+  color: var(--text-third);
+}
+
+/* ---- what is asked ---- */
+
+.asks-inside > :is(.ui-command, .ui-facts, .asks-why, .asks-text) {
+  margin-top: 14px;
+}
+.asks-inside > :is(.asks-choose, .asks-options, .asks-files) {
+  margin-top: 16px;
+}
+.asks-why {
+  font-size: var(--type-name);
+  line-height: 21px;
+  text-wrap: pretty;
+}
+.asks-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--text-second);
+}
+.asks-hint > svg {
+  color: var(--text-third);
+}
+.asks-inside > .ui-small-diff {
+  margin-top: 10px;
+}
+.asks-more {
+  margin-top: 8px;
+}
+.asks-also {
+  margin: 8px 1px 0;
+  color: var(--text-third);
+}
+
+.asks-files {
+  border-top: 1px solid var(--line-soft);
+}
+.asks-files > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.asks-files small {
+  grid-area: 2 / 1 / auto / -1;
+  color: var(--text-second);
+  font-size: var(--type-bar);
+}
+.asks-team {
+  display: grid;
+  gap: 4px;
+}
+.asks-team > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* The text of a plan. What goes on below its edge gets lost in it. */
+.asks-text {
+  position: relative;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+  line-height: 20px;
+}
+.asks-text > div {
+  max-height: 298px;
+  padding: 12px 14px;
+  overflow: hidden auto;
+}
+.asks-text::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 34px;
+  border-radius: var(--radius);
+  background: linear-gradient(transparent, var(--surface-box));
+  pointer-events: none;
+}
+.asks-text:not(:has(> [data-more]))::after {
+  content: none;
+}
+/* What gets lost at the edge does not cover the ring. */
+.asks-text > div:focus-visible {
+  outline: none;
+}
+.asks-text:has(> div:focus-visible)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border: var(--focus-width) solid var(--strong);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+.asks-text :is(p, ol, ul, pre) {
+  margin-bottom: 9px;
+  color: var(--text-second);
+}
+.asks-text h3 {
+  margin-bottom: 3px;
+}
+.asks-text :is(ol, ul) {
+  margin-left: 18px;
+}
+.asks-text li > :is(ol, ul, p, pre) {
+  margin-bottom: 0;
+}
+.asks-text ol {
+  list-style: decimal;
+}
+.asks-text ul {
+  list-style: disc;
+}
+.asks-text pre {
+  font: var(--weight-code) var(--type-bar) / 18px var(--font-code);
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+}
+
+/* ---- the answers ---- */
+
+/* The keys work everywhere. Only Pro says them, where a tool asks. */
+.asks-foot kbd {
+  display: none;
+}
+.asks-refused {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+  color: var(--removed);
+}
+.asks-refused > svg {
+  margin-top: 2px;
+}
+
+.asks-choose {
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+}
+.asks-choose > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 11px;
+  align-items: center;
+  padding: 12px 12px 13px 14px;
+}
+.asks-choose > li + li {
+  border-top: 1px solid var(--line-firm);
+}
+.asks-choose strong {
+  font-size: var(--type-choice);
+  line-height: var(--type-choice-line);
+  font-weight: var(--weight-head);
+  letter-spacing: -0.015em;
+}
+.asks-choose p {
+  color: var(--text-second);
+}
+.asks-choose button {
+  grid-area: 1 / 2 / span 2;
+}
+.asks-choose strong:only-of-type:has(+ button) {
+  grid-row: 1 / span 2;
+}
+/* The versions of several agents: whose each is stands before its first line. */
+.asks-versions > li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.asks-versions .ui-marks {
+  grid-area: 1 / 1;
+}
+.asks-versions :is(strong, p) {
+  grid-column: 2;
+}
+.asks-versions button {
+  grid-column: 3;
+}
+
+.asks-options {
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+}
+.asks-options > .ui-choices {
+  gap: 0;
+}
+.asks-options .ui-choice {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 0 11px;
+  padding: 11px 13px 12px;
+}
+.asks-options .ui-choice + .ui-choice {
+  border-top: 1px solid var(--line-firm);
+}
+.asks-options .ui-choice:has(:checked) {
+  background: var(--surface-picked);
+}
+.asks-options b {
+  display: block;
+  font-size: var(--type-name);
+}
+.asks-options :is(.ui-radio, .ui-check) {
+  width: 17px;
+  height: 17px;
+}
+
+.asks-own,
+.asks-secret {
+  margin-top: 12px;
+}
+.asks-own-idle > textarea,
+.asks-secret-idle input {
+  color: var(--text-third);
+}
+.asks-secret button {
+  height: calc(var(--field) - 2px);
+  /* The picture in the button stands where the text would end. */
+  margin-right: -7px;
+}
+.asks-place {
+  padding-right: 6px;
+  color: var(--text-second);
+}
+
+.asks-reason {
+  align-items: flex-start;
+  margin-top: 14px;
+  min-height: 76px;
+  padding: 0 13px;
+  border: 1.5px solid var(--strong);
+  font-size: var(--type-name);
+  line-height: 21px;
+}
+.asks-reason > textarea {
+  align-self: stretch;
+  padding: 9px 0;
+}
+.asks-reason:has(> textarea:focus-visible) {
+  outline-width: 1px;
+}
+/* The buttons stay in view, however much is written. */
+.asks-foot textarea {
+  max-height: min(30cqh, 156px);
+}
+
+/* A button that is off can still be read: it says what the card would do. */
+.asks .ui-button:disabled:not([aria-busy="true"]) {
+  border-color: var(--line-soft);
+  background: none;
+  color: var(--text-third);
+  opacity: 1;
+}
+.asks .ui-button:disabled:not([aria-busy="true"]) > :is(svg, kbd) {
+  color: inherit;
+}
+/* While the host is away none of them is the first choice. */
+.window:not([data-host="ready"]) .asks .ui-button {
+  flex: none;
+}
+
+/* ---- the rows below ---- */
+
+.asks-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 7px;
+  min-height: 0;
+  padding: 14px 22px 15px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.asks-row > b {
+  font-size: var(--type-name);
+}
+.asks-rest > b {
+  font-weight: var(--weight-text);
+}
+button.asks-row > b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.asks-row > .asks-who {
+  grid-column: 1 / -1;
+  margin-top: 3px;
+}
+.asks-rest .lucide {
+  color: var(--text-third);
+}
+.asks-good .lucide {
+  color: var(--added);
+}
+
+/* ---- Pro ---- */
+
+.asks[data-mode="pro"] {
+  .asks-card {
+    box-shadow: inset 2px 0 0 var(--wait);
+    max-height: max(100cqh - 56px, min(100cqh, 206px));
+  }
+  .asks-card:only-child {
+    max-height: 100cqh;
+  }
+  .asks-body {
+    padding: 0 0 0 12px;
+  }
+  .asks-inside {
+    width: min(100cqw - 24px, 100% - 4px);
+  }
+  .asks-body[data-scrolls] > .asks-inside {
+    padding-bottom: 12px;
+  }
+  .asks-foot {
+    padding: 0 12px 12px;
+  }
+  .asks-foot > .ui-buttons {
+    margin-top: 12px;
+  }
+  /* The row before it says what this button leads to as well. */
+  .asks-card:has(.asks-versions) .asks-foot > .ui-buttons {
+    margin-top: 2px;
+  }
+
+  .asks-head {
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    margin-left: -2px;
+    padding-top: 13px;
+  }
+  /* Both stand beside the first line of a long title. */
+  .asks-head > svg {
+    margin-top: 4px;
+    color: var(--text-third);
+  }
+  .asks-head > h2 {
+    grid-area: 1 / 2;
+    margin-top: 0;
+    font-size: var(--type-head);
+    line-height: var(--type-head-line);
+    font-weight: var(--weight-firm);
+    letter-spacing: -0.01em;
+  }
+  .asks-head > .ui-time {
+    grid-area: 1 / 3;
+    margin-top: 2px;
+  }
+  .asks-head > .asks-who {
+    grid-area: 2 / 2 / auto / -1;
+    margin-top: 3px;
+  }
+  .asks-who {
+    gap: 6px;
+  }
+
+  .asks-inside > :is(.ui-command, .asks-choose, .asks-files) {
+    margin-top: 12px;
+  }
+  .asks-inside > .ui-facts {
+    margin-top: 6px;
+  }
+  .asks-inside > .ui-checks {
+    padding: 6px 0 0;
+  }
+  .asks-inside > :is(.asks-options, .asks-text) {
+    margin-top: 10px;
+  }
+  .asks-text {
+    font-size: calc(var(--type-text) + 0.5px);
+    line-height: 18px;
+  }
+  .asks-text > div {
+    padding: 9px 11px;
+  }
+  .asks-foot > :is(.asks-own, .asks-secret) {
+    margin-top: 8px;
+  }
+  .asks-foot > .asks-own,
+  .asks-secret > .ui-field {
+    min-height: 40px;
+    padding: 0 13px;
+  }
+  .asks-own > textarea {
+    padding: 11px 0;
+  }
+  .asks-own > button,
+  .asks-secret button {
+    height: 38px;
+  }
+  .asks-reason {
+    margin-top: 12px;
+    min-height: 62px;
+    padding: 0 10px;
+    font-size: calc(var(--type-text) + 0.5px);
+    line-height: 19px;
+  }
+  .asks-reason > textarea {
+    padding: 7px 0;
+  }
+
+  .asks-versions .ui-mark {
+    width: 15px;
+    height: 15px;
+  }
+  .asks-choose {
+    display: grid;
+    gap: 6px;
+    border: 0;
+    background: none;
+  }
+  .asks-choose > li {
+    column-gap: 9px;
+    padding: 9px 10px 10px 12px;
+    border: 1px solid var(--line-firm);
+    border-radius: var(--radius);
+    background: var(--surface-box);
+  }
+  .asks-choose strong {
+    font-size: var(--type-head);
+    line-height: var(--type-head-line);
+    letter-spacing: -0.01em;
+  }
+  .asks-options .ui-choice {
+    grid-template-columns: 16px minmax(0, 1fr);
+    column-gap: 9px;
+    padding: 8px 10px 9px;
+  }
+  .asks-options b {
+    font-size: calc(var(--type-text) + 0.5px);
+  }
+  .asks-options :is(.ui-radio, .ui-check) {
+    width: 15px;
+    height: 15px;
+  }
+  .asks-options .ui-radio:checked::after {
+    width: 7px;
+    height: 7px;
+  }
+
+  .asks-row {
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    padding: 9px 12px 10px 10px;
+  }
+  .asks-rest {
+    border-bottom: 0;
+  }
+  .asks-row > svg {
+    margin-top: 2px;
+    color: var(--text-third);
+  }
+  .asks-row > b {
+    font-size: inherit;
+    font-weight: var(--weight-firm);
+    text-wrap: balance;
+  }
+  .asks-row > .asks-who {
+    grid-column: 2 / -1;
+  }
+}
+.asks-card[data-keys] kbd {
+  display: inline;
+}
+
+/* ---- a low panel ---- */
+
+/* It has no room for a scroller inside another one: what is asked would stand in a slit above the
+   answers, and the card at its place would hide every row. So all of it goes by together, and of the
+   foot only the buttons stay in view. */
+@container (max-height: 305px) {
+  .asks[data-mode] .asks-card,
+  .asks[data-mode] .asks-card:only-child {
+    position: relative;
+    max-height: none;
+  }
+  .asks[data-mode] .asks-body {
+    overflow: visible;
+  }
+  .asks[data-mode] .asks-foot {
+    display: contents;
+  }
+  .asks-foot > * {
+    flex: none;
+    margin-inline: 24px 22px;
+  }
+  .asks-foot > :last-child {
+    margin-bottom: 24px;
+  }
+  .asks[data-mode="pro"] .asks-foot > * {
+    margin-inline: 12px;
+  }
+  .asks[data-mode="pro"] .asks-foot > :last-child {
+    margin-bottom: 12px;
+  }
+  .asks[data-mode] .asks-foot > .ui-buttons {
+    position: sticky;
+    bottom: 0;
+    margin: 12px 0 0;
+    padding: 12px 22px 16px 24px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--surface-pane);
+  }
+  .asks[data-mode="pro"] .asks-foot > .ui-buttons {
+    /* Beside the line that marks the open request. */
+    margin-left: 2px;
+    padding: 10px 12px 12px 10px;
+  }
+  /* What gets the focus, and what the host refused, comes to stand above the buttons. */
+  .asks-body *,
+  .asks-foot > :not(.ui-buttons),
+  .asks-foot > :not(.ui-buttons) * {
+    scroll-margin-bottom: calc(var(--asks-buttons) + 8px);
+  }
+}

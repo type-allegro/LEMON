@@ -1,0 +1,7 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turnId":"{{turn}}","turn":{"id":"{{turn}}","status":"inProgress","items":[]}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"{{turn}}","item":{"type":"reasoning","id":"rs_n1","summary":[],"content":[]}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"{{turn}}","item":{"type":"reasoning","id":"rs_n1","summary":[],"content":[]}}}
+{"method":"turn/plan/updated","params":{"threadId":"{{thread}}","turnId":"{{turn}}","explanation":"Three small steps for the notes file.","plan":[{"step":"Read math.js","status":"inProgress"},{"step":"Write notes.txt","status":"pending"},{"step":"Run the node check","status":"pending"}]}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"{{turn}}","item":{"type":"agentMessage","id":"msg_n1","text":"I will read math.js first so the notes match the code.","phase":"commentary"}}}
+{"method":"turn/plan/updated","params":{"threadId":"{{thread}}","turnId":"{{turn}}","explanation":null,"plan":[{"step":"Read math.js","status":"completed"},{"step":"Write notes.txt","status":"completed"},{"step":"Run the node check","status":"inProgress"}]}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"{{turn}}","item":{"type":"agentMessage","id":"msg_n2","text":"I wrote notes.txt and the node check printed 5. Nothing else changed.","phase":"final_answer"}}}

@@ -1,0 +1,56 @@
+.start-task {
+  --control: 28px;
+  --field-side: 11px;
+  width: 660px;
+}
+.start-task .ui-field-grow {
+  margin: 16px 16px 0;
+  min-height: 96px;
+  align-items: stretch;
+  font-size: 13px;
+  line-height: 19px;
+}
+.start-task .ui-field-grow > textarea {
+  align-self: stretch;
+  padding: 9px 0;
+}
+.start-task .ui-facts {
+  padding: 4px 16px 0;
+}
+.start-task .ui-facts > div {
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  padding: 9px 0;
+}
+.start-task .ui-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+/* The mark of an agent stands where the text would begin, not as far out as an icon. */
+.start-task .ui-button > .ui-mark {
+  margin-left: 0;
+}
+.start-task .ui-segment:has(:disabled) {
+  color: var(--text-third);
+}
+.start-task-why {
+  color: var(--text-second);
+}
+.start-refused {
+  padding: 0 16px 12px;
+  color: var(--removed);
+}
+
+@media (max-width: 759px) {
+  .start-task {
+    inset: var(--bar-title) 0 0;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    translate: none;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}

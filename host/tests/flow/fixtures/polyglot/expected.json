@@ -1,0 +1,540 @@
+{
+  "about": "Hand-written from section 12.3 and 12.4. Edge targets: f:<file>, m:<module folder>/ (Go packages and Python namespace folders), x:<external>. Test files are marked. Folders are the folder boxes of flow.graph at folder level (folders of only tests or other files have none). notDrawn lists the imports LEMON counts instead of drawing.",
+  "files": {
+    "api/conftest.py": false,
+    "api/db.py": false,
+    "api/main.py": false,
+    "api/queue.py": false,
+    "api/routers/items.py": false,
+    "api/routes.py": false,
+    "api/tests/conftest.py": true,
+    "api/tests/test_routes.py": true,
+    "go/kit/log/log.go": false,
+    "go/svc/internal/handler/handler.go": false,
+    "go/svc/internal/handler/handler_test.go": true,
+    "go/svc/main.go": false,
+    "py/src/poly/__init__.py": false,
+    "py/src/poly/__main__.py": false,
+    "py/src/poly/core.py": false,
+    "py/src/poly/plugins/extra.py": false,
+    "py/src/poly/sub/__init__.py": false,
+    "py/src/poly/sub/deep.py": false,
+    "py/src/poly/sub/leaf.py": false,
+    "py/src/poly/util.py": false,
+    "py/tests/test_core.py": true,
+    "rs/app/src/cmd.rs": false,
+    "rs/app/src/cmd/list.rs": false,
+    "rs/app/src/main.rs": false,
+    "rs/lib/src/lib.rs": false,
+    "rs/lib/src/store/mod.rs": false,
+    "rs/lib/src/util.rs": false,
+    "rs/lib/tests/store.rs": true,
+    "ts/src/cli.ts": false,
+    "ts/src/lib/run.test.ts": true,
+    "ts/src/lib/run.ts": false,
+    "ts/src/types.ts": false,
+    "ts/src/util/fmt.ts": false,
+    "web/plugins/svg.ts": false,
+    "web/src/App.tsx": false,
+    "web/src/api/client.ts": false,
+    "web/src/config.ts": false,
+    "web/src/main.tsx": false,
+    "web/src/theme.ts": false,
+    "web/vite.config.ts": false
+  },
+  "edges": [
+    {
+      "from": "api/db.py",
+      "to": "x:std:os",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/main.py",
+      "to": "f:api/db.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/main.py",
+      "to": "f:api/queue.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/main.py",
+      "to": "f:api/routers/items.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/main.py",
+      "to": "f:api/routes.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/main.py",
+      "to": "x:py:fastapi",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/routers/items.py",
+      "to": "f:api/db.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/routers/items.py",
+      "to": "x:py:fastapi",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/routes.py",
+      "to": "f:api/db.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/routes.py",
+      "to": "x:py:fastapi",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "api/tests/test_routes.py",
+      "to": "f:api/routes.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/kit/log/log.go",
+      "to": "x:std:fmt",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/svc/internal/handler/handler.go",
+      "to": "m:go/kit/log/",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/svc/internal/handler/handler.go",
+      "to": "x:std:embed",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/svc/internal/handler/handler.go",
+      "to": "x:std:strings",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/svc/internal/handler/handler_test.go",
+      "to": "x:std:testing",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/svc/main.go",
+      "to": "m:go/svc/internal/handler/",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "go/svc/main.go",
+      "to": "x:std:fmt",
+      "kinds": ["go"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/__init__.py",
+      "to": "f:py/src/poly/core.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/__main__.py",
+      "to": "f:py/src/poly/core.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/core.py",
+      "to": "f:py/src/poly/sub/__init__.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/core.py",
+      "to": "f:py/src/poly/sub/deep.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/core.py",
+      "to": "f:py/src/poly/util.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/core.py",
+      "to": "x:std:json",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/sub/__init__.py",
+      "to": "f:py/src/poly/sub/leaf.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/sub/deep.py",
+      "to": "f:py/src/poly/core.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/sub/deep.py",
+      "to": "f:py/src/poly/plugins/extra.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/sub/deep.py",
+      "to": "f:py/src/poly/sub/leaf.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/sub/leaf.py",
+      "to": "m:py/src/poly/plugins/",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/src/poly/util.py",
+      "to": "x:std:os",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/tests/test_core.py",
+      "to": "f:py/src/poly/core.py",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "py/tests/test_core.py",
+      "to": "x:py:pytest",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/app/src/cmd.rs",
+      "to": "f:rs/app/src/cmd/list.rs",
+      "kinds": ["use", "mod"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/app/src/cmd.rs",
+      "to": "f:rs/lib/src/lib.rs",
+      "kinds": ["use"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/app/src/cmd.rs",
+      "to": "f:rs/lib/src/store/mod.rs",
+      "kinds": ["use"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/app/src/main.rs",
+      "to": "f:rs/app/src/cmd.rs",
+      "kinds": ["mod"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/app/src/main.rs",
+      "to": "f:rs/lib/src/store/mod.rs",
+      "kinds": ["use"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/lib/src/lib.rs",
+      "to": "f:rs/lib/src/store/mod.rs",
+      "kinds": ["mod"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/lib/src/lib.rs",
+      "to": "f:rs/lib/src/util.rs",
+      "kinds": ["use", "mod"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/lib/src/store/mod.rs",
+      "to": "f:rs/lib/src/util.rs",
+      "kinds": ["use"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/lib/src/store/mod.rs",
+      "to": "x:std:std",
+      "kinds": ["use"],
+      "typeOnly": false
+    },
+    {
+      "from": "rs/lib/tests/store.rs",
+      "to": "f:rs/lib/src/store/mod.rs",
+      "kinds": ["use"],
+      "typeOnly": false
+    },
+    {
+      "from": "ts/src/cli.ts",
+      "to": "f:ts/src/lib/run.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "ts/src/cli.ts",
+      "to": "f:ts/src/types.ts",
+      "kinds": ["import"],
+      "typeOnly": true
+    },
+    {
+      "from": "ts/src/cli.ts",
+      "to": "f:ts/src/util/fmt.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "ts/src/cli.ts",
+      "to": "x:node:fs",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "ts/src/lib/run.test.ts",
+      "to": "f:ts/src/lib/run.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "ts/src/lib/run.test.ts",
+      "to": "x:npm:vitest",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "ts/src/lib/run.ts",
+      "to": "f:ts/src/types.ts",
+      "kinds": ["export"],
+      "typeOnly": true
+    },
+    {
+      "from": "ts/src/lib/run.ts",
+      "to": "f:ts/src/util/fmt.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "web/src/App.tsx",
+      "to": "f:web/src/api/client.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "web/src/App.tsx",
+      "to": "x:npm:react",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "web/src/api/client.ts",
+      "to": "f:web/src/config.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "web/src/main.tsx",
+      "to": "f:web/src/App.tsx",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "web/src/main.tsx",
+      "to": "x:npm:react-dom",
+      "kinds": ["import"],
+      "typeOnly": false
+    },
+    {
+      "from": "web/vite.config.ts",
+      "to": "f:web/plugins/svg.ts",
+      "kinds": ["import"],
+      "typeOnly": false
+    }
+  ],
+  "entries": {
+    "api/main.py": "if __name__ == \"__main__\"",
+    "go/svc/main.go": "package main",
+    "py/src/poly/__main__.py": "__main__.py",
+    "py/src/poly/core.py": "script poly in pyproject.toml",
+    "rs/app/src/main.rs": "binary poly-app",
+    "rs/lib/src/lib.rs": "library poly_lib",
+    "ts/src/cli.ts": "bin poly-ts in package.json",
+    "web/src/main.tsx": "module script of index.html"
+  },
+  "modules": {
+    "api": {
+      "files": ["api/conftest.py", "api/db.py", "api/main.py", "api/queue.py", "api/routes.py"],
+      "tests": []
+    },
+    "api/routers": {
+      "files": ["api/routers/items.py"],
+      "tests": []
+    },
+    "api/tests": {
+      "files": [],
+      "tests": ["api/tests/conftest.py", "api/tests/test_routes.py"]
+    },
+    "go/kit/log": {
+      "files": ["go/kit/log/log.go"],
+      "tests": []
+    },
+    "go/svc": {
+      "files": ["go/svc/main.go"],
+      "tests": []
+    },
+    "go/svc/internal/handler": {
+      "files": ["go/svc/internal/handler/handler.go"],
+      "tests": ["go/svc/internal/handler/handler_test.go"]
+    },
+    "py/src/poly": {
+      "files": [
+        "py/src/poly/__init__.py",
+        "py/src/poly/__main__.py",
+        "py/src/poly/core.py",
+        "py/src/poly/util.py"
+      ],
+      "tests": []
+    },
+    "py/src/poly/plugins": {
+      "files": ["py/src/poly/plugins/extra.py"],
+      "tests": []
+    },
+    "py/src/poly/sub": {
+      "files": [
+        "py/src/poly/sub/__init__.py",
+        "py/src/poly/sub/deep.py",
+        "py/src/poly/sub/leaf.py"
+      ],
+      "tests": []
+    },
+    "py/tests": {
+      "files": [],
+      "tests": ["py/tests/test_core.py"]
+    },
+    "rs/app/src": {
+      "files": ["rs/app/src/main.rs"],
+      "tests": []
+    },
+    "rs/app/src/cmd": {
+      "files": ["rs/app/src/cmd.rs"],
+      "tests": []
+    },
+    "rs/app/src/cmd/list": {
+      "files": ["rs/app/src/cmd/list.rs"],
+      "tests": []
+    },
+    "rs/lib/src": {
+      "files": ["rs/lib/src/lib.rs"],
+      "tests": []
+    },
+    "rs/lib/src/store": {
+      "files": ["rs/lib/src/store/mod.rs"],
+      "tests": []
+    },
+    "rs/lib/src/util": {
+      "files": ["rs/lib/src/util.rs"],
+      "tests": []
+    },
+    "rs/lib/tests": {
+      "files": [],
+      "tests": ["rs/lib/tests/store.rs"]
+    },
+    "ts/src": {
+      "files": ["ts/src/cli.ts", "ts/src/types.ts"],
+      "tests": []
+    },
+    "ts/src/lib": {
+      "files": ["ts/src/lib/run.ts"],
+      "tests": ["ts/src/lib/run.test.ts"]
+    },
+    "ts/src/util": {
+      "files": ["ts/src/util/fmt.ts"],
+      "tests": []
+    },
+    "web": {
+      "files": ["web/vite.config.ts"],
+      "tests": []
+    },
+    "web/plugins": {
+      "files": ["web/plugins/svg.ts"],
+      "tests": []
+    },
+    "web/src": {
+      "files": ["web/src/App.tsx", "web/src/config.ts", "web/src/main.tsx", "web/src/theme.ts"],
+      "tests": []
+    },
+    "web/src/api": {
+      "files": ["web/src/api/client.ts"],
+      "tests": []
+    }
+  },
+  "folders": [
+    "d:api/",
+    "d:go/kit/",
+    "d:go/svc/",
+    "d:py/",
+    "d:rs/app/",
+    "d:rs/lib/",
+    "d:ts/",
+    "d:web/"
+  ],
+  "python": {
+    "roots": ["py/src"]
+  },
+  "go": {
+    "modules": {
+      "go/svc": "example.com/poly/svc",
+      "go/kit": "example.com/poly/kit"
+    },
+    "imports": {
+      "example.com/poly/kit/log": ["fmt"],
+      "example.com/poly/svc": ["example.com/poly/svc/internal/handler", "fmt"],
+      "example.com/poly/svc/internal/handler": ["embed", "example.com/poly/kit/log", "strings"]
+    }
+  },
+  "notDrawn": {
+    "web/src/App.tsx": ["~/theme"]
+  },
+  "oracle": {
+    "python": [
+      {
+        "path": ["api"],
+        "start": "api/main.py"
+      },
+      {
+        "path": ["api/tests", "api"],
+        "start": "api/tests/test_routes.py"
+      }
+    ],
+    "tsc": ["web/tsconfig.app.json", "web/tsconfig.node.json"]
+  }
+}

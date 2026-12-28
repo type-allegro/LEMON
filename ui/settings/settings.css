@@ -1,0 +1,370 @@
+/* 184 pixels for the names of the pages, the rest for the page. */
+.app-settings {
+  --control: 28px;
+  --control-side: 11px;
+  --field: 28px;
+  font-size: 13px;
+  line-height: 19px;
+}
+.app-settings > header > h2 {
+  line-height: inherit;
+}
+.app-settings :is(.ui-button, .ui-segment) {
+  font-size: 12.5px;
+}
+.app-settings .ui-segmented {
+  min-height: 28px;
+}
+.app-settings .ui-segment {
+  padding: 0 11px;
+}
+
+.settings {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+}
+.settings > nav {
+  padding: 10px 8px;
+  border-right: 1px solid var(--line-soft);
+  background: var(--surface-bar);
+}
+.settings-pages .ui-row {
+  gap: 9px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  color: var(--text-second);
+}
+.settings-pages .ui-row > svg {
+  color: var(--text-third);
+}
+.settings-pages .ui-row[aria-current] {
+  color: var(--text);
+  font-weight: var(--weight-firm);
+}
+.settings-pages .ui-row[aria-current] > svg {
+  color: inherit;
+}
+.settings-page {
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 24px 20px;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 58px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.setting > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.setting b {
+  font-weight: var(--weight-firm);
+}
+.setting p {
+  color: var(--text-second);
+  text-wrap: pretty;
+}
+.setting > span {
+  color: var(--text-second);
+}
+.setting code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.settings-ticks {
+  display: grid;
+  gap: 9px;
+}
+.settings-ticks .ui-choice {
+  align-items: center;
+  gap: 9px;
+}
+.settings-ticks .ui-check {
+  width: 17px;
+  height: 17px;
+}
+.settings-ticks .ui-check > svg {
+  width: 12px;
+  height: 12px;
+}
+.settings-note {
+  margin-top: 14px;
+  color: var(--text-second);
+  text-wrap: pretty;
+}
+.settings-refusal {
+  padding: 8px 0;
+  color: var(--removed);
+}
+.settings-list {
+  outline-offset: 2px;
+}
+
+/* ---- agents ---- */
+.settings-agent {
+  padding: 14px 0 13px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-agent > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.settings-agent > header > b {
+  font-size: 14px;
+  font-weight: 620;
+}
+.settings-agent > header > span {
+  color: var(--text-second);
+}
+.settings-buttons {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.settings-agent > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0 28px;
+  color: var(--text-second);
+}
+.settings-agent > p > .ui-button {
+  flex: none;
+  margin-left: auto;
+}
+.settings-agent .settings-refusal {
+  margin: 8px 0 0 28px;
+  padding: 0;
+}
+.settings-agent li {
+  display: grid;
+  margin: 8px 0 0 28px;
+}
+.settings-agent li > span {
+  color: var(--removed);
+}
+.settings-agent code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.settings-fold {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0 0 28px;
+  color: var(--text-second);
+}
+.settings-agent > dl {
+  margin: 8px 0 0 28px;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-agent > dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 6px 0;
+}
+.settings-agent > dl > div + div {
+  border-top: 1px solid var(--line-soft);
+}
+.settings-agent dd {
+  color: var(--text-second);
+}
+
+/* ---- rules and records ---- */
+.settings-project {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 6px;
+}
+.settings-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-table tr {
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-table td {
+  height: 42px;
+  padding: 0;
+  text-align: left;
+}
+.settings-table td + td {
+  padding-left: 16px;
+}
+.settings-table td:last-child {
+  width: 1px;
+  text-align: right;
+  white-space: nowrap;
+}
+.settings-table code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.settings-table small {
+  color: var(--text-second);
+  font-size: 12.5px;
+}
+.settings-sizes {
+  margin-top: 0;
+  border-top: 0;
+}
+.settings-sizes td:first-child > small {
+  margin-left: 8px;
+}
+.settings-total {
+  font-weight: var(--weight-firm);
+}
+.settings-refused > li {
+  display: grid;
+  margin-top: 12px;
+}
+.settings-refused b {
+  font-weight: var(--weight-firm);
+}
+.settings-refused span {
+  color: var(--removed);
+}
+
+/* ---- licenses ---- */
+.settings-page:has(> .settings-licenses) {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.settings-licenses {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.settings-licenses > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-licenses > header > .ui-field-box {
+  flex: 1;
+}
+.settings-licenses > header > b {
+  min-width: 0;
+  font-weight: var(--weight-firm);
+  overflow-wrap: anywhere;
+}
+.settings-licenses small {
+  color: var(--text-second);
+  font-size: 12.5px;
+}
+.settings-licenses > header > small {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.settings-license {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 150px;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-license > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-licenses > pre {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 24px 20px;
+  font: var(--weight-code) 12px / 18px var(--font-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.settings-licenses > pre:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The names of the pages in a row above the page. */
+@media (max-width: 759px) {
+  .settings {
+    grid-template: 42px minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .settings > nav {
+    padding: 0 8px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border: 0;
+    box-shadow: inset 0 -1px 0 var(--line-soft);
+  }
+  .settings-pages {
+    display: flex;
+  }
+  .settings-pages .ui-row {
+    min-height: 42px;
+    padding: 0 9px;
+    border-radius: 0;
+    white-space: nowrap;
+  }
+  .settings-pages .ui-row[aria-current] {
+    background: none;
+    box-shadow: inset 0 -2px 0 var(--strong);
+  }
+  .settings-pages .ui-row > svg {
+    display: none;
+  }
+  .settings-page {
+    padding: 4px 16px 16px;
+  }
+  .setting {
+    flex-wrap: wrap;
+    gap: 9px 20px;
+  }
+  .setting > div:first-child {
+    flex: 1 1 190px;
+  }
+  .settings-agent > header {
+    flex-wrap: wrap;
+  }
+  .settings-agent > :is(p, dl),
+  .settings-agent li,
+  .settings-agent .settings-refusal,
+  .settings-fold {
+    margin-left: 0;
+  }
+  .settings-agent > p {
+    flex-wrap: wrap;
+  }
+  .settings-agent > p > span {
+    flex: 1;
+  }
+  .settings-agent > dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+  .settings-licenses > header {
+    flex-wrap: wrap;
+    padding: 10px 16px;
+  }
+  .settings-license {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0 16px;
+  }
+}

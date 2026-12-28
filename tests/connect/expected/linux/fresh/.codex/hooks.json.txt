@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/home/ann/.local/share/lemonade/bin/lemonade-host\" hook codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/home/ann/.local/share/lemonade/bin/lemonade-host\" hook codex",
+            "timeout": 600,
+            "statusMessage": "Waiting for your answer in the LEMON window"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/home/ann/.local/share/lemonade/bin/lemonade-host\" hook codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/home/ann/.local/share/lemonade/bin/lemonade-host\" hook codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

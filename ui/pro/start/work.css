@@ -1,0 +1,138 @@
+.start-work {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.start-work > .ui-subject {
+  flex: none;
+  max-height: 50%;
+  overflow: auto;
+}
+.start-work-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.start-work-who {
+  flex: none;
+  display: flex;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.start-work-refused {
+  flex: none;
+  padding: 9px 12px;
+  color: var(--removed);
+}
+
+.start-state {
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.start-state > p {
+  display: flex;
+  gap: 8px;
+}
+.start-state > p > :is(svg, i) {
+  flex: none;
+  margin-top: 1.5px;
+  color: var(--text-third);
+}
+.start-state > p > span {
+  min-width: 0;
+}
+/* Yellow says that somebody waits for the person, here as everywhere. */
+.start-state[data-state="waiting"] > p {
+  color: var(--wait-text);
+}
+.start-state[data-state="waiting"] > p > svg {
+  color: inherit;
+}
+.start-state:is([data-state="applied"], [data-state="ready"], [data-state="done"]) > p > svg {
+  color: var(--added);
+}
+.start-state[data-state="failed"] > p > svg {
+  color: var(--removed);
+}
+.start-state small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-second);
+  font-size: inherit;
+}
+.start-state code {
+  margin-left: 6px;
+}
+.start-state pre {
+  max-height: 152px;
+  margin-top: 7px;
+  overflow: auto;
+  font: var(--weight-code) var(--type-code) / 17px var(--font-code);
+  color: var(--text-second);
+  white-space: pre-wrap;
+}
+.start-state > .ui-buttons {
+  margin-top: 9px;
+}
+
+.start-talk {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 12px;
+  overflow: hidden auto;
+}
+.start-talk:focus-visible {
+  outline-offset: -2px;
+}
+.start-talk > li {
+  padding: 9px 0 10px;
+  border-bottom: 1px solid var(--line-soft);
+  text-wrap: pretty;
+}
+.start-talk > li:last-child {
+  border-bottom: 0;
+}
+.start-talk header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-third);
+}
+.start-talk time {
+  margin-left: auto;
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+.start-talk header > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.start-talk p {
+  margin-top: 3px;
+  line-height: 18px;
+  white-space: pre-wrap;
+}
+.start-talk > [data-sending] > p {
+  color: var(--text-second);
+}
+.start-talk .start-missed {
+  color: var(--removed);
+}
+
+.start-tell {
+  --field: 34px;
+  --field-side: 11px;
+  flex: none;
+  margin: 0 12px 12px;
+}
+.start-tell > .start-work-refused {
+  padding: 0 0 7px;
+}
+/* Its picture ends where that of the draft does. */
+.start-tell .ui-field-grow > button {
+  margin-right: -9px;
+}

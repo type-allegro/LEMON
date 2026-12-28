@@ -1,0 +1,77 @@
+.ui-call {
+  width: min(420px, 100%);
+  padding: 11px 15px 12px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+}
+.ui-call > h1 {
+  font-size: var(--type-name);
+  line-height: 20px;
+  font-weight: var(--weight-head);
+}
+.ui-call > ul {
+  margin: 9px 0 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.ui-call li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.ui-call li > :is(code, .ui-button) {
+  margin-left: auto;
+}
+.ui-call code {
+  font-size: 13px;
+}
+.ui-call > p {
+  color: var(--text-second);
+}
+
+/* No agent is connected. */
+.ui-call-none {
+  padding-bottom: 15px;
+}
+.ui-call-none > p {
+  margin: 4px 0 12px;
+}
+
+[data-mode="lite"] .ui-call {
+  width: min(440px, 100%);
+  padding: 11px 16px 13px;
+  background: var(--step-solid);
+}
+[data-mode="lite"] .ui-call > h1 {
+  font-size: var(--type-head);
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+[data-mode="lite"] .ui-call > ul {
+  margin: 11px 0;
+}
+[data-mode="lite"] .ui-call li {
+  gap: 10px;
+  height: 44px;
+}
+[data-mode="lite"] .ui-call :is(b, code) {
+  font-size: var(--type-name);
+}
+[data-mode="lite"] .ui-call .ui-mark {
+  width: 16px;
+  height: 16px;
+}
+[data-mode="lite"] .ui-call > p {
+  line-height: 20px;
+}
+[data-mode="lite"] .ui-call-none {
+  padding-bottom: 16px;
+}
+[data-mode="lite"] .ui-call-none > p {
+  margin: 4px 0 14px;
+}
+[data-mode="lite"] .ui-call b {
+  letter-spacing: -0.01em;
+}

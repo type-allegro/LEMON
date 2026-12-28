@@ -1,0 +1,70 @@
+   Compiling notes v0.1.0 (/home/user/notes)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (target/debug/build/notes/501d821513bc6f5d/out/notes-501d821513bc6f5d)
+
+running 1 test
+test total::tests::adds_nothing ... FAILED
+
+failures:
+
+---- total::tests::adds_nothing stdout ----
+
+thread 'total::tests::adds_nothing' (3728609) panicked at src/total.rs:15:9:
+assertion `left == right` failed
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    total::tests::adds_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+     Running tests/names.rs (target/debug/build/notes/2aa7570e6a97fd60/out/names-2aa7570e6a97fd60)
+
+running 1 test
+test a_name_stays_as_it_is ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/total.rs (target/debug/build/notes/bbb24733d6f090ab/out/total-bbb24733d6f090ab)
+
+running 3 tests
+test keeps_the_month_of_a_date ... ok
+test adds_the_amounts ... FAILED
+test months::reads_a_short_date ... FAILED
+
+failures:
+
+---- adds_the_amounts stdout ----
+
+thread 'adds_the_amounts' (3728613) panicked at tests/total.rs:5:5:
+assertion `left == right` failed: two amounts
+  left: 6
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- months::reads_a_short_date stdout ----
+
+thread 'months::reads_a_short_date' (3728615) panicked at src/total.rs:6:19:
+a date has a month
+
+
+failures:
+    adds_the_amounts
+    months::reads_a_short_date
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test total`
+   Doc-tests notes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 2 targets failed:
+    `--lib`
+    `--test total`

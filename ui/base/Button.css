@@ -1,0 +1,116 @@
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control);
+  padding: 0 var(--control-side);
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: var(--weight-firm);
+  white-space: nowrap;
+}
+.ui-button > svg {
+  margin-left: -2px;
+  color: var(--text-second);
+}
+.ui-button > .ui-button-more {
+  margin: 0 -4px 0 -1px;
+}
+.ui-button-small {
+  min-height: 22px;
+  padding: 0 8px;
+  font-weight: var(--weight-text);
+}
+[data-mode="pro"] .ui-button-card {
+  min-height: 30px;
+}
+.ui-button-page {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: var(--type-name);
+}
+.ui-button-page.ui-button-main {
+  min-width: 104px;
+}
+
+.ui-button-answer {
+  border-color: var(--wait);
+  background: var(--wait);
+  color: var(--on-wait);
+}
+.ui-button-main {
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.ui-button-answer > :is(svg, kbd),
+.ui-button-main > :is(svg, kbd) {
+  color: inherit;
+}
+.ui-button-quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--text-second);
+}
+.ui-button-danger,
+.ui-button-danger > svg {
+  color: var(--removed);
+}
+
+.ui-icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border-radius: var(--radius);
+  color: var(--text-second);
+}
+.ui-icon-button[aria-pressed="true"] {
+  color: var(--text);
+}
+
+:is(.ui-button, .ui-icon-button):disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .ui-button:is(.ui-button-plain, .ui-button-danger):hover:not(:disabled, [aria-disabled]) {
+    background: var(--surface-picked);
+  }
+  .ui-button-quiet:hover:not(:disabled),
+  .ui-icon-button:hover:not(:disabled) {
+    background: var(--surface-picked);
+    color: var(--text);
+  }
+}
+
+.ui-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* In a request the answer takes the room the others leave, and gives some of its own to them. */
+.ui-buttons > .ui-button-answer.ui-button-card {
+  flex: 1;
+  padding-inline: 8px;
+}
+
+/* Something is on its way. */
+.ui-turning {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-turn var(--time-turn) linear infinite;
+}
+@keyframes ui-turn {
+  to {
+    rotate: 1turn;
+  }
+}

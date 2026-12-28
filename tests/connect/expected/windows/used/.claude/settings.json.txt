@@ -1,0 +1,53 @@
+{
+    // my settings
+    "permissions": { "allow": ["Bash(ls:*)", "mcp__lemonade"], "deny": [] },
+    "hooks": {
+        "SessionStart": [{ "hooks": [{ "type": "command", "command": "echo mine" }] }, {"hooks":[{"type":"command","command":"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe","args":["hook","claude-code"],"timeout":10}]}],
+        "UserPromptExpansion": [
+            {
+                "matcher": "lemon",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+                        "args": [
+                            "hook",
+                            "claude-code"
+                        ],
+                        "timeout": 10
+                    }
+                ]
+            }
+        ],
+        "PermissionRequest": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+                        "args": [
+                            "hook",
+                            "claude-code"
+                        ],
+                        "timeout": 86400
+                    }
+                ]
+            }
+        ],
+        "SessionEnd": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+                        "args": [
+                            "hook",
+                            "claude-code"
+                        ],
+                        "timeout": 5
+                    }
+                ]
+            }
+        ] /* keep */
+    }
+}

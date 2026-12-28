@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "lemonade": {
+      "command": "C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

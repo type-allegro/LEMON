@@ -1,0 +1,155 @@
+/* The ground of every screen: letters, lists, the ring of the focus. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--surface-seam);
+  color: var(--text);
+  font: var(--weight-text) var(--type-text) / var(--type-text-line) var(--font-text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* An element with a look of its own inside the page. */
+[data-theme] {
+  color: var(--text);
+}
+[data-mode] {
+  font-size: var(--type-text);
+  line-height: var(--type-text-line);
+}
+
+b,
+strong {
+  font-weight: var(--weight-firm);
+}
+i,
+em {
+  font-style: normal;
+}
+ul,
+ol {
+  list-style: none;
+}
+svg {
+  display: block;
+  flex: none;
+}
+code,
+kbd {
+  font-family: var(--font-code);
+  font-size: var(--type-code);
+  font-weight: var(--weight-code);
+  font-variant-ligatures: none;
+  letter-spacing: -0.01em;
+}
+kbd {
+  color: var(--text-second);
+  font-size: var(--type-note);
+  line-height: 16px;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: var(--weight-firm);
+}
+
+button,
+input,
+textarea {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}
+button {
+  user-select: none;
+}
+textarea {
+  resize: none;
+}
+::placeholder {
+  color: var(--text-third);
+  opacity: 1;
+}
+
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: var(--line-wire) content-box;
+}
+::-webkit-scrollbar-corner {
+  background: none;
+}
+
+/* For a screen reader only. */
+.ui-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One line that ends with dots; the whole text comes with the pointer or the focus (Tooltip.tsx). */
+.ui-cut {
+  min-width: 0;
+  /* Room for the smoothed edge of the last letter. */
+  margin-right: -1px;
+  padding-right: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-space {
+  flex: 1;
+}
+.ui-rule {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--line-firm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,99 @@
+.ui-veil {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: var(--veil);
+}
+.ui-dialog {
+  position: fixed;
+  z-index: 21;
+  left: 50%;
+  top: min(128px, 15vh);
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - min(128px, 15vh) - 12px);
+  overflow: hidden;
+  translate: -50% 0;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-dialog);
+  background: var(--surface-pane);
+  box-shadow: var(--shadow-dialog);
+}
+/* It has the focus itself until the first Tab, and until then nothing in it has a ring. */
+.ui-dialog:focus-visible {
+  outline: none;
+}
+.ui-dialog[data-fresh] {
+  --focus-width: 0px;
+}
+.ui-dialog > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 6px 9.5px 6px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-bar);
+}
+.ui-dialog > header > h2 {
+  min-width: 0;
+  font-size: var(--type-head);
+  line-height: var(--type-head-line);
+  font-weight: var(--weight-head);
+  letter-spacing: -0.01em;
+}
+.ui-dialog > header > button {
+  margin-left: auto;
+  color: var(--text-third);
+}
+.ui-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.ui-dialog > footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-bar);
+}
+.ui-dialog > footer > p {
+  margin-right: auto;
+  color: var(--text-second);
+}
+.ui-dialog > footer > .ui-button {
+  min-height: 30px;
+  padding: 0 14px;
+}
+
+/* A small question over the window. */
+.ui-dialog-question {
+  --top: min(236px, 27vh);
+  top: var(--top);
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - var(--top) - 12px);
+  font-size: 13px;
+  line-height: 20px;
+}
+.ui-dialog-question > .ui-dialog-body {
+  padding: 18px 20px 20px;
+}
+.ui-dialog-question h2 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: var(--weight-head);
+  letter-spacing: -0.01em;
+}
+.ui-dialog-question h2 + div {
+  margin-top: 6px;
+  color: var(--text-second);
+  text-wrap: pretty;
+}

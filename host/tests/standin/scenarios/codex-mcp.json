@@ -1,0 +1,22 @@
+[
+  { "expect": "user" },
+  {
+    "mcp": {
+      "tool": "report_step",
+      "arguments": { "kind": "plan", "text": "Synthetic plan" },
+      "result": { "content": [{ "type": "text", "text": "unused canned answer" }] }
+    }
+  },
+  {
+    "mcp": {
+      "server": "example",
+      "tool": "read",
+      "arguments": { "path": "/work/notes.txt" },
+      "result": {
+        "content": [{ "type": "text", "text": "canned answer" }],
+        "structuredContent": { "value": 42 }
+      }
+    }
+  },
+  { "result": "Done." }
+]

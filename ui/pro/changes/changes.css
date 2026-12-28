@@ -1,0 +1,313 @@
+/* The tab with the changes of a day, from the drafts `changes`, `apply` and `undo`. */
+
+.ui-icon-button[data-on] {
+  color: var(--text);
+}
+
+/* ---- the sets ---- */
+
+.sets {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.set {
+  border-bottom: 1px solid var(--line-soft);
+}
+.set-on {
+  padding-bottom: 7px;
+  background: var(--surface-picked);
+}
+.set-head {
+  display: block;
+  width: 100%;
+  padding: 8px 10px 9px 12px;
+}
+.set-on > .set-head {
+  padding-bottom: 2px;
+}
+.set-head > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.set-head b {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-text);
+  text-align: left;
+}
+.set-on b {
+  font-weight: var(--weight-firm);
+}
+.set-head small {
+  flex: none;
+  color: var(--text-second);
+}
+.set-head time {
+  color: var(--text-third);
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+.set-on time {
+  color: var(--text-second);
+}
+.set-file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.set-head > .set-file {
+  margin-top: 4px;
+  padding-left: 20px;
+}
+button.set-file {
+  padding: 2px 10px 2px 32px;
+}
+.set-file > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-second);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set :is(.set-head, button.set-file):focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .set-head:hover {
+    background: var(--surface-picked);
+  }
+  button.set-file:hover > :first-child {
+    color: var(--text);
+  }
+}
+
+/* ---- the bar over the lines ---- */
+
+.lines-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lines-title > .ui-button {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.lines-title > b {
+  font-weight: var(--weight-firm);
+}
+.lines-copy {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-second);
+}
+.lines-copy > svg {
+  color: var(--text-third);
+}
+.code-head > small {
+  flex: none;
+  color: var(--text-second);
+}
+/* Why a file cannot be taken back, where its button would be. */
+.code-head > .lines-stays {
+  flex: 0 1 auto;
+  max-width: 50%;
+  color: var(--text-second);
+}
+.lines-title > svg {
+  flex: none;
+  color: var(--text-third);
+}
+.past-time {
+  flex: none;
+  color: var(--text-third);
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+
+/* ---- what a set is about ---- */
+
+.set-about {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.set-said {
+  max-height: 194px;
+  overflow: auto;
+}
+.set-said > p {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: pre-wrap;
+}
+.set-link {
+  padding: 2px 0;
+  text-align: left;
+}
+.set-check time {
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+.set-check[data-ok="true"] li > svg:first-child {
+  color: var(--added);
+}
+.set-check[data-ok="false"] li > svg:first-child {
+  color: var(--removed);
+}
+@media (hover: hover) {
+  .set-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* ---- the dialogs ---- */
+
+.ui-dialog :is(.undo-files, .apply-files) {
+  max-height: 306px;
+  overflow: auto;
+}
+.ui-dialog :is(.undo-files, .apply-files) thead {
+  display: none;
+}
+.ui-dialog :is(.undo-files, .apply-files) td {
+  height: 34px;
+  padding: 0 16px;
+}
+.ui-dialog :is(.undo-files, .apply-files) td:nth-child(2) {
+  color: var(--text-second);
+}
+/* In a narrow window the reason gets more lines, not the path. */
+.ui-dialog .apply-files td:first-child {
+  min-width: 176px;
+}
+.undo-files + * {
+  border-top: 1px solid var(--line-soft);
+}
+/* The whole cell is pressed. */
+.ui-dialog .undo-files td:has(> .undo-file) {
+  padding: 0;
+}
+.undo-file {
+  display: block;
+  width: 100%;
+  height: 33px;
+  padding: 0 16px;
+  text-align: left;
+}
+.undo-file:focus-visible {
+  outline-offset: -2px;
+}
+.undo-more {
+  padding: 9px 16px;
+  color: var(--text-second);
+}
+.undo-checks {
+  border-top: 1px solid var(--line-soft);
+}
+.undo-checks > .ui-choice {
+  padding: 0 16px 10px;
+}
+.undo-about {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.undo-sides {
+  background: var(--surface-field);
+}
+.undo-sides > p {
+  padding: 9px 16px;
+}
+.undo-sides h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-frame);
+  color: var(--text-second);
+}
+.undo-sides pre {
+  max-height: 148px;
+  overflow: auto;
+  padding: 4px 16px 4px 0;
+  font: var(--weight-code) var(--type-bar) / 21px var(--font-code);
+  tab-size: 4;
+}
+.undo-sides pre:focus-visible {
+  outline-offset: -2px;
+}
+.undo-sides pre > span {
+  display: block;
+}
+.undo-sides u {
+  display: inline-block;
+  width: 42px;
+  margin-right: 12px;
+  color: var(--text-third);
+  text-align: right;
+  text-decoration: none;
+  user-select: none;
+}
+
+.undo-ways {
+  padding: 11px 16px 13px;
+  border-top: 1px solid var(--line-soft);
+}
+.undo-ways > h3 {
+  color: var(--text-third);
+}
+.undo-ways li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.undo-ways li > p {
+  min-width: 0;
+  color: var(--text-second);
+}
+.undo-ways li > .ui-button {
+  flex: none;
+}
+
+.dialog-refused {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--removed);
+}
+
+.apply-way {
+  display: grid;
+  grid-template-columns: 1fr 34px 1fr;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.apply-way > svg {
+  justify-self: center;
+  color: var(--text-third);
+}
+.apply-way > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: center;
+}
+.apply-way b {
+  font-weight: var(--weight-firm);
+}
+.apply-way b > code {
+  font-size: 12.5px;
+}
+.apply-way p {
+  grid-column: 2;
+  color: var(--text-second);
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 600
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 600
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "afterAgentResponse": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "stop": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "& \"C:/Users/Ann/AppData/Local/lemonade/bin/lemonade-host.exe\" hook cursor",
+        "timeout": 10
+      }
+    ]
+  }
+}

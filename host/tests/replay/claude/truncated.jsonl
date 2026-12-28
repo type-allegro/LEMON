@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","cwd":"/work/run","session_id":"6a1f3c52-9b7e-4d0a-8c11-2f5e7d9a4b10","tools":[],"mcp_servers":[],"model":"claude-sonnet-5-5","permissionMode":"dontAsk","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.334","uuid":"b3c1a0de-5a41-4f0e-9b57-0d6c2a8e1f01"}
+{"type":"result","subtype":"success","is_error":false,"result":"The stream ends inside this

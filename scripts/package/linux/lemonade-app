@@ -1,0 +1,18 @@
+#!/bin/sh
+# Starts LEMON. The process sandbox stays on unless this system refuses it: decision 005 in
+# docs/architecture.md, "Chromium's sandbox" in INSTALL.md.
+here=$(dirname "$(readlink -f "$0")")
+# A terminal of an editor can hold these, and with them no window appears.
+unset ELECTRON_RUN_AS_NODE NODE_OPTIONS
+sandbox=on
+if [ -u "$here/chrome-sandbox" ] && [ "$(stat -c %u "$here/chrome-sandbox")" = 0 ]; then
+  sandbox=on
+elif command -v unshare >/dev/null 2>&1; then
+  unshare --user --map-root-user true 2>/dev/null || sandbox=off
+elif [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ]; then
+  sandbox=off
+fi
+if [ "$sandbox" = off ]; then
+  LEMONADE_OS_SANDBOX=off exec "$here/lemonade-bin" --no-sandbox "$@"
+fi
+exec "$here/lemonade-bin" "$@"

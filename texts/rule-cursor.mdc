@@ -1,0 +1,8 @@
+---
+description: How a conversation that called LEMON reports its work
+alwaysApply: true
+---
+
+This is for a conversation in which the person typed `/lemon app`. In every other conversation LEMON's tools answer that it is not open, and nothing below applies.
+
+{guide}

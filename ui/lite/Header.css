@@ -1,0 +1,76 @@
+/* What stands above the map at the left (docs/desktop.md 8.4 and 11.1). */
+.lite-head {
+  position: relative;
+  width: min(720px, 100% - 80px);
+  margin: 20px 0 0 40px;
+}
+.lite-head > h1 {
+  display: flex;
+  font-size: var(--type-text);
+  line-height: 18px;
+  font-weight: var(--weight-firm);
+  color: var(--text-second);
+}
+.lite-head > p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: fit-content;
+  color: var(--text-third);
+}
+.lite-head .ui-cut,
+.lite-head > p {
+  pointer-events: auto;
+}
+.lite-head strong {
+  font-size: var(--type-figure);
+  line-height: var(--type-figure-line);
+  font-weight: var(--weight-head);
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.lite-head strong > i {
+  margin-left: 2px;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.lite-head > p > .lite-none {
+  font-size: var(--type-page);
+  letter-spacing: -0.02em;
+}
+.lite-head > .ui-bar {
+  width: 200px;
+  margin-top: 14px;
+}
+.lite-head > .lite-line {
+  position: absolute;
+  top: 60px;
+  left: 212px;
+  max-width: calc(100% - 212px);
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-bar);
+  color: var(--text-second);
+}
+
+/* The map was moved and goes on behind it: it is as wide as its words, and hides no more of the map. */
+.lite-head-over {
+  width: fit-content;
+  min-width: 214px;
+  max-width: min(720px, 100% - 80px);
+}
+.lite-head-over::before {
+  content: "";
+  pointer-events: auto;
+  position: absolute;
+  z-index: -1;
+  inset: -20px -16px -10px -40px;
+  border: solid var(--line-soft);
+  border-width: 0 1px 1px 0;
+  background: var(--surface-map);
+}
+.lite-head-over > .lite-line {
+  position: static;
+  max-width: none;
+  margin: -21px 0 0 212px;
+}

@@ -1,0 +1,39 @@
+/* Lite: the map, and the requests beside it or below the list (docs/desktop.md chapter 11). */
+.lite {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+/* The cards scroll inside: the panel stays as high as the window. */
+.lite-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lite-panel > *,
+.lite-asks > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The ways of the map, and the one of the start. */
+.lite-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+}
+.lite-ahead {
+  stroke: var(--way-ahead);
+  stroke-width: 1.5;
+}
+.lite-walked {
+  stroke: var(--way-walked);
+  stroke-width: 2;
+}

@@ -1,0 +1,55 @@
+/* The places of the drafts (docs/design/app/screens, `.side` and `.insp`). */
+.page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.page-map {
+  flex: 1;
+}
+.page-map > button {
+  margin: 20px;
+  align-self: flex-start;
+}
+.page-lite > .page-side {
+  width: 360px;
+  border-left: 1px solid var(--surface-seam);
+}
+.page-pro > .page-side {
+  width: 328px;
+  margin-bottom: 244px;
+}
+/* A low window has no room for a timeline. */
+@media (max-height: 760px) {
+  .page-pro > .page-side {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 760px) {
+  .page {
+    flex-direction: column;
+  }
+  .page-map {
+    flex: 0 0 min(292px, 45%);
+  }
+  .page-lite > .page-side {
+    flex: 1;
+    width: auto;
+    border: 0;
+    border-top: 1px solid var(--surface-seam);
+  }
+  /* The tabs of the narrow window stand alone in the draft, above the panel. */
+  .page-pro :is(.page-map, .ui-tabs) {
+    display: none;
+  }
+  .page-pro > .page-side {
+    flex: 1;
+    width: auto;
+    margin-top: 33px;
+  }
+}
+@media (max-width: 760px) and (min-height: 761px) {
+  .page-pro > .page-side {
+    margin-bottom: 239px;
+  }
+}

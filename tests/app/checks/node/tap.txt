@@ -1,0 +1,109 @@
+TAP version 13
+# node:internal/modules/esm/resolve:272
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/user/notes/src/gone.mjs' imported from /home/user/notes/test/broken.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+#     at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///home/user/notes/src/gone.mjs'
+# }
+# Node.js v24.21.0
+# Subtest: test/broken.test.mjs
+not ok 1 - test/broken.test.mjs
+  ---
+  duration_ms: 36.733031
+  type: 'test'
+  location: '/home/user/notes/test/broken.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: a name stays as it is
+ok 2 - a name stays as it is
+  ---
+  duration_ms: 0.749203
+  type: 'test'
+  ...
+# Subtest: adds the amounts
+not ok 3 - adds the amounts
+  ---
+  duration_ms: 1.489754
+  type: 'test'
+  location: '/home/user/notes/test/total.test.mjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/notes/test/total.test.mjs:6:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: months
+    # Subtest: keeps the month of a date
+    ok 1 - keeps the month of a date
+      ---
+      duration_ms: 0.302006
+      type: 'test'
+      ...
+    # Subtest: reads a short date
+    not ok 2 - reads a short date
+      ---
+      duration_ms: 0.15943
+      type: 'test'
+      location: '/home/user/notes/test/total.test.mjs:13:3'
+      failureType: 'testCodeFailure'
+      error: 'Invalid date: 25-12'
+      code: 'ERR_TEST_FAILURE'
+      name: 'RangeError'
+      stack: |-
+        monthOf (file:///home/user/notes/src/total.mjs:6:41)
+        TestContext.<anonymous> (file:///home/user/notes/test/total.test.mjs:14:18)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+        Test.postRun (node:internal/test_runner/test:1542:19)
+        Test.run (node:internal/test_runner/test:1467:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1905:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    1..2
+not ok 4 - months
+  ---
+  duration_ms: 0.824302
+  type: 'suite'
+  location: '/home/user/notes/test/total.test.mjs:9:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..4
+# tests 5
+# suites 1
+# pass 2
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.854759

@@ -1,0 +1,71 @@
+// Pro's timeline and events (sections 12.5, 14.6).
+import type { Texts } from "../../shared/texts.ts";
+
+export const timeline = {
+  "timeline.events": ["Events", "이벤트"],
+
+  // The clock and the scale.
+  "timeline.previous": ["Previous event", "이전 이벤트"],
+  "timeline.next": ["Next event", "다음 이벤트"],
+  "timeline.pause": ["Pause", "일시 정지"],
+  "timeline.play": ["Play from here", "여기부터 재생"],
+  "timeline.live": ["Live", "실시간"],
+  "timeline.past": ["Past", "지난 시각"],
+  "timeline.toNow": ["Back to now", "지금으로"],
+  "timeline.clock": ["Clock", "시계"],
+  "timeline.scale": ["Time on screen", "화면에 보이는 시간"],
+  "timeline.zoomIn": ["Zoom in", "확대"],
+  "timeline.zoomOut": ["Zoom out", "축소"],
+
+  // The line of time and the tracks.
+  "timeline.line": ["Time that is shown", "보고 있는 시각"],
+  "timeline.line.live": ["{time}, live", "{time}, 실시간"],
+  "timeline.line.past": ["{time}, past", "{time}, 지난 시각"],
+  "timeline.tracks": ["Tasks", "작업"],
+  "timeline.empty": ["Work shows up here as it happens", "일이 시작되면 여기에 쌓입니다"],
+  "timeline.onMain": ["on main", "적용됨"],
+  "timeline.stopped": ["Stopped", "멈춤"],
+  "timeline.state.waits": ["waits for you", "답을 기다림"],
+  "timeline.state.runs": ["in progress", "진행 중"],
+  "timeline.state.ended": ["ended", "끝남"],
+  "timeline.state.ahead": ["not begun", "시작 전"],
+  "timeline.tip": ["{time} {kind}: {text}", "{time} {kind}: {text}"],
+  "timeline.tip.more": [
+    "{time} {kind}: {text}, and {count} more",
+    "{time} {kind}: {text} 외 {count}개",
+  ],
+
+  "timeline.kind.prompt": ["Instruction", "지시"],
+  "timeline.kind.message": ["Message", "메시지"],
+  "timeline.kind.read": ["Read", "읽기"],
+  "timeline.kind.plan": ["Plan", "계획"],
+  "timeline.kind.edit": ["Edit", "수정"],
+  "timeline.kind.check": ["Checks", "검사"],
+  "timeline.kind.run": ["Run", "실행"],
+  "timeline.kind.bench": ["Benchmark", "벤치마크"],
+  "timeline.kind.merge": ["Merge", "병합"],
+  "timeline.kind.wait": ["Wait", "대기"],
+  "timeline.kind.commit": ["Commit", "커밋"],
+  "timeline.kind.decision": ["Decision", "결정"],
+  "timeline.kind.undo": ["Undo", "되돌리기"],
+  "timeline.kind.session": ["Conversation", "대화"],
+  "timeline.assumption": ["Assumption", "가정"],
+  "timeline.check.passed": ["{kind} passed", "{kind} 통과"],
+  "timeline.check.failed": ["{kind} failed", "{kind} 실패"],
+  "timeline.check.denied": ["{kind} denied", "{kind} 거부됨"],
+  "timeline.check.untold": ["{kind}, result unknown", "{kind}, 결과 알 수 없음"],
+
+  // The list of events.
+  "timeline.person": ["You", "나"],
+  "timeline.filter": ["Filter", "필터"],
+  "timeline.filter.who": ["Agent", "에이전트"],
+  "timeline.filter.kind": ["Kind", "종류"],
+  "timeline.all.who": ["All agents", "모든 에이전트"],
+  "timeline.all.kind": ["All kinds", "모든 종류"],
+  "timeline.passed": ["{count} passed", "{count}개 통과"],
+  "timeline.wentWrong": ["failed", "실패"],
+  "timeline.denied": ["denied", "거부됨"],
+  "timeline.failed": ["{count} failed", "{count}개 실패"],
+  "timeline.none": ["No such events", "해당하는 이벤트가 없습니다"],
+  "timeline.begins": ["The record begins here", "여기서 기록이 시작됩니다"],
+} as const satisfies Texts;

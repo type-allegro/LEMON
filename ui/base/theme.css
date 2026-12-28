@@ -1,0 +1,277 @@
+/* Every colour, size and duration of the app, taken from the approved screens in docs/design/app.
+   No other file of ui/ writes a colour: theme.test.ts reads them all.
+
+   `data-theme` is `light` or `dark`, `data-mode` is `lite` or `pro`. Both stand on the root element
+   (ui/state/look.ts) and may stand on any element inside, which then has that look: the cards of
+   the first setup show the other mode as it is.
+
+   Yellow (`--wait…`) says one thing: something waits for the person. */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Grounds, from the gap between two panes to the box on the map. */
+  --surface-seam: #0c0d0e;
+  --surface-bar: #1e1f21;
+  --surface-pane: #1a1b1d;
+  --surface-map: #141516;
+  --surface-frame: #17181a;
+  --surface-box: #202123;
+  --surface-raised: #26272a;
+  --surface-field: #111213;
+  --surface-picked: #2b2d31;
+
+  --line-soft: #2b2c2f;
+  --line-firm: #3b3c40;
+  --line-wire: #45474c;
+  --line-grid: #1d1e20;
+
+  --text: #e7e7e9;
+  --text-second: #acaeb3;
+  --text-third: #898b91;
+
+  /* The strongest contrast: the main button, the row under the pointer, the ring of the focus. */
+  --strong: #f4f4f5;
+  --on-strong: #141516;
+
+  --wait: #f2c530;
+  --on-wait: #191406;
+  --wait-fill: #2f2a16;
+  --wait-fill-later: #211f17;
+  --wait-text: #f5d051;
+
+  --added: #72c390;
+  --added-fill: #17291e;
+  --added-mark: #24472f;
+  --removed: #f0847d;
+  --removed-fill: #321d1d;
+  --removed-mark: #57302e;
+
+  /* One colour for each agent: a full one for work that changes something, a low one for the rest. */
+  --claude-code: #ab5c41;
+  --claude-code-on: #ffffff;
+  --claude-code-low: #3d261d;
+  --claude-code-low-on: #eac5b6;
+  --claude-code-tint: #251d1a;
+  --codex: #2478b4;
+  --codex-on: #ffffff;
+  --codex-low: #1a3145;
+  --codex-low-on: #b7d6ee;
+  --codex-tint: #19222b;
+  --cursor: #5d7f37;
+  --cursor-on: #ffffff;
+  --cursor-low: #2a351d;
+  --cursor-low-on: #cfdeb8;
+  --cursor-tint: #1e231a;
+
+  /* The agents' own marks. */
+  --mark-claude-code: #d97757;
+  --mark-codex: #ededed;
+  --mark-cursor: #ededed;
+
+  --code-keyword: #7cb0e4;
+  --code-string: #cf9c84;
+  --code-call: #dcd6a6;
+  --code-comment: #8c9e86;
+  --code-number: #b7cda6;
+
+  /* The plan map of Lite. */
+  --step-solid: #35373c;
+  --step-todo: rgba(222, 226, 236, 0.055);
+  --step-todo-line: rgba(222, 226, 236, 0.17);
+  --way-ahead: #4b4d54;
+  --way-walked: #d8d9dd;
+
+  --veil: rgb(0 0 0 / 0.46);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-seam: #c9cace;
+  --surface-bar: #f1f1f3;
+  --surface-pane: #fafafb;
+  --surface-map: #eeeef0;
+  --surface-frame: #f4f4f6;
+  --surface-box: #ffffff;
+  --surface-raised: #f5f5f7;
+  --surface-field: #ffffff;
+  --surface-picked: #e6e6ea;
+
+  --line-soft: #e0e0e4;
+  --line-firm: #c6c7cc;
+  --line-wire: #a6a8af;
+  --line-grid: #e3e3e6;
+
+  --text: #1b1c1f;
+  --text-second: #51545b;
+  --text-third: #5d6067;
+
+  --strong: #1b1c1f;
+  --on-strong: #ffffff;
+
+  --wait: #f2c530;
+  --on-wait: #191406;
+  --wait-fill: #fdf3cd;
+  --wait-fill-later: #fcf8e6;
+  --wait-text: #755700;
+
+  --added: #166a3a;
+  --added-fill: #e5f4ea;
+  --added-mark: #bfe5cc;
+  --removed: #b93a33;
+  --removed-fill: #fbe9e7;
+  --removed-mark: #f4c8c4;
+
+  --claude-code: #ab5c41;
+  --claude-code-on: #ffffff;
+  --claude-code-low: #f0d9cf;
+  --claude-code-low-on: #6a2f18;
+  --claude-code-tint: #fbf1ec;
+  --codex: #2478b4;
+  --codex-on: #ffffff;
+  --codex-low: #d0e3f2;
+  --codex-low-on: #134a73;
+  --codex-tint: #ecf4fa;
+  --cursor: #5d7f37;
+  --cursor-on: #ffffff;
+  --cursor-low: #dde7cf;
+  --cursor-low-on: #3b531f;
+  --cursor-tint: #f1f5ec;
+
+  --mark-claude-code: #d97757;
+  --mark-codex: #111111;
+  --mark-cursor: #26251e;
+
+  --code-keyword: #1f5fa8;
+  --code-string: #a14a26;
+  --code-call: #6c5a00;
+  --code-comment: #5f7257;
+  --code-number: #3f6b2a;
+
+  --step-solid: #ffffff;
+  --step-todo: rgba(84, 88, 98, 0.115);
+  --step-todo-line: rgba(84, 88, 98, 0.28);
+  --way-ahead: #b3b5bc;
+  --way-walked: #2a2c31;
+
+  --veil: rgb(20 20 24 / 0.26);
+}
+
+:root {
+  /* The peel of the logo. It is part of the name and never says that something waits. */
+  --logo-peel: #f2c530;
+
+  /* The strong colour of the window itself, for a sign around something that has its own theme. */
+  --window-strong: var(--strong);
+
+  --font-text: "Pretendard", sans-serif;
+  --font-code: "JetBrains Mono", "Pretendard", monospace;
+
+  --weight-text: 500;
+  --weight-firm: 600;
+  --weight-head: 650;
+  --weight-page: 680;
+  --weight-heavy: 700;
+  --weight-code: 450;
+
+  /* Letters that have the same size in both modes, by what they are used for. */
+  --type-note: 11px;
+  --type-status: 11.5px;
+  --type-bar: 12px;
+  --type-bar-line: 16px;
+  --type-name: 14px;
+  --type-name-line: 18px;
+  --type-head: 15px;
+  --type-head-line: 20px;
+  --type-choice: 17px;
+  --type-choice-line: 24px;
+  --type-title: 20px;
+  --type-title-line: 28px;
+  --type-page: 24px;
+  --type-page-line: 32px;
+  --type-figure: 32px;
+  --type-figure-line: 40px;
+
+  --radius-clip: 2px;
+  --radius-small: 3px;
+  --radius: 4px;
+  --radius-box: 5px;
+  --radius-dialog: 7px;
+
+  --shadow-menu: 0 10px 28px rgb(0 0 0 / 0.42);
+  --shadow-dialog: 0 22px 60px rgb(0 0 0 / 0.5);
+
+  --bar-title: 38px;
+  --bar-head: 32px;
+  --bar-tools: 34px;
+  --bar-timeline: 30px;
+  --bar-status: 24px;
+  --panel-request: 360px;
+
+  --focus-width: 2px;
+
+  /* The panel of the requests and what makes room for it; a colour under the pointer. */
+  --time-slide: 240ms;
+  --time-quick: 100ms;
+  --time-turn: 900ms;
+  --ease-slide: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Lite is one step larger than Pro. */
+:root,
+[data-mode="lite"] {
+  --type-text: 13px;
+  --type-text-line: 18px;
+  --type-code: 13px;
+  --type-count: 12px;
+  --mark: 14px;
+  --control: 34px;
+  --control-side: 13px;
+  --field: 40px;
+  --field-side: 13px;
+}
+
+[data-mode="pro"] {
+  --type-text: 12px;
+  --type-text-line: 16px;
+  --type-code: 11.5px;
+  --type-count: 11px;
+  --mark: 13px;
+  --control: 26px;
+  --control-side: 10px;
+  --field: 30px;
+  --field-side: 9px;
+}
+
+/* The colours of the agent an element belongs to. */
+[data-agent="claude-code"] {
+  --agent: var(--claude-code);
+  --agent-on: var(--claude-code-on);
+  --agent-low: var(--claude-code-low);
+  --agent-low-on: var(--claude-code-low-on);
+  --agent-tint: var(--claude-code-tint);
+}
+[data-agent="codex"] {
+  --agent: var(--codex);
+  --agent-on: var(--codex-on);
+  --agent-low: var(--codex-low);
+  --agent-low-on: var(--codex-low-on);
+  --agent-tint: var(--codex-tint);
+}
+[data-agent="cursor"] {
+  --agent: var(--cursor);
+  --agent-on: var(--cursor-on);
+  --agent-low: var(--cursor-low);
+  --agent-low-on: var(--cursor-low-on);
+  --agent-tint: var(--cursor-tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --time-slide: 0ms;
+    --time-quick: 0ms;
+    --time-turn: 0ms;
+  }
+}

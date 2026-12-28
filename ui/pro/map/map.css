@@ -1,0 +1,599 @@
+/* The map of the code (docs/desktop.md section 12.3). Places and sizes come from calc/; what stands
+   here is how a box, a row, a card and a sheet look. */
+.map {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+/* Where the row of tools has no room for every word, the layers keep their signs, so that the zoom
+   stays in sight. The word lies over its sign unseen: it is the name of the switch and its tip. */
+@container (max-width: 660px) {
+  .map > .ui-tools {
+    gap: 4px;
+  }
+  .map .ui-toggle {
+    position: relative;
+  }
+  .map-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    text-indent: 100%;
+  }
+}
+/* Between two side panes of a small window: a second line, that begins with the layers. */
+@container (max-width: 440px) {
+  .map > .ui-tools {
+    flex-wrap: wrap;
+    gap: 4px 3px;
+    height: auto;
+    padding-block: 5px;
+  }
+  .map > .ui-tools > .ui-rule {
+    width: 100%;
+    height: 0;
+    margin: -2px 0;
+  }
+  .map .ui-toggle {
+    padding: 0 6px;
+  }
+}
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.map-canvas {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--surface-map);
+  user-select: none;
+  touch-action: none;
+}
+/* `data-keys`: it has the focus, and the keys were used last. */
+.map-canvas:focus-visible {
+  outline: none;
+}
+/* The ring is around what the keys are at (`.map-cursor`), and around the map only while
+   that is not on the canvas. It stands over what the map draws, which would cover a ring of the canvas itself. */
+.map-canvas[data-keys]:not([data-at])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--focus-width) solid var(--strong);
+  pointer-events: none;
+}
+.map-canvas[data-drags] {
+  cursor: grabbing;
+}
+.map-ground,
+.map-still {
+  background-image:
+    linear-gradient(var(--line-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+/* It is moved within one of its squares, and never drawn smaller than three quarters. */
+.map-ground {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / 0.75 + 40px);
+  height: calc(100% / 0.75 + 40px);
+  transform-origin: 0 0;
+}
+.map-still {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 36px;
+  overflow: auto;
+  background-color: var(--surface-map);
+}
+
+.map-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  /* Of its own: what the canvas has while it is dragged would restyle everything on the map. */
+  cursor: default;
+}
+.map-world > *,
+.map-names > * {
+  position: absolute;
+}
+.map-world code {
+  white-space: nowrap;
+}
+
+/* ---- lines ---- */
+.map-lines {
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+.map-grey {
+  stroke: var(--line-wire);
+  stroke-width: 1.25;
+}
+.map-grey[data-quiet] {
+  opacity: 0.55;
+}
+.map-white {
+  z-index: 2;
+  stroke: var(--strong);
+  stroke-width: 1.5;
+}
+.map-white :is(.map-tip, circle) {
+  fill: var(--strong);
+  stroke: none;
+}
+.map-call {
+  z-index: 3;
+  height: 18px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-small);
+  background: var(--surface-box);
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---- the level Files ---- */
+.map-frame {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-box);
+  background: var(--surface-frame);
+}
+.map-frame > code {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 18px);
+  color: var(--text-third);
+  font-size: var(--type-note);
+}
+.map-box {
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+}
+.map-box > header {
+  display: flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 9px;
+  border-bottom: 1px solid var(--line-firm);
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: var(--surface-raised);
+}
+.map-box > header > code {
+  font-weight: var(--weight-firm);
+}
+.map-box > header > em {
+  flex: none;
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--text-second);
+  font-size: var(--type-note);
+}
+.map-box > header > .map-next,
+.map-next {
+  color: var(--wait-text);
+}
+.map-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 0 9px 0 8px;
+}
+.map-row > code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-row:last-child {
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+}
+.map-row:only-child {
+  border-radius: var(--radius-small);
+}
+.map-row:has(> p) {
+  padding-top: 4px;
+  padding-bottom: 5px;
+}
+.map-row > p {
+  grid-column: 2 / -1;
+}
+.map-world p {
+  display: flex;
+  align-items: center;
+  /* Two agents, `A copy each` and two digits of minutes fill it to the pixel. */
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-second);
+  font-size: var(--type-status);
+  line-height: 14px;
+  white-space: nowrap;
+}
+.map-world p > .ui-marks {
+  margin-right: 1px;
+}
+.map-world p > time {
+  margin-left: auto;
+}
+.map-rest,
+.map-untested {
+  color: var(--text-third);
+}
+.map-rest > span,
+.map-untested {
+  grid-column: 2 / -1;
+}
+.map-letter {
+  color: var(--text-second);
+  font: var(--weight-firm) var(--type-note) / 16px var(--font-code);
+}
+.map-letter[data-status="added"] {
+  color: var(--added);
+}
+.map-letter[data-status="deleted"] {
+  color: var(--removed);
+}
+.map-aside {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-uses {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--code-call);
+  font-size: var(--type-note);
+}
+.map-indirect,
+.map-when {
+  color: var(--text-third);
+}
+.map-checked {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-third);
+  font: var(--weight-code) var(--type-note) / 16px var(--font-code);
+}
+.map-checked[data-state="passed"] > svg {
+  color: var(--added);
+}
+.map-checked[data-state="failed"] {
+  color: var(--removed);
+}
+
+/* Who works, what waits, what would change, what was chosen. */
+.map-world [data-tint="agent"] {
+  background: var(--agent-tint);
+}
+.map-row[data-tint="agent"] {
+  box-shadow: inset 2px 0 0 var(--agent);
+}
+.map-world [data-tint="wait"] {
+  background: var(--wait-fill);
+}
+.map-row[data-tint="wait"] {
+  z-index: 1;
+  border-radius: var(--radius-small);
+  box-shadow: 0 0 0 1px var(--wait);
+}
+.map-world [data-tint="wait"] :is(p, .map-state) {
+  color: var(--wait-text);
+  font-weight: var(--weight-firm);
+}
+.map-row[data-tint="next"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px 3px;
+  border: 1px dashed var(--wait);
+  border-radius: var(--radius-small);
+}
+.map-row:is([data-chosen], [data-tint="start"]) {
+  z-index: 1;
+  border-radius: var(--radius-small);
+  box-shadow: 0 0 0 1px var(--strong);
+}
+.map-row[data-tint="start"],
+.map-row[data-chosen]:not([data-tint="wait"], [data-tint="agent"]) {
+  background: var(--surface-picked);
+}
+.map-row[data-chosen][data-tint="agent"] {
+  box-shadow:
+    0 0 0 1px var(--strong),
+    inset 2px 0 0 var(--agent);
+}
+.map-world [data-dim] {
+  opacity: 0.5;
+}
+.map-box[data-ghost] {
+  border-style: dashed;
+  background: none;
+}
+.map-box[data-ghost] :is(code, time) {
+  color: var(--text-third);
+}
+
+/* ---- the level Names ---- */
+.map-names > .map-frame > code {
+  left: 10px;
+  top: 7px;
+  color: var(--text-second);
+  font-size: var(--type-code);
+  font-weight: var(--weight-firm);
+}
+.map-card {
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius-small);
+  background: var(--surface-box);
+}
+.map-card > * {
+  position: absolute;
+}
+.map-card code {
+  display: block;
+  font-size: var(--type-note);
+  line-height: 15px;
+}
+.map-card-title {
+  left: 7px;
+  right: 7px;
+  top: 4px;
+  overflow: hidden;
+  color: var(--text-second);
+}
+.map-card:not(:has(> .map-squares)) > .map-card-title {
+  font-weight: var(--weight-firm);
+}
+.map-name {
+  left: 0;
+  right: 0;
+  padding: 0 7px;
+  color: var(--text-second);
+}
+.map-name:is([data-busy], [data-tint="changed"], [data-tint="direct"], [data-tint="start"]) {
+  color: var(--text);
+}
+.map-name:is([data-tint="stale"], [data-tint="indirect"]) {
+  color: var(--text-third);
+}
+.map-name[data-tint="next"] {
+  color: var(--wait-text);
+}
+.map-name[data-tint="passed"] {
+  color: var(--added);
+}
+.map-name[data-tint="failed"] {
+  color: var(--removed);
+}
+.map-name[data-busy] > code {
+  font-weight: var(--weight-firm);
+}
+.map-name[data-chosen] > code {
+  margin: 0 -3px;
+  padding: 0 3px;
+  border-radius: var(--radius-clip);
+  background: var(--surface-picked);
+  box-shadow: 0 0 0 1px var(--strong);
+  color: var(--text);
+}
+.map-name > p {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+}
+.map-card[data-tint="agent"] {
+  border-color: var(--agent);
+}
+.map-card[data-tint="wait"] {
+  border-color: var(--wait);
+}
+.map-squares {
+  display: grid;
+  gap: 2px;
+}
+.map-squares > i {
+  height: 6px;
+  border-radius: 1px;
+  background: var(--line-wire);
+}
+.map-squares > [data-tint="wait"],
+.map-squares > [data-tint="next"] {
+  background: var(--wait);
+}
+.map-squares > [data-tint="claude-code"] {
+  background: var(--claude-code);
+}
+.map-squares > [data-tint="codex"] {
+  background: var(--codex);
+}
+.map-squares > [data-tint="cursor"] {
+  background: var(--cursor);
+}
+.map-squares > :is([data-tint="both"], [data-tint="changed"], [data-tint="direct"]) {
+  background: var(--text-second);
+}
+.map-squares > :is([data-tint="stale"], [data-tint="indirect"]) {
+  background: var(--text-third);
+}
+.map-squares > [data-tint="passed"] {
+  background: var(--added);
+}
+.map-squares > [data-tint="failed"] {
+  background: var(--removed);
+}
+.map-squares > [data-tint="start"] {
+  background: var(--strong);
+}
+.map-more {
+  right: 5px;
+  top: 4px;
+  padding: 0 2px;
+  background: inherit;
+  color: var(--text-second);
+  font-size: var(--type-note);
+  line-height: 15px;
+}
+.map-more[data-low] {
+  top: auto;
+  bottom: 6px;
+  left: 5px;
+  right: auto;
+  color: var(--text-third);
+}
+
+/* ---- the level Code ---- */
+.map-sheet {
+  overflow: hidden;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-field);
+}
+.map-world .map-sheet[data-tint] {
+  background: var(--surface-field);
+}
+.map-sheet > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 27px;
+  padding: 0 9px;
+  border-bottom: 1px solid var(--line-firm);
+  background: var(--surface-raised);
+}
+.map-sheet > header > code {
+  font-weight: var(--weight-firm);
+}
+.map-state {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--text-second);
+}
+.map-sheet[data-tint="wait"] {
+  border-color: var(--wait);
+}
+.map-sheet[data-tint="next"] {
+  border: 1px dashed var(--wait);
+}
+.map-sheet[data-chosen] {
+  border: 1px solid var(--strong);
+}
+.map-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 19px;
+}
+.map-line > span {
+  overflow: hidden;
+  padding-right: 6px;
+  text-overflow: ellipsis;
+}
+.map-line.ui-diff-line {
+  grid-template-columns: 32px 14px minmax(0, 1fr);
+  padding: 0;
+}
+.map-gap {
+  padding-left: 46px;
+  color: var(--text-third);
+  font-size: var(--type-status);
+  line-height: 19px;
+}
+.map-line mark {
+  margin-left: -2px;
+  padding: 0 2px;
+  border-radius: var(--radius-clip);
+  background: var(--strong);
+  color: var(--on-strong);
+  font-weight: inherit;
+}
+
+/* Where the keys are. A line around it, so that the row still says what it says. */
+.map-cursor {
+  display: none;
+  z-index: 4;
+  --map-scale: 1;
+  /* The browser cuts the width to whole pixels before it draws the map smaller. */
+  outline: round(up, var(--focus-width) / var(--map-scale), 1px) solid var(--strong);
+  outline-offset: calc(1px / var(--map-scale));
+  border-radius: calc(var(--radius-small) / var(--map-scale));
+  pointer-events: none;
+}
+.map-canvas[data-keys] .map-cursor {
+  display: block;
+}
+
+/* ---- nothing to draw, or not all of it yet ---- */
+.map-nothing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+}
+.map-nothing > b {
+  font-size: var(--type-name);
+}
+.map-nothing > p {
+  color: var(--text-second);
+}
+.map-reading {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 28px);
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-box);
+  color: var(--text-second);
+  white-space: nowrap;
+}
+.map-reading > progress {
+  appearance: none;
+  width: 90px;
+  height: 3px;
+  background: var(--line-firm);
+}
+.map-reading > progress::-webkit-progress-bar {
+  background: var(--line-firm);
+}
+.map-reading > progress::-webkit-progress-value {
+  background: var(--text-second);
+}

@@ -1,0 +1,20 @@
+.ui-tooltip {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 12px));
+  padding: 4px 8px;
+  border: 1px solid var(--line-firm);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu);
+  font-size: var(--type-bar);
+  line-height: var(--type-bar-line);
+  pointer-events: none;
+}
+.ui-tooltip kbd {
+  flex: none;
+}

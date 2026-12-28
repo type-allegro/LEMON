@@ -1,0 +1,15 @@
+/* Before the first conversation (docs/desktop.md 11.9): the way begins at the card. */
+.lite > .lite-start {
+  position: relative;
+  overflow: hidden auto;
+  padding: 100px 24px 24px 60px;
+}
+/* Without anything to show the ground is there all the same. */
+.lite > :is(.lite-start, .lite-bare) {
+  flex: 1;
+  background: var(--surface-map);
+  background-image:
+    linear-gradient(var(--line-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

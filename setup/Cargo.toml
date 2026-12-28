@@ -1,0 +1,17 @@
+[package]
+name = "lemonade-setup"
+description = "Installs LEMON on Windows for one person, and removes it"
+version = "0.1.0-beta.0"
+edition = "2024"
+publish = false
+rust-version = "1.96"
+
+[dependencies]
+anyhow = "1"
+flate2 = "1"
+serde_json = "1"
+sha2 = "0.11"
+tar = { version = "0.4", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }

@@ -1,0 +1,203 @@
+/* The view of changed lines, from the drafts `changes` and `undo`. */
+
+/* How wide the view is with its scroll bar, and inside it without. A heading keeps its button at the
+   same place whether there is a bar beside it or not. */
+@property --code-whole {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.code-view {
+  /* The longest line in letters, and how far the texts went aside side by side (view.tsx). */
+  --code-columns: 0;
+  --code-aside: 0px;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  container-type: inline-size;
+  background: var(--surface-field);
+}
+/* The headings cover the ring of the list, so it is drawn over them. */
+.code-view:has(> .ui-virtual:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+.code-view > .ui-virtual:focus-visible {
+  outline: none;
+}
+.code-view > .ui-virtual {
+  --code-whole: 100cqw;
+  container-type: inline-size;
+}
+/* As wide as the longest line, so that every line has its ground to the end. */
+.code-view > .ui-virtual > .ui-virtual-all {
+  min-width: calc(var(--code-columns) * 1ch + 118px);
+  font: var(--weight-code) var(--type-bar) / 21px var(--font-code);
+  tab-size: 4;
+}
+.code-view :is(.code-head, .code-place, .code-note) {
+  position: sticky;
+  left: 0;
+  width: 100cqw;
+  font-family: var(--font-text);
+}
+.code-view .ui-diff-line > :is(u, s) {
+  user-select: none;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 calc(12px - var(--code-whole) + 100cqw) 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-pane);
+  color: var(--text);
+  font-size: var(--type-text);
+  line-height: var(--type-text-line);
+}
+.ui-virtual-row:not(:first-child) > .code-head {
+  border-top: 1px solid var(--line-soft);
+}
+.code-head > h3 {
+  display: flex;
+  min-width: 72px;
+  font-size: var(--type-text);
+  font-weight: var(--weight-firm);
+}
+.code-head > h3[data-path] {
+  font: var(--weight-firm) var(--type-bar) / var(--type-bar-line) var(--font-code);
+  font-variant-ligatures: none;
+  letter-spacing: -0.01em;
+}
+.code-head > .code-why {
+  flex: 1 1 0;
+  color: var(--text-second);
+}
+
+.code-place {
+  display: flex;
+  height: 24px;
+  padding: 0 12px 0 106px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-frame);
+  color: var(--text-third);
+  white-space: nowrap;
+}
+.code-view .code-place {
+  font: var(--weight-code) var(--type-note) / 24px var(--font-code);
+}
+.code-place > svg {
+  position: absolute;
+  left: 82px;
+  top: 6px;
+}
+.code-place > em {
+  margin-left: auto;
+  font-family: var(--font-text);
+  font-weight: var(--weight-text);
+}
+button.code-place:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  button.code-place:hover {
+    background: var(--surface-picked);
+    color: var(--text);
+  }
+}
+
+.code-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--text-second);
+  font-size: var(--type-text);
+}
+
+/* The change that up and down went to. */
+.code-at u:first-child,
+.code-at > .code-pair > .code-half:first-child:empty {
+  box-shadow: inset 2px 0 var(--strong);
+}
+
+/* ---- side by side ---- */
+
+/* Each side has half of the view. What a line has more is reached by scrolling: the list is as much
+   wider as the longest line is than its side, and the texts go aside by as much. */
+.code-split > .ui-virtual > .ui-virtual-all {
+  min-width: calc(100cqw + max(0px, var(--code-columns) * 1ch + 76px - 50cqw));
+}
+.code-pair {
+  position: sticky;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100cqw;
+}
+.code-half {
+  min-width: 0;
+  height: 21px;
+}
+.code-half + .code-half {
+  border-left: 1px solid var(--line-soft);
+}
+.code-half:empty {
+  background: var(--surface-frame);
+}
+.code-half > .ui-diff-line {
+  grid-template-columns: 42px 22px minmax(0, 1fr);
+  width: 100%;
+  font-size: var(--type-bar);
+  line-height: 21px;
+}
+.code-half > .ui-diff-line > u {
+  padding-right: 9px;
+  font-size: var(--type-note);
+}
+.code-half > .ui-diff-line > s {
+  text-align: center;
+}
+.code-half > .ui-diff-line > span:last-child {
+  overflow: clip;
+  text-indent: calc(-1 * var(--code-aside));
+}
+.code-view[data-side="before"] .code-half[data-side="after"],
+.code-view[data-side="after"] .code-half[data-side="before"] {
+  user-select: none;
+}
+
+/* ---- a few lines ---- */
+
+.code-small {
+  max-height: 252px;
+  overflow: auto;
+  background: var(--surface-field);
+}
+.code-small:focus-visible {
+  outline-offset: -2px;
+}
+.code-small > .ui-diff-line {
+  grid-template-columns: 20px 1fr;
+  padding-left: 16px;
+  font-size: var(--type-bar);
+  line-height: 21px;
+}
+.code-small > hr {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+.code-small > p {
+  padding: 4px 16px 0;
+  color: var(--text-second);
+}
