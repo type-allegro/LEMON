@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/lemonade-logo-dark.svg" />
-    <img src="docs/media/lemonade-logo-light.svg" alt="LEMONADE" height="72" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/lemon-logo-dark.svg" />
+    <img src="docs/media/lemon-logo-light.svg" alt="LEMON" height="72" />
   </picture>
 </p>
 
@@ -34,7 +34,9 @@
   <sub>예제 프로젝트에서 Claude Code와 Codex를 실제로 실행해 녹화한 화면입니다. 기다리는 시간은 잘라 냈고 일부 구간은 빠르게 재생합니다.</sub>
 </p>
 
-LEMONADE는 [LEMON](https://github.com/type-allegro/LEMON)의 데스크톱 앱입니다. 화면에는 LEMON이라는 이름으로 나옵니다. Claude Code, Codex, Cursor를 지원합니다. 에이전트의 기존 로그인을 그대로 쓰기 때문에 API 키나 별도의 계정이 필요 없습니다.
+LEMON은 Linux와 Windows에서 쓰는 데스크톱 앱입니다. Claude Code, Codex, Cursor를 지원합니다. 에이전트의 기존 로그인을 그대로 쓰기 때문에 API 키나 별도의 계정이 필요 없습니다.
+
+VS Code에서 쓰는 확장은 [LEMON for VS Code](https://github.com/type-allegro/LEMON-VSCode)입니다. 앱과 확장은 별개의 프로그램이며 기록도 따로 보관합니다.
 
 ## 만든 이유
 
@@ -46,24 +48,21 @@ LEMON은 계획을 별도의 창에 띄우고 에이전트마다 어느 단계�
 
 Linux x64(glibc 2.34 이상)나 Windows 10 또는 11 x64가 필요합니다. Claude Code, Codex, Cursor 가운데 하나 이상이 설치되어 있고 로그인된 상태여야 합니다.
 
-내려받을 수 있는 패키지는 아직 없으며 소스에서 빌드합니다. 빌드하려면 Git, Node.js 24.13 이상, Rust 1.96 이상, C 컴파일러가 필요합니다. Windows에서는 Visual Studio의 C++ 빌드 도구를 설치합니다.
+1. [릴리스](../../releases)에서 운영 체제에 맞는 파일을 내려받습니다.
 
-1. 사용하는 운영 체제용 패키지를 빌드합니다.
+   | 운영 체제   | 파일                                          |
+   | ----------- | --------------------------------------------- |
+   | Linux x64   | `lemonade-0.1.0-beta.0-linux-x64.tar.gz`      |
+   | Windows x64 | `lemonade-0.1.0-beta.0-windows-x64-setup.exe` |
+
+   `lemonade`는 LEMON의 개발 이름이며 파일과 폴더 이름에 그대로 쓰입니다.
+
+2. 받은 파일을 설치합니다. Windows에서는 설치 프로그램을 열고 **설치**를 누릅니다. 서명이 없는 프로그램이라 Windows가 먼저 경고합니다. 이때 **추가 정보**를 누른 뒤 **실행**을 누릅니다. Linux에서는 다음 명령을 실행합니다.
 
    ```sh
-   git clone https://github.com/type-allegro/LEMONADE.git
-   cd LEMONADE
-   npm ci --ignore-scripts --no-audit --no-fund
-   npm exec -- install-electron
-   node scripts/package.mjs
+   tar -xzf lemonade-0.1.0-beta.0-linux-x64.tar.gz
+   sh lemonade-0.1.0-beta.0-linux-x64/install.sh
    ```
-
-2. `out` 폴더에 생긴 패키지를 설치합니다.
-
-   | 운영 체제   | 명령                                                |
-   | ----------- | --------------------------------------------------- |
-   | Linux x64   | `sh out/lemonade-0.1.0-beta.0-linux-x64/install.sh` |
-   | Windows x64 | `out\lemonade-0.1.0-beta.0-windows-x64-setup.exe`   |
 
 3. 앱 목록에서 LEMON을 열고 **Lite**와 **Pro** 가운데 하나를 고른 뒤 **연결하고 열기**를 누릅니다. 어떤 설정 파일이 바뀌는지는 바꾸기 전에 모두 보여 줍니다([바뀌는 파일](#연결할-때-바뀌는-파일)).
 
@@ -201,9 +200,11 @@ LEMON은 여기에 훅과 MCP 서버, `/lemon`에 쓰는 스킬을 추가합니�
 
 ## 개발
 
-설치할 때와 같은 도구가 필요합니다.
+Git, Node.js 24.13 이상, Rust 1.96 이상, C 컴파일러가 필요합니다. Windows에서는 Visual Studio의 C++ 빌드 도구를 설치합니다.
 
 ```sh
+git clone https://github.com/type-allegro/LEMON.git
+cd LEMON
 npm ci --ignore-scripts --no-audit --no-fund
 npm exec -- install-electron
 npm run dev                       # 빌드하고 앱 실행
@@ -226,4 +227,4 @@ Chromium의 샌드박스를 허용하지 않는 Linux에서는 `npm start -- --n
 
 ## 라이선스
 
-LEMONADE는 TYPE-ALLEGRO가 만들었으며 [MIT 라이선스](LICENSE.txt)로 배포합니다. Claude Code, Codex, Cursor는 각각 Anthropic, OpenAI, Anysphere의 제품입니다. LEMONADE는 이 회사들과 제휴 관계가 없습니다.
+LEMON은 TYPE-ALLEGRO가 만들었으며 [MIT 라이선스](LICENSE.txt)로 배포합니다. Claude Code, Codex, Cursor는 각각 Anthropic, OpenAI, Anysphere의 제품입니다. LEMON은 이 회사들과 제휴 관계가 없습니다.

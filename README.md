@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/lemonade-logo-dark.svg" />
-    <img src="docs/media/lemonade-logo-light.svg" alt="LEMONADE" height="72" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/lemon-logo-dark.svg" />
+    <img src="docs/media/lemon-logo-light.svg" alt="LEMON" height="72" />
   </picture>
 </p>
 
@@ -34,7 +34,9 @@
   <sub>Real Claude Code and Codex sessions on a small example project. Waiting time is cut, and some parts are sped up.</sub>
 </p>
 
-LEMONADE is the desktop app of [LEMON](https://github.com/type-allegro/LEMON), and on screen it is called LEMON. It works with Claude Code, Codex and Cursor. The agents keep using the logins they already have, so LEMON asks for no API key and no account.
+LEMON is a desktop app for Linux and Windows. It works with Claude Code, Codex and Cursor. The agents keep using the logins they already have, so LEMON asks for no API key and no account.
+
+There is also an extension, [LEMON for VS Code](https://github.com/type-allegro/LEMON-VSCode). The app and the extension are separate programs, and each keeps its own records.
 
 ## Why LEMON
 
@@ -46,24 +48,21 @@ LEMON keeps the plan in a window of its own and marks where each agent is. Reque
 
 You need Linux x64 with glibc 2.34 or later, or Windows 10 or 11 x64, and at least one of Claude Code, Codex and Cursor, installed and signed in.
 
-There is no package to download yet. Building one from the source takes Git, Node.js 24.13 or later, Rust 1.96 or later and a C compiler (on Windows, the C++ build tools of Visual Studio).
+1. Download the package for your system from [Releases](../../releases).
 
-1. Build the package for your system:
+   | System      | Package                                       |
+   | ----------- | --------------------------------------------- |
+   | Linux x64   | `lemonade-0.1.0-beta.0-linux-x64.tar.gz`      |
+   | Windows x64 | `lemonade-0.1.0-beta.0-windows-x64-setup.exe` |
+
+   `lemonade` is the development name of LEMON, and its files and folders keep it.
+
+2. Install it. On Windows, open the setup program and choose **Install**. The program is not signed, so Windows asks first: choose **More info**, then **Run anyway**. On Linux:
 
    ```sh
-   git clone https://github.com/type-allegro/LEMONADE.git
-   cd LEMONADE
-   npm ci --ignore-scripts --no-audit --no-fund
-   npm exec -- install-electron
-   node scripts/package.mjs
+   tar -xzf lemonade-0.1.0-beta.0-linux-x64.tar.gz
+   sh lemonade-0.1.0-beta.0-linux-x64/install.sh
    ```
-
-2. Install it from the folder `out`:
-
-   | System      | Command                                             |
-   | ----------- | --------------------------------------------------- |
-   | Linux x64   | `sh out/lemonade-0.1.0-beta.0-linux-x64/install.sh` |
-   | Windows x64 | `out\lemonade-0.1.0-beta.0-windows-x64-setup.exe`   |
 
 3. Open LEMON from your list of apps, choose **Lite** or **Pro**, and press **Connect and open**. LEMON names every settings file it is going to change before it changes one ([which files](#what-connect-changes)).
 
@@ -201,9 +200,11 @@ Both take LEMON's entries out of the settings of your agents. [docs/install.md](
 
 ## Development
 
-You need the same tools as for building the package.
+You need Git, Node.js 24.13 or later, Rust 1.96 or later and a C compiler (on Windows, the C++ build tools of Visual Studio).
 
 ```sh
+git clone https://github.com/type-allegro/LEMON.git
+cd LEMON
 npm ci --ignore-scripts --no-audit --no-fund
 npm exec -- install-electron
 npm run dev                       # builds and starts the app
@@ -226,4 +227,4 @@ On a Linux system that refuses Chromium's sandbox, start the app with `npm start
 
 ## License
 
-LEMONADE is made by TYPE-ALLEGRO and is available under the [MIT license](LICENSE.txt). Claude Code, Codex and Cursor are products of Anthropic, OpenAI and Anysphere. LEMONADE is not affiliated with them.
+LEMON is made by TYPE-ALLEGRO and is available under the [MIT license](LICENSE.txt). Claude Code, Codex and Cursor are products of Anthropic, OpenAI and Anysphere. LEMON is not affiliated with them.
