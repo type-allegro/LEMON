@@ -1,6 +1,7 @@
 # Builds LEMON on GitHub's Macs and runs the checks there, on Apple's processors and on Intel's.
-# Each job is one group of scripts/verify.mjs. The job of the group `package` keeps the disk image.
-# The last job opens the app for Intel on Apple's processor, where Rosetta runs it.
+# The jobs `package` build the two disk images, try them and keep them, and the job after them opens
+# the app for Intel on Apple's processor, where Rosetta runs it. Each other job is one more group of
+# scripts/verify.mjs.
 name: macOS
 
 on:
@@ -16,59 +17,27 @@ env:
   RUST_VERSION: "1.100.0"
 
 jobs:
-  verify:
-    name: ${{ matrix.group }} (${{ matrix.arch }})
+  package:
+    name: package (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ matrix.minutes }}
+    timeout-minutes: 120
     strategy:
       fail-fast: false
-      # GitHub has few Macs with Apple's processors: two jobs get one at a time, and a job that waits
-      # a quarter of an hour for one is dropped. Three jobs at a time, in this order, keep the wait
-      # short: the two for Intel are long, so the others follow each other. Those with macOS 26 were
-      # dropped every second time, so Apple's processors run macOS 15 here and Intel's run macOS 26.
-      max-parallel: 3
       matrix:
         include:
-          - { group: package, arch: arm64, runner: macos-15, minutes: 120 }
-          - { group: package, arch: x64, runner: macos-26-intel, minutes: 120 }
-          - { group: fast, arch: x64, runner: macos-26-intel, minutes: 180 }
-          - { group: fast, arch: arm64, runner: macos-15, minutes: 120 }
-          - { group: integration, arch: arm64, runner: macos-15, minutes: 240 }
-          - { group: ui, arch: arm64, runner: macos-15, minutes: 240 }
-          - { group: e2e, arch: arm64, runner: macos-15, minutes: 340 }
+          - { arch: arm64, runner: macos-15 }
+          - { arch: x64, runner: macos-26-intel }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/checks
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-      - name: Rust
-        run: |
-          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy --component rustfmt
-          rustup default "$RUST_VERSION"
-      - name: The machine
-        run: |
-          sw_vers
-          uname -m
-          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
-          node --version
-          rustc --version
-          git --version
-      # The crates of both programs: a test asks cargo about them without the network.
-      - name: Dependencies
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm exec -- install-electron
-          cargo fetch --locked
-      - name: Chromium for the tests of the screens
-        if: matrix.group == 'ui'
-        run: npx playwright install chromium
-      - name: Checks
-        run: node scripts/verify.mjs ${{ matrix.group == 'fast' && '--fast' || format('--only={0}', matrix.group) }}
+          group: package
+          node: ${{ env.NODE_VERSION }}
+          rust: ${{ env.RUST_VERSION }}
       - name: A look at the app from the disk image
-        if: always() && matrix.group == 'package'
+        if: always()
         continue-on-error: true
         run: |
           set -x
@@ -85,7 +54,8 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | head -14
           plutil -p "$app/Contents/Info.plist" | grep -i -E 'name|identifier|version|icon'
-          lipo -archs "$app/Contents/MacOS/lemonade-app" "$app/Contents/Resources/bin/lemonade-host"
+          lipo -archs "$app/Contents/MacOS/lemonade-app"
+          lipo -archs "$app/Contents/Resources/bin/lemonade-host"
           "$app/Contents/MacOS/lemonade-app" --version
           spctl --assess --type execute -vv "$app" || true
           export LEMONADE_ROOT="$RUNNER_TEMP/root"
@@ -106,7 +76,7 @@ jobs:
           wc -l look/home.txt
           head -60 look/home.txt
       - name: Keep the disk image and the look
-        if: always() && matrix.group == 'package'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-${{ matrix.arch }}
@@ -120,7 +90,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: left-${{ matrix.group }}-${{ matrix.arch }}
+          name: left-package-${{ matrix.arch }}
           path: |
             test-results/
             artifacts/
@@ -129,7 +99,7 @@ jobs:
 
   rosetta:
     name: the package for Intel on Apple's processor
-    needs: verify
+    needs: package
     if: ${{ !cancelled() }}
     runs-on: macos-15
     timeout-minutes: 60
@@ -161,6 +131,76 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: left-rosetta
+          path: |
+            test-results/
+            artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # GitHub has few Macs with Apple's processors, and it drops a job that waits long for one. So two
+  # jobs ask for one at a time, and they ask for both systems that have them: macOS 26 and macOS 15.
+  apple:
+    name: ${{ matrix.group }} (arm64)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { group: integration, runner: macos-26, minutes: 240 }
+          - { group: e2e, runner: macos-15, minutes: 340 }
+          - { group: ui, runner: macos-26, minutes: 240 }
+          - { group: fast, runner: macos-15, minutes: 120 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checks
+        with:
+          group: ${{ matrix.group }}
+          node: ${{ env.NODE_VERSION }}
+          rust: ${{ env.RUST_VERSION }}
+      - name: Keep what failed tests left
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: left-${{ matrix.group }}-arm64
+          path: |
+            test-results/
+            artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Macs with Intel's processors are there at once. Two jobs at a time leave room for the others:
+  # five jobs on Macs run at a time for one account.
+  intel:
+    name: ${{ matrix.group }} (x64)
+    runs-on: macos-26-intel
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { group: fast, minutes: 180 }
+          - { group: integration, minutes: 300 }
+          - { group: e2e, minutes: 350 }
+          - { group: ui, minutes: 300 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checks
+        with:
+          group: ${{ matrix.group }}
+          node: ${{ env.NODE_VERSION }}
+          rust: ${{ env.RUST_VERSION }}
+      - name: Keep what failed tests left
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: left-${{ matrix.group }}-x64
           path: |
             test-results/
             artifacts/

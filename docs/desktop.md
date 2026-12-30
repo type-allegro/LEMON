@@ -1449,7 +1449,9 @@ The uninstaller lives on when the app has ended. One that fails then tells it to
 
 ### 18.5 macOS
 
-The same script makes the app bundle and the image on a Mac. `docs/install.md` has the commands to type there and what to check. It is not signed; the document says how to open it.
+The same script makes the app bundle and the image on a Mac, for the processor of that Mac. It signs the app without a certificate (`codesign --sign -`), because a Mac with Apple's processor starts no program that has no signature. Apple has not seen the app, so macOS still refuses the first start of a copy that was downloaded: `docs/install.md` says how to open it, and has the commands to type on a Mac and what to check.
+
+On a Mac, `node scripts/package/check.mjs` tries the package with `tests/package/macos.test.mjs` and `tests/package/macos.window.test.mjs`: what it holds, its signature and what it says about itself, the disk image, and the app copied from the image into a folder of apps, opened, connected to stand-in agents and removed with the lines of the guide. `.github/workflows/macos.yml` runs the groups of `scripts/verify.mjs` on GitHub's Macs, for Apple's processors and for Intel's, keeps the two images, and opens the one for Intel on Apple's processor.
 
 ### 18.6 A newer version
 

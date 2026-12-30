@@ -132,7 +132,15 @@ test("closing the window ends everything, and the next window opens where this o
   const box = makeBox({ dataName: "dätä folder" });
   try {
     const first = await launch(box);
-    const target = { x: 60, y: 50, width: 1000, height: 700 };
+    // A place inside the screen, as large as the screen of this computer lets it be: a Mac moves a
+    // window that opens with a part of it beyond the screen.
+    const area = await first.app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea);
+    const target = {
+      x: area.x + 20,
+      y: area.y + 10,
+      width: Math.min(1000, area.width - 40),
+      height: Math.min(700, area.height - 20),
+    };
     await inMain(first.app, (win, bounds) => win.setBounds(bounds), target);
     const placed = await inMain(first.app, (win) => win.getNormalBounds());
     assert.equal(placed.width, target.width);

@@ -171,9 +171,11 @@ node scripts/package.mjs --target windows-x64
 
 On Linux, `node scripts/package/check.mjs` builds the Linux package and, when the Windows tools, `wine` and `xvfb-run` are installed, the Windows package too. It tries them in folders of their own below `target/`: installed, opened, replaced and removed on Linux, and installed, replaced and removed with a stand-in window under `wine` for Windows.
 
+On a Mac it builds the package of that Mac and tries it with a home folder of its own: what the package and the disk image hold, the signature, and the app copied from the image into a folder of apps, opened, connected to stand-ins for the agents and removed with the lines of "Removing". The window appears on the screen of the Mac for a moment.
+
 ## What to check by hand
 
-The tests run on Linux without a desktop and with wine. These steps need the real system.
+The tests run on Linux without a desktop and with wine, and on a Mac with stand-ins for the agents. These steps need the real system.
 
 ### A Linux desktop
 
@@ -196,6 +198,8 @@ The tests run on Linux without a desktop and with wine. These steps need the rea
 9. Do steps 3 and 8 as a user whose name has a space and Korean letters.
 
 ### A Mac
+
+`node scripts/package/check.mjs` does what steps 1, 3 and 9 ask and looks into the image of step 2. The look of the image and of the app, a real agent, a notification and a second Mac are left for a person.
 
 1. Build the package with the three lines above and check it:
 
