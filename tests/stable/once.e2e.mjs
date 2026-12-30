@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import {
   chmodSync,
   cpSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   readFileSync,
@@ -13,13 +14,14 @@ import {
   realpathSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test, { after } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { sent } from "../app/stand-in-host.mjs";
-import { runHook } from "../app/support.mjs";
+import { startHook } from "../app/support.mjs";
 import {
   appEnv,
   dispose,
@@ -54,21 +56,31 @@ const processes = (box) => hostsAndWindows({ root: box.root, home: box.person, p
 const noWindow = (box, about = "the end of the window") =>
   waitFor(async () => (await processes(box)).windows.length === 0, about);
 
-/** The hook of a conversation in which the person typed `/lemon app`. */
-async function calls(box, n) {
+/** The file in which a window names the program that starts it again, as it is now. */
+const named = (box) => readFileSync(join(box.root, "app.json"), "utf8");
+
+/**
+ * The hook of a conversation in which the person typed `/lemon app`: its process, and the name of the
+ * conversation once the hook is over.
+ */
+function hooks(box, n) {
   const agent = n % 2 ? "codex" : "claude-code";
   const conversation = `once-${n}`;
   const cwd = join(realpathSync(box.dir), `project ${n % 3}`);
   mkdirSync(cwd, { recursive: true });
   const payload = sent(agent, CALLS[agent], { session_id: conversation, cwd });
-  const { code } = await runHook(box.root, agent, payload, { env: appEnv(box) });
-  assert.equal(code, 0, conversation);
-  return `${agent}/${conversation}`;
+  const { child, done } = startHook(box.root, agent, payload, { env: appEnv(box) });
+  const call = done.then(({ code }) => {
+    assert.equal(code, 0, conversation);
+    return `${agent}/${conversation}`;
+  });
+  return { pid: child.pid, call };
 }
+const calls = (box, n) => hooks(box, n).call;
 
 /** Starts the program as a hook and the menu of the desktop do, and does not wait for it. */
 function starts(box, words = []) {
-  const app = JSON.parse(readFileSync(join(box.root, "app.json"), "utf8"));
+  const app = JSON.parse(named(box));
   spawn(app.program, [...app.args, ...words], {
     cwd: box.person,
     env: appEnv(box),
@@ -180,25 +192,63 @@ async function box(body, options) {
   }
 }
 
+/** What a shell does before it becomes the program: it writes down who started it. */
+const RECORDS = 'echo "$PPID" >> "$0" && exec "$@"';
+
 /**
- * The conversation `n` calls while `act` closes the window. Answers whether its hook was seen to start
- * a program, and the windows there were before: a slow computer looks seldom, and can miss a program
- * that hands its call over and ends.
+ * Has app.json name the program through a shell that writes down who starts it, and answers whether
+ * a process did. A program that hands its call to the window and ends is there for a moment, and a
+ * Mac needs longer than that to say which windows a box has. A window that starts names itself again:
+ * the windows of the box have done so before this is asked for.
  */
-async function callsInto(box, n, act) {
-  const known = new Set((await processes(box)).windows);
+function records(box) {
+  const started = join(box.dir, "started");
+  const app = JSON.parse(named(box));
+  if (app.args[1] !== RECORDS) {
+    const args = ["-c", RECORDS, started, app.program, ...app.args];
+    writeFileSync(join(box.root, "app.json"), JSON.stringify({ ...app, program: "/bin/sh", args }));
+  }
+  const written = named(box);
+  const did = (pid) =>
+    existsSync(started) && readFileSync(started, "utf8").split("\n").includes(String(pid));
+  return async (pid) => {
+    // The shell writes at once, and a hook stays a fifth of a second after it started it. A computer
+    // that stood still meanwhile has the time to write.
+    if (!did(pid)) await delay(250);
+    const isRead = did(pid) || named(box) === written;
+    assert.ok(isRead, "a window named itself while the hook ran: what the hook read is not known");
+    return did(pid);
+  };
+}
+
+/** Looks at the windows of a box until it is asked whether one came that is not among `known`. */
+function watches(box, known) {
   let isOver = false;
-  let isStarted = false;
+  let isSeen = false;
   const looks = (async () => {
     while (!isOver) {
-      isStarted ||= (await processes(box)).windows.some((one) => !known.has(one));
+      isSeen ||= (await processes(box)).windows.some((one) => !known.has(one));
       await delay(5);
     }
   })();
-  const [call] = await Promise.all([calls(box, n), act()]);
-  isOver = true;
-  await looks;
-  return { call, isStarted, known };
+  return async () => {
+    isOver = true;
+    await looks;
+    return isSeen;
+  };
+}
+
+/**
+ * The conversation `n` calls while `act` closes the window. Answers whether its hook started the
+ * program, and the windows there were before. Windows has no such shell: there the windows are looked
+ * at while the hook runs.
+ */
+async function callsInto(box, n, act) {
+  const known = new Set((await processes(box)).windows);
+  const started = process.platform === "win32" ? watches(box, known) : records(box);
+  const hook = hooks(box, n);
+  const [call] = await Promise.all([hook.call, act()]);
+  return { call, isStarted: await started(hook.pid), known };
 }
 
 /** Calls that come at moments within a second. */
@@ -397,9 +447,12 @@ async function waits(one) {
   starts(one);
   const { hosts } = await isOne(one, [], "open");
   assert.ok(await halts(hosts[0]));
+  const first = named(one);
   assert.equal((await launchSecond(one, ["--quit"])).code, 0);
   starts(one);
   await waitFor(async () => (await processes(one)).windows.length === 1, "the next window");
+  // The window that closes is one as well: the next is there when it has named itself.
+  await waitFor(() => named(one) !== first, "the next window to name itself");
   await delay(1_500);
 }
 const allGoOn = async (one) => {
