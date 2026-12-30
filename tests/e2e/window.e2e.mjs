@@ -2,7 +2,14 @@
 // sections 3 and 10).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
@@ -153,12 +160,22 @@ test("closing the window ends everything, and the next window opens where this o
     await closeWindow(second);
     assert.equal(JSON.parse(readFileSync(file, "utf8")).maximized, maximized);
 
-    // A damaged file is as good as none.
+    // A damaged file is as good as none. The window of none is not maximized, except on a Mac whose
+    // screen its first size fills: that one is called so by its system.
+    const opens = async () => {
+      const run = await launch(box);
+      const state = (win) => ({ ...win.getNormalBounds(), maximized: win.isMaximized() });
+      const how = await inMain(run.app, state);
+      await closeWindow(run);
+      await nothingRuns(box);
+      return how;
+    };
     writeFileSync(file, "{");
-    const third = await launch(box);
-    assert.equal(await inMain(third.app, (win) => win.isMaximized()), false);
-    await closeWindow(third);
-    await nothingRuns(box);
+    const damaged = await opens();
+    rmSync(file);
+    const none = await opens();
+    assert.deepEqual(damaged, none);
+    if (process.platform !== "darwin") assert.equal(none.maximized, false);
   } finally {
     await dispose(box);
   }

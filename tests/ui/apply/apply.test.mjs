@@ -83,7 +83,8 @@ for (const [name, screen] of Object.entries(SCREENS))
               const one = document.querySelector(`${card} .ui-button-answer`);
               return !one || one.disabled || one.getAttribute("aria-disabled") === "true";
             };
-            window.addEventListener("keydown", () => (window.wasOff ??= isOff()), true);
+            const noted = ({ code }) => void (code === "KeyA" && (window.wasOff ??= isOff()));
+            window.addEventListener("keydown", noted, true);
           }, screen.request);
           await page.keyboard.press("Alt+A");
           early = await page.evaluate(() => window.wasOff === true);
