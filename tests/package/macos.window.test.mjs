@@ -71,7 +71,7 @@ test("the app is copied from the image, opened, connected and removed", ONLY_A_M
     unchanged(box.home, copy);
   });
 
-  const open = async () => {
+  const open = async (step) => {
     const app = await _electron.launch({
       executablePath: program,
       cwd: box.folder,
@@ -82,13 +82,18 @@ test("the app is copied from the image, opened, connected and removed", ONLY_A_M
       env,
     });
     const child = app.process();
+    // A step that fails leaves its window open. The test would not end with it, and would not say
+    // what failed.
+    step.after(() => {
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    });
     const page = await app.firstWindow({ timeout: 60000 });
     await page.waitForFunction(() => document.body.innerText.trim() !== "");
     return { app, page, child };
   };
 
-  await t.test("the window opens from the folder of apps, and --quit closes it", async () => {
-    const { app, page, child } = await open();
+  await t.test("the window opens from the folder of apps, and --quit closes it", async (step) => {
+    const { app, page, child } = await open(step);
     assert.equal(await page.title(), "LEMON");
     const seen = await app.evaluate(({ app }) => ({
       packaged: app.isPackaged,
@@ -121,8 +126,8 @@ test("the app is copied from the image, opened, connected and removed", ONLY_A_M
 
   await t.test(
     "the lines of the guide close it, stop the host and disconnect the agents",
-    async () => {
-      const { child } = await open();
+    async (step) => {
+      const { child } = await open(step);
       const host = join(records, "bin", "lemonade-host");
       const answers = () => run(host, ["status", "--root", records], { env }).code === 0;
       await until(answers, "the host answers");

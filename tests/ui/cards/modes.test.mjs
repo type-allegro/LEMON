@@ -161,6 +161,8 @@ describe("the start of a plan", { concurrency: 4 }, () => {
         assert.deepEqual(await sent(view, "approval.decide"), started());
       });
       await open(at, async (view, page) => {
+        // A key is not held back as a click is until the card can be answered.
+        await button(page, /^Start(Alt A)?$/).click({ trial: true });
         await page.keyboard.press("Alt+a");
         assert.deepEqual(await sent(view, "approval.decide"), started());
       });

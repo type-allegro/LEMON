@@ -165,6 +165,8 @@ describe("the keyboard", { concurrency: 4 }, () => {
       );
       await page.keyboard.press("Escape");
       await dialog(page).waitFor({ state: "detached" });
+      // The dialog gives the focus back in the moment after it is gone.
+      await page.waitForFunction(() => document.activeElement !== document.body);
       assert.equal(await undo.evaluate((one) => one === document.activeElement), true);
     }));
 

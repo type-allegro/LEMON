@@ -366,8 +366,10 @@ describe("the menu of a file", { concurrency: 4 }, () => {
       await view.page.getByRole("menuitem", { name: "Copy path" }).click();
       const [copied] = await view.acts("copy");
       assert.equal(copied.text, "src/io/store.mjs");
-      // The tree has the focus again, without a ring: that is for the keys.
+      // The tree has the focus again, without a ring: that is for the keys. The menu gives it back
+      // in the moment after it is gone.
       await rows(view).first().waitFor({ state: "detached" });
+      await view.page.waitForFunction(() => document.activeElement !== document.body);
       const focus = await tree(panel).evaluate((one) => [
         one === document.activeElement,
         one.matches(":focus-visible"),
