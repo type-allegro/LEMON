@@ -1,6 +1,7 @@
 // The check command of a project (ui/git/ChecksField.tsx, docs/inside.md section 7), alone on a page.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { SELECT_ALL } from "../keys.ts";
 import { inEveryState, part, sent, settled, windows } from "./window.mjs";
 
 const open = windows();
@@ -43,7 +44,7 @@ describe("the check command", { concurrency: 4 }, () => {
         assert.equal(await command.inputValue(), "npm run check");
         // It says so for a moment only.
         await saved(page, "checks").waitFor({ state: "detached" });
-        await page.keyboard.press("Control+A");
+        await page.keyboard.press(SELECT_ALL);
         await page.keyboard.press("Delete");
         await page.keyboard.press("Tab");
         await saved(page, "checks").waitFor();

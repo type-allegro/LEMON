@@ -3,7 +3,17 @@
 // once.test.mjs runs this file, on Linux on a screen of its own. Synthetic data only.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { cpSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test, { after } from "node:test";
@@ -130,12 +140,22 @@ after(
   () => left && rmSync(left, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }),
 );
 
+/** Copies a data folder. `cpSync` makes its folders open to everyone, and a host wants them its own. */
+function copy(from, to) {
+  cpSync(from, to, { recursive: true });
+  if (process.platform === "win32") return;
+  for (const name of readdirSync(from, { recursive: true })) {
+    const one = statSync(join(from, name));
+    if (one.isDirectory()) chmodSync(join(to, name), one.mode & 0o777);
+  }
+}
+
 /** A box in which the window was once, so that a hook knows the program. */
 async function box(body, options) {
   await ready();
   const one = makeBox(options);
   try {
-    if (left) cpSync(left, one.root, { recursive: true });
+    if (left) copy(left, one.root);
     else {
       const { close } = await launch(one);
       await close();
@@ -145,7 +165,7 @@ async function box(body, options) {
       await ask(one.root, "shutdown");
       await waitFor(async () => (await processes(one)).hosts.length === 0, "the end of the host");
       const kept = scratch("once-kept");
-      cpSync(one.root, kept, { recursive: true });
+      copy(one.root, kept);
       left = kept;
     }
     one.seen = await watchesScreen(program, one.person);

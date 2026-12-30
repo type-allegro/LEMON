@@ -39,17 +39,21 @@ runs:
         node --version
         rustc --version
         git --version
-    # The crates of both programs: a test asks cargo about them without the network.
+    # The crates of both programs: a test asks cargo about them without the network. A download that
+    # failed is asked for twice more: the runners share their network.
     - name: Dependencies
       shell: bash
       run: |
-        npm ci --ignore-scripts --no-audit --no-fund
-        npm exec -- install-electron
-        cargo fetch --locked
+        again() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }
+        again npm ci --ignore-scripts --no-audit --no-fund
+        again npm exec -- install-electron
+        again cargo fetch --locked
     - name: Chromium for the tests of the screens
       if: inputs.group == 'ui'
       shell: bash
-      run: npx playwright install chromium
+      run: |
+        again() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }
+        again npx playwright install chromium
     - name: Checks
       shell: bash
       env:

@@ -645,6 +645,8 @@ function openProgram(): void {
     if (args) app.relaunch({ args });
   });
   if (problem === null) app.on("before-quit", onQuit);
+  // The signal is the word of the system. A Mac would take it for Cmd+Q, which asks while work runs.
+  if (process.platform === "darwin") process.on("SIGTERM", leave);
   void run();
 }
 

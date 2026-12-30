@@ -352,12 +352,25 @@ function icacls(...args) {
 
 /**
  * Whether new files may be made in some folders, and files removed: by their modes, or by a line in the
- * access list of the first, which holds all others. A host of Linux cannot begin then, because its socket
- * is a new file. One of Windows can as long as it may write the files that are there, so they are closed
- * too; `andFiles: false` leaves them open, as Linux does. What is open stays as it was opened.
+ * access list of the first, which holds all others. A host whose socket lies in its folder cannot begin
+ * then, because the socket is a new file. One of Windows, and one of a folder with a long path, has it
+ * elsewhere and can begin as long as it may write the files that are there, so they are closed too;
+ * `andFiles: false` leaves them open. What is open stays as it was opened.
  */
 export function mayWrite(folders, isAllowed, { andFiles = true } = {}) {
-  if (!WINDOWS) return folders.forEach((folder) => chmodSync(folder, isAllowed ? 0o700 : 0o500));
+  if (!WINDOWS) {
+    for (const folder of folders) {
+      chmodSync(folder, isAllowed ? 0o700 : 0o500);
+      if (!andFiles) continue;
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const file = join(folder, entry.name);
+        const { mode } = statSync(file);
+        chmodSync(file, isAllowed ? mode | 0o200 : mode & ~0o222);
+      }
+    }
+    return;
+  }
   const [root] = folders;
   const denied = andFiles ? `(OI)(CI)${WRITING}` : MAKING;
   if (isAllowed) icacls(root, "/remove:d", EVERYBODY);

@@ -72,15 +72,30 @@ for (const [name, screen] of Object.entries(SCREENS))
         assert.deepEqual(without(calls[0]), { run: "run-all", digest: "d-1" });
       }));
 
-    test("Alt A applies, and not in the first moment", () =>
-      inView({ still: false }, async (view, page) => {
-        await page.keyboard.press("Alt+A");
-        assert.deepEqual(await view.calls(APPROVE), []);
-        await until(page, screen, true);
-        await page.keyboard.press("Alt+A");
-        await page.waitForTimeout(PAUSE);
-        assert.equal((await view.calls(APPROVE)).length, 1);
-      }));
+    test("Alt A applies, and not in the first moment", async () => {
+      // The first press says something only when it came while the answer was still off, which the
+      // page notes. A computer that is busy brings it later now and then: the view opens once more.
+      let early = false;
+      for (let tries = 0; tries < 3 && !early; tries += 1)
+        await inView({ still: false }, async (view, page) => {
+          await page.evaluate((card) => {
+            const isOff = () => {
+              const one = document.querySelector(`${card} .ui-button-answer`);
+              return !one || one.disabled || one.getAttribute("aria-disabled") === "true";
+            };
+            window.addEventListener("keydown", () => (window.wasOff ??= isOff()), true);
+          }, screen.request);
+          await page.keyboard.press("Alt+A");
+          early = await page.evaluate(() => window.wasOff === true);
+          if (!early) return;
+          assert.deepEqual(await view.calls(APPROVE), []);
+          await until(page, screen, true);
+          await page.keyboard.press("Alt+A");
+          await page.waitForTimeout(PAUSE);
+          assert.equal((await view.calls(APPROVE)).length, 1);
+        });
+      assert.ok(early, "no press came in the first moment of the view");
+    });
 
     test("a feature that is off is in neither the preview nor the approval, and is named", () =>
       inView({}, async (view, page) => {

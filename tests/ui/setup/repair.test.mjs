@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness, sizeOf } from "../harness.ts";
-import { TEXT_START, UNDO } from "../keys.ts";
+import { LINE_END, TEXT_START, UNDO } from "../keys.ts";
 import { measure, measureControls } from "../measure.ts";
 import {
   BROKEN,
@@ -211,7 +211,7 @@ describe("the view of a file", AT_ONCE, () => {
       const save = file(page).getByRole("button", { name: "Save" });
       assert.equal(await save.isDisabled(), true, "nothing is typed yet");
       // The caret is at the line where the reader stopped.
-      await page.keyboard.press("End");
+      await page.keyboard.press(LINE_END);
       await page.keyboard.type("]");
       assert.equal(await field(page).inputValue(), FIXED);
       await page.keyboard.press("Control+s");
@@ -467,7 +467,7 @@ describe("the first setup", AT_ONCE, () => {
       await page.keyboard.press("Enter");
       await field(page).waitFor();
       // The caret is at the line where the reader stopped.
-      await page.keyboard.press("End");
+      await page.keyboard.press(LINE_END);
       await page.keyboard.type("]");
       await page.keyboard.press("Control+s");
       await page.getByRole("checkbox").first().waitFor();
