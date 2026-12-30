@@ -5,6 +5,8 @@ import { EDITOR_IDS } from "../open/editors.ts";
 export const FIRST_SETTINGS: AppSettings = {
   setup: false,
   mode: "lite",
+  // The map and the workbench are chosen in the settings (docs/canvas-timeline.md 2).
+  screens: { lite: "canvas", pro: "timeline" },
   language: "system",
   brightness: "mode",
   notify: { requests: true, finished: true },
@@ -13,6 +15,8 @@ export const FIRST_SETTINGS: AppSettings = {
   project: null,
   zoom: 1,
   keptClosed: 0,
+  updates: true,
+  reachable: false,
 };
 
 type Fields = Record<string, unknown>;
@@ -24,6 +28,8 @@ const oneOf =
   (value: unknown) =>
     values.includes(value);
 const isBoolean = (value: unknown) => typeof value === "boolean";
+const isLiteScreen = oneOf("canvas", "map");
+const isProScreen = oneOf("timeline", "workbench");
 const isSize = (value: unknown) =>
   value === false || (typeof value === "number" && value >= 0 && value <= 10_000);
 const isName = (value: unknown, most: number) =>
@@ -34,6 +40,7 @@ const MOST_PANELS = 50;
 const FITS: { readonly [K in keyof AppSettings]: (value: unknown) => boolean } = {
   setup: isBoolean,
   mode: oneOf("lite", "pro"),
+  screens: (value) => isFields(value) && isLiteScreen(value.lite) && isProScreen(value.pro),
   language: oneOf("system", "en", "ko"),
   brightness: oneOf("mode", "system", "light", "dark"),
   notify: (value) => isFields(value) && isBoolean(value.requests) && isBoolean(value.finished),
@@ -45,6 +52,8 @@ const FITS: { readonly [K in keyof AppSettings]: (value: unknown) => boolean } =
   project: (value) => value === null || isName(value, 200),
   zoom: (value) => typeof value === "number" && value >= 0.8 && value <= 2,
   keptClosed: (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
+  updates: isBoolean,
+  reachable: isBoolean,
 };
 const NAMES = Object.keys(FITS) as (keyof AppSettings)[];
 
@@ -53,12 +62,19 @@ export function settingsFrom(saved: unknown): AppSettings {
   const from = isFields(saved) ? saved : {};
   const settings: Fields = { ...FIRST_SETTINGS };
   for (const name of NAMES) if (FITS[name](from[name])) settings[name] = from[name];
-  // Two members that hold values of their own: one that does not fit takes no other with it.
+  // Three members that hold values of their own: one that does not fit takes no other with it.
   if (isFields(from.notify)) {
     const { requests, finished } = from.notify;
     settings.notify = {
       requests: isBoolean(requests) ? requests : FIRST_SETTINGS.notify.requests,
       finished: isBoolean(finished) ? finished : FIRST_SETTINGS.notify.finished,
+    };
+  }
+  if (isFields(from.screens)) {
+    const { lite, pro } = from.screens;
+    settings.screens = {
+      lite: isLiteScreen(lite) ? lite : FIRST_SETTINGS.screens.lite,
+      pro: isProScreen(pro) ? pro : FIRST_SETTINGS.screens.pro,
     };
   }
   if (isFields(from.panels))

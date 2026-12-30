@@ -2174,6 +2174,7 @@ mod tests {
             called: 1,
             times: 1,
             by: callfile::By::Hook,
+            joined: None,
         };
         callfile::write(&root, &call).unwrap();
         let asked = Arc::new(Mutex::new(Vec::new()));

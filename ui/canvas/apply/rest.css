@@ -1,0 +1,91 @@
+/* What a partial approval left out, and folders that were moved aside: the parts that the pages of both
+   screens and the card share. They take the type of the place they stand in. */
+.ap-before,
+.ap-moved {
+  min-width: 0;
+}
+.cd-body > .ap-before {
+  margin-top: 8px;
+}
+.ap-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin-left: -2px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+.ap-count > svg {
+  flex: none;
+}
+.ap-names {
+  max-height: 232px;
+  margin-top: 2px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.ap-names > li {
+  display: flex;
+  min-width: 0;
+  color: var(--ink2);
+}
+.ap-names code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  line-height: 22px;
+}
+/* Both names on one line, or each on its own where they are long: the end of the new one is the news. */
+.ap-moved > .ap-names > li {
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.ap-moved > .ap-names .ui-cut {
+  max-width: 100%;
+}
+.ap-moved > .ap-names b {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  font-weight: inherit;
+}
+.ap-moved > .ap-names b > svg {
+  flex: none;
+  height: 22px;
+}
+.ap-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.ap-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  outline: none;
+}
+.ap-ask > p {
+  overflow-wrap: anywhere;
+}
+.cd-answers .ap-ask {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* The answers of the timeline's card stand beside each other. */
+.kit-pro .cd-answers .ap-ask {
+  flex-flow: row wrap;
+}
+.kit-pro .cd-answers .ap-ask > p {
+  flex: 1 1 100%;
+}
+.ap-ask > .ui-button-danger:not(:disabled) {
+  color: var(--red);
+}

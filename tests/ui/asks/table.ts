@@ -6,6 +6,7 @@ import type { Canned } from "../bridge.ts";
 import type { OpenOptions, View } from "../harness.ts";
 import { taskOf, type Sample } from "../sample.ts";
 import type { Shot } from "../table.ts";
+import { all, EDITS, withModes } from "../cards/rare.ts";
 import { showAsks } from "./page.ts";
 
 type Change = NonNullable<OpenOptions["change"]>;
@@ -376,6 +377,12 @@ const lite = (state: string, more: Partial<Shot> = {}) => shot("lite", state, mo
 const pro = (state: string, more: Partial<Shot> = {}) => shot("pro", state, more);
 /** The menu stands over the window. */
 const menu = { piece: ".menu", of: ".ui-menu" };
+
+/** A request and a plan for which Claude Code suggests a permission mode (7.3 and 7.5). */
+export const WITH_MODES = {
+  ask: withModes(EDITS),
+  text: all(planAsText("pro"), withModes(EDITS)),
+} as const satisfies Record<string, Change>;
 
 export const SHOTS: Shot[] = [
   lite("ask"),

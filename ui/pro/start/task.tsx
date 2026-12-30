@@ -8,7 +8,9 @@ import {
   AgentMark,
   AgentMarks,
   AGENTS,
+  announce,
   Button,
+  Cut,
   Dialog,
   Facts,
   GrowField,
@@ -17,6 +19,7 @@ import {
   Segmented,
   type MenuRow,
 } from "../../base/index.ts";
+import { InitCard } from "../../git/index.ts";
 import { t, tc } from "../../l10n/index.ts";
 import { useProject } from "../../state/data.ts";
 import { useDecision, useDecisions } from "../../state/decide.ts";
@@ -26,7 +29,7 @@ import { sayProblem } from "../../state/problem.ts";
 import { useShell } from "../../state/shell.ts";
 import { useTyped, useView } from "../../state/view.ts";
 import { titleFrom } from "../data/names.ts";
-import { closeDialog, usePro } from "../state.ts";
+import { closeDialog, openDialog, usePro } from "../state.ts";
 import { beforeStart, showBegun, tellUnbegun, type Started } from "./begun.ts";
 import { begunWith, withFile } from "./calc/work.ts";
 import "./task.css";
@@ -38,7 +41,7 @@ const toolsOf = (who: Who): readonly RunAgentTool[] => (who === "both" ? LED : [
 const isWho = (word: string | undefined): word is Who =>
   word === "both" || LED.some((tool) => tool === word);
 
-/** What a folder without a base for a copy lacks: the person can add it. */
+/** What a folder without a base for a copy lacks: the person can add it in the window. */
 const NEEDS_GIT: ReadonlySet<string | null> = new Set([
   "run.refused.notARepository",
   "run.refused.noCommit",
@@ -78,15 +81,35 @@ function giveBack(field: string, text: string): void {
   type(field, under(tasks));
 }
 
-export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" }) {
+interface NewTaskProps {
+  file?: string;
+  agent?: Tool | "both";
+  /** The host has taken the task. A screen that does not select the work says so itself. */
+  onStarted?: () => void;
+}
+
+export function NewTask({ file, agent, onStarted }: NewTaskProps) {
   const project = useProject();
   const agents = useShell((shell) => shell.agents);
-  const typedIn = `start.task:${project?.id}`;
+  const opened = usePro(({ dialog }) => (dialog?.kind === "task" ? dialog : null));
+  /** The branch whose newest commit the copies begin at (docs/inside.md section 8). */
+  const base = opened?.base;
+  /** What the field has when the window opens. */
+  const words = opened?.words;
+  const own = `start.task:${project?.id}`;
+  // Such words are about something of their own: what was typed for another task stays in its field.
+  const typedIn = words === undefined ? own : `${own}:${words}`;
   const [text, type] = useTyped(typedIn);
   const [last, keepLast] = useTyped(LAST);
   const [asked, ask] = useState<Who | null>(isWho(agent) ? agent : null);
   const [place, choosePlace] = useState<"copy" | "folder">("copy");
-  const ready = useLoaded("coderun.ready", project && { workspace: project.id }).data;
+  const mode = useView((view) => view.mode);
+  const { data: ready, again: askReady } = useLoaded(
+    "coderun.ready",
+    project && { workspace: project.id },
+  );
+  /** The folder that got its repository in this window: the card says what it has. */
+  const [madeIn, setMadeIn] = useState<string | null>(null);
   const [key] = useState(() => `start.task:${started}`);
   const decision = useDecision(key);
   const { off, busy, refused } = decision;
@@ -102,12 +125,18 @@ export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" 
   const who = asked ?? (isWho(last) && reasonOf(last) === null ? last : (free ?? "claude-code"));
   const why = reasonOf(who);
   const noCopy = ready?.ready === false ? ready.refused : null;
-  const whyNoCopy = noCopy && (NEEDS_GIT.has(noCopy.code) ? t("start.task.noCopy") : tc(noCopy));
-  // Two agents in one folder would write over each other: each of them always gets a copy.
-  const where = who === "both" ? "copy" : noCopy ? "folder" : place;
+  const needsGit = noCopy !== null && NEEDS_GIT.has(noCopy.code);
+  const whyNoCopy = noCopy && (needsGit ? t("start.task.noCopy") : tc(noCopy));
+  // Two agents in one folder would write over each other: each of them always gets a copy. An agent in
+  // the folder begins at the folder as it is, so work that begins at a branch gets one too.
+  const needsCopy = who === "both" || base !== undefined;
+  const where = needsCopy ? "copy" : noCopy ? "folder" : place;
   const isOff = off || project === null || why !== null || (where === "copy" && noCopy !== null);
 
   const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (words !== undefined && !useView.getState().typed[typedIn]) type(words);
+  }, [words, type, typedIn]);
   useEffect(() => {
     if (file !== undefined) {
       type(withFile(useView.getState().typed[typedIn] ?? "", file));
@@ -122,7 +151,15 @@ export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" 
   const close = () => {
     // Nothing was typed for the file: the next window begins empty.
     if (file !== undefined && text === begunWith(file)) type("");
+    // They come again with the window that brings them.
+    if (text === words) type("");
     closeDialog();
+  };
+  const leaveBase = () => {
+    openDialog({ ...opened, kind: "task", base: undefined });
+    announce(t("start.task.base.left"));
+    // The button goes with its line.
+    field.current?.focus();
   };
   const start = async () => {
     const task = text.trim();
@@ -135,6 +172,7 @@ export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" 
         const run = await decision.send("coderun.start", {
           ...{ workspace, task, title: titleFrom(task) },
           agents: toolsOf(who).map((tool) => ({ tool })),
+          ...(base !== undefined && { base }),
         });
         return run && { run: run.answer.id };
       }
@@ -157,7 +195,9 @@ export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" 
     if (useView.getState().typed[typedIn] === text) type("");
     if (isOpen) closeDialog();
     showBegun(before, begun);
-    if ("run" in begun) tellUnbegun(workspace, begun.run, () => giveBack(typedIn, text));
+    onStarted?.();
+    // The window of the project has it then, whatever this one was opened with.
+    if ("run" in begun) tellUnbegun(workspace, begun.run, () => giveBack(own, text));
   };
 
   const row = (one: Who): MenuRow => {
@@ -175,8 +215,10 @@ export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" 
     };
   };
   const branch = project?.branch;
+  // The card says it with the way to change it. Only two agents, who need a copy, still wait for it.
+  const said = needsGit && where === "folder" ? null : whyNoCopy;
   const note =
-    whyNoCopy ??
+    said ??
     (where === "folder"
       ? t("start.task.direct")
       : branch
@@ -254,15 +296,44 @@ export function NewTask({ file, agent }: { file?: string; agent?: Tool | "both" 
                   {
                     id: "folder",
                     text: t("start.task.folder"),
-                    off: who === "both",
-                    why: t("start.task.bothCopy"),
+                    off: needsCopy,
+                    why: t(who === "both" ? "start.task.bothCopy" : "start.task.base.copy"),
                   },
                 ]}
               />
             ),
           },
+          ...(base === undefined
+            ? []
+            : [
+                {
+                  name: t("start.task.base"),
+                  value: (
+                    <>
+                      <Cut className="start-task-base">
+                        <code>{base}</code>
+                      </Cut>
+                      <Button onClick={leaveBase}>{t("start.task.base.leave")}</Button>
+                    </>
+                  ),
+                },
+              ]),
         ]}
       />
+      {project && (needsGit || madeIn === project.root) && (
+        <div className="start-task-git">
+          <InitCard
+            root={project.root}
+            look={mode === "pro" ? "timeline" : "canvas"}
+            // The window has its own dark one, and it works while the card is there.
+            isMain={false}
+            onDone={() => {
+              setMadeIn(project.root);
+              askReady();
+            }}
+          />
+        </div>
+      )}
       {refused !== null && (
         <p role="alert" className="start-refused">
           {refused}

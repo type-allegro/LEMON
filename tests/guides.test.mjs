@@ -40,6 +40,22 @@ test("what the guides call by its name is on screen under that name", () => {
     ["Codex does not run LEMON's hook yet", "Codex가 아직 LEMON 훅을 실행하지 않습니다"],
     ["Install", "설치"],
     ["Remove my records too", "기록도 지우기"],
+    // What the window does itself since docs/inside.md: a newer version, removing, pairing, repairs.
+    ["Connect new conversations", "새 대화 자동 연결"],
+    ["Update and restart", "업데이트하고 다시 시작"],
+    ["Download", "다운로드"],
+    ["Look now", "지금 확인"],
+    ["Remove LEMON…", "LEMON 제거…"],
+    ["Delete the records too", "기록도 지우기"],
+    ["Add a computer", "컴퓨터 추가"],
+    ["Enter a code", "코드 입력"],
+    ["Stay reachable", "항상 연결 가능"],
+    ["Try again", "다시 시도"],
+    ["Make it writable", "쓸 수 있게 바꾸기"],
+    ["Open it", "파일 열기"],
+    ["End it", "종료"],
+    ["Edit", "편집"],
+    ["Save", "저장"],
   ];
   for (const [en, ko] of NAMES) {
     assert.ok(english.includes(`\`${en}\``), en);

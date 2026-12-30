@@ -344,31 +344,27 @@ test("remote has exactly the protocol 1 and remote methods", async (t) => {
     "approval.configure",
     "question.wait",
     "journal.map",
-    "app.attach",
-    "app.beat",
-    "app.changes",
-    "app.compare",
     "app.empty",
-    "app.events",
+    "app.joins",
     "app.open",
     "app.settings",
-    "app.state",
     "app.stop",
     "app.storage",
-    "app.words",
     "call.event",
     "call.forget",
     "call.list",
     "call.open",
-    "check.command",
-    "check.failed",
-    "check.run",
-    "check.stop",
-    "plan.changes",
-    "plan.list",
+    "git.init",
+    "git.look",
+    "pair.cancel",
+    "pair.join",
+    "pair.list",
+    "pair.offer",
+    "pair.reachable",
+    "pair.remove",
     "plan.report",
     "plan.set",
-    "plan.show",
+    "rule.add",
   ];
   assert.ok(server.hello.methods.includes("journal.status"));
   for (const method of NEVER_REMOTE) assert.ok(server.hello.methods.includes(method), method);
@@ -386,6 +382,8 @@ test("remote has exactly the protocol 1 and remote methods", async (t) => {
   await assert.rejects(remote.rpc("shell"), (error) => error.kind === "unsupported");
   assert.equal(typeof (await remote.rpc("journal.status")).seq, "number");
   for (const method of NEVER_REMOTE.filter((m) => m !== "shutdown")) {
+    // A remote channel answers 20 requests per second (docs/remote.md).
+    await delay(50);
     await assert.rejects(remote.rpc(method, {}), (error) => error.kind === "unsupported", method);
   }
   const state = await remote.rpc("host.status");

@@ -1,0 +1,29 @@
+/* What cannot be chosen looks like it. What the host has stays as it is. */
+.wait-choices .ui-segment:has(:disabled:not(:checked)) {
+  opacity: 0.45;
+}
+
+/* What `Until I answer` asks first (index.tsx): in the row, below the choices and as wide as the row. */
+.setting:has(> .wait-ask) {
+  flex-wrap: wrap;
+  row-gap: 11px;
+}
+/* The name still gives way to the choices, as in a row without the question. In a narrow window every
+   row wraps (../settings.css), and this one as the others. */
+@media (min-width: 760px) {
+  .setting:has(> .wait-ask) > div:first-child {
+    flex-basis: 0;
+  }
+}
+.wait-ask {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  outline-offset: 4px;
+}
+.wait-ask > p {
+  flex: 1 1 280px;
+  margin-right: 8px;
+}

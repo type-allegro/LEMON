@@ -50,6 +50,10 @@ CREATE TABLE IF NOT EXISTS asides(
   sent INTEGER, sending INTEGER NOT NULL DEFAULT 0, title TEXT,
   UNIQUE(session, call, place)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS asides_request ON asides(request, place);
+-- The permission modes Claude Code suggested with a request, a list in its order, and the one that went
+-- with the allow (docs/inside.md section 10). A request without a mode has no row.
+CREATE TABLE IF NOT EXISTS ask_modes(
+  approval TEXT PRIMARY KEY, modes TEXT NOT NULL, chosen TEXT) WITHOUT ROWID;
 ";
 
 /// A call as the agent's own record names it.
@@ -101,12 +105,15 @@ pub(crate) struct Ask {
     pub moved: Option<i64>,
     /// The person's answers by the text of their questions.
     pub answers: Option<Value>,
+    /// The permission mode that went with the allow.
+    pub mode: Option<String>,
     pub ended: Option<RequestEnd>,
 }
 
 const COLUMNS: &str =
     "id, session, agent, conversation, kind, subagent, child, plan, body, key, place,
-  pid, start, at, moved, ended, how, ended_by, said, answers";
+  pid, start, at, moved, ended, how, ended_by, said, answers,
+  (SELECT chosen FROM ask_modes WHERE approval=asks.id)";
 
 /// The word a value of the wire has, as a column keeps it.
 fn word(value: &impl serde::Serialize) -> Result<String> {
@@ -160,6 +167,7 @@ fn from_row(r: &Row<'_>) -> rusqlite::Result<Ask> {
         answers: r
             .get::<_, Option<String>>(19)?
             .and_then(|answers| serde_json::from_str(&answers).ok()),
+        mode: r.get(20)?,
         ended,
     })
 }
@@ -205,6 +213,25 @@ pub(super) fn answered(c: &Connection, id: &str, answers: &Value) -> Result<()> 
     Ok(())
 }
 
+/// The permission modes that Claude Code suggested with the request `id`, in its order.
+pub(crate) fn modes(c: &Connection, id: &str) -> Result<Vec<String>> {
+    let modes: Option<String> = c
+        .prepare_cached("SELECT modes FROM ask_modes WHERE approval=?1")?
+        .query_row([id], |r| r.get(0))
+        .optional()?;
+    Ok(modes.map_or_else(Vec::new, |modes| {
+        serde_json::from_str(&modes).unwrap_or_default()
+    }))
+}
+
+pub(super) fn keep_modes(c: &Connection, id: &str, modes: &[&str]) -> Result<()> {
+    if !modes.is_empty() {
+        c.prepare_cached("INSERT INTO ask_modes(approval, modes) VALUES (?1, ?2)")?
+            .execute(params![id, serde_json::to_string(modes)?])?;
+    }
+    Ok(())
+}
+
 /// Nobody in the window can answer it from now on: the agent asks where it always does, and the
 /// request stays in the list without buttons (section 7.6). False when it was there already or has
 /// ended.
@@ -222,6 +249,21 @@ pub(super) fn to_terminal(c: &Connection, id: &str, at: i64) -> Result<bool> {
     Ok(moved)
 }
 
+/// The hook of `ask`, whose host went away, waits at this one: the window can answer it again.
+pub(super) fn to_window(c: &Connection, ask: &Ask) -> Result<()> {
+    c.prepare_cached("UPDATE asks SET place=?2, moved=NULL WHERE id=?1 AND ended IS NULL")?
+        .execute(params![ask.id, word(&place_of(&ask.agent))?])?;
+    record::moved(c, &ask.id)
+}
+
+/// Where a hook of `agent` asks while it waits. Codex asks in its terminal only after it.
+pub(super) fn place_of(agent: &str) -> Where {
+    match agent {
+        "codex" => Where::Window,
+        _ => Where::Both,
+    }
+}
+
 /// Whether the request is of a hook that went to the terminal without an answer.
 pub(super) fn is_away(c: &Connection, id: &str) -> Result<bool> {
     Ok(
@@ -232,7 +274,8 @@ pub(super) fn is_away(c: &Connection, id: &str) -> Result<bool> {
 
 /// The host that held these hooks is gone, and every one of them with it (section 7.11). The MCP
 /// server that asked about a plan stays, and asks the next host. `began` is when this host started:
-/// what it stored since then is its own, also when the hook began before.
+/// what it stored since then is its own, also when the hook began before, and so is a request whose
+/// hook has found this host already.
 pub(super) fn left_by_host(c: &Connection, began: i64, at: i64) -> Result<()> {
     let ids: Vec<String> = c
         .prepare(
@@ -241,8 +284,11 @@ pub(super) fn left_by_host(c: &Connection, began: i64, at: i64) -> Result<()> {
         )?
         .query_map([began], |r| r.get(0))?
         .collect::<rusqlite::Result<_>>()?;
+    let waits = waits::of_db(c);
     for id in ids {
-        to_terminal(c, &id, at)?;
+        if !waits.as_ref().is_some_and(|waits| waits.came_back(&id)) {
+            to_terminal(c, &id, at)?;
+        }
     }
     Ok(())
 }
@@ -359,13 +405,14 @@ pub(super) fn close(
     Ok(())
 }
 
-/// The person answered `ask` in the window. Returns what the timeline says of a question and of a
-/// plan; the engine says it of a tool.
+/// The person answered `ask` in the window, with a permission `mode` or without one. Returns what the
+/// timeline says of a question, of a plan and of an allow with a mode; the engine says it of a tool.
 pub(super) fn decided(
     c: &Connection,
     ask: &Ask,
     denied: bool,
     answers: Option<&Value>,
+    mode: Option<&str>,
     approval: &record::Approval,
     at: i64,
 ) -> Result<Option<Coded>> {
@@ -377,14 +424,26 @@ pub(super) fn decided(
     if let Some(answers) = answers {
         answered(c, &ask.id, answers)?;
     }
-    close(c, ask, how, RequestBy::Window, None, at)?;
-    if ask.kind == RequestKind::Tool {
+    let mut text = said(ask.kind, &ask.agent, how, RequestBy::Window);
+    if let Some(mode) = mode {
+        c.prepare_cached("UPDATE ask_modes SET chosen=?2 WHERE approval=?1")?
+            .execute([&ask.id, mode])?;
+        text = with_mode(&text, mode);
+    }
+    let of_mode = mode.map(|_| text.clone());
+    close(c, ask, how, RequestBy::Window, of_mode, at)?;
+    if ask.kind == RequestKind::Tool && mode.is_none() {
         return Ok(None);
     }
-    Ok(Some(event_of(
-        &said(ask.kind, &ask.agent, how, RequestBy::Window),
-        &approval.title,
-    )))
+    Ok(Some(event_of(&text, &approval.title)))
+}
+
+fn with_mode(how: &Coded, mode: &str) -> Coded {
+    crate::coded!(
+        "ask.ended.withMode",
+        json!({ "how": how, "mode": mode }),
+        format!("{}, permission mode {mode}", how.text)
+    )
 }
 
 fn event_of(how: &Coded, title: &Coded) -> Coded {
@@ -461,7 +520,7 @@ pub(crate) fn not_handed_over(c: &Connection, session: i64) -> Result<Vec<Late>>
             "SELECT {COLUMNS}, n FROM asks
              WHERE session=?1 AND key='' AND handed=0 AND ended_by='window' ORDER BY n"
         ))?
-        .query_map([session], |r| Ok((from_row(r)?, r.get(20)?)))?
+        .query_map([session], |r| Ok((from_row(r)?, r.get(21)?)))?
         .collect::<rusqlite::Result<_>>()?;
     let waits = waits::of_db(c);
     let mut late = Vec::new();
@@ -885,6 +944,7 @@ pub fn ask_plan(
             at,
             moved: None,
             answers: None,
+            mode: None,
             ended: None,
         },
     )?;

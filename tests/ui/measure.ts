@@ -93,7 +93,10 @@ function look({ within, quiet }: { within: string; quiet: string }): Found[] {
   const isOver = (element: Element, x: number, y: number) => {
     const top = document.elementFromPoint(x, y);
     // An input that covers its own cell (Switches.css) hides nothing.
-    return !top || element.contains(top) || top.contains(element) || top.matches("label > input");
+    if (!top || element.contains(top) || top.contains(element) || top.matches("label > input"))
+      return true;
+    // Nor does a line of two pixels across a text, such as that of the moment on the time board.
+    return top.getBoundingClientRect().width <= 2;
   };
   /** What stands still in a list (the head of a table) hides what was scrolled below it. */
   const isScrolledUnder = (element: Element, x: number, y: number) => {

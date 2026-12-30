@@ -32,6 +32,7 @@ describe("connect claude", () => {
       expect(Object.keys(JSON.parse(sb.read(settings)).hooks)).toEqual([
         "UserPromptExpansion",
         "PermissionRequest",
+        "PreToolUse",
         "SessionStart",
         "SessionEnd",
       ]);

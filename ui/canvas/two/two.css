@@ -1,0 +1,452 @@
+/* Two answers side by side on the canvas (docs/design/canvas-timeline/demo/css/lite.css, SPEC.md 7.7).
+   The question stands before the versions in the page and between them on the screen. What is yellow
+   is so only inside `data-asking`. */
+.cv-two {
+  /* Between the cards and the middle: the lines go over it. */
+  --gap: 92px;
+  /* So far the question and the box go beyond the middle column. */
+  --out: 24px;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 36px 40px;
+  background: radial-gradient(circle at 1px 1px, var(--dot) 1.1px, transparent 1.3px) 0 0 / 20px
+    20px;
+  background-color: var(--bg);
+  outline: none;
+}
+.cv-two > * {
+  flex: none;
+}
+.cv-two :is(button, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* The way back, and the paired computer that the work is on. */
+.cv-two-top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+.cv-two-top > .where {
+  max-width: 320px;
+}
+.cv-two-back {
+  display: inline-flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  border-radius: 9px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+.cv-two-back:hover {
+  background: var(--blk);
+}
+.cv-two-held {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.cv-two-held b {
+  font-weight: 650;
+}
+.cv-two-gone {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.cv-two-grid {
+  display: grid;
+  grid-template:
+    "a asks b" auto
+    "a then b" 1fr / minmax(0, 1fr) 232px minmax(0, 1fr);
+  column-gap: var(--gap);
+  width: 100%;
+  max-width: 1368px;
+  margin: 0 auto;
+}
+.cv-two-full > .cv-two-grid {
+  flex: 1 0 auto;
+}
+.cv-two-away > .cv-two-grid {
+  filter: grayscale(1);
+}
+
+/* ---- a version ---- */
+.cv-two-side {
+  grid-area: a;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--cardb),
+    var(--sh);
+}
+.cv-two-side ~ .cv-two-side {
+  grid-area: b;
+}
+.cv-two-mine {
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    var(--sh);
+}
+.cv-two-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  align-items: center;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.cv-two-who > b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.cv-two-checks {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.cv-two-failed {
+  color: var(--red);
+  font-weight: 600;
+}
+.cv-two-side > h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 14px 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.cv-two-who + .cv-two-gives {
+  margin-top: 14px;
+}
+.cv-two-gives > li {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin-bottom: 10px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink2);
+  font-size: 24px;
+}
+.cv-two-gives > [data-example="differ"] {
+  background: var(--blk);
+  color: var(--ink);
+}
+[data-asking] .cv-two-gives > [data-example="differ"] {
+  background: var(--ybg);
+}
+.cv-two-gives b {
+  display: flex;
+  min-width: 0;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.cv-two-gives .cv-two-long {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.cv-two-gives small {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.cv-two-code {
+  flex: 1 0 auto;
+  margin-top: 6px;
+  padding: 9px 0;
+  border-radius: 9px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.cv-two-code > p {
+  padding: 0 14px;
+  color: var(--ink2);
+}
+.cv-two-code:has(> .cv-two-whole) {
+  flex: 1 0 333px;
+  display: flex;
+}
+.cv-two-whole {
+  /* The letters of the longest line. */
+  --columns: 0;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-size: 12.6px;
+}
+.cv-two-whole .ui-virtual {
+  scrollbar-width: thin;
+}
+.cv-two-whole .ui-virtual:focus-visible {
+  outline-offset: -2px;
+}
+.cv-two-whole .ui-virtual-all {
+  min-width: calc(var(--columns) * 1ch + 72px);
+}
+.cv-two-refused {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--red);
+  font-weight: 600;
+}
+.cv-two-refused > svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+.cv-two-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.cv-two-answers > .kit-btn {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+/* ---- the question and its examples ---- */
+.cv-two-asks {
+  grid-area: asks;
+  min-width: 0;
+}
+.cv-two-asks > h2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 84px;
+  margin: 0 calc(var(--out) * -1.83);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cv-two-pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--yellow);
+  color: var(--yink);
+  font-size: 13.5px;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 24px;
+}
+.cv-two-asks li {
+  --c: var(--ink2);
+  --w: 1.7px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  margin-bottom: 10px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  line-height: 1.35;
+}
+.cv-two-asks li[data-example="differ"] {
+  box-shadow: inset 0 0 0 1.6px var(--ink2);
+}
+[data-asking] .cv-two-asks li[data-example="differ"] {
+  --c: var(--yb);
+  box-shadow: inset 0 0 0 1.6px var(--yb);
+}
+.cv-two-asks li[data-example="differ"] {
+  --w: 2.6px;
+}
+.cv-two-asks code {
+  display: flex;
+  max-width: 100%;
+  font:
+    700 17px "JetBrains Mono",
+    "Pretendard Variable",
+    monospace;
+}
+.cv-two-asks li > span {
+  color: var(--ink2);
+  font-size: 13px;
+}
+/* The lines end with a dot at the edge of each card. */
+.cv-two-asks li::before,
+.cv-two-asks li::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  width: var(--gap);
+  height: 8px;
+}
+.cv-two-asks li::before {
+  right: 100%;
+  background:
+    radial-gradient(circle at 4px 4px, var(--c) 3.6px, transparent 4.2px),
+    linear-gradient(var(--c), var(--c)) center / 100% var(--w) no-repeat;
+}
+.cv-two-asks li::after {
+  left: 100%;
+  background:
+    radial-gradient(circle at calc(100% - 4px) 4px, var(--c) 3.6px, transparent 4.2px),
+    linear-gradient(var(--c), var(--c)) center / 100% var(--w) no-repeat;
+}
+
+/* ---- what follows ---- */
+.cv-two-then {
+  grid-area: then;
+  min-width: 0;
+  margin: 10px calc(var(--out) * -1) 0;
+}
+.cv-two-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--blk);
+  font-size: 14.5px;
+}
+.cv-two-box > b {
+  font-weight: 650;
+  outline: none;
+}
+.cv-two-box ul {
+  display: grid;
+  gap: 8px;
+}
+.cv-two-box li {
+  display: flex;
+  gap: 8px;
+  font-weight: 550;
+}
+.cv-two-box li > svg {
+  margin-top: 0.18em;
+}
+.cv-two-box li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cv-two-box > p {
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cv-two-files > button {
+  margin-left: 8px;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cv-two-own {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 12px;
+}
+.cv-two-own > p {
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.cv-two-own > textarea {
+  min-height: 87px;
+  max-height: 40vh;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.6px var(--ink);
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  line-height: 1.5;
+  field-sizing: content;
+  resize: none;
+}
+
+/* The question comes above the two cards, then all stand below each other. */
+@media (max-width: 1179px) {
+  .cv-two {
+    --out: 0px;
+  }
+  .cv-two-grid {
+    grid-template:
+      "asks asks" auto
+      "a b" auto
+      "then then" auto / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .cv-two-asks > h2 {
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+  .cv-two-asks > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .cv-two-asks li {
+    margin: 0;
+  }
+  .cv-two-asks li::before,
+  .cv-two-asks li::after {
+    display: none;
+  }
+  .cv-two-then {
+    margin-top: 0;
+  }
+}
+@media (max-width: 719px) {
+  .cv-two {
+    padding: 12px 16px 40px;
+  }
+  .cv-two-grid {
+    grid-template:
+      "asks" auto
+      "a" auto
+      "b" auto
+      "then" auto / minmax(0, 1fr);
+    gap: 14px;
+  }
+  .cv-two-side {
+    padding: 16px;
+  }
+  .cv-two-side > h3 {
+    font-size: 24px;
+  }
+  .cv-two-asks > ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

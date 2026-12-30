@@ -1,7 +1,7 @@
 // A JSON reader that keeps the offset of every value, and the text splices Connect makes with it
 // (docs/extension.md section 4.14): only the text of the members LEMON owns changes, every other
 // byte stays. Comments are read when asked for (Claude Code's `settings.json` may have them).
-import { deepEqual, indentOf, newlineOf } from "./text.ts";
+import { deepEqual, indentOf, lineAt, newlineOf } from "./text.ts";
 
 export type Key = string | number;
 
@@ -158,16 +158,28 @@ class Reader {
   }
 }
 
-/** The tree of `text`, or null when it is not valid JSON (or JSON with comments). */
-export function parseTree(text: string, comments: boolean): Node | null {
+/** The tree of `text`, or where the reader stopped because it is not valid. */
+function read(text: string, comments: boolean): Node | { stop: number } {
+  const reader = new Reader(text, comments);
   try {
-    const reader = new Reader(text, comments);
     const root = reader.value();
     reader.skip();
-    return reader.pos === text.length ? root : null;
+    return reader.pos === text.length ? root : { stop: reader.pos };
   } catch {
-    return null;
+    return { stop: reader.pos };
   }
+}
+
+/** The tree of `text`, or null when it is not valid JSON (or JSON with comments). */
+export function parseTree(text: string, comments: boolean): Node | null {
+  const root = read(text, comments);
+  return "stop" in root ? null : root;
+}
+
+/** The line, counted from 1, in which `text` stops being JSON. Undefined when all of it is. */
+export function jsonStop(text: string, comments: boolean): number | undefined {
+  const root = read(text, comments);
+  return "stop" in root ? lineAt(text, root.stop) : undefined;
 }
 
 export function valueOf(node: Node): unknown {
@@ -185,7 +197,14 @@ export const pointerOf = (path: readonly Key[]): string =>
   path.map((k) => "/" + String(k).replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 
 /** A text that cannot be read, or whose shape an entry does not fit into: the file is left alone. */
-export class SpliceError extends Error {}
+export class SpliceError extends Error {
+  /** The line in which the reader stopped, when the text is not of its format. */
+  readonly line: number | undefined;
+  constructor(message: string, line?: number) {
+    super(message);
+    this.line = line;
+  }
+}
 
 export class JsonText {
   readonly nl: "\n" | "\r\n";

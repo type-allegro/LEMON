@@ -252,11 +252,23 @@ test("a request of a conversation gives one notification, whose click opens it w
   await waitFor(() => told.length === 3, { label: "the notification of both" });
   assert.equal(told[2].body, "2 waiting requests");
   await tell(root, "shutdown").catch(() => undefined);
-  await Promise.all(two.map(({ done }) => done));
   await waitFor(() => link.current.state !== "ready", { label: "the host to go", interval: 5 });
   await waitFor(() => link.current.state === "ready", { label: "the host to come back" });
+  // The hooks ask the next host again, and their requests wait there (docs/inside.md section 10).
+  const open = async () => (await requests()).filter((one) => one.state === "open");
+  await waitFor(async () => (await open()).length === 2, {
+    label: "both requests in the next host",
+  });
   await delay(3_000);
   assert.equal(told.length, 3);
+  for (const { id } of await open())
+    await link.call("approval.decide", {
+      approval: id,
+      decision: "allow",
+      change: "allowed-" + id,
+    });
+  for (const { done } of two)
+    assert.equal((await done).json.hookSpecificOutput.decision.behavior, "allow");
 });
 
 test("a plan that is finished gives a notification of its own", async (t) => {

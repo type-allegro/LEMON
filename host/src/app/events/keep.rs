@@ -145,10 +145,16 @@ pub(super) fn complete(journal: &Shared, project: &str) -> ApiResult<()> {
             look.make()
         })?;
     }
-    // What was stored meanwhile, and the Runs, whose events need the sessions of all their agents.
+    // What was stored meanwhile, the Runs, whose events need the sessions of all their agents, and
+    // what undos of the person made of the plan, which no session did.
     part(&|look| {
-        look.sources
-            .extend(look.names("SELECT 'run:'||id FROM coderuns WHERE workspace=?1 AND ?2<=?3")?);
+        for sql in [
+            "SELECT 'run:'||id FROM coderuns WHERE workspace=?1 AND ?2<=?3",
+            "SELECT 'change:'||c.id FROM plans p JOIN plan_changes c ON c.plan=p.id
+             WHERE p.workspace=?1 AND c.conversation IS NULL AND ?2<=?3",
+        ] {
+            look.sources.extend(look.names(sql)?);
+        }
         look.all(true)?;
         Mark::now(look.maker.c, RULES)?.store(look.maker.c, project)
     })

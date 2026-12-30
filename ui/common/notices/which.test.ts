@@ -42,6 +42,32 @@ describe("the line about a conversation", () => {
     expect(lineOf(told({ calls: [ended("a", "closed", 20)] }))).toMatchObject({ kind: "ended" });
   });
 
+  it("says nothing of a new conversation where the conversations connect by themselves", () => {
+    const calls = [ended("a", "closed", 20), ended("b", "cleared", 10)];
+    // It is followed from its first hook: nothing has to be typed for it.
+    expect(lineOf(told({ calls, joins: true }))).toMatchObject({ kind: "ended", call: calls[0] });
+    expect(lineOf(told({ calls: calls.slice(1), joins: true }))).toBeNull();
+    expect(lineOf(told({ calls: calls.slice(1), joins: false }))).toMatchObject({
+      kind: "cleared",
+    });
+  });
+
+  it("leaves an end with a step open to the card of a screen that has one", () => {
+    const calls = [ended("a", "closed", 20)];
+    const open = plan("p", [step("s", { state: "doing", owners: ["a"] })]);
+    expect(lineOf(told({ calls, plan: open }))).toMatchObject({ kind: "ended" });
+    expect(lineOf(told({ calls, plan: open, cards: true }))).toBeNull();
+    // Without a step that stands still the screen has no card, and the line says it.
+    const done = plan("p", [step("s", { state: "done", owners: ["a"] })]);
+    expect(lineOf(told({ calls, plan: done, cards: true }))).toMatchObject({ kind: "ended" });
+    // Another conversation still works on the step.
+    const shared = plan("p", [step("s", { state: "doing", owners: ["a", "b"] })]);
+    const both = [...calls, call("b", { called: 1 })];
+    expect(lineOf(told({ calls: both, plan: shared, cards: true }))).toMatchObject({
+      kind: "ended",
+    });
+  });
+
   it("speaks of the trust only for Codex, and only while it is connected", () => {
     expect(lineOf(told({ agents: [agent({ agent: "cursor", trust: "needed" })] }))).toBeNull();
     expect(lineOf(told({ agents: [agent({ trust: "needed", connected: "no" })] }))).toBeNull();

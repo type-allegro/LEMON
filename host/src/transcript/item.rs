@@ -160,6 +160,14 @@ pub enum Item {
         key: String,
         text: String,
     },
+    /// The turn ended at a usage limit of the agent, with its own sentence; `key` names the line. `until`
+    /// is when the agent is free again, where that is said without a doubt (docs/inside.md section 10).
+    Limit {
+        at: i64,
+        key: String,
+        text: String,
+        until: Option<i64>,
+    },
     /// A session title the agent generated (`ai-title`) or a `summary` line.
     Title {
         at: i64,
@@ -286,6 +294,7 @@ impl Item {
             | Item::Recount { at, .. }
             | Item::WentOn { at }
             | Item::Error { at, .. }
+            | Item::Limit { at, .. }
             | Item::Seen { at, .. }
             | Item::Ran { at, .. }
             | Item::Answered { at, .. }

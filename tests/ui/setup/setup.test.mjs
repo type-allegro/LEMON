@@ -162,7 +162,8 @@ describe("the agents", { concurrency: 4 }, () => {
       await toAgents(page);
       const project = {
         ...{ id: "w-late", name: "late-call", above: null, root: "/work/late-call" },
-        ...{ branch: "main", git: true, called: 5, opened: null, waiting: 0 },
+        ...{ branch: "main", git: true, called: 5, opened: null, waiting: 0, joins: true },
+        checks: { set: null, found: null },
       };
       await view.put({ projects: [project] }, { "w-late": null });
       await view.send({ type: "show", project: "w-late", call: null, request: null });

@@ -7,14 +7,14 @@ use crate::{
 };
 use lemonade_host::{
     api::ErrorKind,
-    app::callfile::CallFile,
+    app::callfile::{self, CallFile},
     session::{DrivenSession, ProcessUpdate},
 };
 use serde_json::{Value, json};
 use std::path::Path;
 
 /// An agent that LEMON starts, as `session.start` stores it.
-fn start(rig: &Rig, (agent, name): (&str, Option<&str>), cwd: &Path, run: Option<&str>) -> i64 {
+pub fn start(rig: &Rig, (agent, name): (&str, Option<&str>), cwd: &Path, run: Option<&str>) -> i64 {
     let at = rig.later(1_000);
     rig.journal
         .with(|j| {
@@ -42,7 +42,7 @@ fn hand(rig: &Rig, session: i64, text: &str, by: Option<&str>) -> i64 {
 }
 
 /// The agent's process has another state.
-fn process(rig: &Rig, session: i64, state: &str, thread: Option<&str>) {
+pub fn process(rig: &Rig, session: i64, state: &str, thread: Option<&str>) {
     let over = matches!(state, "ended" | "failed" | "interrupted");
     let update = ProcessUpdate {
         at: rig.later(1_000),
@@ -62,7 +62,7 @@ fn process(rig: &Rig, session: i64, state: &str, thread: Option<&str>) {
         .unwrap();
 }
 
-fn store_run(rig: &Rig, project: &str, state: &str) {
+pub fn store_run(rig: &Rig, project: &str, state: &str) {
     let at = rig.later(1_000);
     rig.sql(|db| {
         db.execute_batch("UPDATE meta SET value=value+1 WHERE key='seq'")?;
@@ -323,6 +323,21 @@ fn what_works_is_not_forgotten() {
         [Value::Null; 0],
         "what it had lists it no more"
     );
+}
+
+/// Somebody opens it again with `claude --resume`, where no variable of the host tells its hooks that it
+/// was work of the app.
+#[test]
+fn work_that_was_removed_does_not_join_by_itself() {
+    let room = Room::new();
+    let rig = &room.rig;
+    let session = start(rig, ("claude-code", Some("own-1")), &room.main, None);
+    process(rig, session, "ended", None);
+    let left = || callfile::joins(&rig.root).unwrap().projects[0].left.clone();
+    assert_eq!(left(), [""; 0]);
+    let params = json!({ "call": "claude-code/own-1", "change": rig.change() });
+    rig.ok("call.forget", params);
+    assert_eq!(left(), ["claude-code/own-1"]);
 }
 
 #[test]

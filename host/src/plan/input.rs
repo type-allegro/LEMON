@@ -21,12 +21,12 @@ pub const OPS: [(&str, &[&str]); 11] = [
     (
         "add",
         &[
-            "name", "size", "feature", "after", "before", "tasks", "reason",
+            "name", "size", "minutes", "feature", "after", "before", "tasks", "reason",
         ],
     ),
     ("split", &["into", "reason"]),
     ("drop", &["reason"]),
-    ("resize", &["size", "reason"]),
+    ("resize", &["size", "minutes", "reason"]),
     ("rename", &["name"]),
     ("move", &["after", "reason"]),
 ];
@@ -53,6 +53,7 @@ pub struct GivenStep {
     pub id: String,
     pub name: String,
     pub size: u32,
+    pub minutes: Option<f64>,
     pub after: Vec<String>,
     pub state: Begun,
     pub tasks: Vec<Task>,
@@ -92,6 +93,7 @@ pub enum Deed {
     Add {
         name: String,
         size: u32,
+        minutes: Option<f64>,
         feature: String,
         after: Vec<String>,
         before: Vec<String>,
@@ -107,6 +109,8 @@ pub enum Deed {
     },
     Resize {
         size: u32,
+        /// The step keeps the ones it has when the change names none.
+        minutes: Option<f64>,
         reason: String,
     },
     Rename {
@@ -150,6 +154,7 @@ impl Change {
 type Read<T> = Result<T, String>;
 
 const SIZE: &str = "a whole number from 1 (small) to 5 (large)";
+const MINUTES: &str = "a number greater than 0 and at most 1440, such as 15";
 const IDS: &str = "a list of step IDs";
 const GOOD_ID: &str = "Send small letters, digits and hyphens, 40 at most, such as read-dates.";
 
@@ -235,6 +240,19 @@ impl<'a> Fields<'a> {
             .filter(|size| size.fract() == 0.0 && (1.0..=5.0).contains(size))
             .map(|size| size as u32)
             .ok_or_else(|| format!("{}: size is {}. Send {SIZE}.", self.at, shown(value)))
+    }
+
+    /// The minutes the agent expects a step to take, to one decimal.
+    fn minutes(&self) -> Read<Option<f64>> {
+        let Some(value) = self.get("minutes") else {
+            return Ok(None);
+        };
+        value
+            .as_f64()
+            .filter(|minutes| *minutes > 0.0 && *minutes <= 1440.0)
+            // The least that is kept is a tenth: a step takes more than nothing.
+            .map(|minutes| Some(((minutes * 10.0).round() / 10.0).max(0.1)))
+            .ok_or_else(|| format!("{}: minutes is {}. Send {MINUTES}.", self.at, shown(value)))
     }
 
     /// A list, empty when it is not there.
@@ -438,7 +456,7 @@ fn step(at: &str, value: &Value) -> Read<GivenStep> {
     let fields = Fields::new(
         at,
         value,
-        &["id", "name", "size", "after", "state", "tasks"],
+        &["id", "name", "size", "minutes", "after", "state", "tasks"],
     )?;
     let id = fields.id("id")?;
     let at = format!("{at} ({id})");
@@ -461,6 +479,7 @@ fn step(at: &str, value: &Value) -> Read<GivenStep> {
     Ok(GivenStep {
         name: fields.name("name", words::NAME, "Read dates from a file")?,
         size: fields.size()?,
+        minutes: fields.minutes()?,
         after: fields.names("after", IDS)?,
         state,
         tasks: fields.tasks()?,
@@ -553,6 +572,7 @@ fn change(number: usize, value: &Value) -> Read<Change> {
         "add" => Deed::Add {
             name: fields.name("name", words::NAME, NAME)?,
             size: fields.size()?,
+            minutes: fields.minutes()?,
             feature: fields.name("feature", words::NAME, "Read dates")?,
             after: fields.names("after", IDS)?,
             before: fields.names("before", IDS)?,
@@ -580,6 +600,7 @@ fn change(number: usize, value: &Value) -> Read<Change> {
         },
         "resize" => Deed::Resize {
             size: fields.size()?,
+            minutes: fields.minutes()?,
             reason: fields.reason()?,
         },
         "rename" => Deed::Rename {
@@ -659,6 +680,13 @@ mod tests {
             (
                 refused(json!({"op": "resize", "step": "a", "size": 9, "reason": "r"})),
                 "Change 1 (resize): size is 9. Send a whole number from 1 (small) to 5 (large).",
+            ),
+            (
+                refused(
+                    json!({"op": "resize", "step": "a", "size": 2, "minutes": 0, "reason": "r"}),
+                ),
+                "Change 1 (resize): minutes is 0. Send a number greater than 0 and at most 1440, \
+                 such as 15.",
             ),
             (
                 refused(json!({"op": "move", "step": "a", "reason": "r"})),
@@ -787,6 +815,11 @@ mod tests {
                 with(&format!("{step}/size"), json!(2.5)),
                 "Step 1 of feature 1 (a): size is 2.5. Send a whole number from 1 (small) to 5 \
                  (large).",
+            ),
+            (
+                with(&format!("{step}/minutes"), json!("an hour")),
+                "Step 1 of feature 1 (a): minutes is \"an hour\". Send a number greater than 0 and \
+                 at most 1440, such as 15.",
             ),
             (
                 with(&format!("{step}/id"), json!("A")),

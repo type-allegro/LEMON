@@ -4,6 +4,10 @@
 mod any;
 #[path = "changes.rs"]
 mod changes;
+#[path = "far.rs"]
+mod far;
+#[path = "minutes.rs"]
+mod minutes;
 #[path = "refused.rs"]
 mod refused;
 #[path = "rig.rs"]

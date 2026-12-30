@@ -13,6 +13,7 @@ export const DAY = 86400;
 const EVENTS: readonly { event: string; matcher?: string; timeout: number }[] = [
   { event: "UserPromptExpansion", matcher: "lemon", timeout: 10 },
   { event: "PermissionRequest", timeout: DAY },
+  { event: "PreToolUse", timeout: 10 },
   { event: "SessionStart", timeout: 10 },
   { event: "SessionEnd", timeout: 5 },
 ];

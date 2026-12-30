@@ -15,7 +15,7 @@ use crate::{
     transport::{Links, Peer, Service},
     usage,
     why::Said,
-    wire::Identity,
+    wire::{Identity, Role, ref_of},
 };
 use anyhow::{Result, bail};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -54,7 +54,7 @@ pub struct Host {
     mcp: mcp::Mcp,
     transcripts: transcript::Transcripts,
     flow: flow::Flow,
-    reverts: revert::Reverts,
+    reverts: Arc<revert::Reverts>,
     coderuns: coderun::CodeRuns,
     /// The window and the conversations that called LEMON (docs/desktop.md).
     app: Arc<app::App>,
@@ -148,18 +148,21 @@ pub enum Reach {
 
 /// Every method of section 22.1 and of docs/desktop.md chapter 9, sorted, with who may call it.
 pub const EXTENSION_METHODS: &[(&str, Reach)] = &[
-    ("app.attach", Reach::Local),
-    ("app.beat", Reach::Local),
-    ("app.changes", Reach::Local),
-    ("app.compare", Reach::Local),
+    ("app.attach", Reach::Remote),
+    ("app.beat", Reach::Remote),
+    ("app.changes", Reach::Remote),
+    ("app.checks", Reach::Remote),
+    ("app.compare", Reach::Remote),
     ("app.empty", Reach::Local),
-    ("app.events", Reach::Local),
+    ("app.events", Reach::Remote),
+    ("app.joins", Reach::Local),
     ("app.open", Reach::Local),
+    ("app.output", Reach::Remote),
     ("app.settings", Reach::Local),
-    ("app.state", Reach::Local),
+    ("app.state", Reach::Remote),
     ("app.stop", Reach::Local),
     ("app.storage", Reach::Local),
-    ("app.words", Reach::Local),
+    ("app.words", Reach::Remote),
     ("approval.configure", Reach::Local),
     ("approval.decide", Reach::Remote),
     ("approval.list", Reach::Remote),
@@ -168,16 +171,19 @@ pub const EXTENSION_METHODS: &[(&str, Reach)] = &[
     ("approval.rules", Reach::Remote),
     ("approval.saveRule", Reach::Remote),
     ("approval.wait", Reach::Internal),
+    ("branch.apply", Reach::Remote),
+    ("branch.at", Reach::Remote),
+    ("branch.preview", Reach::Remote),
     ("call.event", Reach::Internal),
     ("call.forget", Reach::Local),
     ("call.list", Reach::Local),
     ("call.open", Reach::Internal),
     ("changes.file", Reach::Remote),
     ("changes.list", Reach::Remote),
-    ("check.command", Reach::Local),
-    ("check.failed", Reach::Local),
-    ("check.run", Reach::Local),
-    ("check.stop", Reach::Local),
+    ("check.command", Reach::Remote),
+    ("check.failed", Reach::Remote),
+    ("check.run", Reach::Remote),
+    ("check.stop", Reach::Remote),
     ("coderun.approve", Reach::Remote),
     ("coderun.assign", Reach::Remote),
     ("coderun.cancel", Reach::Remote),
@@ -195,6 +201,7 @@ pub const EXTENSION_METHODS: &[(&str, Reach)] = &[
     ("coderun.setVerify", Reach::Remote),
     ("coderun.show", Reach::Remote),
     ("coderun.start", Reach::Remote),
+    ("file.write", Reach::Remote),
     ("flow.find", Reach::Remote),
     ("flow.graph", Reach::Remote),
     ("flow.impact", Reach::Remote),
@@ -202,6 +209,14 @@ pub const EXTENSION_METHODS: &[(&str, Reach)] = &[
     ("flow.refresh", Reach::Remote),
     ("flow.status", Reach::Remote),
     ("flow.uses", Reach::Remote),
+    ("git.branches", Reach::Remote),
+    ("git.commit", Reach::Remote),
+    ("git.fetch", Reach::Remote),
+    ("git.init", Reach::Local),
+    ("git.look", Reach::Local),
+    ("git.pull", Reach::Remote),
+    ("git.push", Reach::Remote),
+    ("git.status", Reach::Remote),
     ("journal.blame", Reach::Remote),
     ("journal.decide", Reach::Remote),
     ("journal.decisions", Reach::Remote),
@@ -220,16 +235,27 @@ pub const EXTENSION_METHODS: &[(&str, Reach)] = &[
     ("journal.wait", Reach::Remote),
     ("journal.workspaces", Reach::Remote),
     ("mcp.call", Reach::Internal),
-    ("plan.changes", Reach::Local),
-    ("plan.list", Reach::Local),
+    ("pair.cancel", Reach::Local),
+    ("pair.join", Reach::Local),
+    ("pair.list", Reach::Local),
+    ("pair.offer", Reach::Local),
+    ("pair.reachable", Reach::Local),
+    ("pair.remove", Reach::Local),
+    ("plan.carried", Reach::Remote),
+    ("plan.carry", Reach::Remote),
+    ("plan.changes", Reach::Remote),
+    ("plan.far", Reach::Remote),
+    ("plan.list", Reach::Remote),
     ("plan.report", Reach::Internal),
     ("plan.set", Reach::Internal),
-    ("plan.show", Reach::Local),
+    ("plan.show", Reach::Remote),
+    ("plan.yield", Reach::Remote),
     ("question.answer", Reach::Remote),
     ("question.list", Reach::Remote),
     ("question.wait", Reach::Internal),
     ("revert.apply", Reach::Remote),
     ("revert.preview", Reach::Remote),
+    ("rule.add", Reach::Local),
     ("session.continue", Reach::Remote),
     ("session.interrupt", Reach::Remote),
     ("session.list", Reach::Remote),
@@ -430,7 +456,7 @@ impl Host {
         app::checks::recover(&journal, now_signed());
         // Section 13.5: finish the revert intents an earlier host left behind, and pause a
         // running session before an apply writes (the session layer owns the pause point).
-        let reverts = revert::Reverts::new(root);
+        let reverts = Arc::new(revert::Reverts::new(root));
         reverts.recover(&journal, now_signed());
         let sessions = session::Sessions::new(root);
         session::wire_revert_pauser(&sessions, Arc::clone(&journal), &reverts);
@@ -447,6 +473,7 @@ impl Host {
         let transcripts = transcript::Transcripts::new(root);
         let app = Arc::new(app::App::new(window));
         let _ = app.flow.set(flow.clone());
+        let _ = app.reverts.set(Arc::clone(&reverts));
         approvals.attend(&app);
         transcripts.attend(&app);
         // The spool is ingested every 250 ms for as long as the host lives. One transaction
@@ -500,12 +527,14 @@ impl Host {
     /// Ends the driven sessions before the host ends, while it still answers them
     /// (docs/extension.md section 2.3).
     pub fn close(&self) {
+        self.approvals.close();
         app::checks::close(&self.app, &self.journal);
         self.sessions.close(&self.journal);
     }
 
     /// Returns when a host that serves a window has nothing left to do: no window was attached for
-    /// 10 s and no work that was started in the app runs (docs/desktop.md section 3.2).
+    /// 10 s, no work that was started in the app runs (docs/desktop.md section 3.2), and the person does
+    /// not want this computer to stay reachable (docs/remote.md section 11).
     pub async fn unattended(&self) {
         loop {
             tokio::time::sleep(std::time::Duration::from_millis(250)).await;
@@ -515,7 +544,10 @@ impl Host {
                 continue;
             }
             let journal = Arc::clone(&self.journal);
-            let busy = tokio::task::spawn_blocking(move || app::busy(&journal)).await;
+            let busy = tokio::task::spawn_blocking(move || {
+                app::pair::is_reachable(&journal) || app::busy(&journal)
+            })
+            .await;
             if !busy.unwrap_or(true) {
                 return;
             }
@@ -676,8 +708,19 @@ impl Host {
             "revert" => revert::call_method(&self.reverts, journal, method, params, now),
             "usage" => usage::call_method(journal, method, params, now),
             "coderun" => coderun::call_method(&self.coderuns, journal, method, params, now),
-            "app" | "call" | "check" => {
+            "app" if method == "app.attach" && from.remote => {
+                app::attach_far(&self.app, from.conn, params)
+            }
+            "app" | "branch" | "call" | "check" | "file" | "git" | "pair" | "rule" => {
                 app::call_method(&self.app, journal, from.conn, method, params, now)
+            }
+            "plan" if plan::far::METHODS.contains(&method) => {
+                // A remote request without a key names no computer, so it can give no plan away.
+                let asker = from.remote.then(|| {
+                    from.key
+                        .map_or_else(String::new, |key| ref_of(Role::Host, &key))
+                });
+                plan::far::call_method(journal, method, params, now, asker.as_deref())
             }
             "plan" => plan::call_method(journal, method, params, now),
             _ => Err(fail(ErrorKind::Unsupported, "Unsupported command")),
@@ -685,9 +728,50 @@ impl Host {
     }
 }
 
+/// A request of a paired computer that is in service, until this is dropped, also when it fails or panics.
+/// Its channel serves nothing else meanwhile (docs/remote.md section 3), so the window there can neither
+/// beat nor ask for the calls that wait here (docs/inside.md section 9.3).
+struct InService<'a> {
+    host: &'a Host,
+    conn: u64,
+    /// The `ref` of the computer. A request without a key names none.
+    computer: Option<String>,
+}
+
+impl<'a> InService<'a> {
+    fn new(host: &'a Host, from: Peer) -> Self {
+        let computer = from.key.map(|key| ref_of(Role::Host, &key));
+        (host.app.lease).serves(from.conn, std::time::Instant::now());
+        if let Some(computer) = &computer {
+            plan::far::serves(host.journal.root(), computer);
+        }
+        Self {
+            host,
+            conn: from.conn,
+            computer,
+        }
+    }
+}
+
+impl Drop for InService<'_> {
+    fn drop(&mut self) {
+        (self.host.app.lease).served(self.conn, std::time::Instant::now());
+        if let Some(computer) = &self.computer {
+            plan::far::served(self.host.journal.root(), computer);
+        }
+    }
+}
+
 impl Service for Host {
     fn request(&self, frame: &[u8], remote: bool) -> Vec<u8> {
-        self.request_from(frame, Peer { conn: 0, remote })
+        self.request_from(
+            frame,
+            Peer {
+                conn: 0,
+                remote,
+                key: None,
+            },
+        )
     }
 
     fn closed(&self, conn: u64) {
@@ -696,6 +780,7 @@ impl Service for Host {
     }
 
     fn request_from(&self, frame: &[u8], from: Peer) -> Vec<u8> {
+        let _in_service = from.remote.then(|| InService::new(self, from));
         let req = serde_json::from_slice::<Request>(frame);
         let id = req
             .as_ref()
@@ -758,18 +843,12 @@ mod tests {
             .filter(|m| !PROTOCOL1_METHODS.contains(m))
             .collect();
         let never = [
-            "app.attach",
-            "app.beat",
-            "app.changes",
-            "app.compare",
             "app.empty",
-            "app.events",
+            "app.joins",
             "app.open",
             "app.settings",
-            "app.state",
             "app.stop",
             "app.storage",
-            "app.words",
             "approval.configure",
             "approval.request",
             "approval.wait",
@@ -777,21 +856,23 @@ mod tests {
             "call.forget",
             "call.list",
             "call.open",
-            "check.command",
-            "check.failed",
-            "check.run",
-            "check.stop",
+            "git.init",
+            "git.look",
             "journal.ingest",
             "journal.map",
             "journal.open",
             "journal.record",
             "mcp.call",
-            "plan.changes",
-            "plan.list",
+            "pair.cancel",
+            "pair.join",
+            "pair.list",
+            "pair.offer",
+            "pair.reachable",
+            "pair.remove",
             "plan.report",
             "plan.set",
-            "plan.show",
             "question.wait",
+            "rule.add",
         ];
         let expected: Vec<&str> = EXTENSION_METHODS
             .iter()
@@ -822,7 +903,14 @@ mod tests {
                 method: method.to_owned(),
                 params: json!({}),
             };
-            host.dispatch(&req, Peer { conn: 0, remote })
+            host.dispatch(
+                &req,
+                Peer {
+                    conn: 0,
+                    remote,
+                    key: None,
+                },
+            )
         };
         // Every method is routed: it either answers (a result or a refusal of its
         // own) or, while its slice has not landed, its stub names it. No method may

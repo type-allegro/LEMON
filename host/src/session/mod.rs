@@ -14,7 +14,7 @@ mod driver;
 mod fact;
 mod lanes;
 mod process;
-mod refusal;
+pub(crate) mod refusal;
 mod waiting;
 mod writing;
 
@@ -26,6 +26,7 @@ pub use waiting::go_on_with_messages;
 
 use crate::{
     api::{ApiError, ApiResult, ErrorKind, fail, refuse},
+    app::callfile,
     coded::Coded,
     domain::{digest, valid_id},
     hook::text::{self, To, Tools, Why},
@@ -44,6 +45,7 @@ use delivery::Fate;
 use driver::{ANSWER_LIMIT, Driver, Turn, now_ms};
 use lanes::Lanes;
 use refusal::invalid;
+use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -169,9 +171,51 @@ impl SessionBrief {
     }
 
     /// Whether no turn of its agent runs, so that LEMON can go on with the session (section 4.13).
-    fn turn_over(&self, now: i64) -> bool {
+    pub(crate) fn turn_over(&self, now: i64) -> bool {
         matches!(self.state.as_str(), "idle" | "ended") || self.silent(now)
     }
+}
+
+/// What is known of a session. In the host of a window a conversation that was only opened again is at
+/// rest (docs/desktop.md section 6.6).
+pub(crate) fn brief(j: &Journal, session: i64, called_only: bool) -> ApiResult<SessionBrief> {
+    let mut brief = j.session_brief(session)?;
+    if called_only
+        && !brief.led()
+        && brief.state == "running"
+        && only_opened(j.db(), session).map_err(internal)?
+    {
+        brief.state = "idle".to_owned();
+    }
+    Ok(brief)
+}
+
+/// Whether the last thing that a session did was to be opened again: its last turn is over, and no new
+/// one began.
+pub(crate) fn only_opened(db: &Connection, session: i64) -> anyhow::Result<bool> {
+    let last: Option<Option<String>> = db
+        .prepare_cached(
+            "SELECT CASE WHEN kind='session' THEN detail END FROM events WHERE session=?1
+             ORDER BY at DESC, id DESC LIMIT 1",
+        )?
+        .query_row([session], |row| row.get(0))
+        .optional()?;
+    Ok(last.flatten().is_some_and(|detail| {
+        serde_json::from_str::<Value>(&detail)
+            .is_ok_and(|detail| detail["phase"] == "start" && detail["reason"] == "resume")
+    }))
+}
+
+/// Whether a hook of LEMON runs before each tool call of a session LEMON does not lead, so that a pause
+/// and a stop hold there. In the host of a window its call says so (docs/inside.md section 3).
+pub(crate) fn holds(journal: &Shared, brief: &SessionBrief) -> bool {
+    let called = || {
+        brief
+            .agent_session
+            .as_deref()
+            .is_some_and(|conversation| callfile::holds(journal.root(), &brief.actor, conversation))
+    };
+    brief.hooked || journal.called_only() && called()
 }
 
 /// What a driven stream reported about usage (docs/extension.md section 17.1 and 17.2).
@@ -1645,7 +1689,10 @@ impl Sessions {
             }
             Tool::Codex => (
                 vec!["app-server".to_owned()],
-                vec![("LEMONADE_ROOT", root.to_string_lossy().into_owned())],
+                vec![
+                    ("LEMONADE_ROOT", root.to_string_lossy().into_owned()),
+                    ("LEMONADE_SESSION", session.to_string()),
+                ],
             ),
         };
         let Ok(spawned) = process::spawn(launch.program, &args, launch.cwd, &envs) else {
@@ -1991,7 +2038,7 @@ impl Sessions {
     /// The session `session`, with what a command needs to know about it.
     fn brief(&self, journal: &Shared, session: i64) -> ApiResult<SessionBrief> {
         journal
-            .with(|j| j.session_brief(session))
+            .with(|j| brief(j, session, journal.called_only()))
             .map_err(refusal::said)
     }
 
@@ -2147,9 +2194,12 @@ impl Sessions {
                     Some(self.resume_with(journal, &brief, Some(&p.text), internal)?),
                     "resumed",
                 ),
-                "codex" => {
-                    // A turn runs: its next tool call takes the message (section 4.13).
-                    self.needs_hooks(journal, &brief)?;
+                actor @ ("claude-code" | "codex") if actor == "codex" || journal.called_only() => {
+                    // A turn runs: its next tool call takes the message (section 4.13). In the host of a
+                    // window the message waits until the turn has ended (docs/inside.md section 3).
+                    if !journal.called_only() {
+                        self.needs_hooks(journal, &brief)?;
+                    }
                     if brief.held() {
                         // The message of a paused session continues it (section 6.5).
                         self.goes_on(journal, &brief, Some(Some(&p.text)), now)?;
@@ -2199,13 +2249,15 @@ impl Sessions {
     }
 
     /// LEMON reaches an observed session at its pre-tool hook alone (section 4.13): where none has
-    /// run, the command is refused and nothing is written. A control file from before goes, so that
-    /// an old pause does not hold the agent on the day its hooks run.
+    /// run, the command is refused and nothing is written. What a control file from before holds goes, so
+    /// that an old pause does not hold the agent on the day its hooks run. A message in the host of a
+    /// window waits for no hook, and stays.
     fn needs_hooks(&self, journal: &Shared, brief: &SessionBrief) -> ApiResult<()> {
-        if brief.hooked {
+        if holds(journal, brief) {
             return Ok(());
         }
-        let _ = self.control_file(journal, brief, Some(None), Some(None));
+        let message = (!journal.called_only()).then_some(None);
+        let _ = self.control_file(journal, brief, Some(None), message);
         journal.with(|j| j.control_release(brief.id))?;
         Err(refusal::no_hooks(brief.hooks_missing))
     }
@@ -2375,6 +2427,9 @@ impl Sessions {
         // Without a turn LEMON goes on with the session, as `session.send` does.
         let over = Tool::parse(&brief.actor).is_some() && brief.turn_over(now);
         if text.is_some() && !over {
+            if journal.called_only() && brief.actor == "cursor" {
+                return Err(refusal::cursor());
+            }
             self.needs_hooks(journal, &brief)?;
         }
         if !brief.held() && self.control_state(journal, &brief).as_deref() != Some("paused") {
@@ -2387,8 +2442,9 @@ impl Sessions {
         }
         let message = match (brief.actor.as_str(), text) {
             ("codex", Some(text)) => Some(Some(text)),
+            ("claude-code", Some(text)) if journal.called_only() => Some(Some(text)),
             // A message from before the rule of `needs_hooks` goes with the pause.
-            _ if !brief.hooked => Some(None),
+            _ if !brief.hooked && !journal.called_only() => Some(None),
             _ => None,
         };
         self.goes_on(journal, &brief, message, now)

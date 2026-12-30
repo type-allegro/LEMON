@@ -23,6 +23,8 @@ export function ProjectMenu() {
   const openFolder = useOffered("openFolder");
   const newTask = useOffered("newTask");
   const plans = useOffered("plans");
+  // The timeline of Pro offers the day of all projects, and says whether it is on screen.
+  const day = useOffered("day");
   if (!project) return <ProductName />;
 
   const newest = projects.toSorted((a, b) => b.called - a.called);
@@ -39,17 +41,32 @@ export function ProjectMenu() {
       id,
       text: name,
       icon: "folder",
-      chosen: id === project.id,
+      chosen: !day?.on && id === project.id,
       waiting,
       // Two projects with one name are told apart by the folder above.
       end:
         above === null ? undefined : (
           <small className="ui-menu-note ui-project-above">{above}</small>
         ),
-      onChoose: () => useView.getState().showProject(id),
+      onChoose: () => {
+        // The day gives way to the project that is chosen, also to the one it was opened from.
+        if (day?.on) runCommand("day");
+        useView.getState().showProject(id);
+      },
     })),
     { kind: "line", id: "line" },
-    // Both begin work in the app, which only Pro does.
+    ...(day
+      ? [
+          {
+            id: "day",
+            text: t("app.project.day"),
+            icon: "calendar",
+            chosen: day.on === true,
+            onChoose: () => void (day.on || runCommand("day")),
+          } as const,
+        ]
+      : []),
+    // Both begin work in the app. The canvas offers them as Pro does; the map of Lite has neither.
     ...(pro || openFolder
       ? [command("openFolder", t("app.project.openFolder"), "open", "Ctrl O")]
       : []),
@@ -84,10 +101,10 @@ export function ProjectMenu() {
       <button
         type="button"
         className="ui-pull"
-        aria-label={t("app.project", { name: project.name })}
-        data-tip={project.root}
+        aria-label={t("app.project", { name: day?.on ? t("app.project.all") : project.name })}
+        data-tip={day?.on ? undefined : project.root}
       >
-        <span className="ui-cut">{project.name}</span>
+        <span className="ui-cut">{day?.on ? t("app.project.all") : project.name}</span>
         <Icon name="down" size={13} />
       </button>
     </Menu>

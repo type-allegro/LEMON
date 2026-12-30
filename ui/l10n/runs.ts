@@ -8,7 +8,7 @@ export const runs = {
   // Why two versions cannot be compared.
   "compare.refused.ended": [
     "This work has ended, and its versions are gone.",
-    "이 작업은 끝났고 두 버전은 남아 있지 않습니다.",
+    "이 작업은 종료되었고 두 버전은 남아 있지 않습니다.",
   ],
   "compare.refused.file": [
     "There are no two versions of {path} to choose from.",

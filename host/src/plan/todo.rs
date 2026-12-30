@@ -133,6 +133,8 @@ fn of_session(
                 by: by.clone(),
                 reason: None,
                 part: 0.0,
+                minutes: None,
+                undone: None,
             }
         })
         .collect();

@@ -1,5 +1,6 @@
 //! Work that was started in the app (docs/desktop.md section 12.10): an agent in the person's folder
-//! (`session.start`) and a Run, whose agents work in copies (`coderun.start`). The engine leads both.
+//! (`session.start`, or a message to a conversation that called, with which LEMON goes on: section 5.9)
+//! and a Run, whose agents work in copies (`coderun.start`). The engine leads both.
 //! Here is what the window needs beside a call: how many of them work (`running`), that their
 //! projects are listed, and stopping them all (`app.stop`).
 use super::{App, once, store};
@@ -24,13 +25,13 @@ const RUNS: &str = "(state IN ('running', 'pausing', 'applying', 'cancelling')
 
 /// An agent in the person's folder that has a turn, also while a request of it is open. The agents of
 /// a Run are part of the Run.
-const SESSIONS: &str = "s.origin='driven' AND s.control='driven' AND s.run IS NULL
+const SESSIONS: &str = "s.control='driven' AND s.run IS NULL
   AND json_extract(s.process, '$.state')
     IN ('starting', 'running', 'waiting', 'pausing', 'stopping')";
 
 /// What stopped in the middle until the person says something: it goes on where it was.
 const HELD_RUNS: &str = "state IN ('paused', 'blocked')";
-const HELD_SESSIONS: &str = "s.origin='driven' AND s.control='driven' AND s.run IS NULL
+const HELD_SESSIONS: &str = "s.control='driven' AND s.run IS NULL
   AND json_extract(s.process, '$.state')='paused'";
 
 /// How many pieces of work that were started in the app work now, over all projects. The host stays
@@ -51,8 +52,8 @@ pub fn newest_change(db: &Connection) -> Result<i64> {
         .query_row([], |row| row.get(0))?)
 }
 
-/// Whether a conversation that was started in the app is in the middle of its work: its own turn, or
-/// its Run, also while that waits for the person. It cannot be forgotten then.
+/// Whether a conversation that LEMON runs is in the middle of its work: its own turn, or its Run, also
+/// while that waits for the person. It cannot be forgotten then.
 pub fn goes_on(db: &Connection, session: i64) -> Result<bool> {
     Ok(db
         .prepare_cached(&format!(

@@ -155,6 +155,8 @@ pub struct Waits {
     app: Mutex<Weak<App>>,
     /// What the transcripts told in the last seconds of calls without a request (`asks::seen`).
     lines: Mutex<Vec<asks::Line>>,
+    /// The requests an earlier host kept whose hooks wait at this one now.
+    back: Mutex<HashSet<String>>,
 }
 
 /// The hosts of this process by root: tests run several.
@@ -179,6 +181,7 @@ pub fn of(root: &Path) -> Arc<Waits> {
         listener: Mutex::new(None),
         app: Mutex::new(Weak::new()),
         lines: Mutex::default(),
+        back: Mutex::default(),
     });
     hosts.push((root.to_path_buf(), Arc::clone(&waits)));
     waits
@@ -238,6 +241,15 @@ impl Waits {
         let mut lines = lock(&self.lines);
         let found = lines.iter().position(is)?;
         Some(lines.remove(found))
+    }
+
+    /// The hook of `id`, which an earlier host kept, waits at this one from now on.
+    pub(super) fn comes_back(&self, id: &str) {
+        lock(&self.back).insert(id.to_owned());
+    }
+
+    pub(super) fn came_back(&self, id: &str) -> bool {
+        lock(&self.back).contains(id)
     }
 
     /// Wakes every holder of `approval.wait`: a request was stored, answered or ended.

@@ -1,0 +1,130 @@
+/* The tabs stand in the middle of the window, as in the reference, while both ends of the bar leave
+   them the room. In a window too narrow for that they stand between the two ends, and the name of
+   the project is cut before anything lies over anything. */
+.tl-tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+@media (min-width: 720px) {
+  /* Both ends get the same width: the right one has the buttons of the window (126 and 11) too. */
+  .ui-title.kit-pro > .ui-title-start {
+    flex: 1 1 137px;
+    max-width: none;
+  }
+  .ui-title.kit-pro > .ui-title-end {
+    flex: 1 0 0;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+}
+@media (min-width: 720px) and (max-width: 919px) {
+  .ui-title.kit-pro .ui-title-branch {
+    display: none;
+  }
+  .ui-title > .tl-tabs {
+    gap: 0;
+  }
+  .ui-title > .tl-tabs > .tl-tab {
+    padding: 0 8px;
+  }
+  .ui-title > .tl-tabs > .tl-tab-on::after {
+    left: 8px;
+    right: 8px;
+  }
+}
+.tl-tab {
+  position: relative;
+  height: 100%;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tl-tab:hover {
+  color: var(--ink);
+}
+.tl-tab-on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-tabs .tl-tab-on::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
+}
+/* In a narrow window the percentage of the plan stands before the mode. Where the bar has two lines
+   it has the height of one, and stands in its middle. */
+.tl-share {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+  color: var(--ink);
+  font:
+    600 16px "Geist Mono",
+    monospace;
+  letter-spacing: -0.03em;
+}
+/* A narrow window has the tabs at its lower edge, with their icons (SPEC.md chapter 12). */
+@media (max-width: 719px) {
+  .tl-tabs {
+    display: none;
+  }
+}
+/* There the percentage takes room from the name of the project, and the buttons of the window give
+   theirs. Below 420 the bar has two lines (ui/base/TitleBar.css) and the name has the room. */
+@media (min-width: 420px) and (max-width: 719px) {
+  .ui-title.kit-pro > .ui-window-buttons {
+    margin-left: 6px;
+  }
+  .ui-title.kit-pro > .ui-window-buttons > button {
+    width: 34px;
+  }
+}
+.tl-tabs-below {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  height: 52px;
+  border-top: 1px solid var(--ln);
+  background: var(--pan);
+}
+.tl-tabs-below .tl-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  /* A long name takes room from the others before it touches the edge. */
+  padding: 0 3px;
+  font-size: 12.5px;
+  text-align: center;
+}
+/* All five names have to stand there. */
+@media (max-width: 419px) {
+  .tl-tabs-below .tl-tab {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+}
+.tl-tabs-below .tl-tab-on {
+  font-weight: 650;
+  box-shadow: inset 0 2px 0 var(--ink);
+}
+.tl-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}

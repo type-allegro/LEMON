@@ -6,6 +6,7 @@
 //! named. Each runs a fixed number of git processes, however many files the Run changed.
 use super::{
     ApproveParams, State,
+    aside::{self, Back, Move},
     engine::{self, load, repo_of},
     files::{self, Content, Is, Refused, Way},
     folder, git,
@@ -14,7 +15,7 @@ use super::{
     model::{self, Author, Run, Versions, said},
     names::Names,
     record::{self, Record, Stood, Written},
-    text,
+    rest, text,
 };
 use crate::{
     api::{ApiError, ApiResult, ErrorKind, fail, refuse},
@@ -54,6 +55,9 @@ struct WriteFile {
     /// host stored.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     before: Option<Before>,
+    /// The name that the folder in its place gets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    aside: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -336,9 +340,17 @@ fn folder_unread(e: String) -> ApiError {
 
 /// Whether the folder is at the Run's base and holds `now` where the Run writes `chosen` as the base
 /// or the result has it, else `stale` with up to five paths that moved. A folder that alone is in the
-/// place of a file is another refusal: no recheck helps there, for git keeps none.
-fn at_base(repo: &Path, run: &Run, chosen: &[git::FileChange], now: &folder::Now) -> ApiResult<()> {
+/// place of a file is another refusal: no recheck helps there, for git keeps none. What `moves` take out
+/// of the way is in nobody's.
+fn at_base(
+    repo: &Path,
+    run: &Run,
+    chosen: &[git::FileChange],
+    now: &folder::Now,
+    moves: &[Move],
+) -> ApiResult<()> {
     let there = folder::in_the_way(repo, chosen, now).map_err(folder_unread)?;
+    let there = there.without(moves);
     if let Some(paths) = folder::moved(repo, run, &there).map_err(folder_unread)? {
         let said = text::folder_changed(&paths);
         model::set_stale(&run.id, Some(paths));
@@ -396,8 +408,19 @@ pub fn approve(state: &State, journal: &Shared, p: &ApproveParams, now: i64) -> 
     // From here to the rows of the files, which are the agents' and not the person's.
     let workspace = run.workspace.clone();
     let _away = person::keep_away(journal, &workspace);
-    // Step 2: the write set, and a copy of what stands there now.
-    let writes = plan(&names, &chosen, contents)?;
+    // Step 2: the write set, the folders that go out of its way, and a copy of what stands there now.
+    let mut writes = plan(&names, &chosen, contents)?;
+    let moves = if p.aside {
+        let all = chosen.iter().map(|f| &f.path).chain(&rest);
+        let all: Vec<&str> = all.map(String::as_str).collect();
+        aside::moves(&repo, folder::in_place(&names, &chosen), &all)
+    } else {
+        Vec::new()
+    };
+    for write in &mut writes {
+        let one = moves.iter().find(|one| one.from == write.file.path);
+        write.file.aside = one.map(|one| one.to.clone());
+    }
     let kept = kept_dir(state, &run.id);
     let files: Vec<(&str, Option<&[u8]>)> = writes
         .iter()
@@ -421,37 +444,53 @@ pub fn approve(state: &State, journal: &Shared, p: &ApproveParams, now: i64) -> 
         names: &names,
         chosen: &chosen,
         writes: &writes,
+        moves: &moves,
     };
     let recorded = record_pending(state, journal, p, &approval, run, now);
     let mut run = recorded.inspect_err(|_| kept::forget(&kept, ONCE))?;
-    // Step 4: the files, one by one.
+    // Step 4: the folders, then the files, one by one.
     let place = Place {
         repo: &repo,
         names: &names,
         kept: &kept,
         temp: &files::temp_name(&run.id),
     };
-    for (index, write) in writes.iter().enumerate() {
+    for (index, one) in moves.iter().enumerate() {
         still_running(state).map_err(ended)?;
+        if let Err(e) = aside::go(state, &repo, one) {
+            let (left, away) = undo_all(state, &place, &[], &moves[..index]).map_err(ended)?;
+            let both = text::folder_not_moved(&aside::named(&one.from), &e, &left);
+            let (refusal, notice) = text::with_folders(both, &away);
+            let _guard = state.lock();
+            stop(state, journal, &run.id, &p.command, &said(notice), now);
+            return Err(refuse(ErrorKind::Internal, refusal));
+        }
+        count_file(state);
+    }
+    for (index, write) in writes.iter().enumerate() {
         let path = &write.file.path;
+        if carried(&moves, path) {
+            continue;
+        }
+        still_running(state).map_err(ended)?;
         let put = put_file(state, &place, path, &write.after, write.exec, &write.before);
         if let Err(e) = put {
-            let left = put_back(state, &place, &undo_of(&writes[..index])).map_err(ended)?;
-            let (kind, refusal, notice) = match e {
+            let written = undo_of(&writes[..index], &moves);
+            let (left, away) = undo_all(state, &place, &written, &moves).map_err(ended)?;
+            let (kind, both) = match e {
                 Refused::Changed => {
                     model::set_stale(&run.id, Some(vec![path.clone()]));
-                    let (refusal, notice) = text::file_changed(path, &left);
-                    (ErrorKind::Stale, refusal, notice)
+                    (ErrorKind::Stale, text::file_changed(path, &left))
                 }
                 Refused::System(e) => {
                     eprintln!(
                         "LEMON host: Runs: a file of Run #{} could not be written: {e}",
                         run.number
                     );
-                    let (refusal, notice) = text::write_failed(path, &e, &left);
-                    (ErrorKind::Internal, refusal, notice)
+                    (ErrorKind::Internal, text::write_failed(path, &e, &left))
                 }
             };
+            let (refusal, notice) = text::with_folders(both, &away);
             let _guard = state.lock();
             stop(state, journal, &run.id, &p.command, &said(notice), now);
             return Err(refuse(kind, refusal));
@@ -460,6 +499,9 @@ pub fn approve(state: &State, journal: &Shared, p: &ApproveParams, now: i64) -> 
     }
     still_running(state).map_err(ended)?;
     // Step 5: the journal, the applied approval and `run.approved`.
+    // The Run of the files that are left out takes the next number, before the lock as every claim.
+    let is_whole = rest.is_empty();
+    let _number = (!is_whole).then(|| state.claims.take(&format!("number/{workspace}")));
     let versions = run.versions();
     let files: Vec<Written> = writes
         .iter()
@@ -471,8 +513,13 @@ pub fn approve(state: &State, journal: &Shared, p: &ApproveParams, now: i64) -> 
             after: w.after.bytes().map(<[u8]>::to_vec),
         })
         .collect();
+    let applied = Applied {
+        files,
+        rest: &rest,
+        moved: &moves,
+    };
     let guard = state.lock();
-    match complete(journal, &mut run, &p.command, files, &rest, now) {
+    match complete(state, journal, &mut run, &p.command, applied, now) {
         Ok(result) => {
             kept::forget(&kept, ONCE);
             engine::finish(state, journal, &run);
@@ -482,8 +529,9 @@ pub fn approve(state: &State, journal: &Shared, p: &ApproveParams, now: i64) -> 
         Err(e) => {
             eprintln!("LEMON host: Runs: {}", e.message);
             drop(guard);
-            let left = put_back(state, &place, &undo_of(&writes)).map_err(ended)?;
-            let (refusal, notice) = text::record_failed(&left);
+            let written = undo_of(&writes, &moves);
+            let (left, away) = undo_all(state, &place, &written, &moves).map_err(ended)?;
+            let (refusal, notice) = text::with_folders(text::record_failed(&left), &away);
             let _guard = state.lock();
             stop(state, journal, &run.id, &p.command, &said(notice), now);
             Err(refuse(ErrorKind::Internal, refusal))
@@ -501,7 +549,7 @@ fn ended(_: Ended) -> ApiError {
     )
 }
 
-/// Counts a file that was written or put back.
+/// Counts a file that was written or put back, and a folder that was moved.
 fn count_file(state: &State) {
     state.crash_after.fetch_sub(1, Ordering::SeqCst);
 }
@@ -578,6 +626,7 @@ fn plan(
                     folders: files::missing_folders(names.root(), &path),
                     sha256: sha_of(&before),
                 }),
+                aside: None,
             },
             exec,
             after,
@@ -635,6 +684,7 @@ struct Approval<'a> {
     names: &'a Names,
     chosen: &'a [git::FileChange],
     writes: &'a [Planned],
+    moves: &'a [Move],
 }
 
 /// Step 1 for the folder and step 3: the folder is at the Run's base, and the pending approval is
@@ -653,6 +703,7 @@ fn record_pending(
         names,
         chosen,
         writes,
+        moves,
     } = *approval;
     let repo = names.root();
     // What `plan` found at each path: the last look before a write is for the same.
@@ -666,7 +717,7 @@ fn record_pending(
         .collect();
     let set: Vec<&WriteFile> = writes.iter().map(|w| &w.file).collect();
     let set = serde_json::to_string(&set).map_err(internal)?;
-    at_base(repo, &run, chosen, &stands)?;
+    at_base(repo, &run, chosen, &stands, moves)?;
     let _guard = loop {
         let asked = Instant::now();
         if let Some(meanwhile) = state
@@ -683,7 +734,7 @@ fn record_pending(
         }
         drop(guard);
         let now = folder::now_at(names, chosen);
-        at_base(repo, &run, chosen, &now)?;
+        at_base(repo, &run, chosen, &now, moves)?;
         // The kept copies are of what `plan` found.
         let moved = now.iter().zip(&stands).position(|both| match both {
             (Some(now), Some(then)) => !now.same(then),
@@ -778,16 +829,47 @@ struct Undo<'a> {
     before: Option<&'a Content>,
 }
 
-fn undo_of(writes: &[Planned]) -> Vec<Undo<'_>> {
+/// Whether a file goes with a folder that is moved aside: LEMON neither removes it nor puts it back.
+fn carried(moves: &[Move], path: &str) -> bool {
+    moves.iter().any(|one| one.carries(path))
+}
+
+fn undo_of<'a>(writes: &'a [Planned], moves: &[Move]) -> Vec<Undo<'a>> {
     writes
         .iter()
         .enumerate()
+        .filter(|(_, w)| !carried(moves, &w.file.path))
         .map(|(index, w)| Undo {
             index,
             file: &w.file,
             before: Some(&w.before),
         })
         .collect()
+}
+
+/// Takes back what an approval did, the newest first: the files it wrote, and then the folders it moved
+/// aside, whose places are free again. Answers what could not be put back, and the folders that still have
+/// their other names.
+fn undo_all(
+    state: &State,
+    place: &Place<'_>,
+    written: &[Undo<'_>],
+    moved: &[Move],
+) -> Result<(text::Left, Vec<Move>), Ended> {
+    let mut left = put_back(state, place, written)?;
+    let mut away = Vec::new();
+    for one in moved.iter().rev() {
+        still_running(state)?;
+        match aside::back(state, place.repo, one) {
+            Back::Done => count_file(state),
+            Back::Stays => away.push(one.clone()),
+            Back::Gone => left.changed.push(aside::named(&one.from)),
+        }
+    }
+    still_running(state)?;
+    left.changed.sort();
+    away.reverse();
+    Ok((left, away))
 }
 
 /// Puts the files an approval wrote back to what stood there, the newest first, and says which it
@@ -931,19 +1013,34 @@ fn actor_of(versions: &Versions<'_>, path: &str) -> String {
     }
 }
 
-/// Step 5 in one transaction; returns `{ run, files, rest, episode }`, `rest` the files of the result
-/// that were left out.
+/// What an approval did, for the journal.
+struct Applied<'a> {
+    files: Vec<Written>,
+    /// The files of the result that were left out.
+    rest: &'a [String],
+    /// The folders that were moved aside.
+    moved: &'a [Move],
+}
+
+/// Step 5 in one transaction; returns `{ run, files, rest, episode }` and, when folders were moved,
+/// `moved`. The files that were left out are a Run of their own from then on, the successor of this one.
 fn complete(
+    state: &State,
     journal: &Shared,
     run: &mut Run,
     command: &str,
-    mut files: Vec<Written>,
-    rest: &[String],
+    applied: Applied<'_>,
     now: i64,
 ) -> ApiResult<Value> {
+    let Applied {
+        mut files,
+        rest,
+        moved,
+    } = applied;
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let paths: Vec<String> = files.iter().map(|f| f.path.clone()).collect();
     let branch = run.base.branch.clone().unwrap_or_else(|| "HEAD".to_owned());
+    let mut next = rest::draft(state, journal, run, &paths, rest, now)?;
     journal.with(|j| {
         j.transact(|c| {
             let recorded = record::record(
@@ -968,17 +1065,27 @@ fn complete(
             } else {
                 text::applied_part(count, &branch, rest)
             };
-            run.push(
-                "run.approved",
-                json!({ "command": command, "files": paths, "rest": rest,
-                        "episode": recorded.episode, "session": recorded.session,
-                        "text": said(sentence) }),
-            );
+            let mut body = json!({
+                "command": command, "files": paths, "rest": rest,
+                "episode": recorded.episode, "session": recorded.session,
+                "text": said(sentence),
+            });
+            if !moved.is_empty() {
+                body["moved"] = json!(moved);
+            }
+            run.push("run.approved", body);
+            if let Some(next) = &mut next {
+                run.successor = Some(next.id.clone());
+                engine::insert_new(c, next, now)?;
+            }
             model::save(c, run, now)?;
-            let result = json!({
+            let mut result = json!({
                 "run": model::view(run), "files": paths, "rest": rest,
                 "episode": recorded.episode,
             });
+            if !moved.is_empty() {
+                result["moved"] = json!(moved);
+            }
             c.execute(
                 "UPDATE coderun_approvals SET state='applied', result=?3 WHERE run=?1 AND command=?2",
                 params![run.id, command, serde_json::to_string(&result)?],
@@ -1051,6 +1158,14 @@ fn both_sides(repo: &Path, run: &Run, set: &[WriteFile]) -> Option<(Vec<Side>, V
         .map(|c| c.path.clone())
         .collect();
     Some((sides, rest))
+}
+
+/// The files of the result that are not in a write set, as the Run has them.
+fn left_out(run: &Run, set: &[WriteFile]) -> Vec<String> {
+    let chosen: HashSet<&str> = set.iter().map(|f| f.path.as_str()).collect();
+    let changes = run.merge.changes.iter().map(|c| c.path.as_str());
+    let left = changes.filter(|path| !chosen.contains(path));
+    left.map(str::to_owned).collect()
 }
 
 /// What stood at a path before the approval: the kept copy, else what the base has. `None` when
@@ -1188,10 +1303,22 @@ fn pending_of(journal: &Shared, run: &str) -> Option<(String, String)> {
         .flatten()
 }
 
+/// The folders that an approval was to move aside, as its write set names them.
+fn moves_of(set: &[WriteFile]) -> Vec<Move> {
+    let moves = set.iter().filter_map(|file| {
+        Some(Move {
+            from: file.path.clone(),
+            to: file.aside.clone()?,
+        })
+    });
+    moves.collect()
+}
+
 /// The replay of a pending approval at host start (section 14.5). Every file is looked at first: one
 /// that holds the result was written, one as it was before is written now, and any other stops the
-/// replay, as a file that cannot be written does. Then step 5 runs, or every file written goes
-/// back to what it was. The caller holds the engine lock.
+/// replay, as a file that cannot be written does. The folders that were to be moved aside are looked at
+/// and moved in the same way, before the files. Then step 5 runs, or every file written and every folder
+/// moved goes back to what it was. The caller holds the engine lock.
 pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
     let Some((command, set_text)) = pending_of(journal, &run.id) else {
         return;
@@ -1201,8 +1328,11 @@ pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
     let repo = repo_of(journal, run);
     // It stopped and every file is back; only the journal does not say so yet.
     if let Some(notice) = kept::stopped(&kept) {
-        let left = || repo.map_or_else(|_| text::Left::default(), |repo| left_of(&repo, &set));
-        let notice = notice.unwrap_or_else(|| said(text::record_failed(&left()).1));
+        let left = || repo.map_or_else(|_| Default::default(), |repo| left_of(&repo, &set));
+        let notice = notice.unwrap_or_else(|| {
+            let (left, away) = left();
+            said(text::with_folders(text::record_failed(&left), &away).1)
+        });
         stop(state, journal, &run.id, &command, &notice, now);
         return;
     }
@@ -1220,13 +1350,16 @@ pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
     };
     sweep(&place, &set);
     // Without an answer of git every file that is not written yet is one that cannot be read.
-    let (sides, rest) = both_sides(&repo, run, &set).unwrap_or_default();
+    let (sides, rest) =
+        both_sides(&repo, run, &set).unwrap_or_else(|| (Vec::new(), left_out(run, &set)));
     for (index, (file, side)) in set.iter_mut().zip(&sides).enumerate() {
         if file.after.is_none() {
             let before = before_of(&kept, index, file, Some(side));
             file.after = Some(besides_of(side, before.as_ref()));
         }
     }
+    let moves = moves_of(&set);
+    let folders: Vec<aside::Found> = moves.iter().map(|one| aside::look(&repo, one)).collect();
     let seen: Vec<Seen> = set
         .iter()
         .enumerate()
@@ -1240,10 +1373,42 @@ pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
     let found = |index: &usize| &seen[*index].found;
     let mut done: Vec<usize> = (0..set.len())
         .filter(|index| matches!(found(index), Found::Written))
+        .filter(|index| !carried(&moves, &set[*index].path))
         .collect();
-    let mut stopped = stop_of(&set, &seen);
+    let of = |wanted: aside::Found| {
+        let both = moves.iter().zip(&folders);
+        both.filter(move |(_, found)| **found == wanted)
+            .map(|(one, _)| one)
+    };
+    // The one somebody made again is among them: what LEMON moved still has the other name.
+    let mut moved: Vec<Move> = (of(aside::Found::Moved).chain(of(aside::Found::Changed)))
+        .cloned()
+        .collect();
+    let mut stopped = stop_of(&set, &seen).or_else(|| {
+        let again = of(aside::Found::Changed).next()?;
+        Some(Stop::Move(
+            again.from.clone(),
+            io::ErrorKind::AlreadyExists.into(),
+        ))
+    });
+    if stopped.is_none() {
+        for one in of(aside::Found::Due) {
+            if still_running(state).is_err() {
+                return;
+            }
+            if let Err(e) = aside::go(state, &repo, one) {
+                stopped = Some(Stop::Move(one.from.clone(), e));
+                break;
+            }
+            count_file(state);
+            moved.push(one.clone());
+        }
+    }
     if stopped.is_none() {
         for (index, one) in seen.iter().enumerate() {
+            if carried(&moves, &set[index].path) {
+                continue;
+            }
             let (Found::Due(after), Some(before)) = (&one.found, &one.before) else {
                 continue;
             };
@@ -1280,23 +1445,25 @@ pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
         // One may stand where a file goes back to.
         unmake();
         let written: Vec<Undo<'_>> = done.iter().map(|index| undo(*index)).collect();
-        let left = put_back(state, &place, &written);
+        let left = undo_all(state, &place, &written, &moved);
         unmake();
         left
     };
     let notice = if let Some(stopped) = stopped {
-        let Ok(mut left) = back() else {
+        let Ok((mut left, away)) = back() else {
             return;
         };
-        match stopped {
+        let notice = match stopped {
             Stop::Write(path, Refused::System(e)) => text::write_failed(&path, &e, &left).1,
             Stop::Write(path, Refused::Changed) => text::file_changed(&path, &left).1,
+            Stop::Move(path, e) => text::folder_not_moved(&aside::named(&path), &e, &left).1,
             Stop::Found(path, changed) => {
                 left.changed.extend(changed);
                 left.changed.sort();
                 text::apply_stopped(&path, &left)
             }
-        }
+        };
+        text::with_folders((notice.clone(), notice), &away).1
     } else {
         // The host may have ended before it took an emptied folder away.
         for file in set.iter().filter(|file| file.sha256.is_none()) {
@@ -1322,7 +1489,12 @@ pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
                 },
             })
             .collect();
-        match complete(journal, run, &command, files, &rest, now) {
+        let applied = Applied {
+            files,
+            rest: &rest,
+            moved: &moves,
+        };
+        match complete(state, journal, run, &command, applied, now) {
             Ok(_) => {
                 kept::forget(&kept, ONCE);
                 engine::finish(state, journal, run);
@@ -1330,21 +1502,24 @@ pub fn replay(state: &State, journal: &Shared, run: &mut Run, now: i64) {
             }
             Err(e) => {
                 eprintln!("LEMON host: Runs: {}", e.message);
-                let Ok(left) = back() else {
+                let Ok((left, away)) = back() else {
                     return;
                 };
-                text::record_failed(&left).1
+                text::with_folders(text::record_failed(&left), &away).1
             }
         }
     };
     stop(state, journal, &run.id, &command, &said(notice), now);
 }
 
-/// The files of an approval that stopped which are not as they were, for a mark without its sentence.
-fn left_of(repo: &Path, set: &[WriteFile]) -> text::Left {
+/// The files of an approval that stopped which are not as they were, and the folders that still have
+/// another name, for a mark without its sentence.
+fn left_of(repo: &Path, set: &[WriteFile]) -> (text::Left, Vec<Move>) {
     let mut left = text::Left::default();
+    let mut away = moves_of(set);
+    away.retain(|one| folder::is_folder(&repo.join(&one.to)));
     let names = folder::names_of(repo, set.iter().map(|f| f.path.as_str()));
-    for file in set {
+    for file in set.iter().filter(|file| !carried(&away, &file.path)) {
         let Ok(now) = names.read(&target(repo, &file.path), SHORT) else {
             left.changed.push(file.path.clone());
             continue;
@@ -1365,7 +1540,7 @@ fn left_of(repo: &Path, set: &[WriteFile]) -> text::Left {
     }
     left.ours.sort();
     left.changed.sort();
-    left
+    (left, away)
 }
 
 /// Removes what a host that ended inside a write left beside the files of a write set.
@@ -1387,6 +1562,8 @@ enum Stop {
     Found(String, Vec<String>),
     /// This file could not be written.
     Write(String, Refused),
+    /// This folder could not be moved aside, or somebody made it again.
+    Move(String, io::Error),
 }
 
 fn stop_of(set: &[WriteFile], seen: &[Seen]) -> Option<Stop> {

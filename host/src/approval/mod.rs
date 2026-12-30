@@ -69,7 +69,10 @@ use serde_json::{Map, Value, json};
 use std::{
     collections::{HashMap, VecDeque},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, OnceLock, PoisonError},
+    sync::{
+        Arc, Mutex, OnceLock, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant},
 };
 
@@ -110,7 +113,9 @@ pub(crate) struct Inner {
     /// The permission hooks that wait, each with its connection.
     hooks: Mutex<Vec<hooks::Hook>>,
     /// The requests of hooks that ended before they got an answer.
-    left: Mutex<Vec<String>>,
+    left: Mutex<Vec<hooks::Left>>,
+    /// The host ends, and its connections with it.
+    closing: AtomicBool,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -160,6 +165,7 @@ impl Approvals {
                 question_listener: Mutex::new(None),
                 hooks: Mutex::new(Vec::new()),
                 left: Mutex::new(Vec::new()),
+                closing: AtomicBool::new(false),
             }),
         }
     }
@@ -167,6 +173,12 @@ impl Approvals {
     /// Lets the hooks of called conversations wait for as long as `app` has a window.
     pub(crate) fn attend(&self, app: &Arc<crate::app::App>) {
         self.inner.waits.attend(app);
+    }
+
+    /// The host ends: from now on the end of a connection says nothing of its hook, which waits on at
+    /// the next host (docs/inside.md section 10).
+    pub fn close(&self) {
+        self.inner.closing.store(true, Ordering::SeqCst);
     }
 
     /// Connects the driven sessions: `driven` answers Codex requests, interrupts and steers; the
@@ -199,6 +211,7 @@ struct AnyRequest {
     payload: Option<Value>,
     process: Option<Value>,
     at: Option<Value>,
+    again: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -237,6 +250,8 @@ struct DecideParams {
     rule: Option<RuleRequest>,
     /// The answers to the questions of a hook's request, by the text of each.
     answers: Option<Map<String, Value>>,
+    /// The permission mode that goes with an `allow`, one of those the request names.
+    mode: Option<String>,
     change: String,
 }
 
@@ -249,6 +264,9 @@ struct RuleRequest {
     session: Option<i64>,
     #[serde(default)]
     risk: Vec<String>,
+    /// The rule counts in all projects (docs/inside.md section 6).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    everywhere: bool,
 }
 
 #[derive(Deserialize)]
@@ -288,6 +306,10 @@ struct RuleInput {
     _created: Option<Value>,
     #[serde(default, rename = "seq", skip_serializing)]
     _seq: Option<Value>,
+    #[serde(default, rename = "used", skip_serializing)]
+    _used: Option<Value>,
+    #[serde(default, rename = "last", skip_serializing)]
+    _last: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -407,10 +429,10 @@ pub(crate) struct Incoming<'a> {
 /// Which rules may answer a request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Covers {
-    /// Work that was started in the app: every rule of the project.
+    /// Work that was started in the app: every rule of the project and of all projects.
     All,
-    /// A conversation in a terminal: those the person made. The rules every project has are for
-    /// commands such an agent does not ask about (docs/desktop.md section 7.9).
+    /// A conversation in a terminal: those of them the person made. The rules every project begins with
+    /// are for commands such an agent does not ask about (docs/desktop.md section 7.9).
     Person,
     /// A question or a plan: only the person.
     Nothing,
@@ -493,6 +515,7 @@ pub(crate) fn store(
                 by: "rule",
             };
             record::decide(c, &id, &verdict, at)?;
+            rules::count_use(c, &rule.id, at)?;
             approval = record::load(c, &id)?.ok_or_else(|| anyhow::anyhow!("lost"))?;
             crate::risk::approval_decided(c, &id)?;
             let (label, said) = rule.matcher.said(&rule.tool_name);
@@ -853,9 +876,14 @@ fn rule_for(
     } else {
         session
     };
+    let everywhere = sent.is_some_and(|sent| sent.everywhere);
     Ok(Rule {
         id: rules::new_id(),
-        workspace: approval.workspace.clone(),
+        workspace: if everywhere {
+            rules::EVERYWHERE.to_owned()
+        } else {
+            approval.workspace.clone()
+        },
         agent,
         tool_name: approval.tool_name.clone(),
         matcher,
@@ -863,6 +891,8 @@ fn rule_for(
         risk,
         created: at,
         seq: 0,
+        used: 0,
+        last: None,
     })
 }
 
@@ -946,6 +976,10 @@ fn decide(inner: &Arc<Inner>, journal: &Shared, p: &DecideParams, now: i64) -> A
     if p.rule.is_some() && decision != "allowAlways" && decision != "allowSession" {
         return Err(bad("A rule goes with allowAlways or allowSession."));
     }
+    let everywhere = p.rule.as_ref().is_some_and(|rule| rule.everywhere);
+    if everywhere && decision != "allowAlways" {
+        return Err(bad("A rule for all projects goes with allowAlways."));
+    }
     let denies = decision.starts_with("deny");
     let reason = if denies { reason } else { None };
     let answers = match &ask {
@@ -956,10 +990,19 @@ fn decide(inner: &Arc<Inner>, journal: &Shared, p: &DecideParams, now: i64) -> A
         None if p.answers.is_some() => return Err(bad("Only a question takes answers.")),
         None => None,
     };
-    let content = match &answers {
-        Some(answers) => json!([p.approval, decision, reason, p.rule, answers]),
-        None => json!([p.approval, decision, reason, p.rule]),
-    };
+    let mode = p.mode.as_deref();
+    if let Some(mode) = mode {
+        journal.with(|j| hooks::check_mode(j.db(), &p.approval, decision, mode))?;
+    }
+    let mut content = vec![
+        json!(p.approval),
+        json!(decision),
+        json!(reason),
+        json!(p.rule),
+    ];
+    content.extend(answers.clone());
+    content.extend(mode.map(|mode| json!({ "mode": mode })));
+    let content = Value::Array(content);
     let fingerprint = digest(content.to_string().as_bytes());
     let asked = journal.with(|j| bridge::open_request(j.db(), &p.approval).map_err(internal))?;
     let now = match &asked {
@@ -980,7 +1023,7 @@ fn decide(inner: &Arc<Inner>, journal: &Shared, p: &DecideParams, now: i64) -> A
         }
         let rule = match decision {
             "allowAlways" | "allowSession" => {
-                if ask.is_some() {
+                if ask.is_some() || everywhere {
                     hooks::check_rule(&approval, p.rule.as_ref())?;
                 }
                 Some(rule_for(j.db(), &approval, decision, p.rule.as_ref(), now)?)
@@ -1052,7 +1095,7 @@ fn decide(inner: &Arc<Inner>, journal: &Shared, p: &DecideParams, now: i64) -> A
                 let done = record::load(c, &approval.id)?.ok_or_else(|| anyhow::anyhow!("lost"))?;
                 let title = done.title.text.clone();
                 let of_card = match &ask {
-                    Some(ask) => asks::decided(c, ask, denies, answers.as_ref(), &done, now)?,
+                    Some(ask) => asks::decided(c, ask, denies, answers.as_ref(), mode, &done, now)?,
                     None => None,
                 };
                 let summary = if let Some(summary) = of_card {
@@ -1134,6 +1177,10 @@ fn driven_sessions(c: &Connection, workspace: &str) -> Result<Vec<i64>> {
 
 fn rules_of(journal: &Shared, p: &RulesParams, now: i64) -> ApiResult<Value> {
     journal.with(|j| {
+        if p.workspace == rules::EVERYWHERE {
+            let rules = rules::of_workspace(j.db(), &p.workspace).map_err(internal)?;
+            return Ok(json!({ "rules": rules }));
+        }
         workspace_exists(j.db(), &p.workspace)?;
         let rules = j
             .transact(|c| {
@@ -1165,7 +1212,10 @@ fn save_rule(inner: &Inner, journal: &Shared, p: &SaveRuleParams, now: i64) -> A
         if let Some(result) = stored(j.db(), &p.change, "approval.saveRule", &fingerprint)? {
             return Ok(result);
         }
-        workspace_exists(j.db(), &input.workspace)?;
+        // A removed rule of all projects comes back this way. No session is one of all projects.
+        if input.workspace != rules::EVERYWHERE {
+            workspace_exists(j.db(), &input.workspace)?;
+        }
         if let Some(session) = input.session {
             let workspace: Option<String> = j
                 .db()
@@ -1207,6 +1257,8 @@ fn save_rule(inner: &Inner, journal: &Shared, p: &SaveRuleParams, now: i64) -> A
             risk: risk.clone(),
             created: existing.as_ref().map_or(now, |r| r.created),
             seq: 0,
+            used: 0,
+            last: None,
         };
         j.transact(|c| {
             if existing.is_some() {

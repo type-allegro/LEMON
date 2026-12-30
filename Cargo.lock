@@ -614,7 +614,7 @@ dependencies = [
 
 [[package]]
 name = "lemonade-host"
-version = "0.1.0-beta.0"
+version = "0.1.0-beta.1"
 dependencies = [
  "anyhow",
  "hex",
@@ -634,7 +634,7 @@ dependencies = [
 
 [[package]]
 name = "lemonade-setup"
-version = "0.1.0-beta.0"
+version = "0.1.0-beta.1"
 dependencies = [
  "anyhow",
  "flate2",

@@ -1,0 +1,23 @@
+/* Colours of the cards that the palettes of ui/kit/tokens.css do not have, as the reference has them
+   (docs/design/canvas-timeline/demo/css): the letters of the yellow button of the canvas, and the card
+   of the timeline, which is yellow itself in both themes (`rq0` there). */
+.kit-lite {
+  --on-yellow: #241c00;
+}
+.kit-pro .cd-card {
+  --ink: #1b1600;
+  --ink2: #3a3000;
+  --bg: #ffd21f;
+  --card: #fff1ae;
+  --cardb: rgba(27, 22, 0, 0.28);
+  --soft: #ffe36b;
+  --line: #1b1600;
+  --red: #a3200f;
+  --focus: #1b1600;
+  --hov: 1;
+  --cmdt: #ffe98a;
+  --add: rgba(38, 140, 90, 0.2);
+  --del: rgba(200, 60, 50, 0.18);
+  --pa: #1b1600;
+  --pd: #1b1600;
+}

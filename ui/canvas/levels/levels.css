@@ -1,0 +1,351 @@
+/* The other levels of the zoom (docs/design/canvas-timeline/SPEC.md chapters 7.4 and 17). The places
+   come from places.ts; what stands here has to agree with its heights. */
+.cv-l-world {
+  position: relative;
+  animation: cv-l-comes 0.22s ease-out;
+}
+@keyframes cv-l-comes {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.cv-l-world button {
+  text-align: left;
+  user-select: none;
+}
+.cv-l-world button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cv-l-pin {
+  position: absolute;
+  right: -9px;
+  top: -10px;
+  border-radius: 12px 12px 12px 3px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.cv-l-pin .cd-pin {
+  display: block;
+}
+
+/* What was read of a paired computer that is away stays, without colour (section 15.2). */
+.cv-l-mute {
+  --ybg: var(--card);
+  --yb: var(--line);
+  --yt: var(--ink2);
+  --yellow: var(--ink2);
+  --yink: var(--bg);
+  --kit-wait: var(--ink2);
+  --kit-wait-ink: var(--bg);
+  --red: var(--line);
+}
+
+/* ---- 25 % ---- */
+.cv-l-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 16px 14px 16px 18px;
+  border-radius: 16px;
+  background: var(--blk);
+  box-shadow: inset 0 0 0 1px var(--blkb);
+}
+.cv-l-card > b {
+  font-size: 42px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.cv-l-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.cv-l-card.cv-l-waits {
+  background: var(--ybg);
+  box-shadow: inset 0 0 0 1.6px var(--yb);
+}
+.cv-l-bar {
+  position: absolute;
+  border-radius: 7px;
+  background: var(--ink);
+}
+.cv-l-bar.cv-l-open {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.6px var(--line);
+}
+.cv-l-bar.cv-l-waits {
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 1.6px var(--yb);
+}
+
+/* ---- 60 % ---- */
+.cv-l-head {
+  position: absolute;
+}
+.cv-l-head > b {
+  display: block;
+  padding-right: 42px;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-l-head > i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 14.5px;
+  font-style: normal;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+}
+.cv-l-head > u {
+  position: absolute;
+  top: 29px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cardb);
+}
+.cv-l-head s {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: width 0.5s;
+}
+.cv-l-step {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 21px;
+  border-radius: 4px;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+.cv-l-step > b {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+.cv-l-step > i {
+  width: 56px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--blk);
+}
+.cv-l-next {
+  position: absolute;
+  border-left: 1.7px solid var(--ink2);
+}
+.cv-l-next.cv-l-todo {
+  border-left: 1.6px dashed var(--line);
+}
+
+/* ---- 200 % ---- */
+.cv-l-deep {
+  position: absolute;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: var(--blk);
+  box-shadow: inset 0 0 0 1px var(--blkb);
+  cursor: pointer;
+}
+/* The press on a block is that of this button, which its words lie on. */
+.cv-l-deep > button {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.cv-l-deep > :not(button, .cv-l-pin) {
+  position: relative;
+}
+.cv-l-deep.cv-l-doing,
+.cv-l-deep.cv-l-stopped {
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--cardb),
+    var(--sh);
+}
+.cv-l-deep.cv-l-stopped {
+  box-shadow: inset 0 0 0 1.6px var(--red);
+}
+.cv-l-deep.cv-l-waiting {
+  background: var(--ybg);
+  box-shadow: inset 0 0 0 1.6px var(--yb);
+}
+.cv-l-deep.cv-l-todo {
+  background: transparent;
+  box-shadow: none;
+}
+/* To do again after an undo, as at 100 %. */
+.cv-l-deep.cv-l-undone {
+  background: var(--soft);
+}
+/* The dashes lie on the edge, so that what is inside stands as in every other block. */
+.cv-l-deep.cv-l-todo::before {
+  position: absolute;
+  inset: 0;
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+  content: "";
+  pointer-events: none;
+}
+.cv-l-deep.cv-l-dropped {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--blk) 6px 7px);
+}
+.cv-l-deep.cv-l-middle {
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    var(--sh);
+}
+.cv-l-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+}
+.cv-l-title > b {
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 34px;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-l-when {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  max-width: 50%;
+  margin-left: 28px;
+  color: var(--ink2);
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 24px;
+}
+.cv-l-when > .where {
+  max-width: 45%;
+}
+.cv-l-when > .where:not([data-away]) {
+  color: inherit;
+}
+.cv-l-when > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-l-lead {
+  display: -webkit-box;
+  margin: 10px 0 0 36px;
+  overflow: hidden;
+  color: var(--ink2);
+  font-size: 16px;
+  line-height: 25px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+}
+.cv-l-asks {
+  display: flex;
+  gap: 18px;
+}
+.cv-l-asks > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-l-asks > b {
+  flex: none;
+  color: var(--yt);
+  font-weight: 650;
+}
+.cv-l-asks .kit-ags {
+  vertical-align: -3px;
+}
+.cv-l-code {
+  margin: 14px 0 0 36px;
+  padding: 8px 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--card);
+}
+.cv-l-doing .cv-l-code,
+.cv-l-stopped .cv-l-code {
+  background: var(--soft);
+}
+.cv-l-code .kit-code {
+  font-size: 13.5px;
+  line-height: 25px;
+}
+.cv-l-code .kit-cl:not(.kit-cl-gap) {
+  height: 25px;
+}
+/* In the dark a comment on the ground of an added line would be too pale to read (4.37 of 4.5). */
+.cv-l-code :is(.kit-cl-add, .kit-cl-del) .kit-hcomment {
+  color: var(--ink2);
+}
+.cv-l-tasks {
+  margin: 14px 0 0 36px;
+}
+.cv-l-tasks > li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 26px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 26px;
+}
+.cv-l-tasks > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-l-results {
+  margin: 14px 0 0 36px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.cv-l-results > b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 20px;
+}
+.cv-l-results code {
+  display: block;
+  overflow: hidden;
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 23px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

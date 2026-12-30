@@ -125,7 +125,9 @@ describe("the start", { concurrency: 4 }, () => {
       await page.reload();
       await page.locator("#root > *").waitFor();
       const fonts = await page.evaluate(() => window.atFirst);
-      assert.equal(fonts.length, 5);
+      // Four weights of Pretendard and JetBrains Mono for the screens of today; Pretendard Variable,
+      // Geist and Geist Mono for the canvas and the timeline (ui/base/fonts.css).
+      assert.equal(fonts.length, 8);
       for (const font of fonts) assert.match(font, / loaded$/);
     }));
 

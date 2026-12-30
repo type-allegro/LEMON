@@ -1,10 +1,17 @@
 // The kinds of files Connect edits (docs/desktop.md section 4.1), each as a `FileSpec`: a JSON file,
 // a table of a TOML file and the skill, which the app writes whole. Every edit is a splice of the
 // text, so what the person wrote keeps its bytes.
-import { JsonText, SpliceError, pointerOf, type Key } from "./jsonc.ts";
+import { JsonText, SpliceError, jsonStop, pointerOf, type Key } from "./jsonc.ts";
 import type { Adds, ConnectRecord, FileSpec, Item, MemberRecord, Planned } from "./restore.ts";
 import { deepEqual, isObject, sha256, withoutBom } from "./text.ts";
-import { findTable, parseToml, removeTable, removeTablesUnder, setTable } from "./toml.ts";
+import {
+  findTable,
+  parseToml,
+  removeTable,
+  removeTablesUnder,
+  setTable,
+  tomlStop,
+} from "./toml.ts";
 
 /** A member of an object that the app sets to a value. */
 export interface MemberEdit {
@@ -277,9 +284,10 @@ export function jsonSpec({
   hooks,
 }: JsonSpecOptions): FileSpec {
   const open = (text: string | null): JsonText => {
-    const doc = JsonText.open(isBlank(text) ? "{}" : (text as string), comments);
-    if (!doc) throw new SpliceError("The file is not valid JSON.");
-    return doc;
+    if (isBlank(text)) text = "{}";
+    const doc = JsonText.open(text as string, comments);
+    if (doc) return doc;
+    throw new SpliceError("The file is not valid JSON.", jsonStop(text as string, comments));
   };
   /**
    * The values alone. Without comments the parser of the system reads them, which is many times
@@ -354,7 +362,7 @@ export function tomlSpec({ path, adds, table, values, owned }: TomlSpecOptions):
   const at = table.join(".");
   const valuesIn = (text: string): Record<string, unknown> | undefined => {
     const doc = parseToml(text);
-    if (!doc) throw new SpliceError("The file is not valid TOML.");
+    if (!doc) throw new SpliceError("The file is not valid TOML.", tomlStop(text));
     return findTable(doc, table)?.values;
   };
   const stateIn = (text: string, record: ConnectRecord | null): Item["state"] => {
@@ -365,7 +373,7 @@ export function tomlSpec({ path, adds, table, values, owned }: TomlSpecOptions):
   };
   const write = (text: string): Planned => {
     const edit = setTable(text, table, values);
-    if (!edit) throw new SpliceError("The file is not valid TOML.");
+    if (!edit) throw new SpliceError("The file is not valid TOML.", tomlStop(text));
     if (!edit.changed) return { text, members: [] };
     const member: MemberRecord = { at, wrote: values };
     if (edit.before !== undefined) member.before = edit.before;

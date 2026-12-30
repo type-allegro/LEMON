@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { useView } from "../state/view.ts";
 
-export type PageName = "general" | "agents" | "rules" | "data" | "about";
+export type PageName = "general" | "agents" | "computers" | "rules" | "data" | "about";
 
 export const usePage = create<{ page: PageName }>(() => ({ page: "general" }));
 

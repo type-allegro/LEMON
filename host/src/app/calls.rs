@@ -5,11 +5,14 @@
 //! of a file, and it is made again from the file at any time. What a conversation did is the
 //! engine's: a call begins its session with the document a hook would have written, and its end is
 //! such a document too, so that the engine closes the turn and the requests.
+//!
+//! A conversation that joined (section 5.2) has a call file as well, and counts as a called one here.
 use super::{
     App, callfile,
     callfile::CallFile,
-    model::EndedHow,
-    store::{self, Called},
+    joins,
+    model::{EndedHow, Limit},
+    store::{self, Called, Conversation},
     work,
 };
 use crate::{
@@ -18,7 +21,10 @@ use crate::{
     coded,
     journal::{Journal, Shared, SpoolDoc, internal},
     mcp::{link::Proc, process::alive},
-    transcript::attach::{DAEMON_GONE, UNLOADED},
+    transcript::{
+        attach::{DAEMON_GONE, UNLOADED},
+        limit,
+    },
 };
 use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension};
@@ -49,12 +55,15 @@ struct Session {
     workspace: String,
     /// When it ended, `None` while it goes on.
     ended: Option<i64>,
+    /// LEMON runs its agent, or ran it until a moment ago.
+    led: bool,
 }
 
 fn session(db: &Connection, agent: &str, conversation: &str) -> Result<Option<Session>> {
     Ok(db
         .prepare_cached(
-            "SELECT id, workspace, CASE WHEN state='ended' THEN coalesce(ended, updated) END
+            "SELECT id, workspace, CASE WHEN state='ended' THEN coalesce(ended, updated) END,
+               coalesce(control, '')='driven'
              FROM sessions WHERE actor=?1 AND agent_session=?2 ORDER BY id LIMIT 1",
         )?
         .query_row([agent, conversation], |row| {
@@ -62,6 +71,7 @@ fn session(db: &Connection, agent: &str, conversation: &str) -> Result<Option<Se
                 id: row.get(0)?,
                 workspace: row.get(1)?,
                 ended: row.get(2)?,
+                led: row.get(3)?,
             })
         })
         .optional()?)
@@ -82,6 +92,12 @@ fn told_reason(db: &Connection, session: i64) -> Result<Option<String>> {
     Ok((detail["phase"] == "end")
         .then(|| detail["reason"].as_str().map(str::to_owned))
         .flatten())
+}
+
+/// The usage limit at which the last turn of a session ended (docs/inside.md section 10).
+pub fn limit(db: &Connection, session: i64) -> Result<Option<Limit>> {
+    let found = limit::of_session(db, session)?;
+    Ok(found.map(|(at, text, until)| Limit { at, text, until }))
 }
 
 /// Tells the engine that a conversation begins, goes on or ends, as a hook of the agent would.
@@ -159,8 +175,10 @@ pub fn check(call: &CallFile) -> ApiResult<()> {
         "config must be an absolute path or null."
     } else if call.process.is_some_and(|p| p.pid <= 0 || p.start <= 0) {
         "process must have a pid and a start time."
-    } else if call.called <= 0 || call.times == 0 {
-        "called and times must be positive."
+    } else if call.called <= 0 {
+        "called must be positive."
+    } else if (call.times == 0) != call.joined.is_some() {
+        "times must be positive, and 0 for a conversation that joined."
     } else {
         return Ok(());
     };
@@ -179,6 +197,12 @@ fn take(j: &mut Journal, root: &Path, call: &CallFile, now: i64) -> ApiResult<Ca
     {
         return Ok(row.clone());
     }
+    if row.is_none() && call.joined.is_some() && !joins::takes(j.db(), call).map_err(internal)? {
+        callfile::remove(root, of.0, of.1);
+        return Err(not_called());
+    }
+    take_back(j, root, of, (now, true))?;
+    let row = store::called(j.db(), of.0, of.1).map_err(internal)?;
     let known = session(j.db(), of.0, of.1).map_err(internal)?;
     let mut over = None;
     match &known {
@@ -343,17 +367,28 @@ pub fn started(
     reason: Option<&str>,
     (at, now): (i64, i64),
 ) -> ApiResult<Called> {
-    let row = known(journal, agent, conversation, now)?.ok_or_else(not_called)?;
-    let file = callfile::read(journal.root(), agent, conversation);
-    let process = file.and_then(|file| file.process).or(row.process);
-    let same = row.process == process;
-    // Its end is known already. When the process was gone, the host only saw that later.
-    let is_over = same
-        && matches!(row.ended, Some((end, how)) if how != EndedHow::Gone && at < end && end <= now);
-    // The agent shortened its context: the same conversation in the same process.
-    let nothing_new = reason == Some("compact") || same && row.ended.is_none() || is_over;
+    let root = journal.root();
+    known(journal, agent, conversation, now)?.ok_or_else(not_called)?;
+    let file = callfile::read(root, agent, conversation);
     journal.with(|j| {
         j.batch(|j| {
+            take_back(j, root, (agent, conversation), (now, true))?;
+            let row = store::called(j.db(), agent, conversation)
+                .map_err(internal)?
+                .ok_or_else(not_called)?;
+            let session = session(j.db(), agent, conversation).map_err(internal)?;
+            let process = file.and_then(|file| file.process).or(row.process);
+            let same = row.process == process;
+            // Its end is known already. When the process was gone, the host only saw that later.
+            let is_over = same
+                && matches!(row.ended, Some((end, how))
+                    if how != EndedHow::Gone && at < end && end <= now);
+            // The agent shortened its context: the same conversation in the same process. While LEMON
+            // runs an agent in it, that one is what goes on.
+            let nothing_new = reason == Some("compact")
+                || same && row.ended.is_none()
+                || is_over
+                || session.is_some_and(|session| session.led);
             j.transact(|c| store::told_start(c, agent, conversation, at, now))
                 .map_err(internal)?;
             if nothing_new {
@@ -368,7 +403,8 @@ pub fn started(
 }
 
 /// `call.event` `end` of a hook that began at `at`. One that is older than the last thing the
-/// conversation did counts for nothing (section 5.9).
+/// conversation did counts for nothing (section 5.9), and so does the end of its own program while LEMON
+/// runs an agent in it.
 pub fn ended(
     journal: &Shared,
     agent: &str,
@@ -381,6 +417,9 @@ pub fn ended(
     let reason = reason.map(|reason| reason.chars().take(REASON_CHARS).collect::<String>());
     journal.with(|j| {
         let session = session(j.db(), agent, conversation).map_err(internal)?;
+        if session.as_ref().is_some_and(|session| session.led) {
+            return Ok(false);
+        }
         let last = store::last_deed(j.db(), &row, session.map(|s| s.id), now).map_err(internal)?;
         if at < last {
             return Ok(false);
@@ -401,8 +440,8 @@ fn released(journal: &Shared) {
 }
 
 /// The first look of a host: what happened to the called conversations while no host ran. A row
-/// whose file is gone was forgotten, and a conversation that a live process is in goes on. What
-/// fails for one of them holds up no other.
+/// whose file is gone was forgotten, by a host that was killed before it was done, and a conversation
+/// that a live process is in goes on. What fails for one of them holds up no other.
 pub fn catch_up(journal: &Shared, now: i64) {
     let root = journal.root();
     if !journal.is_open() {
@@ -411,9 +450,12 @@ pub fn catch_up(journal: &Shared, now: i64) {
     let _ = journal.with(|j| {
         for row in store::all_called(j.db(), None).map_err(internal)? {
             if callfile::is_missing(root, &row.agent, &row.conversation) {
-                let _ =
-                    j.transact(|c| store::forget(c, &row.agent, &row.conversation, next_seq(c)?));
+                let _ = joins::leave(j, root, &[conversation(&row)]).and_then(|()| {
+                    j.transact(|c| store::forget(c, &row.agent, &row.conversation, next_seq(c)?))
+                        .map_err(internal)
+                });
             } else if row.ended.is_some()
+                && !is_led(j.db(), &row)?
                 && is_current(root, &row.agent, &row.conversation, row.process)
             {
                 let _ = j.batch(|j| go_on(j, &row, row.process, now));
@@ -505,7 +547,8 @@ fn told_ends(db: &Connection) -> Result<Vec<(Called, i64, i64)>> {
             "SELECT c.agent, c.conversation, s.id, coalesce(s.ended, s.updated)
              FROM called c JOIN sessions s ON s.id=(SELECT id FROM sessions
                WHERE actor=c.agent AND agent_session=c.conversation ORDER BY id LIMIT 1)
-             WHERE s.state='ended' AND (c.ended IS NULL OR c.how='gone')",
+             WHERE s.state='ended' AND (c.ended IS NULL OR c.how='gone')
+               AND coalesce(s.control, '')<>'driven'",
         )?
         .query_map([], |row| {
             Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
@@ -551,6 +594,7 @@ pub fn end_gone(app: &App, journal: &Shared, now: i64) {
             // It may have ended, or gone on in another process, since it was read.
             let now_row = store::called(j.db(), &row.agent, &row.conversation).map_err(internal)?;
             match now_row.filter(|now| now.process == Some(process)) {
+                Some(row) if is_led(j.db(), &row)? => Ok(false),
                 Some(row) => j.batch(|j| finish(j, &row, (EndedHow::Gone, None), now)),
                 None => Ok(false),
             }
@@ -560,6 +604,127 @@ pub fn end_gone(app: &App, journal: &Shared, now: i64) {
             released(journal);
         }
     }
+}
+
+// ------------------------------------------------------------------------------ in LEMON
+
+/// For how long the turns of an agent that LEMON ran still say who changed a file (`journal::ran`): what
+/// its last command left behind is looked for after its end.
+const LED_MS: i64 = 2_000;
+
+/// The agent that LEMON runs in a conversation, or ran there last.
+struct Led {
+    session: i64,
+    /// When it ended, `None` while it goes on.
+    over: Option<(i64, EndedHow)>,
+    /// It works in the copy of a Run, which no program of its own has.
+    of_run: bool,
+}
+
+fn led(db: &Connection, (agent, conversation): (&str, &str)) -> Result<Option<Led>> {
+    Ok(db
+        .prepare_cached(
+            "SELECT id, coalesce(json_extract(process, '$.state'), ''), coalesce(ended, updated),
+               run IS NOT NULL
+             FROM sessions WHERE control='driven' AND id=(SELECT id FROM sessions
+               WHERE actor=?1 AND agent_session=?2 ORDER BY id LIMIT 1)",
+        )?
+        .query_row([agent, conversation], |row| {
+            let state: String = row.get(1)?;
+            let at = row.get(2)?;
+            Ok(Led {
+                session: row.get(0)?,
+                over: EndedHow::of_process(&state).map(|how| (at, how)),
+                of_run: row.get(3)?,
+            })
+        })
+        .optional()?)
+}
+
+fn is_led(db: &Connection, row: &Called) -> ApiResult<bool> {
+    let session = session(db, &row.agent, &row.conversation).map_err(internal)?;
+    Ok(session.is_some_and(|session| session.led))
+}
+
+/// Whether an agent that LEMON runs is in the called conversation now. What that one asks, LEMON's own
+/// connection to it tells.
+pub(super) fn leads(journal: &Shared, called: &Called) -> ApiResult<bool> {
+    let led =
+        journal.with(|j| led(j.db(), (&called.agent, &called.conversation)).map_err(internal))?;
+    Ok(led.is_some_and(|led| led.over.is_none()))
+}
+
+/// Follows the agents that LEMON runs in called conversations (section 5.9).
+pub fn follow_lemon(journal: &Shared, now: i64) {
+    if !journal.is_open() {
+        return;
+    }
+    let root = journal.root();
+    let _ = journal.with(|j| {
+        for (agent, conversation) in store::led(j.db()).map_err(internal)? {
+            // What fails for one of them holds up no other.
+            let _ = j.batch(|j| take_back(j, root, (&agent, &conversation), (now, false)));
+        }
+        Ok(())
+    });
+}
+
+/// The process of the conversation's own program that has it open. The call file names another one after
+/// the hooks of an agent that LEMON ran.
+fn own_process(root: &Path, row: &Called) -> Option<Proc> {
+    let (agent, conversation) = (&row.agent, &row.conversation);
+    row.process
+        .filter(|process| is_current(root, agent, conversation, Some(*process)))
+        .or_else(|| {
+            let all = callfile::processes(root, agent, conversation);
+            all.into_iter().find(|process| alive(*process))
+        })
+}
+
+/// A conversation is open while LEMON runs an agent in it, whatever its own program does. After that
+/// agent it is its own program's again: at rest where that one has it open, else ended. The records of
+/// what its own program does then count again; `at_once` when it did something already.
+fn take_back(
+    j: &mut Journal,
+    root: &Path,
+    of: (&str, &str),
+    (now, at_once): (i64, bool),
+) -> ApiResult<()> {
+    let Some(led) = led(j.db(), of).map_err(internal)? else {
+        return Ok(());
+    };
+    let row = store::called(j.db(), of.0, of.1).map_err(internal)?;
+    let process = match (&row, led.over) {
+        (Some(row), Some(_)) => own_process(root, row),
+        _ => None,
+    };
+    let ended = led.over.filter(|_| process.is_none());
+    if row.as_ref().is_some_and(|row| row.ended != ended) {
+        j.transact(|c| store::follow(c, of.0, of.1, ended, next_seq(c)?))
+            .map_err(internal)?;
+    }
+    let settled = |at: i64| at_once || now.saturating_sub(at) >= LED_MS;
+    let Some((at, _)) = led.over.filter(|(at, _)| !led.of_run && settled(*at)) else {
+        return Ok(());
+    };
+    j.transact(|c| {
+        c.execute(
+            "UPDATE sessions SET control='observed', seq=?2 WHERE id=?1",
+            [led.session, next_seq(c)?],
+        )?;
+        Ok(())
+    })
+    .map_err(internal)?;
+    let (Some(row), Some(process)) = (row, process) else {
+        return Ok(());
+    };
+    if let Some(file) =
+        callfile::read(root, of.0, of.1).filter(|file| file.process != Some(process))
+    {
+        let process = Some(process);
+        let _ = callfile::write(root, &CallFile { process, ..file });
+    }
+    go_on(j, &row, Some(process), now.max(at + 1))
 }
 
 // ------------------------------------------------------------------------------ forgetting
@@ -592,7 +757,15 @@ fn forget(j: &mut Journal, root: &Path, row: &Called, now: i64) -> ApiResult<()>
     .map_err(internal)
 }
 
-/// `call.forget` of one conversation, named `<agent>/<conversation>`.
+fn conversation(row: &Called) -> Conversation {
+    Conversation {
+        agent: row.agent.clone(),
+        conversation: row.conversation.clone(),
+        workspace: row.workspace.clone(),
+    }
+}
+
+/// `call.forget` of one conversation, named `<agent>/<conversation>`. It does not join again.
 pub fn forget_call(j: &mut Journal, root: &Path, call: &str, now: i64) -> ApiResult<()> {
     let (row, started) = match call.split_once('/') {
         Some((agent, conversation)) => (
@@ -623,7 +796,26 @@ pub fn forget_call(j: &mut Journal, root: &Path, call: &str, now: i64) -> ApiRes
             ),
         ));
     }
+    let of = match (&row, started) {
+        (Some(row), _) => Some(conversation(row)),
+        (None, Some(session)) => store::conversation_of(j.db(), session).map_err(internal)?,
+        (None, None) => None,
+    };
+    joins::leave(j, root, of.as_slice())?;
     if let Some(row) = row {
+        let of = session(j.db(), &row.agent, &row.conversation).map_err(internal)?;
+        if let Some(of) = of
+            && work::goes_on(j.db(), of.id).map_err(internal)?
+        {
+            return Err(refuse(
+                ErrorKind::Conflict,
+                coded!(
+                    "call.refused.goesOn",
+                    json!({}),
+                    "LEMON is running this conversation. Stop it first."
+                ),
+            ));
+        }
         forget(j, root, &row, now)?;
     }
     if let Some(session) = started {
@@ -637,7 +829,7 @@ fn forget_started(j: &mut Journal, session: i64) -> ApiResult<()> {
         .map_err(internal)
 }
 
-/// Forgets every conversation of a project.
+/// Forgets every conversation of a project. None of them joins again.
 pub fn forget_all(j: &mut Journal, root: &Path, project: &str, now: i64) -> ApiResult<()> {
     if work::goes_on_in(j.db(), project).map_err(internal)? {
         return Err(refuse(
@@ -649,6 +841,8 @@ pub fn forget_all(j: &mut Journal, root: &Path, project: &str, now: i64) -> ApiR
             ),
         ));
     }
+    let all = store::conversations(j.db(), project).map_err(internal)?;
+    joins::leave(j, root, &all)?;
     for row in store::all_called(j.db(), Some(project)).map_err(internal)? {
         forget(j, root, &row, now)?;
     }
@@ -864,6 +1058,7 @@ mod tests {
             called: 10,
             times: 2,
             by: callfile::By::Hook,
+            joined: None,
         };
         let row = Called {
             agent: call.agent.clone(),

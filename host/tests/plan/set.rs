@@ -58,7 +58,7 @@ fn a_plan_is_stored_as_the_claim_of_the_conversation_that_sent_it() {
         json!({"id": "write", "feature": "f2", "name": "Write the rows", "size": 4,
                "after": ["parse"], "state": "todo", "now": null, "share": null, "tasks": [],
                "owners": [], "started": null, "ended": null, "order": 2, "by": claim,
-               "reason": null, "part": 0.0})
+               "reason": null, "part": 0.0, "minutes": null, "undone": null})
     );
     let changes = rig.changes(&set);
     assert_eq!(changes.len(), 1);

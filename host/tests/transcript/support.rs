@@ -173,6 +173,7 @@ impl Rig {
             called: now(),
             times: 1,
             by: callfile::By::Hook,
+            joined: None,
         }
     }
 

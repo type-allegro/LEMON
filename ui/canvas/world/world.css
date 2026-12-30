@@ -1,0 +1,500 @@
+/* The plan at 100 % (docs/design/canvas-timeline/SPEC.md chapter 7.1). The places come from layout.ts;
+   what stands here has to agree with its heights. */
+.cv-world {
+  --cv-eases: 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
+  position: relative;
+  animation: cv-comes 0.22s ease-out;
+}
+@keyframes cv-comes {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* ---- the lines ---- */
+.cv-wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.cv-wire {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 5;
+  transition: d var(--cv-eases);
+}
+.cv-dot {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.cv-wire-done .cv-wire {
+  stroke: var(--ink2);
+  stroke-width: 1.7;
+  stroke-dasharray: none;
+}
+.cv-wire-done .cv-dot {
+  fill: var(--ink2);
+  stroke: none;
+}
+.cv-wire-doing .cv-wire {
+  stroke: var(--a, var(--ink2));
+  stroke-width: 2;
+  stroke-dasharray: none;
+  opacity: 0.28;
+}
+.cv-wire-doing .cv-dot {
+  fill: var(--a, var(--ink2));
+  stroke: none;
+}
+.cv-flow {
+  fill: none;
+  stroke: var(--a, var(--ink2));
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 12.9;
+  animation: cv-flows 1.4s linear infinite;
+  transition: d var(--cv-eases);
+}
+@keyframes cv-flows {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+.cv-wire-off .cv-wire {
+  opacity: 0.4;
+}
+.cv-wire-held .cv-wire {
+  stroke: var(--yb);
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+}
+.cv-wire-held .cv-dot {
+  fill: var(--yb);
+  stroke: none;
+}
+
+/* ---- the blocks ---- */
+.cv-block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--blk);
+  box-shadow: inset 0 0 0 1px var(--blkb);
+  font-size: 15px;
+  user-select: none;
+  transition:
+    left var(--cv-eases),
+    top var(--cv-eases),
+    width 0.36s,
+    height 0.36s,
+    background-color 0.3s;
+}
+.cv-block[role="button"] {
+  cursor: pointer;
+}
+.cv-block:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cv-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cv-title .kit-sti {
+  margin-top: 1.5px;
+  color: var(--ink2);
+}
+.cv-name {
+  min-width: 0;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+.cv-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 24px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cv-line > span:not(.kit-ags) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is(.cv-waiting, .cv-undone, .cv-end) .cv-line {
+  margin-right: -11px;
+}
+/* The name of a paired computer. layout.ts leaves so much room for it. */
+.cv-line > span.where {
+  flex: none;
+  max-width: 40%;
+}
+/* On the grey of a step that is done it is as dark as the words beside it. */
+:is(.cv-line, .cv-waited) > .where:not([data-away]) {
+  color: inherit;
+}
+/* A narrow block has room for its mark alone, and the pointer says the name. */
+.cv-narrow .where-name {
+  display: none;
+}
+.cv-waited > .where {
+  max-width: 50%;
+  margin-left: 6px;
+  vertical-align: bottom;
+}
+
+.cv-todo {
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink2);
+}
+.cv-todo .cv-name {
+  font-weight: 600;
+}
+/* To do again after an undo: the edge of what is to do round a ground of its own. */
+.cv-undone {
+  justify-content: flex-start;
+  padding: 9.5px 11.5px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.cv-doing {
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--cardb),
+    var(--sh);
+}
+.cv-waiting {
+  background: var(--ybg);
+  box-shadow:
+    inset 0 0 0 1.5px var(--yb),
+    var(--sh);
+}
+.cv-waiting :is(.cv-line, .cv-title) {
+  color: var(--yt);
+}
+.cv-stopped {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.6px var(--red);
+}
+.cv-dropped {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--blk) 6px 7px);
+  color: var(--ink3);
+}
+.cv-dropped .cv-name {
+  font-weight: 550;
+  text-decoration: line-through;
+}
+.cv-new {
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    var(--sh);
+}
+.cv-new.cv-todo {
+  border: 2px solid var(--ink);
+  box-shadow: none;
+}
+.cv-held {
+  box-shadow: inset 0 0 0 2px var(--yb);
+}
+.cv-held.cv-todo {
+  border: 2px dashed var(--yb);
+  box-shadow: none;
+}
+.cv-chosen {
+  z-index: 3;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    var(--sh);
+}
+
+/* Both are as high as the reference has them: a long name is cut, and the pointer shows all of it. */
+:is(.cv-plan, .cv-end) .cv-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-plan {
+  --sticheck: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.cv-plan .cv-title .kit-sti {
+  color: var(--bg);
+}
+.cv-plan .cv-line {
+  color: var(--bg);
+  opacity: 0.86;
+}
+.cv-end .cv-line .kit-src {
+  height: 18px;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.cv-end.cv-todo {
+  justify-content: flex-start;
+  padding: 11px 13px;
+  border-style: solid;
+}
+
+/* Its paired computer is away: what was read of it stays, without colour (section 15.2). */
+.cv-mute {
+  --ybg: var(--card);
+  --yb: var(--line);
+  --yt: var(--ink2);
+  --yellow: var(--ink2);
+  --yink: var(--bg);
+  --kit-wait: var(--ink2);
+  --kit-wait-ink: var(--bg);
+  --red: var(--line);
+}
+.cv-mute.cv-doing {
+  background: var(--blk);
+  box-shadow: inset 0 0 0 1px var(--blkb);
+}
+
+/* The light that runs around a step that is being done. */
+.cv-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.cv-beam rect {
+  fill: none;
+  stroke: var(--a, var(--ink2));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 17 83;
+  animation: cv-runs 5.5s linear infinite;
+}
+@keyframes cv-runs {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.cv-pin {
+  position: absolute;
+  right: -9px;
+  top: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--bg);
+  color: var(--yink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+.cv-waited {
+  margin-top: 5px;
+  padding-left: 24px;
+  color: var(--yt);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* ---- what a block shows of its work ---- */
+.cv-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+  padding-left: 24px;
+  color: var(--yt);
+  font-size: 13px;
+  line-height: 18px;
+}
+.cv-answers > code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cv-answers > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  font-weight: 600;
+}
+.cv-answers > div > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.cv-answers > div > span > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-answers + .cv-waited {
+  margin-top: auto;
+}
+.cv-code {
+  flex: 1;
+  min-height: 0;
+  margin-top: 9px;
+  padding: 9px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--soft);
+  font-family: "JetBrains Mono", "Pretendard Variable", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 21px;
+}
+.cv-code-line {
+  display: flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 10px;
+  white-space: pre;
+  font-weight: 600;
+}
+.cv-code-line > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-code-gone {
+  color: var(--ink3);
+  font-weight: 500;
+}
+.cv-code-gone > span {
+  text-decoration: line-through;
+}
+.cv-code-failed .cv-code-line {
+  font-weight: 500;
+}
+.cv-code-failed .cv-code-line:first-child {
+  color: var(--red);
+  font-weight: 600;
+}
+.cv-caret {
+  flex: none;
+  width: 2px;
+  height: 15px;
+  margin-left: 2px;
+  background: var(--a, var(--ink));
+  animation: cv-blinks 1.1s steps(1) infinite;
+}
+@keyframes cv-blinks {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- the head of a feature ---- */
+.cv-feature {
+  position: absolute;
+  height: 40px;
+  transition:
+    left 0.36s,
+    top 0.36s,
+    width 0.36s;
+}
+.cv-feature b {
+  display: block;
+  overflow: hidden;
+  padding-right: 52px;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-feature i {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.cv-feature u {
+  position: absolute;
+  inset: 29px 0 auto;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--cardb);
+}
+.cv-feature s {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: width 0.5s;
+}
+
+/* ---- the cursors ---- */
+.cv-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  pointer-events: none;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cv-works > div {
+  animation: cv-bobs 2.6s ease-in-out infinite;
+}
+@keyframes cv-bobs {
+  50% {
+    transform: translate(2px, -3px);
+  }
+}
+.cv-cursor svg path {
+  fill: var(--a);
+}
+.cv-cursor > div > svg path {
+  stroke: var(--claude-code-on);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.cv-cursor span {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px 0 7px;
+  border-radius: 3px 12px 12px 12px;
+  background: var(--a);
+  box-shadow: var(--sh);
+  color: var(--claude-code-on);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.cv-cursor span svg path {
+  fill: currentColor;
+}

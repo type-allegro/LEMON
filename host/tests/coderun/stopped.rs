@@ -74,7 +74,7 @@ fn modes(root: &Path, tree: &Tree) -> BTreeMap<String, u32> {
         .collect()
 }
 
-fn copy(from: &Path, to: &Path) {
+pub fn copy(from: &Path, to: &Path) {
     let meta = fs::symlink_metadata(from).unwrap();
     if meta.is_dir() {
         fs::create_dir_all(to).unwrap();

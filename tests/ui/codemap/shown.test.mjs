@@ -44,7 +44,7 @@ describe("the files", { concurrency: 4 }, () => {
     inWindow({ language: "ko" }, async (view, page) => {
       await until(
         () => box(page, "expense-cli").locator("header").innerText(),
-        (text) => text.includes("허용하면 바뀜"),
+        (text) => text.includes("허용하면 변경됨"),
         "the heading",
       );
       assert.equal(await file(page, "package.json").getAttribute("data-tint"), "next");

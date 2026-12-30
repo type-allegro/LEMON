@@ -1,0 +1,229 @@
+/* A tab takes the height that the frame leaves it, and what does not fit scrolls inside. */
+.tl-view {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.tl-view:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tl-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+/* While the host is away the last state stays, without colour (docs/canvas-timeline.md section 8). */
+.tl-view-away > .tl-scroll {
+  filter: grayscale(1);
+}
+/* So is a set of a paired computer that is away, and what is open of it (section 15.3). */
+.tl-bar[data-away],
+.tl-set[data-away] > .tl-set-bar,
+.tl-detail[data-away] {
+  filter: grayscale(1);
+}
+.tl-corner {
+  position: absolute;
+  z-index: 8;
+  top: 10px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+}
+.tl-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 28px;
+  margin: 40px 24px 0;
+  padding-bottom: 24px;
+}
+.tl-detail-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tl-detail-side {
+  min-width: 0;
+}
+.tl-detail-one > .tl-detail-side {
+  order: -1;
+}
+:is(.tl-git, .tl-branches) {
+  min-width: 0;
+}
+:is(.tl-git, .tl-branches):empty {
+  display: none;
+}
+/* On a day without changes each has a line of its own, below the words. */
+.tl-nothing:has(> :is(.tl-git, .tl-branches)) {
+  flex-wrap: wrap;
+}
+.tl-nothing > :is(.tl-git, .tl-branches) {
+  flex: 1 0 100%;
+}
+/* What is in them keeps the measure of a line of text: the line of its own stays whole, and fields and
+   rows do not run over the whole window. */
+.tl-nothing > :is(.tl-git, .tl-branches) > * {
+  max-width: 720px;
+}
+.tl-nothing > .tl-branches {
+  margin-top: 12px;
+}
+.tl-detail-side > :is(.tl-git, .tl-branches) {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ln);
+}
+.tl-nothing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--ink2);
+  font-size: 14.5px;
+}
+.tl-nothing p {
+  margin: 0;
+}
+/* What could not be read of a paired computer stands over the sets of the others. */
+.tl-far-missing {
+  padding-bottom: 0;
+}
+
+/* The times over a chart, and a field to write in. */
+.tl-ruler {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 24px;
+  color: var(--ink2);
+  font:
+    500 13px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+  user-select: none;
+}
+.tl-ruler > span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+}
+.tl-field {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--pan);
+  box-shadow: inset 0 0 0 1.2px var(--ln2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.tl-field:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.tl-field::placeholder {
+  color: var(--ink2);
+  opacity: 1;
+}
+
+/* ---- a narrow window ---- */
+
+.tl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.tl-stack > * {
+  flex: none;
+}
+.tl-stack > .tl-nothing {
+  padding: 0;
+}
+.tl-stack > .tl-detail {
+  margin: 0;
+}
+.tl-stack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+}
+.tl-stack-head h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+}
+.tl-sets {
+  display: flex;
+  flex-direction: column;
+}
+.tl-set {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--ln);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+.tl-set-on {
+  background: var(--pan2);
+}
+.tl-set:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tl-set-bar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 7px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.tl-set-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-set > .where {
+  max-width: 40%;
+  font-size: 13px;
+}
+.tl-set > .where:not([data-away]) {
+  color: var(--ink2);
+}
+.tl-set em {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink2);
+  font:
+    500 13px "Geist Mono",
+    "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard;
+}

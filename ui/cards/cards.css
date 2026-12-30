@@ -1,0 +1,1165 @@
+/* The request cards (docs/design/canvas-timeline/demo/css: base.css, lite.css and pro.css). What both
+   looks share stands first, then the measures of the canvas and those of the timeline. */
+.cd {
+  display: flex;
+  flex-direction: column;
+}
+/* The parts of ui/base take their colours by these names. The card of the timeline has its own. */
+.cd,
+.cd-card {
+  --text: var(--ink);
+  --text-second: var(--ink2);
+  --text-third: var(--ink2);
+  --strong: var(--ink);
+  --on-strong: var(--bg);
+  --surface-field: var(--card);
+  --surface-raised: var(--card);
+  --surface-picked: var(--soft);
+  --line-firm: var(--line);
+  --added: var(--pa);
+  --removed: var(--pd);
+  color: var(--ink);
+}
+.cd :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cd button:not(:disabled, [aria-disabled]):hover {
+  filter: brightness(var(--hov));
+}
+.cd code {
+  font-family: var(--cd-mono);
+  letter-spacing: normal;
+}
+.kit-lite.cd {
+  --cd-mono: "JetBrains Mono", monospace;
+  gap: 12px;
+}
+.kit-pro.cd {
+  --cd-mono: "Geist Mono", monospace;
+  gap: 8px;
+}
+
+/* As the letters beside it. Only Claude Code has a colour of its own in the reference. */
+.cd .ui-mark:not(.ui-mark-claude-code) {
+  fill: currentColor;
+}
+
+/* ---- the card ---- */
+.cd-card {
+  position: relative;
+  outline: none;
+}
+/* The frame lies over the buttons, which cover what scrolls below them. */
+.cd-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cd-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cd-card p {
+  color: var(--ink2);
+}
+.cd-card h3 {
+  overflow-wrap: anywhere;
+}
+.cd-card p code {
+  font-size: 0.93em;
+}
+.cd-card h3 > button {
+  font-weight: inherit;
+}
+.cd-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cd-who > :is(.ui-mark, .ui-marks, time) {
+  flex: none;
+}
+.cd-who > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cd-card time,
+.cd-since {
+  white-space: nowrap;
+}
+.cd-pin {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: var(--yellow);
+  color: var(--yink);
+  text-align: center;
+}
+.cd-larger {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -3px -5px -3px -1px;
+  border-radius: 4px;
+}
+.cd-source {
+  display: inline-block;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.cd-source-says {
+  box-shadow: inset 0 0 0 var(--cd-line) var(--line);
+}
+.cd-source-verified {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---- the answers, in view also while a card scrolls that is higher than its panel ---- */
+/* The card measures both itself (use.ts): the padding of the panel below it, and how high its answers are. */
+.cd-card {
+  --cd-under: 14px;
+  --cd-end: 0px;
+}
+.cd-body,
+.cd-end {
+  background: inherit;
+}
+.cd-card[data-tall="title"] > .cd-body {
+  display: contents;
+}
+.cd-card[data-tall] .cd-end {
+  position: sticky;
+  /* Over the padding of the panel: nothing is seen below the buttons. */
+  bottom: calc(-1 * var(--cd-under));
+  z-index: 1;
+}
+.cd-card :is(input, textarea, button, summary, [tabindex="0"]) {
+  scroll-margin-block: 12px max(132px, var(--cd-end) + 12px);
+}
+/* What is asked, where it may be of any length. It is as wide as the card, so that no ring is cut. */
+.cd-asked {
+  display: flow-root;
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+.cd-asked[data-scrolls] {
+  overflow: hidden auto;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cardb);
+  scrollbar-width: thin;
+}
+.cd-asked[data-scrolls] :is(input, textarea, button, label) {
+  scroll-margin-block: 12px;
+}
+.cd-end :is(input, textarea, button) {
+  scroll-margin-block: 0;
+}
+.cd-refused {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.cd-card .cd-refused {
+  color: var(--red);
+  font-weight: 600;
+}
+.cd-refused > svg {
+  margin-top: 0.22em;
+}
+.cd-answers > .ui-buttons {
+  align-items: stretch;
+}
+.cd-answers-down > .ui-buttons {
+  flex-direction: column;
+}
+.cd-card .ui-button {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  box-shadow: inset 0 0 0 var(--cd-line) var(--line);
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+}
+.cd-answers-down > .ui-buttons > .ui-button {
+  flex: none;
+}
+.cd-card .ui-button:is(.ui-button-answer, .ui-button-main) {
+  box-shadow: none;
+}
+.cd-card .ui-button kbd {
+  color: inherit;
+}
+.cd-card:not([data-keys]) .ui-button kbd {
+  display: none;
+}
+@media (max-width: 719px) {
+  .cd-card .ui-button kbd {
+    display: none;
+  }
+}
+/* An answer with the permission mode Claude Code suggests. It has a line of its own: beside the others it
+   would be the widest of them and take the room of the main one. The name of a mode is as long as it
+   is. */
+.cd-answers > .ui-buttons:has(> .cd-mode) {
+  flex-wrap: wrap;
+}
+.cd-card .cd-answers .ui-button.cd-mode {
+  flex: 1 0 100%;
+  min-width: 0;
+  padding-block: 7px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cd-card .cd-answers-down .ui-button.cd-mode {
+  flex-basis: auto;
+}
+.cd-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  color: var(--ink2);
+}
+.cd-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 14px;
+  margin-left: auto;
+}
+.cd-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cd-link:disabled {
+  opacity: 0.5;
+}
+
+/* ---- the command ---- */
+.cd-command {
+  position: relative;
+  background: var(--ink);
+  color: var(--cmdt, var(--bg));
+}
+.cd-command > code {
+  display: block;
+  max-height: 40vh;
+  overflow: auto;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cd-command > button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--ink);
+  color: inherit;
+  opacity: 0;
+}
+.cd-command:hover > button,
+.cd-command > button:focus-visible {
+  opacity: 1;
+}
+.cd-command > button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -3px;
+}
+
+/* ---- the files and their lines ---- */
+.cd-files {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.cd-files > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cd-files code,
+.cd-diff > p > code {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.cd-files small {
+  flex-basis: 100%;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.cd-diff {
+  margin-top: 10px;
+}
+.cd-diff > p {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.cd-card .cd-diff > p {
+  color: var(--ink);
+}
+.cd-diff > div {
+  max-height: 280px;
+  overflow: auto;
+  padding: 6px 0;
+  border-radius: var(--cd-round);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  scrollbar-width: thin;
+}
+.cd-diff > div > div {
+  display: flex;
+  gap: 7px;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 11px;
+  font: 500 12.5px / 1.55 var(--cd-mono);
+  white-space: pre;
+}
+.cd-diff s {
+  width: 1ch;
+  text-decoration: none;
+}
+.cd-diff div > code {
+  font: inherit;
+}
+.cd-added {
+  background: var(--add);
+}
+.cd-added > s {
+  color: var(--pa);
+}
+.cd-removed {
+  background: var(--del);
+}
+.cd-removed > s {
+  color: var(--pd);
+}
+.cd-card .cd-more {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ---- what is known ---- */
+.cd-known > div {
+  display: contents;
+}
+.cd-known {
+  display: grid;
+}
+.cd-known dt {
+  color: var(--ink2);
+}
+.cd-known dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cd-known :is(code, .ui-counts),
+.cd-listed code {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.cd-known .ui-counts {
+  word-spacing: 3px;
+}
+.cd-known + .cd-small {
+  margin-top: 12px;
+}
+.cd-card .cd-files + .cd-small {
+  margin-top: 10px;
+}
+.cd-listed {
+  display: flex;
+  flex-direction: column;
+}
+.cd-listed > b {
+  color: var(--ink2);
+}
+.cd-listed > span {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.cd-listed > span > svg {
+  height: 1.5em;
+}
+.cd-notes {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.cd-notes > li {
+  display: flex;
+  gap: 7px;
+  color: var(--ink2);
+}
+.cd-notes > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cd-notes > li[data-ok="false"] {
+  color: var(--red);
+  font-weight: 600;
+}
+.cd-notes > li > svg {
+  width: 14px;
+  height: 1.5em;
+}
+.cd-card .cd-given {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- a rule for the same kind: where it counts, then what it covers ---- */
+.cd-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cd-scope > button {
+  min-height: 32px;
+  padding: 0 13px;
+  box-shadow: inset 0 0 0 1.2px var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cd-scope > [aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--bg);
+}
+.cd-scope + p {
+  margin-top: 10px;
+}
+.cd-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.cd-rule {
+  display: flex;
+  gap: var(--cd-rule-gap);
+  align-items: center;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+}
+.cd-rule:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cd-mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--bg);
+}
+.cd-mark > input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+}
+.cd-mark > input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.cd-mark > input:focus-visible {
+  outline: none;
+}
+.cd-mark > svg {
+  position: relative;
+  pointer-events: none;
+}
+.cd-mark > input:not(:checked) + svg {
+  visibility: hidden;
+}
+.cd-rule code {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ---- the field for words ---- */
+.cd-field {
+  --lines: 3;
+}
+.cd-field .ui-field {
+  border: 0;
+  background: var(--card);
+  font-weight: 550;
+}
+.cd-field textarea {
+  min-height: calc(var(--lines) * 1.5em + var(--cd-field-room) * 2);
+  max-height: 34vh;
+  padding: var(--cd-field-room) 0;
+  line-height: 1.5;
+}
+.cd-field .ui-field:has(> :is(input, textarea):focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.cd-field :is(input, textarea):focus-visible {
+  outline: none;
+}
+
+/* ---- answers that weigh the same ---- */
+.cd-picks {
+  display: grid;
+  gap: 8px;
+}
+.cd-picks-two {
+  grid-template-columns: 1fr 1fr;
+}
+.cd-pick {
+  display: grid;
+  align-content: start;
+  align-items: center;
+  row-gap: 2px;
+  box-shadow: inset 0 0 0 var(--cd-line) var(--line);
+}
+.cd-pick-marked,
+.cd-pick:has(> .ui-turning) {
+  grid-template-columns: 20px 1fr;
+}
+.cd-pick > b {
+  overflow-wrap: anywhere;
+}
+.cd-pick > span:last-child {
+  color: var(--ink2);
+}
+.cd-pick-marked > span:last-child,
+.cd-pick:has(> .ui-turning) > span:last-child {
+  grid-column: 2;
+}
+.cd-pick:disabled {
+  opacity: 0.55;
+}
+.cd-pick:not(:disabled):hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.cd-choices {
+  margin-top: 12px;
+}
+.cd-choices .ui-choice > span:last-child {
+  min-width: 0;
+}
+
+/* ---- a plan that is only written, or the last message in its place ---- */
+.cd-card .cd-text-name {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.cd-text-name + .cd-text {
+  margin-top: 5px;
+}
+.cd-text {
+  /* In a low window the answers below it have their room too. */
+  max-height: min(300px, 34vh);
+  margin-top: 10px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--cd-round);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  scrollbar-width: thin;
+}
+.cd-text :is(h4, p, ul, ol, pre) + :is(h4, p, ul, ol, pre) {
+  margin-top: 8px;
+}
+.cd-text h4 {
+  font-size: inherit;
+  font-weight: 700;
+}
+.cd-text ul {
+  padding-left: 16px;
+  list-style: disc;
+}
+.cd-text ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+.cd-text pre {
+  overflow: auto;
+  font: 500 12.5px / 1.5 var(--cd-mono);
+}
+
+/* ---- the rows behind the card ---- */
+.cd-rows > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cd-rows .cd-row {
+  min-height: 28px;
+  padding: 0;
+  border-radius: 6px;
+}
+.cd-row > .cd-since {
+  margin-left: auto;
+  color: var(--ink2);
+}
+.cd-rest {
+  display: flex;
+  gap: 7px;
+}
+.cd-rest > .ui-marks {
+  height: 1.4em;
+  align-items: center;
+}
+.cd-rest b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.cd-rest span > span {
+  color: var(--ink2);
+}
+
+/* ==== the canvas ==== */
+.kit-lite.cd {
+  --cd-line: 1.3px;
+  --cd-round: 8px;
+  --cd-rule-gap: 10px;
+  --cd-field-room: 11px;
+  --mark: 18px;
+}
+.kit-lite .cd-card {
+  padding: 14px 14px 0;
+  border-radius: 12px;
+  background: var(--card);
+  line-height: 1.5;
+}
+.kit-lite .cd-card::after {
+  box-shadow: inset 0 0 0 1px var(--cardb);
+}
+.kit-lite .cd-card.cd-danger::after {
+  box-shadow: inset 0 0 0 1.8px var(--red);
+}
+.kit-lite .cd-card:not(:has(.cd-end)),
+.kit-lite .cd-end {
+  padding-bottom: 14px;
+}
+.kit-lite .cd-who {
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 550;
+}
+.kit-lite .cd-pin {
+  border-radius: 12px 12px 12px 3px;
+  font:
+    700 13.5px / 24px "Pretendard Variable",
+    Pretendard,
+    system-ui,
+    sans-serif;
+}
+.kit-lite .cd-card h3 {
+  margin: 9px 0 5px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.kit-lite .cd-small {
+  font-size: 13px;
+}
+.kit-lite .cd-source {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 22px;
+}
+.kit-lite .cd-command {
+  margin: 10px 0 8px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+.kit-lite .cd-command > code {
+  padding: 9px 12px;
+}
+.kit-lite .cd-answers {
+  padding-top: 12px;
+}
+.kit-lite .cd-answers > .ui-buttons {
+  gap: 7px;
+}
+.kit-lite .cd-card .ui-button {
+  gap: 8px;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.kit-lite .cd-card .ui-button:disabled {
+  opacity: 0.55;
+}
+.kit-lite .cd-card .ui-button-answer {
+  flex: 1.45;
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+.kit-lite .cd-card .cd-answers-down .ui-button-answer {
+  flex: none;
+}
+.kit-lite .cd-card .ui-button-main {
+  background: var(--ink);
+  color: var(--bg);
+}
+.kit-lite .cd-card .ui-button kbd {
+  font:
+    600 12.5px "Pretendard Variable",
+    Pretendard,
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  opacity: 0.72;
+}
+.kit-lite .cd-foot {
+  padding-top: 12px;
+  font-size: 13px;
+}
+.kit-lite .cd-refused {
+  padding-top: 12px;
+  margin-bottom: 0;
+  font-size: 13px;
+}
+.kit-lite .cd-known {
+  grid-template-columns: 100px 1fr;
+  row-gap: 11px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.kit-lite .cd-known dd {
+  font-weight: 550;
+}
+.kit-lite .cd-listed {
+  --mark: 15px;
+  gap: 5px;
+  margin-top: 12px;
+}
+.kit-lite .cd-listed > b {
+  font-size: 13px;
+  font-weight: 650;
+}
+.kit-lite .cd-listed > span {
+  font-weight: 550;
+}
+.kit-lite .cd-scope {
+  margin-top: 10px;
+}
+.kit-lite .cd-scope > button {
+  border-radius: 8px;
+}
+.kit-lite .cd-rules {
+  margin: 12px 0 10px;
+}
+.kit-lite .cd-rule {
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+.kit-lite .cd-field {
+  margin-top: 12px;
+}
+.kit-lite .cd-field .ui-field {
+  padding: 0 14px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.6px var(--ink);
+}
+.kit-lite .cd-picks {
+  --mark: 16px;
+  margin-top: 9px;
+}
+.kit-lite .cd-pick {
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.kit-lite .cd-pick > b {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.kit-lite .cd-pick > span:last-child {
+  font-size: 13px;
+}
+.kit-lite .cd-rows {
+  --mark: 16px;
+  padding: 4px 6px 6px;
+}
+.kit-lite .cd-rows > ul {
+  gap: 5px;
+}
+
+/* On the sheet of a narrow window, which is a card itself. */
+.kit-lite.cd-one .cd-card:not(.cd-danger)::after {
+  box-shadow: none;
+}
+
+/* With room for all of it. */
+.kit-lite.cd-wide .cd-card {
+  padding: 20px 20px 0;
+}
+.kit-lite.cd-wide .cd-card:not(:has(.cd-end)),
+.kit-lite.cd-wide .cd-end {
+  padding-bottom: 20px;
+}
+.kit-lite.cd-wide .cd-card h3 {
+  margin: 12px 0 4px;
+  font-size: 24px;
+}
+.kit-lite.cd-wide .cd-command {
+  font-size: 15px;
+}
+.kit-lite.cd-wide .cd-command > code {
+  padding: 12px 14px;
+}
+
+/* ==== the timeline ==== */
+.kit-pro.cd {
+  --cd-line: 1.4px;
+  --cd-round: 4px;
+  --cd-rule-gap: 9px;
+  --cd-field-room: 10px;
+  --mark: 16px;
+}
+.kit-pro .cd-card {
+  padding: 11px 14px 0;
+  border-radius: 6px;
+  background: var(--bg);
+  line-height: 1.45;
+}
+.kit-pro .cd-card.cd-danger::after {
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+/* Its dark ring is seen on the yellow, and not on the dark column around it. */
+.kit-pro .cd-card:focus-visible {
+  outline: none;
+}
+.kit-pro .cd-card:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.kit-pro .cd-card.cd-danger:focus-visible::after {
+  box-shadow:
+    inset 0 0 0 2px var(--bad),
+    inset 0 0 0 4px var(--focus);
+}
+.kit-pro .cd-card:not(:has(.cd-end)),
+.kit-pro .cd-end {
+  padding-bottom: 12px;
+}
+.kit-pro .cd-card .ui-mark {
+  fill: currentColor;
+}
+.kit-pro .cd-who {
+  font-size: 14px;
+  font-weight: 600;
+}
+.kit-pro .cd-who > time {
+  margin-left: auto;
+  font:
+    600 14px "Geist Mono",
+    "Pretendard Variable",
+    monospace;
+  letter-spacing: -0.03em;
+}
+.kit-pro .cd-pin {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--yw);
+  color: var(--yt);
+  font:
+    600 13px / 20px "Geist Mono",
+    monospace;
+}
+.kit-pro .cd-card .cd-pin {
+  background: var(--ink);
+  color: var(--bg);
+}
+.kit-pro .cd-card h3 {
+  margin: 5px 0 2px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.kit-pro .cd-card p {
+  letter-spacing: -0.02em;
+}
+.kit-pro .cd-card .cd-small {
+  margin-top: 6px;
+  font-size: 13.5px;
+}
+.kit-pro .cd-card .cd-brief {
+  margin: 5px 0 2px;
+}
+.kit-pro .cd-source {
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.kit-pro .cd-command {
+  margin-top: 6px;
+  border-radius: 4px;
+  font-size: 13.5px;
+}
+.kit-pro .cd-command > code {
+  padding: 6px 11px;
+}
+.kit-pro .cd-command ~ p {
+  margin-top: 6px;
+}
+.kit-pro .cd-answers {
+  padding-top: 8px;
+}
+.kit-pro .cd-answers > .ui-buttons {
+  flex-direction: row;
+}
+.kit-pro .cd-card .ui-button {
+  gap: 7px;
+  border-radius: 5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.kit-pro .cd-card .cd-answers-down .ui-button {
+  flex: 1 0 auto;
+}
+.kit-pro .cd-card .ui-button:disabled {
+  opacity: 0.5;
+}
+.kit-pro .cd-card .ui-button:is(.ui-button-answer, .ui-button-main) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.kit-pro .cd-answers:not(.cd-answers-down) .ui-button-answer:not(:only-child) {
+  flex: 1.5;
+}
+/* The answers are words of the agents, however long. */
+.kit-pro .cd-card[data-kind="conflict"] .ui-button-answer {
+  flex: 1;
+  min-width: 0;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+.kit-pro .cd-card .ui-button kbd {
+  font:
+    500 12.5px "Geist Mono",
+    monospace;
+  opacity: 0.8;
+}
+@media (hover: hover) {
+  .kit-pro .cd-card .ui-button:not(:disabled, [aria-disabled]):hover {
+    background: var(--soft);
+  }
+  .kit-pro
+    .cd-card
+    .ui-button:is(.ui-button-answer, .ui-button-main):not(:disabled, [aria-disabled]):hover {
+    background: var(--ink2);
+  }
+}
+.kit-pro .cd-foot {
+  padding-top: 11px;
+  font-size: 13.5px;
+}
+.kit-pro .cd-refused {
+  padding-top: 9px;
+  margin-bottom: 0;
+}
+.kit-pro .cd-known {
+  grid-template-columns: auto 1fr;
+  gap: 7px 18px;
+  margin-top: 12px;
+}
+.kit-pro .cd-known dd {
+  font-weight: 600;
+}
+.kit-pro .cd-listed {
+  gap: 4px;
+  margin-top: 11px;
+}
+.kit-pro .cd-listed > b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.kit-pro .cd-card .cd-scope {
+  margin-top: 8px;
+}
+.kit-pro .cd-scope > button {
+  border-radius: 5px;
+}
+.kit-pro .cd-rules {
+  margin: 10px 0 8px;
+}
+.kit-pro .cd-rule {
+  padding: 9px 11px;
+  border-radius: 4px;
+}
+.kit-pro .cd-field {
+  margin-top: 9px;
+}
+.kit-pro .cd-field .ui-field {
+  padding: 0 12px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.4px var(--ink);
+}
+.kit-pro .cd-picks {
+  gap: 6px;
+  margin-top: 8px;
+}
+.kit-pro .cd-pick {
+  padding: 9px 11px;
+  border-radius: 5px;
+}
+.kit-pro .cd-pick > b {
+  font-size: 16px;
+  font-weight: 650;
+}
+.cd-sides {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.cd-sides > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.cd-sides + .cd-end .cd-answers {
+  padding-top: 4px;
+}
+.cd-card[data-kind="apply"] .cd-answers {
+  padding-top: 18px;
+}
+.kit-pro .cd-rows {
+  padding: 4px 2px;
+}
+.kit-pro .cd-row > .cd-since {
+  font-size: 13.5px;
+}
+
+/* The large timeline: the cards beside each other. The screen says how wide each is. */
+.cd-bare {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.cd-bare .cd-card {
+  min-width: 0;
+  padding: 12px 15px 0;
+}
+.cd-bare .cd-command {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.cd-bare .cd-answers {
+  padding-top: 10px;
+}
+.cd-bare .cd-sides {
+  margin-top: 9px;
+}
+.cd-bare .cd-card[data-kind="apply"] .cd-answers {
+  padding-top: 9px;
+}
+.cd-bare .cd-known {
+  grid-template-rows: auto auto;
+  grid-template-columns: repeat(3, auto);
+  grid-auto-flow: column;
+  gap: 0 14px;
+  margin-top: 6px;
+  font-size: 13.5px;
+}
+
+/* A command that cannot be undone, where there is little height: what it does stands beside it. */
+.kit-pro:is(.cd-bare, .cd-tight) .cd-danger {
+  padding: 10px 15px 0;
+}
+.cd-beside {
+  display: grid;
+  grid-template-columns: fit-content(60%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 5px;
+}
+.kit-pro .cd-beside > .cd-command {
+  margin-top: 0;
+}
+/* The box is as wide as the command: the button that copies it has its room at the end. */
+.kit-pro .cd-beside > .cd-command > code {
+  padding: 4px 36px 4px 12px;
+}
+.kit-pro .cd-card .cd-beside p {
+  line-height: 1.35;
+}
+.kit-pro:is(.cd-bare, .cd-tight) .cd-danger .cd-answers {
+  padding-top: 8px;
+}
+
+/* The narrow window: the title and the buttons. */
+.kit-pro .cd-low {
+  --mark: 15px;
+  padding: 13px 15px 0;
+}
+.kit-pro .cd-low .cd-end {
+  padding-bottom: 14px;
+}
+.kit-pro .cd-low h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+}
+.kit-pro .cd-low .cd-answers {
+  padding-top: 9px;
+}
+
+/* The lowest window: the title, the marks and the time on one line. */
+.kit-pro .cd-line {
+  padding-top: 8px;
+}
+.kit-pro .cd-line .cd-end {
+  padding-bottom: 10px;
+}
+.kit-pro .cd-line h3 {
+  flex: 1;
+  order: -1;
+  min-width: 0;
+  margin: 0 3px 0 0;
+  font-size: 17px;
+}
+/* The cut of a long title needs a box. */
+.cd-line h3 > .ui-cut {
+  display: block;
+}
+.cd-line .cd-pin {
+  order: -2;
+}

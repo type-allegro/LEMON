@@ -32,6 +32,7 @@ describe("the settings of a file", () => {
     const all = {
       setup: true,
       mode: "pro",
+      screens: { lite: "canvas", pro: "timeline" },
       language: "en",
       brightness: "system",
       notify: { requests: false, finished: false },
@@ -40,10 +41,26 @@ describe("the settings of a file", () => {
       project: "p-1",
       zoom: 2,
       keptClosed: 1_766_649_600_000,
+      updates: false,
+      reachable: true,
     };
     expect(settingsFrom(all)).toEqual(all);
     expect(settingsFrom({ zoom: 0.8 }).zoom).toBe(0.8);
     expect(settingsFrom({ zoom: Number.NaN }).zoom).toBe(1);
+  });
+
+  it("that say what one mode shows keep it, whatever stands for the other", () => {
+    const { screens } = FIRST_SETTINGS;
+    expect(settingsFrom({}).screens).toEqual(screens);
+    expect(settingsFrom({ screens: { lite: "canvas" } }).screens).toEqual({
+      ...screens,
+      lite: "canvas",
+    });
+    expect(settingsFrom({ screens: { lite: "board", pro: "timeline" } }).screens).toEqual({
+      ...screens,
+      pro: "timeline",
+    });
+    expect(settingsFrom({ screens: "canvas" }).screens).toEqual(screens);
   });
 
   it("of an older version are read as they are, without the notices it could not close", () => {

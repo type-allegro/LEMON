@@ -83,6 +83,7 @@ mod tests {
             "note_assumption",
             "typed by the person",
             "from 1 (small) to 5 (large)",
+            "estimated end",
             "person's language",
             "it begins now",
         ] {

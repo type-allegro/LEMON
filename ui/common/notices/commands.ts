@@ -7,5 +7,3 @@ export const CALL: Record<Tool, string> = {
   codex: "$lemon app",
   cursor: "/lemon app",
 };
-/** Shows the hooks of Codex, where they are trusted. */
-export const TRUST = "/hooks";

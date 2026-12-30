@@ -1,7 +1,7 @@
 //! The sentences of Runs the Run tab and the timeline show (docs/extension.md sections 14.4,
 //! 14.5 and 14.7), each a coded sentence with its English text, and the prompts LEMON sends to
 //! agents (which are not UI text: the agent reads them).
-use super::held::held;
+use super::{aside::Move, held::held};
 use crate::{
     api::{ApiError, ErrorKind, INTERNAL},
     coded,
@@ -293,20 +293,28 @@ pub fn applied(count: i64, branch: &str) -> Coded {
     )
 }
 
-/// Some files of the Run were left out: the first five by name.
+/// Some files of the result were left out and wait in a Run of their own: the first five by name.
 pub fn applied_part(count: i64, branch: &str, rest: &[String]) -> Coded {
     let mut left = rest.iter().take(5).cloned().collect::<Vec<_>>().join(", ");
     if rest.len() > 5 {
         left.push_str(", …");
     }
-    coded!(
-        "run.event.appliedPart",
-        json!({ "count": count, "branch": branch, "left": left }),
-        format!(
-            "Applied {} to {branch}, once. Left out: {left}.",
-            counted(count, "file", "files")
+    let files = counted(count, "file", "files");
+    let waits = rest.len();
+    // The forms of a sentence go by one count, which is the one of the applied files.
+    if waits == 1 {
+        coded!(
+            "run.event.appliedPartOne",
+            json!({ "count": count, "branch": branch, "left": left }),
+            format!("Applied {files} to {branch}, once. 1 file waits: {left}.")
         )
-    )
+    } else {
+        coded!(
+            "run.event.appliedPart",
+            json!({ "count": count, "branch": branch, "waits": waits, "left": left }),
+            format!("Applied {files} to {branch}, once. {waits} files wait: {left}.")
+        )
+    }
 }
 
 pub fn apply_repeated() -> Coded {
@@ -482,6 +490,49 @@ pub fn write_failed(path: &str, error: &io::Error, left: &Left) -> (Coded, Coded
             )
         }
     }
+}
+
+/// A folder in the place of a file could not be moved aside: the refusal of the approval, and the same
+/// sentence for the Run page.
+pub fn folder_not_moved(folder: &str, error: &io::Error, left: &Left) -> (Coded, Coded) {
+    if *left != Left::default() {
+        return write_failed(folder, error, left);
+    }
+    let reason = error.to_string();
+    let args = json!({ "path": folder, "reason": reason });
+    let text = format!(
+        "LEMON could not move the folder {folder} aside ({reason}). Nothing is applied, and every file is as it was."
+    );
+    (
+        coded!("run.refused.folderNotMoved", args.clone(), text.clone()),
+        coded!("run.notice.folderNotMoved", args, text),
+    )
+}
+
+/// What an approval that stopped says (`said`), and the folders it could not give their names back, each
+/// with the name it has now.
+pub fn with_folders(said: (Coded, Coded), away: &[Move]) -> (Coded, Coded) {
+    if away.is_empty() {
+        return said;
+    }
+    let names = |of: fn(&Move) -> &str| away.iter().map(of).collect::<Vec<_>>().join(", ");
+    let (from, to) = (names(|one| &one.from), names(|one| &one.to));
+    let args = |said: &Coded| json!({ "said": said, "count": away.len(), "from": from, "to": to });
+    let text = |said: &Coded| {
+        let said = &said.text;
+        if away.len() == 1 {
+            format!("{said} LEMON could not give the folder {from} its name back: it is now {to}.")
+        } else {
+            format!(
+                "{said} LEMON could not give these folders their names back: {from}. They are now {to}."
+            )
+        }
+    };
+    let (refusal, notice) = said;
+    (
+        coded!("run.refused.foldersLeft", args(&refusal), text(&refusal)),
+        coded!("run.notice.foldersLeft", args(&notice), text(&notice)),
+    )
 }
 
 /// The files were written and the journal could not take the approval, so they went back.

@@ -242,6 +242,19 @@ test("in Korean the window and its buttons are Korean", async () => {
   );
 });
 
+test("a settings file without the screens opens the canvas, and Pro the timeline", async () => {
+  await withApp(
+    async ({ page }) => {
+      await page.locator(".cv").waitFor();
+      assert.equal(await page.locator(".tl").count(), 0);
+      await page.getByRole("radio", { name: "Pro" }).click();
+      await page.locator(".tl").waitFor();
+      assert.equal(await page.locator(".cv").count(), 0);
+    },
+    { screens: null },
+  );
+});
+
 const NO_PROC = !linux && "it reads /proc: a killed window in ended.e2e.mjs shows the same";
 test("the host holds no pipe and no socket of the window", { skip: NO_PROC }, async () => {
   // Whoever started LEMON from a script waits for the end of its output, and the host may outlive it.

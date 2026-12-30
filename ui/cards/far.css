@@ -1,0 +1,38 @@
+/* What a request of a paired computer has beside the others (docs/canvas-timeline.md section 15.1). */
+.cd-card[data-away] {
+  filter: grayscale(1);
+}
+.cd-card .cd-away {
+  margin-top: 10px;
+  color: var(--ink);
+}
+/* The agent has its whole name, and what is said behind the computer takes the room that is left. */
+.cd-who:has(> .where) > span:not(.where) {
+  flex: none;
+}
+.cd-who:has(> .where) > .cd-who-more {
+  flex: 0 1 auto;
+}
+/* The way back to the line stands at the end, where the timeline has the way to the page. */
+.kit-lite .cd-who > .cd-fold {
+  margin-left: auto;
+}
+/* `<project> on <computer>` above the lines of a project that is only there. */
+.cd-from {
+  display: block;
+}
+/* In the narrow timeline a line that cannot be pressed stands as the others do. */
+.tl-n-other > .where-off {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+}
+/* The card that stands in the place of its line is a card, and as wide as the others. */
+.tl-lst > .cd {
+  align-items: stretch;
+  width: calc(100% + 4px);
+  margin: 0 -2px;
+  font-size: inherit;
+  line-height: inherit;
+}

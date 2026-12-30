@@ -2,7 +2,10 @@
 use super::{
     edit::{self, By},
     input::{Change, Given, cut},
-    model::{Feature, Origin, Percent, Plan, PlanChange, PlanState, Step, StepState, Task},
+    model::{
+        Feature, Origin, Percent, Plan, PlanChange, PlanState, Source, SourceKind, Step, StepState,
+        Task,
+    },
     percent, todo,
 };
 use crate::{
@@ -14,7 +17,7 @@ use anyhow::{Result, anyhow};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// `seq` is the journal's, so `journal.wait` wakes the window for these rows too. Lists and nested
 /// values are JSON text; `place` is the order in the plan.
@@ -32,7 +35,8 @@ CREATE TABLE IF NOT EXISTS plan_steps(
   plan TEXT NOT NULL, id TEXT NOT NULL, feature TEXT NOT NULL, name TEXT NOT NULL,
   size INTEGER NOT NULL, after TEXT NOT NULL, state TEXT NOT NULL, now TEXT, share REAL,
   owners TEXT NOT NULL, started INTEGER, ended INTEGER, place INTEGER NOT NULL,
-  source TEXT NOT NULL, reason TEXT, PRIMARY KEY(plan, id)) WITHOUT ROWID;
+  source TEXT NOT NULL, reason TEXT, minutes REAL, undone INTEGER,
+  PRIMARY KEY(plan, id)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS plan_tasks(
   plan TEXT NOT NULL, step TEXT NOT NULL, place INTEGER NOT NULL, name TEXT NOT NULL,
   done INTEGER NOT NULL, PRIMARY KEY(plan, step, place)) WITHOUT ROWID;
@@ -137,7 +141,7 @@ fn steps(db: &Connection, plan: &str) -> Result<Vec<Step>> {
     }
     let mut stmt = db.prepare_cached(
         "SELECT id, feature, name, size, after, state, now, share, owners, started, ended, place,
-           source, reason FROM plan_steps WHERE plan=?1 ORDER BY place",
+           source, reason, minutes, undone FROM plan_steps WHERE plan=?1 ORDER BY place",
     )?;
     let mut rows = stmt.query([plan])?;
     let mut steps = Vec::new();
@@ -159,6 +163,8 @@ fn steps(db: &Connection, plan: &str) -> Result<Vec<Step>> {
             by: of_json(row, 12)?,
             reason: maybe_json(row, 13)?,
             part: 0.0,
+            minutes: row.get(14)?,
+            undone: row.get(15)?,
             id,
         });
     }
@@ -268,8 +274,8 @@ fn save_steps(db: &Connection, old: &[Step], plan: &Plan) -> Result<()> {
         }
         db.prepare_cached(
             "INSERT OR REPLACE INTO plan_steps(plan, id, feature, name, size, after, state, now,
-               share, owners, started, ended, place, source, reason)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+               share, owners, started, ended, place, source, reason, minutes, undone)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
         )?
         .execute(params![
             plan.id,
@@ -289,7 +295,9 @@ fn save_steps(db: &Connection, old: &[Step], plan: &Plan) -> Result<()> {
             step.reason
                 .as_ref()
                 .map(serde_json::to_string)
-                .transpose()?
+                .transpose()?,
+            step.minutes,
+            step.undone
         ])?;
         if old.map_or(&[][..], |old| &old.tasks) != step.tasks {
             forget_tasks(db, &plan.id, &step.id)?;
@@ -322,28 +330,81 @@ fn forget_tasks(db: &Connection, plan: &str, step: &str) -> Result<()> {
     Ok(())
 }
 
-/// The reported plan of the project that is proposed or active, else its newest one.
-fn reported(db: &Connection, workspace: &str) -> Result<Option<Stored>> {
-    let id: Option<String> = db
+/// The ID of the reported plan of the project that is proposed or active, else of its newest one, and
+/// whether it counts. The newest one is replaced only when it gave way to the plan of another computer
+/// (docs/inside.md section 9.3).
+fn newest(db: &Connection, workspace: &str) -> Result<Option<(String, bool)>> {
+    Ok(db
         .prepare_cached(
-            "SELECT id FROM plans WHERE workspace=?1
+            "SELECT id, state<>'replaced' FROM plans WHERE workspace=?1
              ORDER BY state IN ('proposed', 'active') DESC, number DESC LIMIT 1",
         )?
-        .query_row([workspace], |row| row.get(0))
-        .optional()?;
-    match id {
-        None => Ok(None),
-        Some(id) => load(db, &id),
+        .query_row([workspace], |row| Ok((row.get(0)?, row.get(1)?)))
+        .optional()?)
+}
+
+/// Whether the project has a reported plan of its own that counts.
+pub fn has_own(db: &Connection, workspace: &str) -> Result<bool> {
+    Ok(newest(db, workspace)?.is_some_and(|(_, counts)| counts))
+}
+
+/// The reported plan of the project that is proposed or active, else its newest one, when it counts.
+fn reported(db: &Connection, workspace: &str) -> Result<Option<Stored>> {
+    match newest(db, workspace)? {
+        Some((id, true)) => load(db, &id),
+        _ => Ok(None),
     }
 }
 
 /// The plan of the project that is proposed or active, else its newest one, else the newest to-do
-/// list of its called conversations (section 8.7).
+/// list of its called conversations (section 8.7). `None` when its plan gave way to the one of another
+/// computer.
 pub fn current(db: &Connection, workspace: &str) -> Result<Option<Plan>> {
-    match reported(db, workspace)? {
-        Some(stored) => Ok(Some(stored.plan)),
+    match newest(db, workspace)? {
+        Some((id, true)) => Ok(load(db, &id)?.map(|stored| stored.plan)),
+        Some(_) => Ok(None),
         None => todo::newest(db, workspace),
     }
+}
+
+/// The same to read, also a plan that gave way.
+pub fn shown(db: &Connection, workspace: &str) -> Result<Option<Plan>> {
+    match newest(db, workspace)? {
+        Some((id, _)) => Ok(load(db, &id)?.map(|stored| stored.plan)),
+        None => todo::newest(db, workspace),
+    }
+}
+
+/// The projects with a reported plan that counts and their folders: first those whose plan is proposed
+/// or active, of these the one that changed last.
+pub fn with_plans(db: &Connection) -> Result<Vec<(String, String)>> {
+    let projects = db
+        .prepare_cached(
+            "SELECT w.id, w.root FROM workspaces w JOIN plans p ON p.id=(
+               SELECT id FROM plans WHERE workspace=w.id
+               ORDER BY state IN ('proposed', 'active') DESC, number DESC LIMIT 1)
+             WHERE p.state<>'replaced'
+             ORDER BY p.state IN ('proposed', 'active') DESC, p.updated DESC, w.id",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(projects)
+}
+
+/// The plan of the project gives way at `at` to the one of another computer: it is kept as one that
+/// another plan took the place of (section 8.2).
+pub fn give_way(db: &Connection, workspace: &str, at: i64) -> Result<()> {
+    match reported(db, workspace)? {
+        Some(stored) => replaced(db, stored.plan, at),
+        None => Ok(()),
+    }
+}
+
+fn replaced(db: &Connection, old: Plan, at: i64) -> Result<()> {
+    let mut plan = old.clone();
+    plan.state = PlanState::Replaced;
+    plan.updated = at;
+    change(db, &old, &mut plan, None)
 }
 
 /// Any plan by its ID, also one that was replaced.
@@ -412,11 +473,11 @@ struct What<'a> {
     task: Option<&'a str>,
 }
 
-/// Keeps a change with the percentage before and after it.
+/// Keeps a change with the percentage before and after it. One of the person has no conversation.
 fn keep(
     db: &Connection,
     plan: &str,
-    by: &By<'_>,
+    (conversation, at): (Option<&str>, i64),
     what: &What<'_>,
     (before, after): (u32, u32),
 ) -> Result<()> {
@@ -426,8 +487,8 @@ fn keep(
     )?
     .execute(params![
         plan,
-        by.at,
-        by.conversation,
+        at,
+        conversation,
         what.op,
         what.step,
         what.reason,
@@ -473,11 +534,8 @@ pub fn set(db: &Connection, workspace: &str, given: &Given, by: &By<'_>) -> Resu
             place
         }
         open => {
-            if let Some(mut stored) = open {
-                let before = stored.plan.clone();
-                stored.plan.state = PlanState::Replaced;
-                stored.plan.updated = by.at;
-                change(db, &before, &mut stored.plan, None)?;
+            if let Some(stored) = open {
+                replaced(db, stored.plan, by.at)?;
             }
             let last: Option<u32> = db
                 .prepare_cached("SELECT max(number) FROM plans WHERE workspace=?1")?
@@ -513,7 +571,7 @@ pub fn set(db: &Connection, workspace: &str, given: &Given, by: &By<'_>) -> Resu
     keep(
         db,
         &plan.id,
-        by,
+        (Some(by.conversation), by.at),
         &What {
             op: "set",
             step: None,
@@ -658,9 +716,92 @@ pub fn report(
             reason: given.reason(),
             task: task.as_deref(),
         };
-        keep(db, &plan.id, by, &what, moved)?;
+        keep(db, &plan.id, (Some(by.conversation), by.at), &what, moved)?;
     }
     Ok((plan, old.percent.value))
+}
+
+/// What an undo of the person did to the plan: the steps it set back and the percentage before and
+/// after, as the answer of `revert.apply` says it.
+#[derive(Debug, Serialize)]
+pub struct SetBack {
+    id: String,
+    steps: Vec<String>,
+    before: u32,
+    after: u32,
+}
+
+/// Sets the finished steps that `which` finds in the reported plan back to do again, for an undo at
+/// `at` (section 8.3). Each is a change of its own, and the undo as a whole makes the percentage fall.
+/// `None` when there is no such step. The request of a proposed plan stays: an undo stops nobody.
+pub fn set_back(
+    db: &Connection,
+    workspace: &str,
+    at: i64,
+    which: impl FnOnce(&Plan) -> Result<HashSet<String>>,
+) -> Result<Option<SetBack>> {
+    let Some(Stored { plan: old, .. }) = reported(db, workspace)? else {
+        return Ok(None);
+    };
+    let is_done = |step: &Step| step.state == StepState::Done;
+    if !old.steps.iter().any(is_done) {
+        return Ok(None);
+    }
+    let names = which(&old)?;
+    let mut plan = old.clone();
+    let (mut steps, mut kept) = (Vec::new(), Vec::new());
+    let mut value = old.percent.value;
+    for i in 0..plan.steps.len() {
+        if !is_done(&plan.steps[i]) || !names.contains(&plan.steps[i].id) {
+            continue;
+        }
+        again(&mut plan.steps[i], at);
+        let before = std::mem::replace(&mut value, percent::of(&plan.steps).value);
+        steps.push(plan.steps[i].id.clone());
+        kept.push((before, value));
+    }
+    if steps.is_empty() {
+        return Ok(None);
+    }
+    let before = old.percent.value;
+    plan.percent.was = percent::was(plan.percent.was.take(), before, value, "", at);
+    plan.updated = at;
+    edit::settle(&mut plan);
+    save(db, Some(&old), &mut plan, None)?;
+    for (step, moved) in steps.iter().zip(kept) {
+        let what = What {
+            op: "undo",
+            step: Some(step),
+            reason: None,
+            task: None,
+        };
+        keep(db, &plan.id, (None, at), &what, moved)?;
+    }
+    Ok(Some(SetBack {
+        id: plan.id,
+        steps,
+        before,
+        after: value,
+    }))
+}
+
+/// A finished step whose work the person took back at `at`. Who worked on it stays, for they are told
+/// of it (section 8.5).
+fn again(step: &mut Step, at: i64) {
+    step.state = StepState::Todo;
+    step.undone = Some(at);
+    step.started = None;
+    step.ended = None;
+    step.now = None;
+    step.share = None;
+    for task in &mut step.tasks {
+        task.done = false;
+    }
+    step.by = Source {
+        kind: SourceKind::Person,
+        conversation: None,
+        at,
+    };
 }
 
 /// What the conversation `was` (`<agent>/<conversation>`) reported is what `is` reported: its agent
@@ -715,21 +856,19 @@ pub fn rename(db: &Connection, workspace: &str, was: &str, is: &str) -> Result<b
 /// The step a conversation (`<agent>/<conversation>`) works on in the plan of its project: of its
 /// own that are in progress, the one it began or touched last.
 pub fn step_of(db: &Connection, workspace: &str, conversation: &str) -> Result<Option<String>> {
-    let plan: Option<String> = db
-        .prepare_cached(
-            "SELECT id FROM plans WHERE workspace=?1
-             ORDER BY state IN ('proposed', 'active') DESC, number DESC LIMIT 1",
-        )?
-        .query_row([workspace], |row| row.get(0))
-        .optional()?;
-    let Some(plan) = plan else {
-        let list = todo::newest(db, workspace)?;
-        return Ok(list.and_then(|plan| {
-            let mut mine = plan.steps.into_iter().filter(|s| {
-                s.state == StepState::Doing && s.owners.iter().any(|owner| owner == conversation)
-            });
-            mine.next().map(|step| step.id)
-        }));
+    let plan = match newest(db, workspace)? {
+        Some((plan, true)) => plan,
+        Some(_) => return Ok(None),
+        None => {
+            let list = todo::newest(db, workspace)?;
+            return Ok(list.and_then(|plan| {
+                let mut mine = plan.steps.into_iter().filter(|s| {
+                    s.state == StepState::Doing
+                        && s.owners.iter().any(|owner| owner == conversation)
+                });
+                mine.next().map(|step| step.id)
+            }));
+        }
     };
     // A step that came in progress with the plan has no change of its own: it counts as the oldest.
     Ok(db

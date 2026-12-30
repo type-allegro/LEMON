@@ -4,14 +4,15 @@ import type { Texts } from "../../shared/texts.ts";
 export const asks = {
   // What is asked.
   "ask.title.apply": ["Apply: {title}", "적용: {title}"],
-  "ask.title.changes": ["Edit files?", "파일을 고칠까요?"],
+  "ask.title.applyRest": ["Apply the rest: {title}", "나머지 적용: {title}"],
+  "ask.title.changes": ["Edit files?", "파일을 수정할까요?"],
   "ask.title.command": ["Run a command?", "명령을 실행할까요?"],
   "ask.title.connect": ["Connect to {host}?", "{host}에 연결할까요?"],
   "ask.title.create": ["Create {name}?", "{name|을/를} 만들까요?"],
-  "ask.title.edit": ["Edit {name}?", "{name|을/를} 고칠까요?"],
+  "ask.title.edit": ["Edit {name}?", "{name|을/를} 수정할까요?"],
   "ask.title.files": [
     { one: "Edit {count} file?", other: "Edit {count} files?" },
-    "파일 {count}개를 고칠까요?",
+    "파일 {count}개를 수정할까요?",
   ],
   "ask.title.install": ["Install {name}?", "{name|을/를} 설치할까요?"],
   "ask.title.installAll": ["Install the packages?", "패키지를 설치할까요?"],
@@ -56,13 +57,13 @@ export const asks = {
   "ask.ended.deniedThere": ["Denied in {agent}", "{agent}에서 거부함"],
   "ask.ended.discarded": ["Not applied", "적용하지 않음"],
   "ask.ended.noWindow": ["The window was closed", "창이 닫힘"],
-  "ask.ended.planChanged": ["The plan changed", "계획이 바뀜"],
+  "ask.ended.planChanged": ["The plan changed", "계획이 변경됨"],
   "ask.ended.rechecked": ["Checking again", "다시 확인하는 중"],
   "ask.ended.rule": ["Allowed by a rule", "규칙에 따라 허용됨"],
   "ask.ended.sentBack": ["Changes asked for", "수정을 요청함"],
-  "ask.ended.session": ["The conversation ended", "대화가 끝남"],
+  "ask.ended.session": ["The conversation ended", "대화가 종료됨"],
   "ask.ended.started": ["Started", "시작함"],
-  "ask.ended.stopped": ["Stopped", "멈춤"],
+  "ask.ended.stopped": ["Stopped", "중지됨"],
   "ask.ended.turn": ["The agent finished first", "에이전트가 먼저 마침"],
   "ask.event.ended": ["{how}: {title}", "{how}: {title}"],
 
@@ -93,7 +94,7 @@ export const asks = {
   ],
   "ask.refused.planChanged": [
     "The plan changed before you answered. Nothing was started.",
-    "답하기 전에 계획이 바뀌었습니다. 시작한 것은 없습니다.",
+    "답하기 전에 계획이 변경되었습니다. 시작한 것은 없습니다.",
   ],
   "ask.refused.planWords": [
     "Write what should change in the plan.",
@@ -101,7 +102,7 @@ export const asks = {
   ],
   "ask.refused.stopped": [
     "The agent was stopped before you answered. Nothing was allowed or denied.",
-    "답하기 전에 에이전트가 멈췄습니다. 허용도 거부도 되지 않았습니다.",
+    "답하기 전에 에이전트가 중지되었습니다. 허용도 거부도 되지 않았습니다.",
   ],
   "ask.refused.unanswered": ["Answer every question first.", "모든 질문에 답하세요."],
 
@@ -127,7 +128,7 @@ export const asks = {
   // A result that waits to be applied.
   "ask.blocked.changed": [
     "The project folder changed after the copy was made. Check again.",
-    "사본을 만든 뒤 프로젝트 폴더가 바뀌었습니다. 다시 확인하세요.",
+    "워크트리를 만든 뒤 프로젝트 폴더가 바뀌었습니다. 다시 확인하세요.",
   ],
   "ask.checks.failed": ["{command} failed", "{command} 실패"],
   "ask.checks.passed": ["{command} passed", "{command} 통과"],
@@ -139,7 +140,7 @@ export const asks = {
   // The card: what it asks and who asks.
   "ask.others": ["Other requests", "다른 요청"],
   "ask.who": ["{agent}, {subagent}", "{agent}, {subagent}"],
-  "ask.subagent": ["sub-agent", "하위 에이전트"],
+  "ask.subagent": ["sub-agent", "서브에이전트"],
   "ask.project": ["Project", "프로젝트"],
   "ask.elsewhere": ["Another project", "다른 프로젝트"],
   "ask.plan": ["Plan", "계획"],
@@ -148,14 +149,15 @@ export const asks = {
     "{agent} sent no plan with this. Look for it in the conversation.",
     "{agent|이/가} 계획을 함께 보내지 않았습니다. 대화에서 확인하세요.",
   ],
+  "ask.plan.last": ["Last message of {agent}", "{agent}의 마지막 메시지"],
   "ask.apply.to": ["Apply to {branch}?", "{branch}에 적용할까요?"],
   "ask.apply.project": ["Apply to the project?", "프로젝트에 적용할까요?"],
-  "ask.waits.there": ["Waiting in {agent}", "{agent}에서 기다리는 중"],
+  "ask.waits.there": ["Waiting in {agent}", "{agent}에서 답 대기 중"],
 
   // Its rows.
   "ask.row.reason": ["Reason", "이유"],
   "ask.row.connects": ["Connects to", "연결"],
-  "ask.row.changes": ["Changes", "바뀜"],
+  "ask.row.changes": ["Changes", "변경"],
   "ask.row.undo": ["Undo", "되돌리기"],
   "ask.row.risk": ["Risk", "위험"],
   "ask.row.rule": ["Rule", "규칙"],
@@ -169,8 +171,8 @@ export const asks = {
   "ask.size.features": [{ one: "{count} feature", other: "{count} features" }, "기능 {count}개"],
   "ask.size.steps": [{ one: "{count} step", other: "{count} steps" }, "단계 {count}개"],
   "ask.size.both": ["{features}, {steps}", "{features}, {steps}"],
-  "ask.also.one": ["and {path}", "{path}도 바뀜"],
-  "ask.also.more": ["and {path} and {count} more", "{path} 외 {count}개도 바뀜"],
+  "ask.also.one": ["and {path}", "{path}도 변경됨"],
+  "ask.also.more": ["and {path} and {count} more", "{path} 외 {count}개도 변경됨"],
   "ask.lines.more": [
     { one: "Show {count} more line", other: "Show {count} more lines" },
     "나머지 {count}줄 보기",
@@ -186,7 +188,7 @@ export const asks = {
   ],
   "ask.then.checks": ["Merges, then runs the checks again", "병합하고 검사를 다시 실행"],
   "ask.then.only": ["Merges them", "병합"],
-  "ask.combine": ["Have them combined", "둘을 합치라고 하기"],
+  "ask.combine": ["Have them combined", "둘을 병합하라고 하기"],
 
   // A result before it is applied.
   "ask.apply.same": ["{branch} has not changed since", "그사이 {branch|이/가} 바뀌지 않음"],
@@ -197,10 +199,10 @@ export const asks = {
     "{path} 외 {count}개에 다른 변경이 있음",
   ],
   "ask.apply.free": ["No file shared with another task", "다른 작업과 겹치는 파일 없음"],
-  "ask.apply.shared.one": ["Another task changed {path} too", "다른 작업도 {path|을/를} 바꿈"],
+  "ask.apply.shared.one": ["Another task changed {path} too", "다른 작업도 {path|을/를} 변경함"],
   "ask.apply.shared.more": [
     "Another task changed {path} and {count} more too",
-    "다른 작업도 {path} 외 {count}개를 바꿈",
+    "다른 작업도 {path} 외 {count}개를 변경함",
   ],
   "ask.check.good": ["Passed", "통과"],
   "ask.check.bad": ["Problem", "문제"],
@@ -209,6 +211,9 @@ export const asks = {
   // The answers.
   "ask.answer": ["Answer", "답"],
   "ask.allow": ["Allow once", "이번만 허용"],
+  // With the permission mode Claude Code suggests.
+  "ask.allow.edits": ["Allow, and do not ask for edits", "허용하고 편집은 묻지 않기"],
+  "ask.allow.mode": ["Allow, and switch to {mode}", "허용하고 권한 모드를 {mode|으로/로} 바꾸기"],
   "ask.always": ["Always", "항상"],
   "ask.always.in": ["Always allow in {project}", "{project}에서 항상 허용"],
   "ask.deny": ["Deny", "거부"],
@@ -217,7 +222,9 @@ export const asks = {
   "ask.there": ["Answer in {agent}", "{agent}에서 답하기"],
   "ask.cursor": ["Go on in Cursor", "Cursor에서 계속"],
   "ask.start": ["Start", "시작"],
-  "ask.change": ["Ask for changes", "고쳐 달라고 하기"],
+  "ask.start.edits": ["Start, and do not ask for edits", "시작하고 편집은 묻지 않기"],
+  "ask.start.mode": ["Start, and switch to {mode}", "시작하고 권한 모드를 {mode|으로/로} 바꾸기"],
+  "ask.change": ["Ask for changes", "수정 요청"],
   "ask.change.hint": ["What should change?", "무엇을 바꿀까요?"],
   "ask.apply": [{ one: "Apply {count} file", other: "Apply {count} files" }, "파일 {count}개 적용"],
   "ask.apply.look": ["Check and apply", "확인하고 적용"],

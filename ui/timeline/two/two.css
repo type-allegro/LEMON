@@ -1,0 +1,562 @@
+/* Two answers side by side in the timeline (docs/design/canvas-timeline/demo/css/pro.css, SPEC.md 8.5).
+   The places are those of the reference in a window with room for them; the title bar above takes 44 px
+   of its measures. What is yellow is so only inside `data-asking`. */
+.tl-two {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.tl-two :is(button, input, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-two-gone {
+  flex: 1;
+  padding: 20px 24px;
+  color: var(--ink2);
+}
+.tl-two-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.tl-two-away > .tl-two-view > :not(.tl-two-head),
+.tl-two-away .tl-two-head .kit-ag {
+  filter: grayscale(1);
+}
+.tl-two-wide {
+  /* The right part, and the height of a row with the space below it. */
+  --side: 660px;
+  --row: 228px;
+  overflow: hidden;
+}
+
+/* ---- the question ---- */
+.tl-two-head {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+/* Over the line of now, which begins beside it. */
+.tl-two-wide > .tl-two-head {
+  position: absolute;
+  z-index: 1;
+  inset: 18px 24px auto;
+}
+.tl-two-head > div {
+  min-width: 0;
+}
+.tl-two-head > div > p {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 20px;
+  font-weight: 600;
+}
+/* A long name goes to a line of its own before it takes the room of the words. */
+.tl-two-head > div > p:has(> .where) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.tl-two-head > div > p > .where {
+  max-width: min(320px, 100%);
+}
+.tl-two-head > div > p > .where:not([data-away]) {
+  color: var(--ink2);
+}
+.tl-two-head h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 6px;
+  font-size: 36px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tl-two-held {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  max-width: 50%;
+  padding: 9px 14px;
+  border-radius: 6px;
+  background: var(--pan2);
+}
+.tl-two-held > b {
+  font-weight: 600;
+}
+.tl-two-held > span {
+  color: var(--ink2);
+}
+.tl-two :is(.tl-two-held, .tl-two-files, .tl-two-code > p) > button {
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- the rows ---- */
+.tl-two-rows {
+  position: absolute;
+  inset: 16px 0 0;
+}
+.tl-two-line {
+  position: absolute;
+  inset: 0 var(--side) 0 140px;
+}
+.tl-two-line > i {
+  position: absolute;
+  inset: 140px auto 0;
+  width: 1px;
+  background: var(--ln);
+}
+.tl-two-line span {
+  position: absolute;
+  top: -22px;
+  color: var(--ink2);
+  font:
+    500 13px / 18px "Geist Mono",
+    "Pretendard Variable",
+    monospace;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-two-line > em {
+  position: absolute;
+  inset: 0 -1px 0 auto;
+  width: 2px;
+  background: var(--ink);
+}
+.tl-two-line time {
+  position: absolute;
+  top: 116px;
+  left: 1px;
+  padding: 0 9px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--bg);
+  font:
+    600 14px / 24px "Geist Mono",
+    "Pretendard Variable",
+    monospace;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-two-rows > section {
+  position: absolute;
+  inset: 178px var(--side) auto 24px;
+  display: flex;
+  height: 128px;
+}
+.tl-two-rows > section + section {
+  top: calc(178px + var(--row));
+}
+/* Between the two rows. */
+.tl-two-rows > section:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 135px 0 auto;
+  height: 1px;
+  background: var(--ln);
+}
+.tl-two-rows > section > p {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  justify-content: center;
+  width: 116px;
+  padding-right: 8px;
+  line-height: 1.35;
+}
+.tl-two-rows > section > p > b {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tl-two-rows > section > p > span {
+  color: var(--ink2);
+}
+.tl-two-rows > section > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.tl-two-clip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--f);
+  color: var(--ct);
+}
+.tl-two-clip > b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tl-two-clip > :is(svg, i) {
+  position: absolute;
+  display: block;
+}
+.tl-two-clip > svg {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.78;
+}
+.tl-two-bad {
+  background: repeating-linear-gradient(135deg, var(--ct) 0 3px, var(--bad) 3px 8px);
+}
+/* From the end of a row to its card, with a dot on the line of now. */
+.tl-two-stem {
+  position: absolute;
+  top: 63px;
+  left: calc(100% + 1px);
+  width: 25px;
+  height: 1.5px;
+  background: var(--ink2);
+}
+[data-asking] .tl-two-stem {
+  height: 2px;
+  background: var(--yl);
+}
+[data-asking] .tl-two-stem::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+/* ---- the answers ---- */
+.tl-two-wide > .tl-two-cards > article {
+  position: absolute;
+  top: 154px;
+  right: 24px;
+  width: calc(var(--side) - 50px);
+  height: 216px;
+}
+.tl-two-wide > .tl-two-cards > article + article {
+  top: calc(154px + var(--row));
+}
+.tl-two-card {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  padding: 18px 22px;
+  border-radius: 6px;
+  background: var(--pan);
+}
+.tl-two-mine {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.tl-two-answer {
+  flex: 1 1 56%;
+  min-width: 0;
+}
+.tl-two-who {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.tl-two-who > b {
+  font-weight: 600;
+}
+.tl-two-who > span:last-child:not(.kit-ags) {
+  color: var(--ink2);
+}
+.tl-two-answer > b {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 40px;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+.tl-two-answer > .tl-two-long {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.tl-two-says {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tl-two-take {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+.tl-two-take > .kit-btn {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.tl-two-end {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 36px;
+  margin-top: 12px;
+  color: var(--ink2);
+  outline: none;
+}
+.tl-two-mine .tl-two-end {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-two-refused {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+  color: var(--red);
+  font-weight: 600;
+}
+.tl-two-refused > svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+.tl-two-card > ul {
+  flex: 1 1 44%;
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tl-two-card > ul > li {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ln);
+  color: var(--ink2);
+}
+.tl-two-card > ul > li:last-child {
+  border-bottom: 0;
+}
+.tl-two-card > ul code {
+  font:
+    500 14px / 21px "JetBrains Mono",
+    "Pretendard Variable",
+    monospace;
+}
+.tl-two-card > ul span {
+  display: flex;
+  min-width: 0;
+}
+.tl-two-card > ul > li > span {
+  flex: 0 1 auto;
+}
+.tl-two-card > ul > [data-example="differ"] > span {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-two-card > ul small {
+  font-size: 13px;
+}
+
+/* ---- the code ---- */
+.tl-two-codes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.tl-two-wide > .tl-two-codes {
+  position: absolute;
+  inset: auto calc(var(--side) + 24px) 0 24px;
+  height: 172px;
+}
+.tl-two-codes-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* In the place of the rows. */
+.tl-two-wide > .tl-two-codes-full {
+  top: 132px;
+  height: auto;
+}
+.tl-two-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 0 12px;
+  border-radius: 6px;
+  background: var(--pan);
+}
+.tl-two-code > p {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 0 14px 6px;
+  font-weight: 600;
+}
+.tl-two-code > p > button {
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.tl-two-code > small {
+  padding: 0 14px;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.tl-two-short {
+  max-height: 126px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tl-two-short > .kit-code {
+  width: max-content;
+  min-width: 100%;
+}
+.tl-two-short .kit-cl-tx {
+  padding-right: 14px;
+  overflow: visible;
+}
+.tl-two :is(.tl-two-short, .tl-two-whole .ui-virtual, .tl-two-card > ul):focus-visible {
+  outline-offset: -2px;
+}
+.tl-two-whole {
+  /* The letters of the longest line. */
+  --columns: 0;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-size: 13px;
+}
+.tl-two-whole .ui-virtual {
+  scrollbar-width: thin;
+}
+.tl-two-whole .ui-virtual-all {
+  min-width: calc(var(--columns) * 1ch + 72px);
+}
+
+/* ---- what both have in common, and own words ---- */
+.tl-two-wide > .tl-two-words {
+  position: absolute;
+  /* Never below the second card, also when the notice of an absent host takes some of the height. */
+  inset: max(100% - 158px, 154px + var(--row) + 224px) 24px 0 auto;
+  width: calc(var(--side) - 50px);
+}
+.tl-two-agree {
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.tl-two-wide .tl-two-agree + * {
+  margin-top: 14px;
+}
+.tl-two-wrote {
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.tl-two-wrote > b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-two-own > div {
+  display: flex;
+  gap: 6px;
+}
+.tl-two-own > .tl-two-refused {
+  margin-bottom: 8px;
+}
+.tl-two-own input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--pan);
+  box-shadow: inset 0 0 0 1.2px var(--ln2);
+  color: inherit;
+  font: inherit;
+}
+.tl-two-own input::placeholder {
+  color: var(--ink2);
+  opacity: 1;
+}
+.tl-two-own input:disabled {
+  opacity: 0.6;
+}
+.tl-two-files {
+  display: flex;
+  gap: 10px;
+}
+.tl-two-files > button {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- without room for the rows ---- */
+.tl-two-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  padding: 20px 24px 40px;
+}
+.tl-two-flow > * {
+  flex: none;
+}
+.tl-two-flow > .tl-two-head {
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.tl-two-flow .tl-two-held {
+  max-width: none;
+}
+.tl-two-flow > .tl-two-cards,
+.tl-two-flow > .tl-two-codes:not(.tl-two-codes-full) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+  gap: 12px;
+}
+.tl-two-flow > .tl-two-codes-full > .tl-two-code {
+  height: min(60vh, 480px);
+}
+.tl-two-flow .tl-two-card > ul {
+  max-height: 200px;
+}
+@media (max-width: 719px) {
+  .tl-two-flow {
+    padding: 16px;
+  }
+  .tl-two-head h2 {
+    font-size: 24px;
+    -webkit-line-clamp: 4;
+  }
+  .tl-two-card {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 14px 15px;
+  }
+  .tl-two-answer > b {
+    font-size: 28px;
+  }
+}

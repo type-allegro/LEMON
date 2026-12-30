@@ -1,0 +1,292 @@
+/* The large timeline (docs/design/canvas-timeline/demo/css/pro.css, SPEC.md 8.3). Its places come from
+   places.ts. What stands above the board lies over it, in this order: the head, the lines to the pieces
+   (4), the line of now (5 of board.css), the cards. */
+.tl-wide {
+  /* How wide a card is: that of a wide window, until the cards say theirs (places.ts). */
+  --tl-wide-card: 308px;
+  /* The numbers that stand below each other have a font in which all are as wide. */
+  --num: "Geist Mono", "Pretendard Variable", Pretendard, monospace;
+  --mono: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-variant-numeric: normal;
+}
+.tl-wide-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  isolation: isolate;
+}
+.tl-wide-view > * {
+  position: absolute;
+}
+.tl-wide :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-wide [data-region]:focus-visible {
+  outline-offset: -2px;
+}
+.tl-wide button:not(:disabled) {
+  cursor: pointer;
+}
+.tl-wide-board {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- the head ---- */
+.tl-wide-percent {
+  top: 24px;
+  left: 24px;
+  z-index: 2;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tl-wide-percent b {
+  display: block;
+  font-size: 88px;
+  font-weight: 600;
+  line-height: 76px;
+  letter-spacing: -0.065em;
+}
+.tl-wide-percent i {
+  margin-left: 4px;
+  font-size: 42px;
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+.tl-wide-percent div > p {
+  margin-top: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.tl-wide-percent-tiny b {
+  font-size: 58px;
+  line-height: 52px;
+}
+.tl-wide-percent-tiny i {
+  font-size: 28px;
+}
+.tl-wide-over {
+  z-index: 2;
+}
+/* Beside two cards it can need a second line, which ends above the scale. */
+.tl-wide-end {
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  align-items: center;
+  color: var(--ink2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.tl-wide-end-at {
+  display: contents;
+}
+.tl-wide-end b {
+  color: var(--ink);
+  font: 600 17px var(--num);
+  letter-spacing: -0.03em;
+}
+.tl-wide-end-tiny {
+  gap: 4px 8px;
+  width: 116px;
+}
+.tl-wide-link {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- the cards ---- */
+/* What is lower than its cards lets them scroll, with the bar for it in the room at their right. The
+   padding is there for their outlines. */
+.tl-wide-asks {
+  top: 6px;
+  right: 0;
+  z-index: 6;
+  box-sizing: border-box;
+  max-height: calc(100% - 12px);
+  padding: 6px 24px 6px 6px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.tl-wide-asks > .cd > .cd-card,
+.tl-wide-asks-one > section {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--tl-wide-card);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-wide-asks > .cd > .cd-card,
+  .tl-wide-asks-one > section {
+    animation: tl-wide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+@keyframes tl-wide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.tl-wide-asks > .tl-chg {
+  padding: 11px 15px;
+}
+.tl-wide-asks > .tl-chg h3 {
+  margin: 5px 0 3px;
+}
+/* The reasons of a changed plan are short, one of each step: here they run on, so that the card is no
+   higher than the room above the scale. */
+.tl-wide-asks > .tl-chg > p:not(.tl-chg-nums) {
+  display: inline;
+}
+.tl-wide-asks > .tl-chg > p:not(.tl-chg-nums) + p:not(.tl-chg-nums)::before {
+  display: inline-block;
+  width: 1px;
+  height: 0.8em;
+  margin: 0 9px;
+  background: var(--ln2);
+  content: "";
+  vertical-align: -0.05em;
+}
+.tl-wide-away {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--pan2);
+  box-shadow: inset 0 0 0 1.4px var(--ln2);
+  line-height: 1.5;
+}
+.tl-wide-away > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.tl-wide-away b {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+.tl-wide-away .tl-wide-link {
+  margin-top: 10px;
+}
+
+/* An earlier moment: what the column of the workbench says, side by side. The large percentage is the
+   one of then, so it is not said twice. */
+.tl-wide-then {
+  border-radius: 6px;
+  background: var(--pan2);
+}
+.tl-wide-then .tl-rwp {
+  display: none;
+}
+.tl-wide-then > .tl-rw {
+  display: block;
+  columns: 2;
+  column-gap: 22px;
+  padding-bottom: 12px;
+  overflow: visible;
+}
+.tl-wide-then > .tl-rw > * {
+  break-inside: avoid;
+}
+.tl-wide-then .tl-h4 {
+  margin: 10px 0 0;
+}
+.tl-wide-then .tl-lst {
+  margin-top: 4px;
+}
+.tl-wide-then .tl-pn {
+  margin-top: 8px;
+}
+.tl-wide-then .tl-answers {
+  margin-top: 14px;
+}
+.tl-wide-then .tl-lst + .tl-pn {
+  margin-top: 10px;
+  break-before: column;
+}
+
+/* ---- the lines to the pieces ---- */
+.tl-wide-stems {
+  left: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tl-wide-stems path {
+  fill: none;
+  stroke: var(--yl);
+  stroke-width: 2;
+}
+.tl-wide-stems circle {
+  fill: var(--yl);
+}
+.tl-wide-stem-grey path {
+  stroke: var(--ink2);
+  stroke-width: 1.5;
+}
+
+/* ---- the bar ---- */
+.tl-wide-foot > * {
+  flex: none;
+}
+.tl-wide-follow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tl-wide-foot > .tl-wide-other {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* One of a computer that is away is words alone. */
+span.tl-wide-other {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tl-wide-foot > .tl-wide-there {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.tl-wide-there > .tl-wide-other {
+  min-width: 0;
+}
+/* Its card, over the board. */
+.tl-wide-there > .cd {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  z-index: 20;
+  width: 360px;
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+  border-radius: 6px;
+  white-space: normal;
+}
+.tl-wide-other i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--yw);
+}

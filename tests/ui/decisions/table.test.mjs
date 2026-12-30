@@ -222,6 +222,8 @@ describe("the permissions", { concurrency: 4 }, () => {
       // The menu takes the focus a moment after it is drawn.
       await page.waitForFunction(() => document.activeElement.role === "menuitem");
       await page.keyboard.press("End");
+      // The menu moves the focus a moment after the key: Enter before that chooses the first row.
+      await page.waitForFunction(() => document.activeElement.textContent.trim() === "Rules…");
       await page.keyboard.press("Enter");
       await page.getByRole("dialog").getByRole("region", { name: "Rules" }).waitFor();
     }));

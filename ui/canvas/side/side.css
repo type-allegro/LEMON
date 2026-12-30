@@ -1,0 +1,503 @@
+/* What stands beside the plan: the panel, its cards and the card of a step
+   (docs/design/canvas-timeline/demo/css/lite.css). The shadows are in ../tokens.css. */
+
+/* ---- the panel ---- */
+.cv > .cv-panel {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 306px;
+  max-height: calc(100% - 36px);
+  padding: 14px;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--pane);
+  box-shadow:
+    inset 0 0 0 1px var(--cardb),
+    var(--cv-sh-panel);
+  color: var(--ink);
+  font-size: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  animation: cv-slide-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: width 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cv > .cv-panel-wide {
+  width: 424px;
+}
+/* It takes no room from the plan there (PANEL_OVER of ../measures.ts). */
+@media (max-width: 1179px) {
+  .cv > .cv-panel {
+    box-shadow:
+      inset 0 0 0 1px var(--cardb),
+      var(--cv-sh-over);
+  }
+}
+@keyframes cv-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.cv-panel > * {
+  flex: none;
+}
+.cv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  font-size: 15px;
+}
+.cv-head > h2 {
+  font-weight: 700;
+}
+.cv-count {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--yink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.cv-tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.cv-tools > button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--ink2);
+}
+
+/* ---- the panel when it is folded ---- */
+.cv > .cv-handle {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  z-index: 13;
+  overflow: visible;
+  background: none;
+}
+.cv-handle > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  border-radius: 20px;
+  background: var(--yellow);
+  box-shadow: var(--sh);
+  color: var(--yink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cv-handle i {
+  min-width: 24px;
+  border-radius: 12px;
+  background: var(--yink);
+  color: var(--yellow);
+  font-size: 13px;
+  line-height: 24px;
+  text-align: center;
+}
+.cv-handle > .cv-quiet {
+  padding: 0 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* ---- the cards ---- */
+.cv-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cv-card p {
+  color: var(--ink2);
+}
+.cv-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 550;
+}
+.cv-card h3 {
+  margin: 9px 0 5px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.cv-command {
+  display: block;
+  margin: 10px 0 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font:
+    600 13.5px / 1.5 "JetBrains Mono",
+    monospace;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.cv-buttons {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+.cv-buttons > button,
+.cv-card .say-controls > button {
+  flex: 1;
+}
+.cv-card > .say-controls {
+  margin-top: 12px;
+}
+.cv-link {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- what went wrong ---- */
+.cv-trouble {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cv-away {
+  display: flex;
+  gap: 12px;
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cv-away > svg {
+  margin-top: 2px;
+}
+.cv-away b {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+.cv-away .cv-link {
+  display: block;
+  margin-top: 10px;
+  color: inherit;
+}
+.cv-away .cv-link:focus-visible {
+  outline-color: currentColor;
+}
+
+/* ---- how the plan changed ---- */
+.cv-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 10px;
+}
+.cv-changes > li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 4px;
+}
+:lang(en) .cv-changes > li {
+  grid-template-columns: 62px minmax(0, 1fr);
+}
+.cv-changes em {
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 650;
+}
+.cv-changes b {
+  font-weight: 650;
+}
+.cv-changes span {
+  grid-column: 2;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.cv-changes > [data-kind="dropped"] b {
+  color: var(--ink2);
+  font-weight: 550;
+  text-decoration: line-through;
+}
+.cv-trend {
+  max-width: 100%;
+  margin-top: 12px;
+  overflow: visible;
+}
+.cv-trend path {
+  fill: none;
+}
+.cv-trend-ground {
+  stroke: var(--cardb);
+}
+.cv-trend-way {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.cv-trend-before {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.cv-trend-after {
+  fill: var(--ink);
+}
+.cv-trend text {
+  color: var(--ink2);
+  fill: currentColor;
+  font-size: 12.5px;
+}
+.cv-trend .cv-trend-value {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cv-card .cv-why {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.cv-card .cv-trend + .cv-why {
+  margin-top: 14px;
+}
+.cv-seen {
+  align-self: flex-start;
+  margin: -2px 6px 2px;
+}
+
+/* ---- the requests of the other projects ---- */
+.cv-from {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 4px 6px 6px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.cv-from > b {
+  font-weight: 650;
+}
+.cv-from > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.cv-from .cv-other {
+  min-height: 19px;
+  padding: 0;
+  border-radius: 6px;
+  text-align: left;
+}
+.cv-from-why {
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* An open card is as wide as those of the project on screen. */
+.cv-from li > .cd {
+  margin: 0 -6px;
+}
+.cv-from div.cv-other {
+  cursor: default;
+}
+.cv-other > time {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink2);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* ---- the card of a step ---- */
+.cv-pop {
+  position: absolute;
+  z-index: 20;
+  width: 300px;
+  max-height: calc(100% - 20px);
+  padding: 16px;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--cardb),
+    var(--cv-sh-pop);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  scrollbar-width: thin;
+  animation: cv-appear 0.14s;
+}
+@keyframes cv-appear {
+  from {
+    opacity: 0;
+  }
+}
+.cv-pop > h2 {
+  display: flex;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.cv-pop > h2 > button {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 24px;
+  height: 24px;
+  margin: -2px -5px -2px auto;
+  border-radius: 7px;
+  color: var(--ink2);
+}
+.cv-reason {
+  margin: 6px 0 4px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.cv-back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 21px;
+}
+.cv-tasks {
+  margin-top: 8px;
+}
+.cv-tasks > li,
+.cv-tasks-waits {
+  display: flex;
+  gap: 9px;
+  padding: 3px 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 21px;
+}
+:is(.cv-tasks, .cv-tasks-waits) .kit-sti {
+  margin-top: 2.5px;
+}
+.cv-tasks > .cv-now,
+.cv-tasks-waits {
+  color: var(--ink);
+  font-weight: 650;
+}
+.cv-tasks-waits > em {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cv-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--cardb);
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.cv-meta > span:last-child {
+  flex: none;
+  margin-left: auto;
+}
+/* With an agent of a paired computer, each stands with its mark, its name and its computer. */
+.cv-workers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-width: 0;
+}
+.cv-workers > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cv-pop > .cv-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  border-top: 1px solid var(--cardb);
+  font-weight: 650;
+}
+.cv-pop > .cv-go:last-child {
+  margin-bottom: -6px;
+}
+.cv-go:disabled {
+  opacity: 0.55;
+}
+.cv-pop > .cv-go-why {
+  padding: 0 0 8px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cv-refused {
+  padding: 0 0 8px;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---- the focus and the pointer ---- */
+:is(.cv-panel, .cv-handle, .cv-pop) button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cv-pop > .cv-go:focus-visible {
+  border-radius: 6px;
+  outline-offset: -2px;
+}
+.cv-pop:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .cv-tools > button:hover,
+  .cv-pop > h2 > button:hover {
+    background: var(--blk);
+  }
+  .cv-from .cv-other:hover {
+    background: none;
+  }
+  .cv-other:hover > .ui-cut {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cv-handle > button:hover {
+    filter: brightness(var(--hov));
+  }
+}

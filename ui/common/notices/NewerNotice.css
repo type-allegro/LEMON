@@ -1,0 +1,6 @@
+/* Below the text, the second button stands beside the first one. */
+@media (max-width: 759px) {
+  .ui-notice > .ui-button + .ui-button.newer-page {
+    margin-left: 0;
+  }
+}

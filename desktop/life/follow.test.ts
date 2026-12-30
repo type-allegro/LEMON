@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AppRequest, Call } from "../../shared/app.ts";
+import type { AppRequest, Call, Project } from "../../shared/app.ts";
 import type { Plan } from "../../shared/plan.ts";
 import { Follow } from "./follow.ts";
 
@@ -114,6 +114,32 @@ describe("the calls of the state", () => {
     const follow = new Follow(100);
     const calls = [call("codex/1", 120, { origin: "app" })];
     expect(follow.take({ seq: 1, calls })).toMatchObject({ call: null, forward: false });
+  });
+});
+
+describe("a conversation that joined", () => {
+  const project = (called: number) => ({ id: "p", called }) as Project;
+  const first = call("codex/1", 110);
+
+  it("brings nothing forward, alone or beside a call", () => {
+    const follow = new Follow(100);
+    follow.take({ seq: 1, projects: [project(110)], calls: [first] });
+    const joined = call("claude-code/2", 120);
+    const nothing = { call: null, forward: false, called: [] };
+    expect(follow.take({ seq: 2, calls: [joined, first] })).toMatchObject(nothing);
+    const other = call("codex/3", 130);
+    const calls = [call("claude-code/4", 140), other, joined, first];
+    const seen = follow.take({ seq: 3, projects: [project(130)], calls });
+    expect(seen).toMatchObject({ call: other, forward: true, called: ["codex"] });
+  });
+
+  it("brings the window forward when the person calls in it", () => {
+    const follow = new Follow(100);
+    follow.take({ seq: 1, projects: [project(110)], calls: [first] });
+    follow.take({ seq: 2, calls: [call("claude-code/2", 120), first] });
+    const called = call("claude-code/2", 130);
+    const seen = follow.take({ seq: 3, projects: [project(130)], calls: [called, first] });
+    expect(seen).toMatchObject({ call: called, forward: true });
   });
 });
 

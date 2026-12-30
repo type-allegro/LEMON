@@ -4,9 +4,10 @@
 /// A plan, as `set_plan` takes it.
 pub const SET: &str = r#"{"title": "Dates in exports", "features": [
   {"name": "Dates", "steps": [
-    {"id": "read-dates", "name": "Read dates", "size": 2, "state": "doing",
+    {"id": "read-dates", "name": "Read dates", "size": 2, "minutes": 10, "state": "doing",
      "tasks": ["From a file", "From the clipboard"]},
-    {"id": "export-dates", "name": "Export dates", "size": 3, "after": ["read-dates"]}
+    {"id": "export-dates", "name": "Export dates", "size": 3, "minutes": 15,
+     "after": ["read-dates"]}
   ]}
 ]}"#;
 
@@ -14,7 +15,7 @@ pub const SET: &str = r#"{"title": "Dates in exports", "features": [
 pub const REPORT: &str = r#"{"changes": [
   {"op": "start", "step": "read-dates", "now": "Reading dates with a time zone"},
   {"op": "task_done", "step": "read-dates", "task": "From a file"},
-  {"op": "add", "step": "check-dates", "name": "Check wrong dates", "size": 1,
+  {"op": "add", "step": "check-dates", "name": "Check wrong dates", "size": 1, "minutes": 5,
    "feature": "Dates", "after": ["read-dates"], "reason": "Some files have no year"}
 ]}"#;
 
@@ -27,7 +28,8 @@ mod tests {
     #[test]
     fn the_forms_are_what_the_tools_take() {
         let plan = input::plan(&serde_json::from_str(SET).unwrap()).unwrap();
-        assert_eq!(plan.features[0].steps.len(), 2);
+        let minutes = plan.features[0].steps.iter().map(|step| step.minutes);
+        assert_eq!(minutes.collect::<Vec<_>>(), [Some(10.0), Some(15.0)]);
         let report: Value = serde_json::from_str(REPORT).unwrap();
         let changes = input::changes(&report["changes"]).unwrap();
         assert_eq!(changes.len(), 3);

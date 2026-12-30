@@ -23,6 +23,10 @@ pub enum Why {
     Resumed,
     /// The conversation was started in the app (section 8.5).
     Started,
+    /// Its project joins (section 5.2), and nobody called. Whether a window is open.
+    Joined {
+        window: bool,
+    },
 }
 
 /// Whether the agent has LEMON's tools.
@@ -58,6 +62,12 @@ pub fn opened(to: &To, why: Why, tools: Tools, plan: Option<&Value>) -> String {
             "LEMON is open for this conversation. This text comes again because the conversation was resumed; the person wrote nothing new."
         }
         Why::Started => "The person started this work in LEMON, and its window shows it.",
+        Why::Joined { window: true } => {
+            "This conversation joined LEMON by itself, because the person opened LEMON for this project before. The window is open and shows this conversation. No command was typed for it here, so the person needs no word about it."
+        }
+        Why::Joined { window: false } => {
+            "This conversation joined LEMON by itself, because the person opened LEMON for this project before. The window is closed now and shows what was reported as soon as the person opens it. No command was typed for it here, so the person needs no word about it."
+        }
     };
     let mut text = format!(
         "{first}\n\n{}\n\n{}",
@@ -117,7 +127,7 @@ fn reporting(to: &To, tools: Tools, windows: bool) -> String {
     let command = piping(to, windows);
     // Without the tools an agent has no schema of them either.
     let forms = format!(
-        "`plan set` takes this form, where `after`, `state` and `tasks` can be left out:\n\n```json\n{}\n```\n\n`plan report` takes this one. {}\n\n```json\n{}\n```",
+        "`plan set` takes this form, where `minutes`, `after`, `state` and `tasks` can be left out:\n\n```json\n{}\n```\n\n`plan report` takes this one. {}\n\n```json\n{}\n```",
         form::SET,
         fields_of_ops(),
         form::REPORT,
@@ -240,6 +250,26 @@ mod tests {
         assert!(cut.contains("not shown"));
         let strange = text(Tools::On, Some(&json!({"title": "A"})));
         assert!(strange.ends_with("The project has a plan. `get_plan` answers it."));
+    }
+
+    #[test]
+    fn a_conversation_that_joined_hears_that_nobody_called_and_whether_a_window_is_open() {
+        let to = To {
+            root: Path::new("/data"),
+            agent: "claude-code",
+            conversation: "c-1",
+        };
+        let whole = plan("Version 0.4", 400, &"가".repeat(40));
+        for window in [true, false] {
+            let text = opened(&to, Why::Joined { window }, Tools::Unknown, Some(&whole));
+            assert!(text.contains(GUIDE.trim()));
+            assert!(text.encode_utf16().count() <= LIMIT);
+            let first = text.lines().next().unwrap();
+            assert!(first.starts_with("This conversation joined LEMON by itself"));
+            assert!(first.contains("No command was typed for it here"));
+            assert_eq!(first.contains("The window is open"), window);
+            assert_eq!(first.contains("The window is closed now"), !window);
+        }
     }
 
     #[test]

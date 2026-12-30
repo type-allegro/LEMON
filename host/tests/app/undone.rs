@@ -1,13 +1,16 @@
-//! What an agent is told of an undo in the window (docs/desktop.md sections 8.5 and 12.8), with real
-//! undos of the engine: once, at the end of the next answer of a plan tool.
+//! What an undo in the window does to the plan (docs/desktop.md section 8.3) and what an agent is told
+//! of it (sections 8.5 and 12.8), with real undos of the engine: once, at the end of the next answer of
+//! a plan tool.
 use crate::sets::{Day, TEN, ten};
 use lemonade_host::{
     app::callfile::CallFile,
     mcp::{self, Mcp},
     plan::{self, NOT_CALLED},
+    revert::{self, Reverts},
     session::{DrivenSession, ProcessUpdate},
 };
 use serde_json::{Value, json};
+use std::fs;
 
 const NO_PLAN: &str = "The project has no plan yet. Make one with set_plan.";
 const REOPEN: &str = "send reopen for a step that is not done any more.";
@@ -379,4 +382,228 @@ fn a_codex_thread_does_not_hear_again_what_it_heard_without_a_name() {
     day.undo(day.some(&task, &["b.ts"]));
     let told = heard("b.ts", " just now");
     assert_eq!(get(), format!("{NO_PLAN} {told}"));
+}
+
+impl Day {
+    fn reports(&self, of: &CallFile, op: &str, step: &str) {
+        let changes = json!([{ "op": op, "step": step }]);
+        self.room.plans(of, "changes", changes);
+    }
+
+    /// A step from its start to its end, with a file in between.
+    fn finishes(&self, of: &CallFile, step: &str, path: &str, text: &str) {
+        self.reports(of, "start", step);
+        self.writes(of, path, Some(text));
+        self.reports(of, "done", step);
+    }
+
+    fn asks(&self, method: &str, params: Value) -> Value {
+        let (journal, now) = (&self.rig().journal, self.rig().now.get());
+        plan::call_method(journal, method, &params, now).unwrap()
+    }
+
+    fn shown(&self) -> Value {
+        self.asks("plan.show", json!({ "workspace": self.room.project }))
+    }
+
+    /// The steps with their states, and which of them an undo set back.
+    fn states(&self) -> Vec<String> {
+        let plan = self.shown();
+        let steps = plan["steps"].as_array().unwrap().iter();
+        steps
+            .map(|step| {
+                let undone = if step["undone"].is_null() {
+                    ""
+                } else {
+                    " undone"
+                };
+                let word = |name: &str| step[name].as_str().unwrap().to_owned();
+                format!("{} {}{undone}", word("id"), word("state"))
+            })
+            .collect()
+    }
+
+    /// The steps that undos set back, one for each change of the plan, the oldest first.
+    fn backs(&self) -> Vec<String> {
+        let changes = self.asks("plan.changes", json!({ "plan": self.shown()["id"] }));
+        let mut changes = changes["changes"].as_array().unwrap().clone();
+        changes.retain(|change| change["op"] == "undo");
+        let step = |change: &Value| change["step"].as_str().unwrap().to_owned();
+        changes.iter().rev().map(step).collect()
+    }
+}
+
+/// Of an undo that takes only the lines nobody else changed, the step has lost some of its work, and
+/// the other step none.
+#[test]
+fn lines_that_were_taken_back_set_their_step_back() {
+    let day = Day::new(&[("a.ts", TEN)]);
+    let (one, two) = (&day.room.file, day.calls("codex", "c-2"));
+    day.plan(&["read", "print"], false);
+    day.finishes(one, "read", "a.ts", &ten(&[(1, "x"), (10, "x")]));
+    day.finishes(&two, "print", "a.ts", &ten(&[(1, "y"), (10, "x")]));
+    let scope = day.scope("step:read");
+    let done = day.undo(json!({ "kind": "hunks", "scope": scope, "path": "a.ts", "tree": "" }));
+    let left = fs::read_to_string(day.room.main.join("a.ts")).unwrap();
+    assert_eq!(left, ten(&[(1, "y")]));
+    assert_eq!(done["plan"]["steps"], json!(["read"]));
+    assert_eq!(day.states(), ["read todo undone", "print done"]);
+    assert!(!day.get(&two).contains("took back"));
+    let told = "The person took back your changes in a.ts just now, and LEMON set the step read back \
+                to do again.";
+    let page = day.get(one);
+    assert!(page.ends_with(told), "{page}");
+    let line = "\n  read [3] todo, undone by the person: Step read\n";
+    assert!(page.contains(line), "{page}");
+    assert!(!day.get(one).contains("took back"));
+}
+
+/// What the agent reports before it hears of the undo stands: LEMON tells what is so then.
+#[test]
+fn a_step_that_was_reported_as_done_again_is_not_told_as_set_back() {
+    let day = Day::new(&[("a.ts", TEN), ("b.ts", TEN)]);
+    let one = &day.room.file;
+    day.plan(&["read", "print"], false);
+    day.finishes(one, "read", "a.ts", "a\n");
+    day.finishes(one, "print", "b.ts", "b\n");
+    day.undo(day.some("step:read", &["a.ts"]));
+    day.undo(day.some("step:print", &["b.ts"]));
+    let done = json!({ "changes": [{ "op": "done", "step": "read" }] });
+    let said = day.tool(one, "report_progress", done);
+    let told = "The person took back your changes in b.ts and a.ts just now, and LEMON set the step \
+                print back to do again.";
+    assert!(said.ends_with(told), "{said}");
+}
+
+/// A plan can be damaged, and a disk full: the files are taken back all the same, and nothing of the
+/// plan is half changed.
+#[test]
+fn an_undo_does_not_fail_because_of_the_plan() {
+    let day = Day::new(&[("a.ts", TEN), ("b.ts", TEN), ("c.ts", TEN)]);
+    let one = &day.room.file;
+    let since = day.rig().later(1);
+    day.plan(&["read", "print", "send"], false);
+    day.finishes(one, "read", "a.ts", "a\n");
+    day.finishes(one, "print", "b.ts", "b\n");
+    day.finishes(one, "send", "c.ts", "c\n");
+    let before = day.shown();
+    let full = "CREATE TRIGGER full BEFORE INSERT ON plan_changes WHEN new.op='undo'
+                BEGIN SELECT RAISE(ABORT, 'full'); END";
+    let damaged = "UPDATE plan_steps SET source='{' WHERE id='send'";
+    let mended = "UPDATE plan_steps SET source=(SELECT source FROM plan_steps WHERE id='read')
+                  WHERE id='send'";
+    for (path, breaks, mends) in [
+        ("a.ts", full, "DROP TRIGGER full"),
+        ("b.ts", damaged, mended),
+    ] {
+        let sql = |sql: &str| day.rig().sql(|db| db.execute_batch(sql));
+        // The track of a step is found by the plan, a moment is not.
+        let target =
+            json!({ "kind": "files", "scope": { "since": since }, "paths": [path], "tree": "" });
+        sql(breaks);
+        let done = day.undo(target);
+        sql(mends);
+        let problem = &done["plan"]["problem"];
+        assert_eq!(problem["code"], "revert.planFailed", "{path}: {done}");
+        assert!(done["plan"]["steps"].is_null(), "{done}");
+        let text = fs::read_to_string(day.room.main.join(path)).unwrap();
+        assert_eq!(text, TEN, "{path}");
+        assert_eq!(day.states(), ["read done", "print done", "send done"]);
+        assert_eq!(day.shown()["percent"], before["percent"]);
+        assert_eq!(day.shown()["state"], "done");
+        assert_eq!(day.backs(), Vec::<String>::new());
+    }
+    // The agent hears of the files, and that it is up to it to say so.
+    let page = day.get(one);
+    assert!(
+        page.ends_with(&heard("b.ts and a.ts", " just now")),
+        "{page}"
+    );
+    // The next undo changes the plan as ever.
+    let done = day.undo(day.some("step:send", &["c.ts"]));
+    assert_eq!(done["plan"]["steps"], json!(["send"]));
+}
+
+/// The host was killed between the files and the store: the next one completes the undo, with the plan.
+#[test]
+fn an_undo_that_is_completed_after_a_crash_sets_the_plan_back_once() {
+    let day = Day::new(&[("a.ts", TEN)]);
+    let one = &day.room.file;
+    day.plan(&["read"], false);
+    day.finishes(one, "read", "a.ts", "a\n");
+    let engine = |method: &str, more: Value| {
+        let mut params = more;
+        params["workspace"] = json!(day.room.project);
+        let now = day.rig().later(1_000);
+        let reverts = Reverts::new(&day.rig().root);
+        revert::call_method(&reverts, &day.rig().journal, method, &params, now)
+    };
+    let sql = |sql: &str| day.rig().sql(|db| db.execute_batch(sql));
+    let reverts = Reverts::new(&day.rig().root);
+    let call = |method: &str, mut params: Value| {
+        params["workspace"] = json!(day.room.project);
+        let now = day.rig().later(1_000);
+        revert::call_method(&reverts, &day.rig().journal, method, &params, now)
+    };
+    let target = json!({ "target": day.some("step:read", &["a.ts"]) });
+    let preview = call("revert.preview", target).unwrap();
+    let undo = json!({ "preview": preview["id"], "digest": preview["digest"], "retire": [],
+                       "change": "undo-1" });
+    sql("CREATE TRIGGER full BEFORE INSERT ON reverts BEGIN SELECT RAISE(ABORT, 'full'); END");
+    call("revert.apply", undo.clone()).unwrap_err();
+    assert_eq!(day.states(), ["read done"]);
+    sql("DROP TRIGGER full");
+    let done = engine("revert.apply", undo.clone()).unwrap();
+    assert_eq!(done["plan"]["steps"], json!(["read"]));
+    assert_eq!(day.states(), ["read todo undone"]);
+    assert_eq!(engine("revert.apply", undo).unwrap(), done);
+    assert_eq!(day.backs(), ["read"]);
+}
+
+/// The event has no conversation, so no session gives it again when the events are made anew.
+#[test]
+fn the_event_of_an_undo_is_there_when_all_events_are_made_again() {
+    let mut day = Day::new(&[("a.ts", TEN)]);
+    let one = day.room.file.clone();
+    day.plan(&["read"], false);
+    day.finishes(&one, "read", "a.ts", "a\n");
+    day.undo(day.some("step:read", &["a.ts"]));
+    let of_plan = |day: &Day| {
+        let events = day.room.of("plan");
+        let event = |event: &Value| {
+            let word = |value: &Value| value.as_str().unwrap_or("nobody").to_owned();
+            let text = word(&event["text"]["text"]);
+            format!("{}: {text}", word(&event["call"]))
+        };
+        events.iter().map(event).collect::<Vec<String>>()
+    };
+    let made = of_plan(&day);
+    assert_eq!(
+        made.last().unwrap(),
+        "nobody: Undone, to do again: Step read"
+    );
+    day.rig()
+        .sql(|db| db.execute_batch("DELETE FROM app_events; UPDATE app_marks SET rules=0"));
+    day.room.rig.restart();
+    let mut again = of_plan(&day);
+    again.sort();
+    let mut made = made;
+    made.sort();
+    assert_eq!(again, made);
+}
+
+/// A step of the plan before has no place in this one, and an undo of its work leaves this one alone.
+#[test]
+fn an_undo_of_work_for_an_earlier_plan_sets_nothing_back() {
+    let day = Day::new(&[("a.ts", TEN), ("b.ts", TEN)]);
+    let one = &day.room.file;
+    let task = format!("prompt:{}", day.room.prompts(one, "Export the dates"));
+    day.plan(&["read"], false);
+    day.finishes(one, "read", "a.ts", "a\n");
+    day.plan(&["print"], true);
+    day.finishes(one, "print", "b.ts", "b\n");
+    let before = day.shown();
+    let done = day.undo(day.some(&task, &["a.ts"]));
+    assert!(done.get("plan").is_none(), "{done}");
+    assert_eq!(day.shown(), before);
 }

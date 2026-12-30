@@ -1,0 +1,240 @@
+/* The tab `Conversation`: a line with the conversation, how its work stands, the messages and the field.
+   The messages alone scroll. It has the lines and the type of the tabs beside it (bench/Bench.css), and
+   nothing in it is yellow. */
+.tl-talk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.tl-rbody.tl-rbody-talk {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.tl-rbody-talk > .tl-talk {
+  flex: 1;
+  margin-top: 0;
+}
+.tl-talk-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--pan);
+}
+:is(.tl-rbody-talk, .tl-talk-page) :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-talk-page:focus-visible,
+.tl-talk :is(.tl-talk-one, .tl-talk-list, pre):focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---- the conversation ---- */
+
+.tl-talk-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-right: 14px;
+  border-bottom: 1px solid var(--ln);
+}
+.tl-talk-one {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 0 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+button.tl-talk-one {
+  cursor: pointer;
+}
+button.tl-talk-one:hover {
+  background: var(--pan2);
+}
+.tl-talk-one > * {
+  flex: none;
+}
+.tl-talk-one > b {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  font-weight: 600;
+}
+.tl-talk-one > span {
+  color: var(--ink2);
+  font-size: 13px;
+}
+.tl-talk-one > .tl-talk-here {
+  color: var(--ink);
+}
+
+/* ---- work that was started in the app ---- */
+
+.tl-talk-work {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 60%;
+  padding: 9px 14px 11px;
+  overflow: hidden auto;
+  border-bottom: 1px solid var(--ln);
+  scrollbar-width: thin;
+}
+.tl-talk-work > * {
+  flex: none;
+}
+.tl-talk-where {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.tl-talk-where > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tl-talk-where > button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.tl-talk-state {
+  display: flex;
+  gap: 8px;
+  margin: 5px 0 0;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tl-talk-state > :is(svg, i) {
+  flex: none;
+  margin-top: 2.5px;
+}
+.tl-talk-work[data-state="failed"] > .tl-talk-state > svg {
+  color: var(--red);
+}
+.tl-talk-why {
+  margin: 3px 0 0;
+  color: var(--ink2);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* What a check wrote gives way before the buttons leave the block. */
+.tl-talk-work > pre {
+  flex: 0 1 auto;
+  min-height: 40px;
+  max-height: 136px;
+  margin: 6px 0 0;
+  overflow: auto;
+  color: var(--ink2);
+  font:
+    500 12.5px/18px "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.tl-talk-refused {
+  margin: 9px 0 0;
+  color: var(--red);
+  line-height: 1.5;
+}
+
+/* ---- the messages ---- */
+
+.tl-talk-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 14px;
+  overflow: hidden auto;
+  list-style: none;
+  scrollbar-width: thin;
+  user-select: text;
+}
+.tl-talk-list > li {
+  padding: 9px 0 10px;
+}
+.tl-talk-list > li + li {
+  border-top: 1px solid var(--ln);
+}
+.tl-talk-list header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tl-talk-list b {
+  font-weight: 600;
+}
+.tl-talk-list time {
+  margin-left: auto;
+  color: var(--ink2);
+  font:
+    500 12.5px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  word-spacing: -0.22em;
+}
+.tl-talk-list li > p {
+  margin: 3px 0 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tl-talk-list code {
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-size: 13px;
+}
+.tl-talk-list li > .tl-talk-missed {
+  color: var(--red);
+  font-size: 13.5px;
+}
+.tl-talk-none {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.tl-talk-list > .tl-talk-none {
+  padding: 10px 0;
+}
+
+/* ---- the field ---- */
+
+.tl-talk-say {
+  flex: none;
+  min-width: 0;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--ln);
+}
+
+/* ---- a usage limit, below the messages as the last of them ---- */
+
+.tl-talk > .say-limit {
+  flex: none;
+  padding: 9px 14px 11px;
+  border-top: 1px solid var(--ln);
+}

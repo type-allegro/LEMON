@@ -4,10 +4,13 @@ target
 coverage
 dist
 artifacts
-out
+/out
 test-results
 package-lock.json
 samples/frame-lab.json
 docs/design/app/screens
 docs/design/app/fonts
 docs/design/app/data.js
+docs/design/canvas-timeline/demo
+docs/design/canvas-timeline/SPEC.md
+docs/design/canvas-timeline/README.ko.md

@@ -1,0 +1,254 @@
+.tl-rules {
+  position: relative;
+}
+.tl-rules-head {
+  position: absolute;
+  z-index: 8;
+  top: 20px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 34px;
+}
+.tl-rules-head h3 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.tl-rules-nothing {
+  padding: 84px 24px 0;
+}
+.tl-add {
+  position: absolute;
+  z-index: 8;
+  top: 14px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tl-add-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+}
+.tl-add-form > .tl-field {
+  flex: none;
+  width: 260px;
+}
+.tl-rules > i,
+.tl-rules-group,
+.tl-rules-note {
+  position: absolute;
+}
+.tl-rules-tick {
+  width: 1px;
+  background: var(--ln);
+}
+.tl-rules-now {
+  z-index: 3;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.tl-rules-group {
+  left: 24px;
+  width: 190px;
+}
+.tl-rules-group h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tl-rules-group p {
+  margin: 2px 0 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.tl-rules ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- a row ---- */
+
+.tl-rule {
+  position: absolute;
+  height: 52px;
+  border-top: 1px solid var(--ln);
+}
+.tl-rule-name {
+  position: absolute;
+  top: 13px;
+  left: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 23px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-rule-name em {
+  margin-left: 4px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tl-rule-empty {
+  color: var(--ink2);
+}
+.tl-rule-marks {
+  position: absolute;
+  top: 13px;
+}
+.tl-rule-marks > i {
+  position: absolute;
+}
+.tl-pass {
+  top: 0;
+  width: 2.4px;
+  height: 22px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.tl-kept {
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 7px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.tl-asked {
+  top: -2px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--yw);
+}
+.tl-asked-over {
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--ln2) 4px 6px);
+  box-shadow: inset 0 0 0 1.4px var(--ln2);
+}
+.tl-rule-end {
+  position: absolute;
+  top: 13px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+}
+.tl-rule-end b {
+  font:
+    600 16px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  word-spacing: -0.22em;
+}
+.tl-rule-own {
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--pan2);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.tl-rule-lock,
+.tl-rule-end button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink2);
+}
+.tl-rule-end button {
+  cursor: pointer;
+}
+.tl-rule-end button:hover {
+  background: var(--pan2);
+  color: var(--ink);
+}
+.tl-rule-end button:disabled {
+  background: none;
+  color: var(--ink2);
+  cursor: default;
+  opacity: 0.5;
+}
+.tl-rule-end button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tl-rules-note {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ln);
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- a narrow window ---- */
+
+.tl-rules-narrow .tl-rules-head {
+  top: 16px;
+  left: 16px;
+}
+.tl-rules-narrow .tl-rules-head h3 {
+  font-size: 24px;
+}
+.tl-rules-narrow .tl-rules-nothing {
+  padding: 84px 16px 0;
+}
+.tl-rules-narrow .tl-add {
+  top: 12px;
+  right: 16px;
+}
+.tl-rules-narrow .tl-add-form {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  width: calc(100vw - 32px);
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--pan);
+  box-shadow: 0 0 0 1px var(--ln2);
+}
+.tl-rules-narrow .tl-add-form > .tl-field {
+  flex: 1;
+  width: auto;
+}
+.tl-rules-narrow .tl-rules-group {
+  left: 16px;
+  width: auto;
+}
+.tl-rules-narrow .tl-rule {
+  height: 62px;
+}
+.tl-rules-narrow .tl-pass {
+  top: 25px;
+  height: 12px;
+}
+.tl-rules-narrow .tl-kept {
+  top: 25px;
+}
+.tl-rules-narrow .tl-asked {
+  top: 22px;
+  height: 14px;
+}

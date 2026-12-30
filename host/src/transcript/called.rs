@@ -473,7 +473,7 @@ fn waits_since(env: &Env, call: &Called) -> Option<i64> {
 }
 
 /// Where the agent keeps the transcript of a call, by the settings folder its hook saw.
-fn find_called(env: &Env, call: &Called) -> Option<PathBuf> {
+pub(super) fn find_called(env: &Env, call: &Called) -> Option<PathBuf> {
     let mut env = env.clone();
     if let Some(config) = call.config.as_ref().filter(|config| !config.is_empty()) {
         env.codex_home = PathBuf::from(config);

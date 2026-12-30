@@ -7,6 +7,9 @@
 //   assert.equal((await view.calls("approval.decide")).length, 1);
 //   assert.deepEqual(await measure(view.page), []);
 //   await harness.close();
+//
+// `open({ scene: "lite-now" })` opens a scene of the reference of the canvas and the timeline in its
+// place, with the reference's own story behind it (story/).
 import { createServer, type Server } from "node:http";
 import { readFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
@@ -24,6 +27,8 @@ import { installBridge, type Canned, type Logged } from "./bridge.ts";
 import { builtPages, ROOT } from "./build.ts";
 import { madeHost } from "./pro/host.ts";
 import { addressOf, draftQuery, sampleOf, shownAt, type Language, type Sample } from "./sample.ts";
+import { sizeOfScene, time } from "./story/engine.ts";
+import { storyOf } from "./story/host.ts";
 
 export interface Size {
   width: number;
@@ -37,11 +42,18 @@ export interface OpenOptions {
    * `lite:settings:rules`, `pro:ended:narrow`.
    */
   address?: string;
+  /**
+   * In place of `address`: a scene of the canvas or the timeline by the name the reference gives it,
+   * `lite-now` or `pro-change` (`SCENES` of story/engine.ts). It opens at its moment, in its mode.
+   */
+  scene?: string;
   /** Shows this part alone, from the page with the parts. `*` shows all of them. */
   part?: string;
   size?: Size;
   /** The size of the interface: 2 halves the pixels the page has, as the real window does. */
   zoom?: number;
+  /** How many pixels of a picture one of the page has. */
+  pixels?: number;
   language?: Language;
   /** The language in which the project and its agents speak; that of the window at first. */
   content?: Language;
@@ -117,6 +129,25 @@ const TYPES: Record<string, string> = {
 };
 
 /** Serves the built pages under /pages/ and the drafts under /drafts/, on this computer only. */
+/**
+ * The ports above 1023 that Chromium opens no page on (ERR_UNSAFE_PORT). A system whose free ports
+ * begin low can give one of them.
+ */
+const REFUSED_PORTS = new Set([
+  1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669,
+  6679, 6697, 10080,
+]);
+
+/** Listens at a free port of this computer that the browser takes. */
+async function listen(server: Server): Promise<number> {
+  for (;;) {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    if (!REFUSED_PORTS.has(port)) return port;
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
 async function serve(pages: string): Promise<{ server: Server; origin: string }> {
   const folders: Record<string, string> = {
     pages,
@@ -136,8 +167,7 @@ async function serve(pages: string): Promise<{ server: Server; origin: string }>
       () => response.writeHead(404).end(),
     );
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { server, origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
+  return { server, origin: `http://127.0.0.1:${await listen(server)}` };
 }
 
 /** Runs in the page: its date stands still, its timers and its frames stay the browser's own. */
@@ -159,10 +189,12 @@ export async function openHarness({ bars = false } = {}): Promise<Harness> {
 
   const open = async (options: OpenOptions = {}): Promise<View> => {
     const {
-      address = DEFAULT_ADDRESS,
+      scene,
+      address = scene === undefined ? DEFAULT_ADDRESS : `${scene.split("-")[0]}:ask`,
       part,
-      size = part === undefined ? sizeOf(address) : WINDOW,
+      size = part !== undefined ? WINDOW : scene ? sizeOfScene(scene) : sizeOf(address),
       zoom = 1,
+      pixels = 1,
       language = "en",
       content = language,
       theme,
@@ -174,20 +206,21 @@ export async function openHarness({ bars = false } = {}): Promise<Harness> {
       frames = false,
     } = options;
     const where = addressOf(address);
+    const story = scene === undefined ? null : storyOf(scene, content);
     // Lite asks for little; the workbench has a host that knows the whole day.
-    const made = where.mode === "pro" ? madeHost(shownAt(where), content) : null;
+    const made = story?.host ?? (where.mode === "pro" ? madeHost(shownAt(where), content) : null);
     const answers = {
       ...(!made && { "coderun.preview": { result: { files: [], digest: "d-1" } } }),
       ...given,
     };
-    const sample = sampleOf(where, content);
+    const sample = story?.sample ?? sampleOf(where, content);
     if (theme) sample.settings.brightness = theme;
     Object.assign(sample.settings, settings);
     change?.(sample);
 
     const context = await browser.newContext({
       viewport: { width: Math.round(size.width / zoom), height: Math.round(size.height / zoom) },
-      deviceScaleFactor: zoom,
+      deviceScaleFactor: zoom * pixels,
       reducedMotion: motion ? "no-preference" : "reduce",
       locale: language,
     });
@@ -212,6 +245,8 @@ export async function openHarness({ bars = false } = {}): Promise<Harness> {
       language,
       dark: theme === "dark",
       answers,
+      // The scene is also what the person chose there: a tab, a view, a level of the zoom.
+      ...(story && part === undefined && { shown: story.shown }),
     });
     const path = part === undefined ? "index.html" : `tests/ui/parts/index.html#${part}`;
     await page.goto(`${origin}/pages/${path}`);
@@ -222,6 +257,17 @@ export async function openHarness({ bars = false } = {}): Promise<Harness> {
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
     }
     await page.evaluate(() => document.fonts.ready);
+    if (story?.moment.away) {
+      // The host went away at the last thing the window heard, and the clock of the window went on.
+      await page.evaluate(() => window.harness.send({ type: "host", host: { state: "away" } }));
+      if (!frames) {
+        await page.clock.setFixedTime(time(story.moment.minute));
+        // The page reads its clock once a second (ui/base/now.ts). Until then it draws the scene at the
+        // time it heard last, so a test that began in that second saw another scale than one that did not.
+        await page.waitForTimeout(1_100);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+      }
+    }
 
     const log = () => page.evaluate(() => window.harness.log);
     const put: View["put"] = (state, plans) =>

@@ -1,0 +1,779 @@
+/* The time board of Pro, the three rows below it, the whole time in small and the bar of the zoom
+   (docs/design/canvas-timeline/SPEC.md 8.2 and 8.3). The places of what is drawn come from laid.ts. */
+
+.tl-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  user-select: none;
+  touch-action: pan-y;
+}
+.tl-board > *,
+.tl-marks > * {
+  position: absolute;
+}
+/* The digits of the reference: they stand in words here, and those in rows are of Geist Mono. */
+.tl-board,
+.tl-marks,
+.tl-zoom {
+  font-variant-numeric: normal;
+}
+
+/* ---- the ruler and the ground ---- */
+
+.tl-clock {
+  height: 24px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tl-clock span {
+  position: absolute;
+  top: 2px;
+  color: var(--ink2);
+  font:
+    500 13px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-clock .tl-clock-last {
+  transform: translateX(-100%);
+}
+.tl-clock .tl-clock-hidden {
+  visibility: hidden;
+}
+.tl-tick {
+  bottom: 0;
+  width: 1px;
+  background: var(--ln);
+  pointer-events: none;
+}
+.tl-ahead {
+  bottom: 0;
+  background: var(--fut);
+  pointer-events: none;
+}
+
+/* ---- the rows and their names ---- */
+
+.tl-rows {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.tl-rows-scroll {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.tl-rows > div {
+  position: relative;
+}
+.tl-shown,
+.tl-ground,
+.tl-column {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tl-column {
+  right: auto;
+  transform-origin: 0 0;
+}
+.tl-column > *,
+.tl-ground > .tl-choice {
+  position: absolute;
+  pointer-events: auto;
+}
+/* What comes in next stands there already while the board is moved. */
+.tl-shown-moves {
+  overflow: clip;
+  overflow-clip-margin: 7px;
+}
+/* Each column is painted once and then only moved. It is so at rest too: to begin with it when the board
+   is taken hold of would be one long picture. */
+.tl-ground,
+.tl-column {
+  will-change: transform;
+}
+.tl-column {
+  contain: layout style;
+}
+/* The line round the chosen clip lies over the next column. */
+.tl-column-chosen {
+  z-index: 1;
+}
+.tl-rowline {
+  position: absolute;
+  height: 1px;
+  background: var(--ln);
+}
+.tl-head {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.35;
+}
+/* A name that is longer than its column is cut. The tip says it whole. */
+.tl-head b {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-board-wide .tl-head b {
+  font-size: 16px;
+}
+.tl-head span {
+  color: var(--ink2);
+  font:
+    500 14px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  word-spacing: -0.22em;
+}
+.tl-head .tl-head-does {
+  overflow: hidden;
+  font:
+    400 13.5px/1.35 "Geist",
+    "Pretendard Variable",
+    Pretendard;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-spacing: 0;
+}
+/* The paired computer of its conversations. Its words are those of the label, and no number. */
+.tl-head-on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tl-head-on > :first-child:not(.where) {
+  flex: none;
+}
+.tl-head .where {
+  font:
+    500 13px/1.35 "Geist",
+    "Pretendard Variable",
+    Pretendard;
+  word-spacing: 0;
+}
+.tl-head .where span {
+  color: inherit;
+  font: inherit;
+  word-spacing: inherit;
+}
+.tl-head-one,
+.tl-head-file {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.tl-head-one span {
+  flex: none;
+  font-size: 13px;
+}
+.tl-board .tl-head-file b {
+  font:
+    500 13px "JetBrains Mono",
+    monospace;
+  letter-spacing: -0.03em;
+}
+.tl-head-file span {
+  flex: none;
+  margin-left: auto;
+  font-size: 12.5px;
+}
+/* A low row has room for the mark of the label. Its words are in the tip, and for who hears them. */
+:is(.tl-head-one, .tl-head-file) .tl-head-on {
+  flex: none;
+}
+.tl-head-file .tl-head-on {
+  margin-left: auto;
+}
+:is(.tl-head-one, .tl-head-file) .where {
+  flex: none;
+  margin-left: 0;
+}
+:is(.tl-head-one, .tl-head-file) .where-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* ---- the clips ---- */
+
+.tl-clip {
+  box-sizing: border-box;
+  min-width: 3px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+/* Only what has a name can stick out. A clip that cuts nothing off is drawn faster, and so is a pattern
+   whose strokes are pale and not itself. */
+.tl-clip-named {
+  overflow: hidden;
+}
+.tl-clip[data-step] {
+  cursor: pointer;
+}
+.tl-clip-work {
+  background: var(--f);
+  color: var(--ct);
+}
+.tl-clip-open {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tl-clip-asks {
+  z-index: 2;
+  border-radius: 4px 0 0 4px;
+  background: var(--yw);
+  color: var(--yt);
+  overflow: visible;
+}
+.tl-clip-asked,
+.tl-clip-away {
+  border: 1.4px solid var(--ln2);
+  background: repeating-linear-gradient(135deg, var(--pan2) 0 6px, transparent 6px 12px);
+}
+.tl-clip-ahead {
+  border: 1.4px dashed var(--est);
+  color: var(--ink);
+}
+/* To do again after an undo: a ground, as what was done has one. */
+.tl-clip-undone {
+  background: var(--ln);
+}
+.tl-clip-held {
+  border-color: var(--yl);
+}
+.tl-clip-new {
+  border: 2px solid var(--ink);
+}
+.tl-clip-dropped {
+  border: 1.4px dashed var(--est);
+  background: repeating-linear-gradient(135deg, transparent 0 7px, var(--ln2) 7px 8px);
+  color: var(--ink2);
+}
+/* Its paired computer is away: what was read of it stays, without colour (section 15.2). */
+.tl-clip-mute {
+  --ct: var(--ink);
+}
+.tl-clip-mute.tl-clip-work {
+  background: var(--ln2);
+}
+.tl-clip-mute.tl-clip-asks {
+  border: 1.4px solid var(--ln2);
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, var(--pan2) 0 6px, transparent 6px 12px);
+  color: var(--ink);
+}
+.tl-clip-mute.tl-clip-held {
+  border-color: var(--est);
+}
+.tl-clip-cut {
+  border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tl-clip-faint {
+  opacity: 0.5;
+}
+.tl-clip-pale {
+  opacity: 0.34;
+}
+.tl-clip-chosen {
+  z-index: 3;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ink);
+}
+.tl-clip:focus-visible {
+  z-index: 4;
+}
+
+.tl-clipname {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tl-clipname-two {
+  align-items: flex-start;
+  line-height: 17px;
+}
+.tl-clipname .kit-sti {
+  flex: none;
+}
+.tl-clipname-two :is(.kit-ag, .kit-sti) {
+  margin-top: 2px;
+}
+.tl-clipname-cut {
+  right: 4px;
+}
+.tl-clipname-cut span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Their border is inside of the clip, so that the letters stand where those of the others do. */
+.tl-clip-ahead .tl-clipname {
+  top: 2.6px;
+  left: 6.6px;
+  font-weight: 550;
+}
+.tl-clip-dropped .tl-clipname {
+  left: 4px;
+  padding: 0 5px 0 4px;
+  background: var(--bg);
+  text-decoration: line-through;
+}
+.tl-clipnote {
+  position: absolute;
+  top: 23.6px;
+  left: 6.6px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-style: normal;
+  white-space: nowrap;
+}
+/* In a lower row it is as close to the name as the second line of one. */
+.tl-clipnote-low {
+  top: 20.6px;
+  line-height: 17px;
+}
+.tl-flag {
+  position: absolute;
+  top: -25px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tl-flag-left {
+  left: 0;
+}
+.tl-flag-right {
+  right: 0;
+}
+
+.tl-end {
+  width: 0;
+}
+.tl-end i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--ink);
+}
+.tl-end em {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--bg);
+  font:
+    600 13.5px/1.4 "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+}
+
+/* ---- the pattern of what was done ---- */
+
+.tl-pattern {
+  position: absolute;
+  inset: 0;
+}
+.tl-pattern svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.tl-pattern path {
+  fill: none;
+  stroke-opacity: 0.78;
+  stroke: var(--ct);
+  stroke-linecap: round;
+}
+.tl-pattern-dots {
+  stroke-width: 2.6;
+}
+.tl-pattern path.tl-pattern-even {
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+.tl-pattern-bars {
+  stroke-width: 2.4;
+}
+.tl-pattern-failed {
+  position: absolute;
+  top: 0;
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--ct) 0 3px, var(--bad) 3px 8px);
+}
+
+.tl-clip-mute .tl-pattern-failed {
+  background: repeating-linear-gradient(135deg, var(--ct) 0 3px, var(--ink2) 3px 8px);
+}
+
+/* ---- the moments ---- */
+
+.tl-line {
+  bottom: 0;
+  z-index: 5;
+  width: 2px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tl-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+}
+.tl-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+.tl-line span {
+  position: absolute;
+  left: 1px;
+  z-index: 1;
+  padding: 0 9px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--bg);
+  font:
+    600 14px/24px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-line:focus-visible {
+  outline-offset: 3px;
+}
+.tl-real {
+  bottom: 0;
+  z-index: 4;
+  width: 0;
+  padding: 0;
+  border-left: 2px dashed var(--ink2);
+  cursor: pointer;
+}
+.tl-real::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+}
+.tl-real span {
+  position: absolute;
+  top: -2px;
+  left: 8px;
+  color: var(--ink2);
+  font:
+    600 13.5px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+  word-spacing: -0.22em;
+}
+.tl-done {
+  bottom: 0;
+  z-index: 2;
+  width: 0;
+  border-left: 2px solid var(--ink2);
+  pointer-events: none;
+}
+.tl-done span {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-done-before {
+  border-left-style: dashed;
+  opacity: 0.75;
+}
+.tl-silent {
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 9px, var(--ln2) 9px 10px);
+  opacity: 0.9;
+  pointer-events: none;
+  /* Only how opaque the colour is counts. */
+  mask: linear-gradient(90deg, var(--ink) 60%, transparent);
+}
+.tl-silent em {
+  position: absolute;
+  top: 8px;
+  /* The words lie on the rows: they are what the pointer finds there. */
+  pointer-events: auto;
+  padding: 3px 9px;
+  border-radius: 3px;
+  background: var(--bg);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- the three rows below ---- */
+
+.tl-marks {
+  position: relative;
+  flex: none;
+  height: 86px;
+  user-select: none;
+  touch-action: pan-y;
+}
+.tl-marks-label {
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 24px;
+}
+.tl-marks-rule {
+  z-index: 1;
+  height: 1px;
+  background: var(--ln);
+}
+.tl-marks-line,
+.tl-marks-real {
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.tl-marks-line {
+  width: 2px;
+  background: var(--ink);
+}
+.tl-marks-real {
+  border-left: 2px dashed var(--ink2);
+}
+.tl-save,
+.tl-ran,
+.tl-choice {
+  padding: 0;
+  cursor: pointer;
+}
+.tl-save {
+  width: 6px;
+  height: 13px;
+  background: linear-gradient(var(--ink2), var(--ink2)) 50% / 2px 100% no-repeat;
+}
+.tl-save::before,
+.tl-ran::before {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.tl-ran {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.4px var(--ink);
+  color: var(--ink);
+}
+.tl-ran svg {
+  overflow: visible;
+}
+.tl-ran-failed {
+  background: var(--bad);
+  box-shadow: none;
+  color: var(--ct);
+}
+.tl-choice {
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  margin-left: -5px;
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* Of a paired computer that is away. */
+.tl-mark-mute {
+  cursor: default;
+}
+.tl-mark-mute.tl-ran-failed {
+  background: var(--ink2);
+  color: var(--bg);
+}
+.tl-choice i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  transform: rotate(45deg) scale(0.82);
+}
+.tl-choice span {
+  overflow: hidden;
+  background: var(--bg);
+  text-overflow: ellipsis;
+}
+
+/* ---- the whole time in small ---- */
+
+.tl-over {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+.tl-over > * {
+  position: absolute;
+}
+.tl-over > span {
+  bottom: -10px;
+  color: var(--ink2);
+  font:
+    500 13px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+}
+.tl-over > .tl-over-end {
+  transform: translateX(-50%);
+}
+.tl-ovbar {
+  border-radius: 1.5px;
+}
+.tl-ovbar-work {
+  background: var(--f);
+}
+.tl-ovbar-asks {
+  background: var(--yw);
+}
+.tl-ovbar-ahead {
+  background: var(--ln2);
+}
+.tl-ovbar-asked,
+.tl-ovbar-away,
+.tl-ovbar-dropped {
+  background: var(--ln2);
+  opacity: 0.4;
+}
+.tl-ovbar-mute {
+  background: var(--ln2);
+}
+.tl-ovbar-faint {
+  opacity: 0.45;
+}
+.tl-over-seen {
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+.tl-over-line {
+  width: 1.5px;
+  background: var(--ink);
+}
+
+/* ---- the zoom ---- */
+
+.tl-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* In a narrow bar the scale alone gives way. */
+.tl-zoom > * {
+  flex: none;
+}
+.tl-zoom-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border-radius: 5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.tl-zoom-button:hover {
+  background: var(--ln2);
+}
+.tl-zoom-track {
+  position: relative;
+  flex: 0 1 auto;
+  width: 140px;
+  min-width: 56px;
+  height: 24px;
+  touch-action: none;
+  cursor: pointer;
+}
+.tl-zoom-track::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--ln2);
+}
+.tl-zoom-track i {
+  position: absolute;
+  top: 4px;
+  width: 4px;
+  height: 15px;
+  margin-left: -2px;
+  background: var(--ink);
+}
+.tl-zoom b {
+  min-width: 44px;
+  margin-left: 6px;
+  color: var(--ink);
+  font:
+    600 14px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+  word-spacing: -0.22em;
+}
+@media (width < 860px) {
+  .tl-zoom-track {
+    display: none;
+  }
+}
+@media (width < 960px) {
+  .tl-zoom-wide .tl-zoom-track {
+    display: none;
+  }
+}

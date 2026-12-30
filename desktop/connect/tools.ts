@@ -21,12 +21,15 @@ export function specsOf(
     texts,
     home,
     earlier = [],
+    untilAnswered = false,
   }: {
     host: Host;
     texts: SkillTexts;
     home: string;
     /** For Disconnect: what Codex may have trusted of other versions (`earlierHooks`). */
     earlier?: readonly string[];
+    /** Codex waits until the person answers (`waitsUntilAnswered`). */
+    untilAnswered?: boolean;
   },
 ): FileSpec[] {
   const at = (name: string) => join(folder.path, name);
@@ -39,7 +42,7 @@ export function specsOf(
     ];
   if (tool === "codex")
     return [
-      codexHooksSpec(codexHooksFile(folder.path), host),
+      codexHooksSpec(codexHooksFile(folder.path), host, untilAnswered),
       codexServerSpec(at("config.toml"), host, earlier),
       skillSpec(skillFile(folder.path), texts.skill),
     ];

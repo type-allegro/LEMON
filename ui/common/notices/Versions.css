@@ -52,8 +52,22 @@
   color: var(--text-second);
   text-wrap: pretty;
 }
-.versions-card > .ui-button {
+.versions-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 12px;
+}
+.versions-refusal {
+  color: var(--removed);
+  text-wrap: pretty;
+}
+/* In a line of its own below the buttons. */
+.versions-buttons > .versions-refusal {
+  flex: 1 0 100%;
+}
+.versions-buttons > .versions-refusal:empty {
+  display: none;
 }
 
 [data-mode="lite"] .versions-card {

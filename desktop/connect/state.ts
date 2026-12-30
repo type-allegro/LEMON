@@ -146,8 +146,9 @@ async function ranSince(folder: Folder, file: string, calls: readonly Call[]): P
 }
 
 /**
- * Whether Codex runs the hooks of one settings folder (section 4.5). A hook that ran is the proof,
- * whatever Codex has on record; otherwise the record decides. Null when no hook of LEMON is there.
+ * Whether Codex runs the hooks of one settings folder (section 4.5). A hook that ran is the proof
+ * where the record of Codex names none of them; otherwise the record decides, for a hook that ran says
+ * nothing of another one whose limit has changed. Null when no hook of LEMON is there.
  */
 export async function folderTrust(
   folder: Folder,
@@ -164,7 +165,8 @@ export async function folderTrust(
     const files = [file, await realpath(file)];
     const trust = hookTrust({ files, hooks, config, windows: platform === "win32" });
     if (trust && Object.keys(trust).length === 0) return null;
-    return (await ranSince(folder, file, calls)) ? "ok" : trustOf(trust);
+    const isOnRecord = trust !== null && Object.values(trust).includes("ok");
+    return !isOnRecord && (await ranSince(folder, file, calls)) ? "ok" : trustOf(trust);
   } catch (error) {
     return (error as NodeJS.ErrnoException).code === "ENOENT" ? null : "unknown";
   }

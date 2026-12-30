@@ -8,7 +8,7 @@ use super::{
     words::key,
 };
 use serde_json::Value;
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 /// The most characters of a whole plan, and of one feature that was asked for.
 const MOST: usize = 6000;
@@ -188,8 +188,14 @@ fn at(plan: &Plan, before: Option<u32>) -> String {
 }
 
 /// The answer of `get_plan` to the conversation `me`: the plan, or one `feature` of it. A plan that
-/// is too long for one answer says what is left out and how to ask for it.
-pub fn shown(plan: Option<&Plan>, me: &str, feature: Option<&str>) -> Result<String, String> {
+/// is too long for one answer says what is left out and how to ask for it. `names` has what other
+/// computers are called, by their `ref` (docs/inside.md section 9.3).
+pub fn shown(
+    plan: Option<&Plan>,
+    me: &str,
+    feature: Option<&str>,
+    names: &BTreeMap<String, String>,
+) -> Result<String, String> {
     let Some(plan) = plan else {
         return Ok("The project has no plan yet. Make one with set_plan.".to_owned());
     };
@@ -216,6 +222,7 @@ pub fn shown(plan: Option<&Plan>, me: &str, feature: Option<&str>) -> Result<Str
     Ok(Page {
         plan,
         me,
+        names,
         features,
         one,
     }
@@ -228,6 +235,7 @@ pub fn text(plan: &Plan, limit: usize) -> String {
     let page = Page {
         plan,
         me: "",
+        names: &BTreeMap::new(),
         features: plan.features.iter().collect(),
         one: false,
     };
@@ -240,6 +248,7 @@ const NO_TASKS: &str = "the tasks of steps not begun";
 struct Page<'a> {
     plan: &'a Plan,
     me: &'a str,
+    names: &'a BTreeMap<String, String>,
     features: Vec<&'a Feature>,
     /// Whether one feature was asked for.
     one: bool,
@@ -344,6 +353,9 @@ impl Page<'_> {
             StepState::Done => "done",
             StepState::Dropped => "dropped",
         });
+        if step.state == StepState::Todo && step.undone.is_some() {
+            line.push_str(", undone by the person");
+        }
         if step.state == StepState::Doing {
             let owners: Vec<String> = step.owners.iter().map(|o| self.who(o)).collect();
             let _ = write!(
@@ -375,9 +387,18 @@ impl Page<'_> {
         if conversation == self.me {
             return "you".to_owned();
         }
+        let (conversation, computer) = match conversation.split_once('@') {
+            Some((conversation, computer)) => (conversation, Some(computer)),
+            None => (conversation, None),
+        };
+        let on = match computer.map(|computer| self.names.get(computer)) {
+            None => String::new(),
+            Some(Some(name)) => format!(" on {name}"),
+            Some(None) => " on another computer".to_owned(),
+        };
         // The start of an ID tells two conversations apart.
         let (agent, id) = conversation.split_once('/').unwrap_or(("", conversation));
-        format!("{agent}/{}", id.chars().take(8).collect::<String>())
+        format!("{agent}/{}{on}", id.chars().take(8).collect::<String>())
     }
 
     /// The text without the steps it has no room for. Of the steps come first those in progress,

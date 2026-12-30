@@ -1,0 +1,616 @@
+/* What a person does with git, in both looks. A part stands in a panel, a card or a page of the
+   settings, and has no ground and no frame of its own. The colours are those of ui/kit/tokens.css. */
+.git {
+  /* The parts of ui/base take their colours by these names. */
+  --text: var(--ink);
+  --text-second: var(--ink2);
+  --text-third: var(--ink2);
+  --strong: var(--ink);
+  --on-strong: var(--bg);
+  --surface-field: var(--soft);
+  --line-firm: var(--line);
+  --removed: var(--red);
+  --git-round: 9px;
+  --git-small: 13px;
+  min-width: 0;
+}
+.kit-pro.git {
+  --git-round: 5px;
+  --git-small: 13.5px;
+}
+/* In a dialog the parts have the type and the measures of the controls beside them. */
+.ui-dialog .git {
+  --git-round: var(--radius);
+  --git-small: 1em;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.ui-dialog .git :is(.kit-btn, .ui-field) {
+  height: auto;
+  min-height: 30px;
+  border-radius: var(--git-round);
+}
+.ui-dialog .git .kit-btn {
+  padding: 0 12px;
+  font-size: inherit;
+}
+.ui-dialog .git .ui-field > input {
+  font-size: inherit;
+}
+.git :focus-visible,
+.git:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.git .kit-btn:focus-visible {
+  border-radius: var(--git-round);
+}
+.git :is(code, pre),
+.git-checks input {
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-size: 0.95em;
+  font-weight: 500;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+}
+/* What waits for the host is pale, and its ring is not: the focus stays where the press was. */
+.git .kit-btn[aria-busy] {
+  color: var(--ink2);
+}
+.git .kit-btn-dark[aria-busy] {
+  background: var(--ink2);
+  color: var(--bg);
+}
+
+/* ---- lines of words ---- */
+.git p {
+  overflow-wrap: anywhere;
+}
+.git :is(.git-note, .git-quiet, .git-stopped, .git-who > p, .git-rows > p) {
+  color: var(--ink2);
+  font-size: var(--git-small);
+  line-height: 19px;
+}
+.git-said {
+  display: flex;
+  gap: 7px;
+  line-height: 20px;
+}
+.git-said > svg {
+  margin-top: 3px;
+}
+.git-said > span {
+  min-width: 0;
+}
+/* A name in a sentence goes to the next line as a whole, and is cut only where a line is too short. */
+.git-name {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+/* In a line of its own only the name is cut: the words before and after it stay. */
+.git-line {
+  display: flex;
+  min-width: 0;
+  white-space: pre;
+}
+.git-line > .git-name {
+  min-width: 0;
+}
+/* An answer that comes at once does not flash these words before it. */
+.git-quiet {
+  animation: git-late 0.3s step-end;
+}
+@keyframes git-late {
+  from {
+    opacity: 0;
+  }
+}
+.git-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.git-unread {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+/* ---- what was refused ---- */
+.git-refused {
+  min-width: 0;
+}
+.git :is(.git-refused > p, .ui-field-problem) {
+  color: var(--red);
+  font-size: var(--git-small);
+  font-weight: 600;
+  line-height: 19px;
+}
+.git-refused > pre {
+  max-height: 200px;
+  margin-top: 6px;
+  padding: 8px 11px;
+  overflow: auto;
+  border-radius: calc(var(--git-round) - 1px);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  color: var(--ink);
+  font-size: 12.6px;
+  line-height: 19px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* ---- the fields ---- */
+.git .ui-field {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--git-round);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.git .ui-field-wrong {
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.git .ui-field > :is(input, textarea) {
+  color: inherit;
+  font-size: 14px;
+}
+.git-checks .ui-field > input {
+  font-size: 13px;
+}
+.git .ui-field ::placeholder {
+  color: var(--ink2);
+}
+.git .ui-field:has(> :is(input, textarea):focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.git .ui-field > :is(input, textarea):focus-visible {
+  outline: none;
+}
+/* One line, and six at most: what is longer scrolls. */
+.git .git-field > textarea {
+  min-height: 36px;
+  max-height: calc(20px * 6 + 16px);
+  padding: 8px 0;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.git-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.git-who > .ui-field-box {
+  flex: 1 1 128px;
+}
+.git-who > p {
+  flex: 1 0 100%;
+}
+.git-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  line-height: 20px;
+}
+.git-label > label {
+  font-weight: 600;
+}
+.git-label small {
+  margin-left: 8px;
+  color: var(--ink2);
+  font-size: inherit;
+  font-weight: 400;
+}
+.git-label > [role="status"] {
+  color: var(--ink2);
+  font-size: var(--git-small);
+}
+/* In a list the name stands beside its field, and above it where the list is narrow. */
+.git-checks-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+.git-checks-row > .git-label {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+}
+.git-checks-row > .git-label > label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.git-checks-row > .ui-field-box {
+  flex: 1 1 280px;
+}
+
+/* ---- the commit ---- */
+.git-commit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  container-type: inline-size;
+}
+.git-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.git-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: var(--git-small);
+}
+.git-count {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* The picture stands under the first letter of the message. */
+.git-foot > .git-count {
+  margin-left: -2px;
+}
+.git-branch {
+  flex: 0 1 auto;
+  color: var(--ink2);
+}
+.git-end {
+  flex: none;
+  margin-left: auto;
+}
+/* Where the line is short the button says its keys to a screen reader alone. */
+@container (max-width: 420px) {
+  .git-end > kbd {
+    display: none;
+  }
+}
+.git-made {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.git-made > code {
+  font-weight: 600;
+}
+.git-made > .git-push {
+  max-width: 100%;
+}
+/* What has more than one line begins below the commit. */
+.git-made
+  > .git-push:is(
+    :is([data-form="asks"], [data-form="behind"], [data-form="choose"], [data-form="clash"]),
+    :has(> .git-refused, > .git-said + *)
+  ) {
+  flex: 1 0 100%;
+}
+
+/* ---- the files ---- */
+.git-rows {
+  max-height: 232px;
+  /* A cut line is a pixel wider than its row: nothing scrolls across, or a short list takes the focus. */
+  overflow: hidden auto;
+  font-size: var(--git-small);
+  line-height: 19px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.git-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+.git-rows li > span:last-child {
+  flex: none;
+  color: var(--ink2);
+}
+.git-rows > :is(p, button) {
+  margin-top: 6px;
+}
+
+/* ---- the push ---- */
+.git .git-long {
+  min-width: 0;
+  max-width: 100%;
+}
+.git-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.git-ask > .git-buttons {
+  margin-top: 3px;
+}
+.git-push > .git-refused {
+  margin-bottom: 8px;
+}
+.git-push > .git-said + :is(.git-refused, .git-buttons) {
+  margin-top: 6px;
+}
+/* The chosen remote stands in its own menu, with the picture that says so. */
+.git-buttons > .git-long > .ui-cut + svg {
+  flex: none;
+}
+.git-clash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.git-clash > .git-buttons {
+  margin-top: 3px;
+}
+/* A row that is one name has the whole line for it. */
+.git .git-rows li > .ui-cut {
+  flex: 0 1 auto;
+  color: inherit;
+}
+
+/* ---- the branches ---- */
+.git-branches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  container-type: inline-size;
+}
+.git-branches > .kit-btn {
+  justify-self: start;
+}
+.git :is(h3, h4) {
+  margin: 0;
+  font-weight: 650;
+  line-height: 20px;
+}
+.git h3 {
+  font-size: 15px;
+}
+.git h4 {
+  font-size: var(--git-small);
+}
+.git-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.git-head > :is(h3, p) {
+  min-width: 0;
+}
+.git-head > :is(.git-note, .git-refused) {
+  flex: 1 0 100%;
+}
+.git-fetch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--ink2);
+  font-size: var(--git-small);
+}
+.git-row {
+  border-top: 1px solid var(--cardb);
+}
+.git-list > .git-row:last-child {
+  border-bottom: 1px solid var(--cardb);
+}
+.git-row > button {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 1px 8px;
+  width: 100%;
+  padding: 9px 0;
+  line-height: 20px;
+  text-align: left;
+}
+.git-row > button > svg {
+  margin-top: 3px;
+}
+.git-row > button > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 12px;
+  grid-column: 2;
+  min-width: 0;
+}
+.git-row > button > .git-row-first {
+  flex-wrap: wrap;
+  grid-row: 1;
+}
+.git-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.git-row-name code {
+  font-weight: 650;
+}
+.git-row-name > small {
+  flex: none;
+  color: var(--ink2);
+  font-size: var(--git-small);
+}
+.git-row-counts {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  font-size: var(--git-small);
+}
+.git-row-counts > span + span,
+.git-row > button > .git-row-last {
+  color: var(--ink2);
+}
+.git-row > button > :is(.git-row-last, .git-row-works) {
+  font-size: var(--git-small);
+}
+.git-row-last > span:last-child {
+  flex: none;
+}
+.git-row > button > .git-row-works {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.git-row-works > b {
+  flex: none;
+  font-weight: 600;
+}
+.git-came {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 9px 0 9px 22px;
+}
+.git-came > .git-said {
+  margin-left: -22px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.git-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 3px 0 16px 22px;
+}
+.git-preview > h4:not(:first-child),
+.git-preview > :is(.git-ask, .git-clash) {
+  margin-top: 8px;
+}
+.git-preview > .git-rows {
+  /* The last row in sight is cut in its middle, so that nobody takes it for the end. */
+  max-height: 172px;
+}
+.git-by {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.git-by > .ui-cut {
+  max-width: 150px;
+}
+/* Where a line is short the title of a commit has one of its own, and the names begin at the edge. */
+@container (max-width: 420px) {
+  .git-rows > ul > .git-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .git-preview {
+    padding-left: 0;
+  }
+  /* Rows of two lines need more room to end in the middle of one. */
+  .git-preview > .git-rows:has(.git-one) {
+    max-height: 196px;
+  }
+}
+
+/* ---- the folder of a paired computer ---- */
+.git-there {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.git-there > fieldset {
+  min-width: 0;
+  border: 0;
+}
+.git-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 10px;
+  font-size: var(--git-small);
+  line-height: 19px;
+}
+.git-where > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.git-where small {
+  margin-left: 8px;
+  color: var(--ink2);
+  font-size: inherit;
+}
+/* What was read before its computer went away stays, without colour. */
+.git[data-away] {
+  filter: grayscale(1);
+}
+/* What was not read before is not on its way now. */
+.git[data-away] .git-quiet {
+  display: none;
+}
+/* The name of the project has its line, and the computer the one below it. */
+.git-label:has(> .where) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 12px;
+}
+.git-label > .where {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  max-width: 100%;
+  font-size: var(--git-small);
+}
+.git-checks > .git-since {
+  flex: 1 0 100%;
+}
+
+/* ---- the repository ---- */
+.git-init {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.git-leave > b {
+  font-weight: 650;
+}
+.git-leave > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 232px;
+  margin: 6px 0 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.git-leave .ui-choice {
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+}
+.git-leave .ui-choice > span:last-child {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.git-leave .ui-choice small {
+  flex: none;
+  color: var(--ink2);
+  font-size: var(--git-small);
+}
+.git-over {
+  font-weight: 600;
+}

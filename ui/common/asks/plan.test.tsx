@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // What the card of a plan says (docs/desktop.md section 7.5).
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AppRequest, PlanDetail } from "../../../shared/app.ts";
 import { Requests } from "./index.tsx";
@@ -53,4 +53,20 @@ test("steps are counted, a text stands as it is, and of a plan without both noth
   const none = says({});
   expect(none).toContain("Claude Code sent no plan with this. Look for it in the conversation.");
   expect(none).not.toContain("Size");
+});
+
+test("without a text the last message stands under its own name, and never as the plan", () => {
+  const both = says({ lastMessage: "I could not write `plan.md`.\n\nMay I start?" });
+  expect(both).toMatch(
+    /sent no plan with this\..*Last message of Claude CodeI could not write plan\.md\.May I start\?/,
+  );
+  expect(screen.getByRole("group", { name: "Last message of Claude Code" })).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "Plan" })).toBeNull();
+  cleanup();
+  for (const lastMessage of [null, "", " \n"]) {
+    expect(says({ lastMessage })).not.toContain("Last message");
+    cleanup();
+  }
+  // A plan with its text needs none.
+  expect(says({ text: "# One", lastMessage: "Done." })).not.toContain("Last message");
 });

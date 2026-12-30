@@ -29,12 +29,13 @@ const shellHook = (root: string) => ({
 });
 
 describe("connect", () => {
-  it("creates the four hooks of section 4.4 and allows LEMON's own tools", () => {
+  it("creates the five hooks of section 4.4 and allows LEMON's own tools", () => {
     const text = connected();
     expect(JSON.parse(text)).toEqual({
       hooks: {
         UserPromptExpansion: [{ matcher: "lemon", hooks: [own(10)] }],
         PermissionRequest: [{ hooks: [own(86400)] }],
+        PreToolUse: [{ hooks: [own(10)] }],
         SessionStart: [{ hooks: [own(10)] }],
         SessionEnd: [{ hooks: [own(5)] }],
       },
@@ -202,6 +203,7 @@ describe("how the entries stand", () => {
     expect(new Set(states('{"hooks":{}}'))).toEqual(new Set(["absent"]));
     expect(new Set(states(connected()))).toEqual(new Set(["ok"]));
     expect(states(connected().replace('"mcp__lemonade"', ""))).toEqual([
+      "ok",
       "ok",
       "ok",
       "ok",

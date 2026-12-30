@@ -1,7 +1,7 @@
 // The result of a copy that waits to go into the folder of the project (docs/desktop.md sections 11.7
 // and 12.8, decision 003): the card is its preview. The host checks the folder again and applies once.
 import { useEffect, useRef, useState } from "react";
-import type { ApplyDetail } from "../../../shared/app.ts";
+import type { ApplyDetail, AppRequest } from "../../../shared/app.ts";
 import type { Result } from "../../../shared/host.ts";
 import { Button, Buttons, Checks, type CheckRow } from "../../base/index.ts";
 import { t, tc } from "../../l10n/index.ts";
@@ -57,8 +57,11 @@ export function checksOf(
   return rows;
 }
 
-const titleOf = (branch: string | null) =>
-  branch === null ? t("ask.apply.project") : t("ask.apply.to", { branch });
+/** A rest has the name of its work: it is asked about when most of that is applied. */
+function titleOf({ title, detail }: AppRequest, branch: string | null): string {
+  if (detail.kind === "apply" && detail.rest) return tc(title);
+  return branch === null ? t("ask.apply.project") : t("ask.apply.to", { branch });
+}
 
 type ApplyProps = CardProps<ApplyDetail>;
 
@@ -89,7 +92,7 @@ function WholeCard({ request, detail, size, byPerson }: ApplyProps) {
       request={request}
       size={size}
       byPerson={byPerson}
-      title={titleOf(branch)}
+      title={titleOf(request, branch)}
       about={about}
       refused={answer.refused ?? check.refused ?? (preview.problem && whyNot(preview.problem))}
       foot={
@@ -158,7 +161,7 @@ function HeadCard({ request, size, byPerson }: ApplyProps) {
       request={request}
       size={size}
       byPerson={byPerson}
-      title={titleOf(useBranch(request))}
+      title={titleOf(request, useBranch(request))}
       about={useAbout(request)}
       refused={null}
       foot={

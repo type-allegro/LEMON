@@ -5,6 +5,7 @@
 use super::{
     filling,
     item::{After, Edit, EditKind, End, Item},
+    limit,
     tail::Position,
 };
 use crate::{
@@ -1188,6 +1189,15 @@ impl Work {
                 self.flush(j)?;
                 j.agent_error(session, at, &key, &text)?;
             }
+            Item::Limit {
+                at,
+                key,
+                text,
+                until,
+            } => {
+                self.flush(j)?;
+                limit::store(j, session, (at, &key, &text), until)?;
+            }
             Item::Facts { at, facts } => {
                 // A model change has no call of its own: it is keyed by its time and model, so
                 // reading a transcript twice does not repeat it.
@@ -1404,6 +1414,10 @@ impl Work {
             }
             Item::Idle { at, end } => {
                 self.flush(j)?;
+                if end != End::Failed {
+                    j.transact(|c| limit::over(c, session, at))
+                        .map_err(internal)?;
+                }
                 let brief = j.session_brief(session)?;
                 // The stream of a session LEMON drives tells each end. The daemon does not tell one
                 // that came while LEMON was away.
@@ -1507,6 +1521,8 @@ impl Work {
             }
             Item::WentOn { at } => {
                 self.flush(j)?;
+                j.transact(|c| limit::over(c, session, at))
+                    .map_err(internal)?;
                 let brief = j.session_brief(session)?;
                 if !brief.led() {
                     let tells = tells_turns(&brief, None);

@@ -31,6 +31,7 @@ export type Role =
   | "row"
   | "separator"
   | "slider"
+  | "switch"
   | "tab"
   | "tablist"
   | "table"
@@ -147,10 +148,14 @@ export const toolbar = thing("toolbar");
 export const tree = thing("tree");
 export const treeitem = thing("treeitem");
 export const choice = thing("menuitemcheckbox");
+export const toggle = thing("switch");
+export const item = thing("listitem");
 export const side = thing("complementary");
 
 /** Tab until it has the focus. */
 export const tabTo = (to: Thing): Step => ({ to, by: "Tab" });
+/** Shift Tab until it has the focus: the way out of a field in which Tab writes. */
+export const backTo = (to: Thing): Step => ({ to, by: "Shift+Tab" });
 /** F6 until the focus is in this part of the window. */
 export const into = (to: Thing): Step => ({ to, by: "F6" });
 export const down = (to: Thing): Step => ({ to, by: "ArrowDown" });

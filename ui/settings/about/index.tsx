@@ -7,6 +7,7 @@ import { Refusal, Setting } from "../Setting.tsx";
 import { useAbout } from "./about.ts";
 import { allLicenses } from "./all.ts";
 import { search, type License } from "./licenses.ts";
+import { Remove, useIsRemoving } from "./Remove.tsx";
 
 const ROW = 32;
 
@@ -90,6 +91,7 @@ function Licenses({ programs, onBack }: { programs: string; onBack: () => void }
 export function AboutPage() {
   const { about, problem } = useAbout();
   const host = useShell((shell) => (shell.host.state === "ready" ? shell.host.version : null));
+  const isRemoving = useIsRemoving();
   const [open, setOpen] = useState(false);
   const show = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
@@ -110,7 +112,7 @@ export function AboutPage() {
       <Setting name={t("settings.about.licenses")} note={t("settings.about.contains")}>
         <Button
           ref={show}
-          off={!about}
+          off={!about || isRemoving}
           aria-label={t("settings.show.of", { name: t("settings.about.licenses") })}
           onClick={() => setOpen(true)}
         >
@@ -119,6 +121,7 @@ export function AboutPage() {
       </Setting>
       {about?.sandbox === false && <p className="settings-note">{t("settings.about.sandbox")}</p>}
       <Refusal>{problem && whyNot(problem)}</Refusal>
+      <Remove />
     </>
   );
 }

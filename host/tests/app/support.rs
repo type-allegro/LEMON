@@ -144,6 +144,7 @@ impl Rig {
             called: self.now.get(),
             times: 1,
             by: callfile::By::Hook,
+            joined: None,
         }
     }
 

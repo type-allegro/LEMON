@@ -301,10 +301,13 @@ test("the settings hold over a restart, and each change is told", async () => {
     const now = await done(first.page, { do: "settings", change });
     assert.deepEqual(now, {
       setup: true,
+      screens: { lite: "map", pro: "workbench" },
       language: "system",
       brightness: "mode",
       project: null,
       keptClosed: 0,
+      updates: true,
+      reachable: false,
       ...change,
     });
     assert.deepEqual((await heard(first.page, "settings")).at(-1).settings, now);
@@ -478,7 +481,7 @@ test("closing while work runs asks once and closes the second time", async () =>
     const gone = exits(app);
     await closeButton(page).click();
     await waitFor(async () => (await heard(page, "closing")).length === 1, "the question");
-    assert.deepEqual(await heard(page, "closing"), [{ type: "closing", running: 2 }]);
+    assert.deepEqual(await heard(page, "closing"), [{ type: "closing", running: 2, unsaved: 0 }]);
     // The person reads: nothing closes by itself.
     await delay(3_000);
     assert.equal(app.process().exitCode, null);
@@ -546,7 +549,8 @@ const request = (id, more = {}) => ({
   ended: null,
   ...more,
 });
-const project = { ...PROJECT, called: 1, opened: null, waiting: 0 };
+const checks = { set: null, found: null };
+const project = { ...PROJECT, called: 1, opened: null, waiting: 0, checks, joins: true };
 
 test("a request gives one notification while the window has no focus", async () => {
   const seen = {

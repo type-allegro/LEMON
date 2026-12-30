@@ -226,6 +226,11 @@ impl Reader<'_> {
         } else {
             Vec::new()
         };
+        let modes = if answerable {
+            asks::modes(self.db, &approval.id)?
+        } else {
+            Vec::new()
+        };
         let can = if answerable {
             can(kind, ask.as_ref(), cursor, !offers.is_empty())
         } else {
@@ -236,9 +241,7 @@ impl Reader<'_> {
                 questions: asked(&ask.body),
                 why: None,
             }),
-            (Some(ask), RequestKind::Plan) => {
-                Detail::Plan(self.plan_detail(&approval.workspace, ask)?)
-            }
+            (Some(ask), RequestKind::Plan) => Detail::Plan(self.plan_detail(approval, ask)?),
             _ => Detail::Tool(Box::new(self.tool_detail(
                 approval,
                 ask.as_ref(),
@@ -275,6 +278,7 @@ impl Reader<'_> {
             goes_on: false,
             can,
             offers,
+            modes,
             detail,
             state: state_of(ended.as_ref()),
             ended,
@@ -468,7 +472,8 @@ impl Reader<'_> {
             .collect::<rusqlite::Result<_>>()?)
     }
 
-    fn plan_detail(&self, workspace: &str, ask: &Ask) -> Result<PlanDetail> {
+    fn plan_detail(&self, approval: &Approval, ask: &Ask) -> Result<PlanDetail> {
+        let workspace = approval.workspace.as_str();
         let plan = match &ask.plan {
             Some(id) => plan::store::current(self.db, workspace)?.filter(|plan| plan.id == *id),
             None => None,
@@ -490,18 +495,41 @@ impl Reader<'_> {
             )?
             .query_map([workspace], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?;
+        let text = ask.body.as_str().filter(|text| !text.trim().is_empty());
+        let last_message = if ask.plan.is_none() && text.is_none() {
+            self.last_message(approval, ask.child.as_ref())?
+        } else {
+            None
+        };
         Ok(PlanDetail {
             plan: ask.plan.clone(),
-            text: ask
-                .body
-                .as_str()
-                .filter(|text| !text.trim().is_empty())
-                .map(str::to_owned),
+            text: text.map(str::to_owned),
+            last_message,
             steps: u32::try_from(steps.len()).unwrap_or(u32::MAX),
             size: steps.iter().map(|step| step.size).sum(),
             agents,
             keeps,
         })
+    }
+
+    /// The last words of the agent that asks for a plan, or of its subagent `child`, since the person's
+    /// last prompt (section 7.5).
+    fn last_message(&self, approval: &Approval, child: Option<&String>) -> Result<Option<String>> {
+        let said: Option<Option<String>> = self
+            .db
+            .prepare_cached(
+                "SELECT json_extract(detail, '$.text') FROM events INDEXED BY events_message
+                 WHERE session=?1 AND kind='message' AND at>=0 AND at<=?2 AND actor<>'person'
+                   AND at>=COALESCE((SELECT MAX(at) FROM events INDEXED BY events_prompts
+                     WHERE session=?1 AND kind='prompt' AND at<=?2), 0)
+                   AND json_extract(detail, '$.subagent') IS ?3
+                 ORDER BY at DESC, id DESC LIMIT 1",
+            )?
+            .query_row(params![approval.session, approval.requested, child], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        Ok(said.flatten().filter(|text| !text.trim().is_empty()))
     }
 
     /// The questions of one request of Codex, which waits until all of them are answered (section 7.4).
@@ -571,6 +599,7 @@ impl Reader<'_> {
                 Vec::new()
             },
             offers: Vec::new(),
+            modes: Vec::new(),
             detail: Detail::Question(QuestionDetail {
                 questions: asked,
                 why: question.why.clone(),
@@ -657,6 +686,7 @@ impl Reader<'_> {
                 Vec::new()
             },
             offers: Vec::new(),
+            modes: Vec::new(),
             detail: Detail::Question(QuestionDetail {
                 questions: questions.iter().map(asked_by).collect(),
                 why: None,
@@ -763,6 +793,7 @@ impl Reader<'_> {
             goes_on: false,
             can,
             offers: Vec::new(),
+            modes: Vec::new(),
             detail: Detail::Apply(ApplyDetail {
                 run: id,
                 files,
@@ -770,6 +801,7 @@ impl Reader<'_> {
                 changed,
                 shared,
                 blocked,
+                rest: serde_json::from_value(run["rest"].clone()).unwrap_or_default(),
             }),
             state: state_of(ended.as_ref()),
             ended,
@@ -897,6 +929,7 @@ impl Reader<'_> {
                 Vec::new()
             },
             offers: Vec::new(),
+            modes: Vec::new(),
             detail: Detail::Conflict(ConflictDetail {
                 run: run.id.clone(),
                 path: conflict.path.clone(),

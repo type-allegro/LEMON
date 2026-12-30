@@ -4,7 +4,8 @@
 //!
 //! Rules live in `approval_rules`. A removed rule keeps its row with `removed` set, so a default
 //! or Tools rule the person removed is not made again; a Tools rule is made again only when the
-//! person allows its choice again (`session.tools`, `tools.rs`).
+//! person allows its choice again (`session.tools`, `tools.rs`). A rule for all projects has the
+//! workspace [`EVERYWHERE`], and every rule counts the requests it answered (docs/inside.md section 6).
 use crate::api::{ApiResult, ErrorKind, fail, refuse};
 use crate::domain::digest;
 use crate::journal::{Note, parse_note};
@@ -152,11 +153,15 @@ fn folder_of(glob: &str) -> Option<&str> {
     (folder.ends_with('/') && !folder.contains(['*', '?', '[', ']', '{', '}'])).then_some(folder)
 }
 
+/// The workspace of a rule that counts in all projects.
+pub const EVERYWHERE: &str = "*";
+
 /// `ApprovalRule` of section 22.2.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Rule {
     pub id: String,
+    /// The project it counts in, or [`EVERYWHERE`].
     pub workspace: String,
     pub agent: String,
     pub tool_name: String,
@@ -166,13 +171,17 @@ pub struct Rule {
     pub risk: Vec<String>,
     pub created: i64,
     pub seq: i64,
+    /// How many requests it answered, and when it answered the last one.
+    pub used: i64,
+    pub last: Option<i64>,
 }
 
 fn match_json<S: serde::Serializer>(m: &RuleMatch, s: S) -> Result<S::Ok, S::Error> {
     m.to_json().serialize(s)
 }
 
-pub const COLUMNS: &str = "id, workspace, agent, tool_name, match, session, risk, created, seq";
+pub const COLUMNS: &str =
+    "id, workspace, agent, tool_name, match, session, risk, created, seq, used, last";
 
 pub fn rule_row(r: &Row<'_>) -> rusqlite::Result<Rule> {
     let matcher: String = r.get(4)?;
@@ -190,6 +199,8 @@ pub fn rule_row(r: &Row<'_>) -> rusqlite::Result<Rule> {
         risk: serde_json::from_str(&risk).unwrap_or_default(),
         created: r.get(7)?,
         seq: r.get(8)?,
+        used: r.get(9)?,
+        last: r.get(10)?,
     })
 }
 
@@ -198,16 +209,18 @@ pub fn load(c: &Connection, id: &str) -> Result<Option<(Rule, bool)>> {
     Ok(c.query_row(
         &format!("SELECT {COLUMNS}, removed FROM approval_rules WHERE id=?1"),
         [id],
-        |r| Ok((rule_row(r)?, r.get::<_, Option<i64>>(9)?.is_some())),
+        |r| Ok((rule_row(r)?, r.get::<_, Option<i64>>(11)?.is_some())),
     )
     .optional()?)
 }
 
-/// The rules of a workspace that apply, oldest first.
+/// The rules that apply in a workspace: its own, then those of all projects, each oldest first.
+/// For [`EVERYWHERE`] the latter alone.
 pub fn of_workspace(c: &Connection, workspace: &str) -> Result<Vec<Rule>> {
     let mut stmt = c.prepare_cached(&format!(
-        "SELECT {COLUMNS} FROM approval_rules WHERE workspace=?1 AND removed IS NULL
-         ORDER BY created, seq"
+        "SELECT {COLUMNS} FROM approval_rules WHERE workspace IN (?1, '{EVERYWHERE}')
+           AND removed IS NULL
+         ORDER BY workspace='{EVERYWHERE}', created, seq"
     ))?;
     let rows = stmt.query_map([workspace], rule_row)?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -251,6 +264,24 @@ pub fn insert(c: &Connection, rule: &Rule) -> Result<bool> {
     Ok(n == 1)
 }
 
+/// Counts a request that the rule answered. Its `seq` stays: the request has one of its own, and that
+/// of a rule for all projects would have every project read again.
+pub fn count_use(c: &Connection, id: &str, at: i64) -> Result<()> {
+    c.prepare_cached("UPDATE approval_rules SET used=used+1, last=?2 WHERE id=?1")?
+        .execute(params![id, at])?;
+    Ok(())
+}
+
+/// Whether `rule` already answers all that `other` would, where that one counts (`rule.add`).
+pub fn stands_for(rule: &Rule, other: &Rule) -> bool {
+    rule.workspace == other.workspace
+        && rule.session.is_none()
+        && (rule.agent == "*" || rule.agent == other.agent)
+        && family(&rule.tool_name) == family(&other.tool_name)
+        && rule.matcher == other.matcher
+        && other.risk.iter().all(|kind| rule.risk.contains(kind))
+}
+
 /// Changes the scope of a rule (`approval.saveRule` with an ID).
 pub fn update(c: &Connection, rule: &Rule) -> Result<()> {
     let seq = next_seq(c)?;
@@ -290,14 +321,26 @@ pub fn new_id() -> String {
     format!("r-{}", &uuid::Uuid::new_v4().simple().to_string()[..16])
 }
 
+/// The agents whose tools have names of their own. What Cursor asks has the name of Claude Code's.
+pub const WITH_TOOLS: [&str; 2] = ["claude-code", "codex"];
+
 /// The tool name of an agent's commands: Claude Code `Bash`, Codex `command`.
 pub fn command_tool(agent: &str) -> &'static str {
     if agent == "codex" { "command" } else { "Bash" }
 }
 
+/// The tool name of an agent's edits: Claude Code `Edit`, Codex `fileChange`.
+pub fn edit_tool(agent: &str) -> &'static str {
+    if agent == "codex" {
+        "fileChange"
+    } else {
+        "Edit"
+    }
+}
+
 /// The default rules of a workspace: read-only commands and LEMON notes for each agent.
 pub fn ensure_defaults(c: &Connection, workspace: &str, at: i64) -> Result<()> {
-    for agent in ["claude-code", "codex"] {
+    for agent in WITH_TOOLS {
         for (key, matcher) in [
             ("default", RuleMatch::ReadOnly),
             ("default-note", RuleMatch::LemonNotes),
@@ -314,6 +357,8 @@ pub fn ensure_defaults(c: &Connection, workspace: &str, at: i64) -> Result<()> {
                     risk: Vec::new(),
                     created: at,
                     seq: 0,
+                    used: 0,
+                    last: None,
                 },
             )?;
         }
@@ -369,6 +414,8 @@ pub fn tools_rule(workspace: &str, actor: &str, session: i64, choice: &str, at: 
         risk: Vec::new(),
         created: at,
         seq: 0,
+        used: 0,
+        last: None,
     }
 }
 
@@ -605,14 +652,39 @@ enum Piece {
     Op(String),
 }
 
+/// Why no rule of words covers a command (section 8.4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoWords {
+    /// There is no program: nothing at all, or assignments alone.
+    Empty,
+    /// A quote is not closed.
+    Quote,
+    Comment,
+    /// More than a plain variable is expanded, such as `$(…)`.
+    Expansion,
+    /// More than one command.
+    Several,
+    /// A variable is set that chooses what runs.
+    Assignment,
+    /// A shell runs the command (`typed_words`).
+    Shell,
+    /// The shell writes a file for the command (`typed_words`).
+    Writes,
+}
+
 /// Splits a command line into words and operators, with quotes and backslashes resolved.
-/// `None` when it substitutes a command (`$(…)` or a backquote) or a quote is not closed.
-fn pieces(line: &str, strict: bool, powershell: bool) -> Option<Vec<Piece>> {
+/// `Err` when it substitutes a command (`$(…)` or a backquote) or a quote is not closed.
+fn pieces(line: &str, strict: bool, powershell: bool) -> Result<Vec<Piece>, NoWords> {
     split(line, strict, powershell, strict)
 }
 
 /// `pieces`, with `<` and `>` as operators of their own when `redirects` is true.
-fn split(line: &str, strict: bool, powershell: bool, redirects: bool) -> Option<Vec<Piece>> {
+fn split(
+    line: &str,
+    strict: bool,
+    powershell: bool,
+    redirects: bool,
+) -> Result<Vec<Piece>, NoWords> {
     let mut out = Vec::new();
     let mut word = String::new();
     let mut in_word = false;
@@ -622,7 +694,7 @@ fn split(line: &str, strict: bool, powershell: bool, redirects: bool) -> Option<
             '\'' => {
                 in_word = true;
                 loop {
-                    match chars.next()? {
+                    match chars.next().ok_or(NoWords::Quote)? {
                         '\'' if powershell && chars.peek() == Some(&'\'') => {
                             chars.next();
                             word.push('\'');
@@ -635,22 +707,24 @@ fn split(line: &str, strict: bool, powershell: bool, redirects: bool) -> Option<
             '"' => {
                 in_word = true;
                 loop {
-                    match chars.next()? {
+                    match chars.next().ok_or(NoWords::Quote)? {
                         '"' if powershell && chars.peek() == Some(&'"') => {
                             chars.next();
                             word.push('"');
                         }
                         '"' => break,
                         '\\' if !powershell => {
-                            let next = chars.next()?;
+                            let next = chars.next().ok_or(NoWords::Quote)?;
                             if !matches!(next, '"' | '\\' | '$' | '`') {
                                 word.push('\\');
                             }
                             word.push(next);
                         }
-                        '`' => return None,
-                        '$' if !plain_dollar(&chars, true, powershell) => return None,
-                        other if powershell && curly(other) => return None,
+                        '`' => return Err(NoWords::Expansion),
+                        '$' if !plain_dollar(&chars, true, powershell) => {
+                            return Err(NoWords::Expansion);
+                        }
+                        other if powershell && curly(other) => return Err(NoWords::Quote),
                         other => word.push(other),
                     }
                 }
@@ -681,18 +755,18 @@ fn split(line: &str, strict: bool, powershell: bool, redirects: bool) -> Option<
                     if strict
                         && matches!(next, '\n' | '\r' | ';' | '&' | '|' | '<' | '>' | '(' | ')')
                     {
-                        return None;
+                        return Err(NoWords::Several);
                     }
                     word.push(next);
                 } else if strict {
-                    return None;
+                    return Err(NoWords::Several);
                 }
             }
-            '`' => return None,
-            '$' if !plain_dollar(&chars, false, powershell) => return None,
-            other if powershell && curly(other) => return None,
+            '`' => return Err(NoWords::Expansion),
+            '$' if !plain_dollar(&chars, false, powershell) => return Err(NoWords::Expansion),
+            other if powershell && curly(other) => return Err(NoWords::Quote),
             // What follows is a comment, whose quotes and operators the shell does not read.
-            '#' if !in_word => return None,
+            '#' if !in_word => return Err(NoWords::Comment),
             ' ' | '\t' => {
                 if in_word {
                     out.push(Piece::Word(std::mem::take(&mut word)));
@@ -726,7 +800,7 @@ fn split(line: &str, strict: bool, powershell: bool, redirects: bool) -> Option<
     if in_word {
         out.push(Piece::Word(word));
     }
-    Some(out)
+    Ok(out)
 }
 
 /// PowerShell reads these as the quotes `'` and `"`.
@@ -770,9 +844,9 @@ fn is_assignment(word: &str) -> bool {
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-/// The words after the environment assignments in front of a command. `None` when one of them
+/// The words after the environment assignments in front of a command. `Err` when one of them
 /// chooses what runs: `PATH=./x npm test` is not the `npm test` a rule is for.
-fn after_assignments(words: &[String]) -> Option<&[String]> {
+fn after_assignments(words: &[String]) -> Result<&[String], NoWords> {
     const NAMES: &[&str] = &[
         "BASHOPTS",
         "BASH_ENV",
@@ -803,7 +877,10 @@ fn after_assignments(words: &[String]) -> Option<&[String]> {
         "PYTHON",
     ];
     const ENDS: &[&str] = &["PAGER", "WRAPPER"];
-    let start = words.iter().position(|w| !is_assignment(w))?;
+    let start = words
+        .iter()
+        .position(|w| !is_assignment(w))
+        .ok_or(NoWords::Empty)?;
     let chooses = words[..start].iter().any(|word| {
         let name = word.split('=').next().unwrap_or_default();
         let name = name.to_ascii_uppercase();
@@ -811,7 +888,11 @@ fn after_assignments(words: &[String]) -> Option<&[String]> {
             || STARTS.iter().any(|s| name.starts_with(s))
             || ENDS.iter().any(|s| name.ends_with(s))
     });
-    (!chooses).then_some(&words[start..])
+    if chooses {
+        Err(NoWords::Assignment)
+    } else {
+        Ok(&words[start..])
+    }
 }
 
 /// An environment assignment a default rule sees through: the language, the time zone and the
@@ -874,10 +955,47 @@ fn gives_script(flag: &str) -> bool {
 /// The words of a command when it is one simple command after `cd … &&`, environment
 /// assignments and a shell wrapper are removed; `None` otherwise.
 pub fn command_words(line: &str) -> Option<Vec<String>> {
-    simple(line, 0)
+    simple(line, 0).ok()
 }
 
-fn simple(line: &str, depth: usize) -> Option<Vec<String>> {
+/// The words of a rule that a person typed (`rule.add`), read as those of a request. A shell in
+/// front is refused and not looked through: a rule is for the command, whoever starts it.
+pub fn typed_words(line: &str) -> Result<Vec<String>, NoWords> {
+    let words = plain(line)?;
+    if words[0].is_empty() {
+        return Err(NoWords::Empty);
+    }
+    if is_wrapper(&words) {
+        return Err(NoWords::Shell);
+    }
+    if writes_file(line) {
+        return Err(NoWords::Writes);
+    }
+    Ok(words)
+}
+
+/// Whether these words start a shell for a command and not for a script of its own
+/// (`bash scripts/build.sh`): whatever is written behind them could run.
+fn is_wrapper(words: &[String]) -> bool {
+    let name = words[0].rsplit(['/', '\\']).next().unwrap_or_default();
+    let name = name.to_ascii_lowercase();
+    let name = name.strip_suffix(".exe").unwrap_or(&name);
+    matches!(name, "cmd" | "powershell" | "pwsh")
+        || SHELLS.contains(&name) && words.get(1).is_none_or(|word| word.starts_with('-'))
+}
+
+fn simple(line: &str, depth: usize) -> Result<Vec<String>, NoWords> {
+    let words = plain(line)?;
+    if depth < 2
+        && let Some(script) = system_wrapped(&words)
+    {
+        return simple(script, depth + 1);
+    }
+    Ok(words)
+}
+
+/// `simple` without a look into a shell wrapper. It has at least one word.
+fn plain(line: &str) -> Result<Vec<String>, NoWords> {
     let all = pieces(line, false, false)?;
     let mut segments: Vec<(Vec<String>, Option<String>)> = Vec::new();
     let mut words = Vec::new();
@@ -899,16 +1017,11 @@ fn simple(line: &str, depth: usize) -> Option<Vec<String>> {
     {
         segments.remove(0);
     }
-    let [(words, None)] = &segments[..] else {
-        return None;
-    };
-    let words = after_assignments(words)?.to_vec();
-    if depth < 2
-        && let Some(script) = system_wrapped(&words)
-    {
-        return simple(script, depth + 1);
+    match &segments[..] {
+        [] => Err(NoWords::Empty),
+        [(words, None)] => after_assignments(words).map(<[String]>::to_vec),
+        _ => Err(NoWords::Several),
     }
-    Some(words)
 }
 
 /// Notes used in an approval title, only if every part of the command is a note. A single
@@ -923,7 +1036,7 @@ fn note_script(line: &str, depth: usize, powershell: bool, root: &Path) -> Optio
     let mut words = Vec::new();
     let mut call = false;
     let powershell = powershell || line.trim_start().starts_with('&');
-    for piece in pieces(line, true, powershell)? {
+    for piece in pieces(line, true, powershell).ok()? {
         match piece {
             Piece::Word(word) => words.push(word),
             // PowerShell's leading call operator (section 4.9), not a background command.
@@ -1017,8 +1130,8 @@ pub fn codex_words(amendment: Option<&[String]>, command: &str) -> Option<Vec<St
     }
     match amendment {
         Some(argv) if !argv.is_empty() => match system_wrapped(argv) {
-            Some(script) => simple(script, 1),
-            None => after_assignments(argv).map(<[String]>::to_vec),
+            Some(script) => simple(script, 1).ok(),
+            None => after_assignments(argv).ok().map(<[String]>::to_vec),
         },
         _ => command_words(command),
     }
@@ -1033,7 +1146,7 @@ pub fn writes_file(line: &str) -> bool {
 }
 
 fn writes(line: &str, depth: usize, powershell: bool) -> bool {
-    let Some(all) = split(line, false, powershell, true) else {
+    let Ok(all) = split(line, false, powershell, true) else {
         return line.contains('>');
     };
     let is = |piece: Option<&Piece>, op: &str| matches!(piece, Some(Piece::Op(o)) if o == op);
@@ -1102,7 +1215,8 @@ pub fn argv_writes_file(argv: &[String]) -> bool {
 
 /// The words of a line that is one command, with the quotes a POSIX shell reads undone.
 fn single(line: &str) -> Option<Vec<String>> {
-    pieces(line, false, false)?
+    pieces(line, false, false)
+        .ok()?
         .into_iter()
         .map(|p| match p {
             Piece::Word(w) => Some(w),
@@ -1296,6 +1410,8 @@ mod tests {
             risk: Vec::new(),
             created: 0,
             seq: 0,
+            used: 0,
+            last: None,
         };
         let request = |line: &str| Request {
             agent: "claude-code".to_owned(),
@@ -1419,6 +1535,8 @@ mod tests {
             risk: Vec::new(),
             created: 0,
             seq: 0,
+            used: 0,
+            last: None,
         };
         let mut request = Request {
             agent: "codex".to_owned(),
@@ -1481,6 +1599,41 @@ mod tests {
         }
         assert_ne!(words("./tools/bash -lc 'npm test'"), Some(npm.clone()));
         assert_ne!(words("/usr/bin/../../work/bash -lc 'npm test'"), Some(npm));
+    }
+
+    /// Each word a person can type is read as in a request, and what has none says why.
+    #[test]
+    fn the_words_a_person_types_are_those_of_a_request_or_there_is_a_reason() {
+        for line in [
+            "npm test",
+            "  npm   'test' ",
+            "cd web && CI=1 npm test",
+            "make $TARGET",
+            "bash scripts/build.sh",
+            "npm test > /dev/null",
+        ] {
+            assert_eq!(typed_words(line).ok(), words(line), "{line}");
+            assert!(words(line).is_some(), "{line}");
+        }
+        for (line, why) in [
+            ("", NoWords::Empty),
+            ("CI=1", NoWords::Empty),
+            ("''", NoWords::Empty),
+            ("echo 'a", NoWords::Quote),
+            ("npm test # all", NoWords::Comment),
+            ("echo $(id)", NoWords::Expansion),
+            ("echo \"`id`\"", NoWords::Expansion),
+            ("npm test | tail", NoWords::Several),
+            ("npm test 2>&1", NoWords::Several),
+            ("LD_PRELOAD=./x.so npm test", NoWords::Assignment),
+            ("bash", NoWords::Shell),
+            ("/usr/bin/zsh -lc 'npm test'", NoWords::Shell),
+            ("./tools/bash -lc 'npm test'", NoWords::Shell),
+            ("PowerShell.exe -Command ls", NoWords::Shell),
+            ("cat a > b", NoWords::Writes),
+        ] {
+            assert_eq!(typed_words(line), Err(why), "{line}");
+        }
     }
 
     #[test]

@@ -1,0 +1,39 @@
+/* The timeline fills the window below the title bar: a column of the view that is shown and the bar
+   below it. */
+.tl {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* The bar below a view that lies over the tabs (SPEC.md 8.4 to 8.13). */
+.tl-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 18px;
+  background: var(--pan);
+  color: var(--ink2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tl-foot b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-foot .kit-btn-small {
+  height: 32px;
+}
+.tl-foot-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}

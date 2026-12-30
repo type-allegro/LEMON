@@ -1,0 +1,19 @@
+/* The line that begins here instead of in a conversation: one row, or the buttons below the sentence
+   where they have no room beside it. */
+.tl-begin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.tl-begin > p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tl-begin > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

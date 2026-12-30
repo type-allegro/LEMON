@@ -4,6 +4,8 @@ import { ipcMain } from "electron";
 import type { BrowserWindow } from "electron";
 import type { Action, ActionName, ActionResult, Reply } from "../../shared/bridge.ts";
 import type { LemonMethod, Params } from "../../shared/host.ts";
+import { computerIn } from "../computers/connection.ts";
+import { AwayError } from "../computers/words.ts";
 import { HostError } from "../host/client.ts";
 import { actionOf } from "../life/actions.ts";
 import { refused } from "../methods.ts";
@@ -22,7 +24,12 @@ export interface BridgeOptions {
   onListen: () => void;
   /** The page has the question of a window that closes. */
   onHeard: () => void;
-  ask: (method: LemonMethod, params: Params<LemonMethod>) => Promise<unknown>;
+  /** `computer`: the paired one whose host is asked, null for the host of this one. */
+  ask: (
+    method: LemonMethod,
+    params: Params<LemonMethod>,
+    computer: string | null,
+  ) => Promise<unknown>;
   doing: Doing;
 }
 
@@ -35,7 +42,7 @@ async function answer(work: () => unknown): Promise<Reply> {
   try {
     return { ok: true, result: (await work()) ?? null };
   } catch (error) {
-    if (error instanceof HostError) {
+    if (error instanceof HostError || error instanceof AwayError) {
       const { kind, message, code, args } = error;
       return { ok: false, error: { kind, message, code, args } };
     }
@@ -52,11 +59,13 @@ export function openBridge({ window, onListen, onHeard, ask, doing }: BridgeOpti
     if (trusted(window(), event)) onHeard();
   });
 
-  ipcMain.handle("lemonade:call", (event, method: unknown, params: unknown) => {
+  ipcMain.handle("lemonade:call", (event, method: unknown, params: unknown, options: unknown) => {
     if (!trusted(window(), event)) return refuse("unsupported", "This page may not use the host.");
     const why = refused(method, params);
     if (why) return refuse(why, "The window may not ask the host for this.");
-    return answer(() => ask(method as LemonMethod, params as Params<LemonMethod>));
+    const computer = computerIn(options);
+    if (computer === undefined) return refuse("invalid", "The window names no paired computer.");
+    return answer(() => ask(method as LemonMethod, params as Params<LemonMethod>, computer));
   });
 
   ipcMain.handle("lemonade:act", (event, sent: unknown) => {

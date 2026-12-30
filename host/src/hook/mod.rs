@@ -9,6 +9,7 @@ mod call;
 mod event;
 mod files;
 mod find;
+mod join;
 mod link;
 pub(crate) mod own;
 mod request;
@@ -17,6 +18,7 @@ mod session;
 mod skill;
 mod start;
 pub(crate) mod text;
+mod tool;
 pub(crate) mod words;
 
 pub use call::{Called, Caller, call};
@@ -32,6 +34,7 @@ use crate::{
 };
 use event::{Event, Kind};
 use std::{
+    cell::OnceCell,
     ffi::OsString,
     io::{self, Write},
     path::Path,
@@ -91,17 +94,28 @@ pub fn leave(code: i32) -> ! {
 fn run(agent: &'static str, input: Vec<u8>, started: Instant, at: i64) -> Option<String> {
     let event = Event::read(agent, input, at)?;
     let root = place::root().filter(|root| root.is_absolute())?;
-    let called = || callfile::is_called(&root, agent, &event.conversation);
+    // Every event can be the first one of a conversation that joins (section 5.2).
+    let followed = OnceCell::new();
+    let called = || {
+        *followed.get_or_init(|| {
+            callfile::is_called(&root, agent, &event.conversation) || join::join(&root, &event)
+        })
+    };
     match event.kind() {
         Kind::Prompt if event.calls() => call::from_hook(&root, &event, started),
         Kind::Request if called() => request::ask(&root, &event),
+        Kind::Tool if called() => tool::before(&root, &event),
         Kind::Start if called() => session::start(&root, &event, started),
         Kind::Start => session::start_uncalled(&root, &event),
         Kind::End if called() => session::end(&root, &event),
         Kind::Report(phase) if called() => report(&root, &event, phase),
         // Of the other agents the transcript tells what the person wrote.
         Kind::Prompt if agent == event::CURSOR && called() => report(&root, &event, "post"),
-        _ => None,
+        Kind::Prompt if called() => join::at_prompt(&root, &event, started),
+        _ => {
+            called();
+            None
+        }
     }
 }
 

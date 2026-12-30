@@ -1,7 +1,8 @@
 // What is compared with the approved drafts, line by line (tests/ui/shots.mjs). This file has the
 // base of the window and every whole window. A part of the app has lines of its own, for its pieces
 // and its states, in `table.ts` of its folder here.
-import { REQUESTS, SHOTS as ASKS, STEPS } from "./asks/table.ts";
+import type { GitLook } from "../../shared/app.ts";
+import { REQUESTS, SHOTS as ASKS, STEPS, WITH_MODES } from "./asks/table.ts";
 import { SHOTS as CHANGES } from "./changes/table.ts";
 import { SHOTS as CODEMAP } from "./codemap/table.ts";
 import { SHOTS as DECISIONS } from "./decisions/table.ts";
@@ -162,6 +163,35 @@ const PIECES = [
   ...[ASKS, LITE_PIECES, SETUP_PIECES, FRAME, CODEMAP, TIMELINE, CHANGES, DECISIONS, START],
 ].flat();
 
+/**
+ * The folder of a new task without a repository, as `pro:nogit`, but with something to leave out of the
+ * first commit, and nobody whose commit it is (docs/inside.md section 7). No draft has these fields.
+ */
+const FIRST_COMMIT: Shot = {
+  ...{ name: "pro-first-commit", draft: "pro:nogit" },
+  open: {
+    answers: {
+      "git.look": {
+        result: {
+          ...{ repository: "none", files: 11_402, bytes: 101_200_000, most: 50_000 },
+          folders: [{ name: "node_modules", files: 11_204, bytes: 98_400_000 }],
+          ...{ secrets: [".env"], name: null, email: null },
+        } satisfies GitLook,
+      },
+    },
+  },
+  before: async (view) => {
+    await view.pro("openDialog", { kind: "task" });
+    await view.page.locator(".git-who").waitFor();
+  },
+};
+
+/** No draft has the answer that a suggested permission mode adds (7.3 and 7.5). */
+const MODES = Object.entries(WITH_MODES).map(([state, change]): Shot => ({
+  ...{ name: `pro-${state}-modes`, draft: `pro:${state}` },
+  open: { change },
+}));
+
 /** Whole windows. A part that needs more than the sample says so in a line with the same name. */
 const SCREENS: Shot[] = [
   ...LITE.map((view) => `lite:${view}`),
@@ -169,7 +199,8 @@ const SCREENS: Shot[] = [
   ...SETUP.map((view) => `setup:${view}`),
 ]
   .map((draft) => ({ name: draft.replaceAll(":", "-"), draft, ...withRequest(draft) }))
-  .filter(({ name }) => !PIECES.some((shot) => shot.name === name));
+  .filter(({ name }) => !PIECES.some((shot) => shot.name === name))
+  .concat(FIRST_COMMIT, MODES);
 
 export const TABLE: readonly Shot[] = [...SHELL, ...SMALL, ...PARTS, ...SCREENS, ...PIECES];
 

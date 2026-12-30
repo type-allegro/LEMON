@@ -1,0 +1,9 @@
+/* The canvas fills the window below the title bar. The board lies on all of it, and the panel and
+   the card of a step stand over the board at places of their own. */
+.cv {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  background: var(--bg);
+}

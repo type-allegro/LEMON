@@ -8,7 +8,7 @@
 use super::{App, folder, map, valid};
 use crate::{
     api::{ApiError, ApiResult},
-    coderun::detect_verify,
+    coderun::verify_of,
     flow::{
         self,
         files::{ancestors, dir_of, is_test, name_of},
@@ -61,7 +61,8 @@ pub fn of(
             }));
         }
     }
-    Ok(detect_verify(&root, None).map(|command| Line {
+    let own = verify_of(journal, project, &root)?;
+    Ok(own.map(|command| Line {
         command,
         whole: true,
     }))

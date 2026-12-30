@@ -6,6 +6,7 @@
 //!
 //! - `request` says at once whether anybody is asked. What nobody has to be asked about, the tools
 //!   and the command of LEMON itself and what a rule of the person covers, is allowed.
+//! - `go_on` takes back the hook of a request that an earlier host kept.
 //! - `must_go` says while a hook waits when it has to go.
 //! - `check` says which answers a request takes, and `told` what the agent hears of one.
 //! - `closed` is the end of a hook, `look` the look for a Codex command that the terminal allowed.
@@ -18,6 +19,7 @@ use crate::{
     app::{
         self,
         model::{RequestBy, RequestHow, RequestKind, Where},
+        settings::{LONGEST, UNTIL_ANSWERED},
         store::Called,
     },
     hook::own,
@@ -25,7 +27,7 @@ use crate::{
     mcp::link::Proc,
     session::DrivenSession,
 };
-use anyhow::Result;
+use anyhow::{Context, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -43,6 +45,14 @@ const WAIT_MS: i64 = 60_000;
 const LONGEST_TEXT: usize = 8_000;
 /// The longest plan a card keeps.
 const LONGEST_PLAN: usize = 256 * 1024;
+/// The longest set of questions a card keeps, as JSON. The answers are found by the whole text of each
+/// question, so none is cut: a longer set stays in the terminal.
+const LONGEST_QUESTIONS: usize = 256 * 1024;
+/// A hook of Codex that ended after this long was ended by its limit of 600 s: it was written before
+/// `Until I answer` was chosen, or Codex takes no longer one.
+const CODEX_LIMIT: Duration = Duration::from_secs(590);
+/// For how long the note of an update holds (section 18.6).
+const UPDATE_MS: i64 = 5 * 60_000;
 
 /// `approval.request` of a hook.
 #[derive(Deserialize)]
@@ -56,6 +66,16 @@ pub(super) struct Params {
     process: Option<Proc>,
     /// When the hook began. One of an older LEMON does not say it.
     at: Option<i64>,
+    /// The request it waited for at a host that went away (docs/inside.md section 10).
+    again: Option<Again>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Again {
+    approval: String,
+    /// For how long the hook has waited, in milliseconds.
+    waited: u64,
 }
 
 /// A hook that waits.
@@ -69,6 +89,9 @@ pub(super) struct Hook {
     /// Its request, `None` until that is stored.
     id: Option<String>,
 }
+
+/// The request of a hook that ended before it got an answer, and for how long it had waited.
+pub(super) type Left = (String, Duration);
 
 static NEXT_HOOK: AtomicU64 = AtomicU64::new(0);
 
@@ -138,15 +161,15 @@ fn asked(agent: &str, payload: &Value) -> Option<Asked> {
     })
 }
 
-/// The questions of `AskUserQuestion` as the card needs them, `None` when the window could not show
-/// them all.
+/// The questions of `AskUserQuestion` as the card needs them, however many. `None` when the window
+/// could not show them all: one has no text, or the set is longer than a card keeps (section 7.4).
 fn questions(input: &Value) -> Option<Value> {
     let list = input["questions"].as_array()?;
-    let whole = (1..=4).contains(&list.len())
+    let whole = !list.is_empty()
         && list
             .iter()
             .all(|q| q["question"].as_str().is_some_and(|t| !t.trim().is_empty()));
-    whole.then(|| {
+    let questions = whole.then(|| {
         Value::Array(
             list.iter()
                 .map(|q| {
@@ -159,7 +182,28 @@ fn questions(input: &Value) -> Option<Value> {
                 })
                 .collect(),
         )
-    })
+    })?;
+    (questions.to_string().len() <= LONGEST_QUESTIONS).then_some(questions)
+}
+
+/// What Claude Code suggests with a request that sets a permission mode: the name of the mode and the
+/// entry as it came, in its order (docs/inside.md section 10). No other agent suggests one.
+pub(crate) fn suggested_modes<'a>(agent: &str, payload: &'a Value) -> Vec<(&'a str, &'a Value)> {
+    let mut modes: Vec<(&str, &Value)> = Vec::new();
+    let entries = payload["permission_suggestions"].as_array();
+    for entry in entries
+        .filter(|_| agent == "claude-code")
+        .into_iter()
+        .flatten()
+    {
+        if entry["type"] == "setMode"
+            && let Some(mode) = entry["mode"].as_str().filter(|mode| !mode.is_empty())
+            && modes.iter().all(|(known, _)| *known != mode)
+        {
+            modes.push((mode, entry));
+        }
+    }
+    modes
 }
 
 pub(crate) fn question_title(questions: &Value) -> crate::coded::Coded {
@@ -306,23 +350,42 @@ pub(super) fn request(
         return leave();
     };
     let Some(window) = inner.waits.window() else {
-        return leave();
+        // The window comes a moment after its host.
+        return if p.again.is_some() && inner.waits.can_ask() {
+            Ok(json!({ "leave": true, "soon": true }))
+        } else {
+            leave()
+        };
     };
-    // Codex and Cursor hold the call back while a hook waits, so nobody may have to look for it.
-    if holds_back(&p.agent) && !window.visible {
-        return leave();
-    }
     let Some(asked) = asked(&p.agent, &p.payload) else {
         return leave();
     };
+    if let Some(again) = &p.again
+        && let Some(ask) = asked_before(journal, p, &asked, &called, again)?
+    {
+        return go_on(inner, journal, conn, &ask, again, now);
+    }
+    // Codex and Cursor hold the call back while a hook waits, so nobody may have to look for it.
+    if !window.visible
+        && journal
+            .with(|j| longest_wait(j.db(), &p.agent).map_err(internal))?
+            .is_some()
+    {
+        return leave();
+    }
     let only_there = is_only_there(p, &asked);
     // Taken before anything is stored: two hooks cannot both be the last that fits. A hook that does
     // not wait takes none.
-    let seat = if only_there { None } else { inner.seat(conn) };
+    let seat = if only_there {
+        None
+    } else {
+        inner.seat(conn, Duration::ZERO)
+    };
     if seat.is_none() && !only_there {
         return leave();
     }
-    if p.agent == "codex" && attached(inner, journal, &called)? {
+    // The daemon, or LEMON's own connection to the agent it runs, tells the same request.
+    if p.agent == "codex" && attached(inner, journal, &called)? || app::leads(journal, &called)? {
         return leave();
     }
     if own::is_ours(&inner.root, &p.agent, &p.conversation, &p.payload) {
@@ -348,6 +411,7 @@ pub(super) fn request(
     // when the hook began (section 7.8). A time that no hook can have is from a clock that was set.
     let at = p.at.unwrap_or(now).clamp(now - asks::STORED_WITHIN, now);
     let mut passes = false;
+    let mut passed_by = None;
     let stored = journal.with(|j| {
         j.batch(|j| {
             let session = session_of(j, &called, now)?;
@@ -396,6 +460,12 @@ pub(super) fn request(
                 passes = p.agent == "cursor"
                     && (rule.is_some() || approval.risk.as_array().is_none_or(Vec::is_empty));
                 if passes {
+                    // Without a risk it passes by itself, whatever the rules say.
+                    let asks = approval
+                        .risk
+                        .as_array()
+                        .is_some_and(|risk| !risk.is_empty());
+                    passed_by = rule.filter(|_| asks).map(|rule| rule.id);
                     anyhow::bail!("nothing is asked");
                 }
                 let ask = Ask {
@@ -409,19 +479,21 @@ pub(super) fn request(
                     plan: plan.map(|plan| plan.id),
                     body: body.clone(),
                     key: same::key(&asked.tool, &asked.input, Path::new(cwd)),
-                    place: match p.agent.as_str() {
-                        "codex" => Where::Window,
-                        _ => Where::Both,
-                    },
+                    place: asks::place_of(&p.agent),
                     process: p.process.or(called.process),
                     at,
                     moved: None,
                     answers: None,
+                    mode: None,
                     ended: None,
                 };
                 asks::insert(c, &ask)?;
                 if only_there {
                     asks::to_terminal(c, &ask.id, now)?;
+                } else {
+                    let modes = suggested_modes(&p.agent, &p.payload);
+                    let modes: Vec<&str> = modes.into_iter().map(|(mode, _)| mode).collect();
+                    asks::keep_modes(c, &ask.id, &modes)?;
                 }
                 if rule.is_some() {
                     asks::close(c, &ask, RequestHow::Allowed, RequestBy::Rule, None, now)?;
@@ -434,7 +506,16 @@ pub(super) fn request(
         })
     });
     let (approval, by_rule) = match stored {
-        Err(_) if passes => return leave(),
+        Err(_) if passes => {
+            // Nothing is kept of the command, but its rule was used.
+            if let Some(rule) = passed_by {
+                journal.with(|j| {
+                    j.transact(|c| super::rules::count_use(c, &rule, now))
+                        .map_err(internal)
+                })?;
+            }
+            return leave();
+        }
         stored => stored?,
     };
     if let Some(seat) = seat.filter(|_| !by_rule) {
@@ -446,6 +527,68 @@ pub(super) fn request(
     }
     let decided = by_rule.then(|| json!({ "decision": "allow", "message": null }));
     Ok(json!({ "approval": approval, "decided": decided }))
+}
+
+/// The request that the hook asked an earlier host, when it is the same call of the same conversation.
+fn asked_before(
+    journal: &Shared,
+    p: &Params,
+    asked: &Asked,
+    called: &Called,
+    again: &Again,
+) -> ApiResult<Option<Ask>> {
+    let cwd = asked.cwd.as_deref().unwrap_or(&called.cwd);
+    let key = same::key(&asked.tool, &asked.input, Path::new(cwd));
+    let ask = journal.with(|j| asks::of(j.db(), &again.approval).map_err(internal))?;
+    Ok(ask
+        .filter(|ask| ask.agent == p.agent && ask.conversation == p.conversation && ask.key == key))
+}
+
+/// The hook of `ask`, whose host went away, waits on at this one (docs/inside.md section 10). An answer
+/// that the earlier host stored and did not hand out is the first one, and counts. The time it waited
+/// before counts as well.
+fn go_on(
+    inner: &Inner,
+    journal: &Shared,
+    conn: u64,
+    ask: &Ask,
+    again: &Again,
+    now: i64,
+) -> ApiResult<Value> {
+    let seat = inner.seat(conn, Duration::from_millis(again.waited));
+    let (approval, decided) = journal.with(|j| {
+        j.transact(|c| {
+            let approval = record::load(c, &ask.id)?.context("The request is lost")?;
+            let ask = asks::of(c, &ask.id)?.context("The request is lost")?;
+            if approval.state != "pending" {
+                let decided = told(&approval, &ask);
+                return Ok((approval, decided));
+            }
+            if seat.is_some() {
+                asks::to_window(c, &ask)?;
+                inner.waits.comes_back(&ask.id);
+            } else {
+                asks::to_terminal(c, &ask.id, now)?;
+            }
+            Ok((approval, None))
+        })
+        .map_err(internal)
+    })?;
+    if approval.state != "pending" {
+        return Ok(match decided {
+            Some(decided) => json!({ "approval": approval, "decided": decided }),
+            None => json!({ "leave": true }),
+        });
+    }
+    let is_kept = seat.is_some();
+    if let Some(seat) = seat {
+        seat.keep(&ask.id);
+    }
+    inner.changed();
+    if !is_kept {
+        return Ok(json!({ "leave": true }));
+    }
+    Ok(json!({ "approval": approval, "decided": null }))
 }
 
 /// Whether only Claude Code itself can allow this: a tool that its MCP server marks as one that needs
@@ -473,23 +616,53 @@ pub(super) fn must_go(inner: &Inner, c: &Connection, ask: &Ask) -> Result<Option
     if ask.key.is_empty() {
         return Ok(inner.waits.can_ask().then_some(Duration::MAX));
     }
-    let Some(window) = inner.waits.window() else {
+    let window = inner.waits.window();
+    if window.is_none() && !inner.closing.load(Ordering::SeqCst) && !is_replaced(&inner.root) {
         return Ok(None);
-    };
-    if !holds_back(&ask.agent) {
-        return Ok(Some(Duration::MAX));
     }
     let by_daemon = ask.agent == "codex"
         && crate::transcript::of_root(&inner.root).is_some_and(|t| t.attached(ask.session));
-    if !window.visible || by_daemon {
+    if by_daemon {
         return Ok(None);
     }
-    let wait = app::store::setting::<i64>(c, "codexWaitMs")?.unwrap_or(WAIT_MS);
-    let wait = Duration::from_millis(u64::try_from(wait).unwrap_or(0));
+    let Some(wait) = longest_wait(c, &ask.agent)? else {
+        return Ok(Some(Duration::MAX));
+    };
+    if window.is_some_and(|window| !window.visible) {
+        return Ok(None);
+    }
     Ok(inner
         .waited(&ask.id)
         .and_then(|waited| wait.checked_sub(waited))
         .filter(|left| !left.is_zero()))
+}
+
+/// For how long a hook of `agent` can wait, `None` for as long as the person takes. Such a request
+/// needs no window that is in sight either: Claude Code asks in its terminal too, and for Codex the
+/// person chose it (section 7.6).
+fn longest_wait(c: &Connection, agent: &str) -> Result<Option<Duration>> {
+    if !holds_back(agent) {
+        return Ok(None);
+    }
+    let wait = match app::store::setting::<i64>(c, "codexWaitMs")?.unwrap_or(WAIT_MS) {
+        UNTIL_ANSWERED if agent == "codex" => return Ok(None),
+        // The hook of Cursor ends after 600 s, whatever is chosen for Codex.
+        UNTIL_ANSWERED => LONGEST,
+        wait => wait,
+    };
+    Ok(Some(Duration::from_millis(
+        u64::try_from(wait).unwrap_or(0),
+    )))
+}
+
+/// Whether the window is gone because LEMON puts a newer version in its place (section 18.6): that one
+/// starts by itself, and its host is the next one of the hooks that wait here.
+fn is_replaced(root: &Path) -> bool {
+    let note = std::fs::read(root.join("app").join("update").join("note.json"));
+    note.ok()
+        .and_then(|text| serde_json::from_slice::<Value>(&text).ok())
+        .and_then(|note| note["at"].as_i64())
+        .is_some_and(|at| (0..UPDATE_MS).contains(&(super::now_ms() - at)))
 }
 
 /// Lets the hook of `ask` go without an answer: the agent asks by itself. For a plan of `set_plan`
@@ -506,15 +679,17 @@ pub(super) fn let_go(c: &Connection, ask: &Ask, now: i64) -> Result<()> {
 }
 
 impl Inner {
-    /// `None` when as many hooks wait as can.
-    fn seat(&self, conn: u64) -> Option<Seat<'_>> {
+    /// The place of a hook that has `waited` already. `None` when as many hooks wait as can.
+    fn seat(&self, conn: u64, waited: Duration) -> Option<Seat<'_>> {
         let mut hooks = lock(&self.hooks);
         (hooks.len() < MOST).then(|| {
             let number = NEXT_HOOK.fetch_add(1, Ordering::Relaxed);
             hooks.push(Hook {
                 conn,
                 number,
-                since: Instant::now(),
+                since: Instant::now()
+                    .checked_sub(waited)
+                    .unwrap_or_else(Instant::now),
                 id: None,
             });
             Seat {
@@ -545,10 +720,15 @@ impl Inner {
         let ended = journal.with(|j| {
             j.transact(|c| {
                 let mut ended = Vec::new();
-                for id in &left {
-                    if asks::of(c, id)?.is_some_and(|ask| ask.place != Where::Terminal)
-                        && waits::end_approval(c, id, waits::Why::Withdrawn, at)?
-                    {
+                for (id, waited) in &left {
+                    let Some(ask) = asks::of(c, id)?.filter(|ask| ask.place != Where::Terminal)
+                    else {
+                        continue;
+                    };
+                    if ask.agent == "codex" && *waited >= CODEX_LIMIT {
+                        // Codex ended the hook and asks in its terminal now.
+                        asks::to_terminal(c, id, at)?;
+                    } else if waits::end_approval(c, id, waits::Why::Withdrawn, at)? {
                         ended.push(id.clone());
                     }
                 }
@@ -566,10 +746,13 @@ impl Approvals {
     /// 7.8). This runs where connections are served, so the journal is left to the module's worker.
     pub(crate) fn closed(&self, journal: &Shared, conn: u64) {
         let inner = &self.inner;
+        if inner.closing.load(Ordering::SeqCst) {
+            return;
+        }
         let mut gone = Vec::new();
         lock(&inner.hooks).retain(|hook| {
             if hook.conn == conn {
-                gone.extend(hook.id.clone());
+                gone.extend(hook.id.clone().map(|id| (id, hook.since.elapsed())));
             }
             hook.conn != conn
         });
@@ -644,7 +827,22 @@ pub(super) fn check(
     }
 }
 
-/// The rule behind `Always` is one of those the card offers.
+/// A permission mode goes with an allow of the person alone, and only one that Claude Code suggested with
+/// the request `id` (docs/inside.md section 10).
+pub(super) fn check_mode(c: &Connection, id: &str, decision: &str, mode: &str) -> ApiResult<()> {
+    if decision != "allow" {
+        return Err(bad("A permission mode goes with allow."));
+    }
+    let modes = asks::modes(c, id).map_err(internal)?;
+    if modes.iter().any(|known| known == mode) {
+        Ok(())
+    } else {
+        Err(bad("mode must be one of the modes of the request."))
+    }
+}
+
+/// The rule behind `Always` is one of those the card offers. Where it counts is the person's choice
+/// (docs/inside.md section 6).
 pub(super) fn check_rule(approval: &record::Approval, sent: Option<&RuleRequest>) -> ApiResult<()> {
     let signals = record::signals_of(approval);
     let offers = card::offers(approval, &signals);
@@ -658,7 +856,10 @@ pub(super) fn check_rule(approval: &record::Approval, sent: Option<&RuleRequest>
             ),
         ));
     }
-    let sent = serde_json::to_value(sent).map_err(internal)?;
+    let mut sent = serde_json::to_value(sent).map_err(internal)?;
+    if let Some(rule) = sent.as_object_mut() {
+        rule.remove("everywhere");
+    }
     if offers.iter().any(|offer| offer.rule == sent) {
         Ok(())
     } else {
@@ -755,6 +956,9 @@ pub(super) fn told(approval: &record::Approval, ask: &Ask) -> Option<Value> {
     let mut out = json!({ "approval": approval.id, "decision": decision, "message": message });
     if let Some(answers) = &ask.answers {
         out["answers"] = answers.clone();
+    }
+    if let Some(mode) = &ask.mode {
+        out["mode"] = json!(mode);
     }
     Some(out)
 }

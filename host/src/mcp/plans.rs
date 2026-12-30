@@ -4,10 +4,10 @@
 use super::link::{self, Conversation, Link, Proc};
 use crate::{
     api::{ApiError, ApiResult, ErrorKind, fail},
-    app::model::call_id,
     approval::{asks, waits},
+    coded,
     journal::{Shared, internal},
-    plan::{self, meanwhile, tell},
+    plan::{self, Who, far, meanwhile, tell},
 };
 use rusqlite::Connection;
 use serde_json::{Value, json};
@@ -55,25 +55,15 @@ fn run_with(
     let who = (agent.as_str(), id.as_str());
     let own = uuid::Uuid::new_v4().to_string();
     let change = change.unwrap_or(&own);
-    let answered = match tool {
-        "get_plan" => get(shared, who, arguments, now),
-        "set_plan" => set(shared, link, server, (who, arguments, change), now, ask),
-        _ => only(arguments, "changes").and_then(|changes| {
-            let written = plan::report(shared, who, changes, change, now)?;
-            let me = format!("{agent}/{id}");
-            let text = tell::reported(&written.plan, written.before, changes, &me);
-            Ok(json!({ "text": text }))
-        }),
+    let answered = match far::carried(shared, who, (tool, arguments, change), now).transpose() {
+        // The plan lives on another computer, which answered or cannot (docs/inside.md section 9.3).
+        Some(answered) => answered,
+        None if tool == "set_plan" && arguments["ask"] == true => {
+            set_and_ask(shared, link, server, (who, arguments, change), now, ask)
+        }
+        None => plain(shared, who.into(), (tool, arguments, change), now),
     };
-    let mut answer = match answered {
-        // The agent can do something about these, so they are part of the answer.
-        Err(ApiError {
-            kind: ErrorKind::Invalid | ErrorKind::NotFound | ErrorKind::Conflict,
-            message,
-            ..
-        }) => super::problem(message),
-        other => other?,
-    };
+    let mut answer = told(answered)?;
     let call = meanwhile::Told {
         change,
         approval: answer["approval"].as_str(),
@@ -82,6 +72,66 @@ fn run_with(
     // What cannot be read or kept now is told with the next answer: the plan was stored all the same.
     if let Ok(Some(said)) = meanwhile::told(shared, who, call, now) {
         answer["meanwhile"] = json!(said);
+    }
+    Ok(answer)
+}
+
+/// The answer with a refusal in it that the agent can do something about.
+fn told(answered: ApiResult<Value>) -> ApiResult<Value> {
+    match answered {
+        Err(ApiError {
+            kind: ErrorKind::Invalid | ErrorKind::NotFound | ErrorKind::Conflict,
+            message,
+            ..
+        }) => Ok(super::problem(message)),
+        other => other,
+    }
+}
+
+/// One of the three that waits for nobody.
+fn plain(
+    shared: &Shared,
+    who: Who<'_>,
+    (tool, arguments, change): (&str, &Value, &str),
+    now: i64,
+) -> ApiResult<Value> {
+    match tool {
+        "get_plan" => get(shared, who, arguments, now),
+        "set_plan" => {
+            let written = plan::set(shared, who, arguments, change, now)?;
+            Ok(json!({ "text": tell::stored(&written.plan, arguments) }))
+        }
+        _ => {
+            let changes = only(arguments, "changes")?;
+            let written = plan::report(shared, who, changes, change, now)?;
+            let (_, me) = who.place(shared, now)?;
+            let text = tell::reported(&written.plan, written.before, changes, &me);
+            Ok(json!({ "text": text }))
+        }
+    }
+}
+
+/// The same for a conversation of another computer (docs/inside.md section 9.3). Its agent hears at once,
+/// so a plan that asks whether it may start is stored as proposed, and nobody is asked here.
+pub(crate) fn run_for(
+    shared: &Shared,
+    who: Who<'_>,
+    call: (&str, &Value, &str),
+    now: i64,
+) -> ApiResult<Value> {
+    let mut answer = told(plain(shared, who, call, now))?;
+    let (tool, arguments, _) = call;
+    if tool == "set_plan"
+        && arguments["ask"] == true
+        && let Some(text) = answer["text"].as_str()
+    {
+        let ask = coded!(
+            "plan.told.farAsk",
+            json!({}),
+            "Nobody was asked, because the plan is on another computer. Ask the person in the \
+             conversation: the plan stays proposed until its first step begins."
+        );
+        answer["text"] = json!(format!("{text} {}", ask.text));
     }
     Ok(answer)
 }
@@ -120,7 +170,7 @@ fn only<'a>(arguments: &'a Value, name: &str) -> ApiResult<&'a Value> {
     }
 }
 
-fn get(shared: &Shared, who: (&str, &str), arguments: &Value, now: i64) -> ApiResult<Value> {
+fn get(shared: &Shared, who: Who<'_>, arguments: &Value, now: i64) -> ApiResult<Value> {
     let feature = match only(arguments, "feature")? {
         Value::Null => None,
         Value::String(name) => Some(name.as_str()),
@@ -131,17 +181,19 @@ fn get(shared: &Shared, who: (&str, &str), arguments: &Value, now: i64) -> ApiRe
             ));
         }
     };
-    let workspace = plan::project_of(shared, who, now)?;
-    let plan = shared.with(|j| plan::store::current(j.db(), &workspace).map_err(internal))?;
-    let text = tell::shown(plan.as_ref(), &call_id(who.0, who.1), feature)
+    let (workspace, me) = who.place(shared, now)?;
+    let (plan, names) = shared.with(|j| {
+        let plan = plan::store::current(j.db(), &workspace).map_err(internal)?;
+        Ok((plan, far::names(j.db()).map_err(internal)?))
+    })?;
+    let text = tell::shown(plan.as_ref(), &me, feature, &names)
         .map_err(|said| fail(ErrorKind::Invalid, said))?;
     Ok(json!({ "text": text, "plan": plan }))
 }
 
-/// Stores the plan, and with `ask` in the same step the request whether it may start. That request
-/// ends with the call that waits for it, as every request of a tool does (docs/extension.md section
-/// 10.3).
-fn set(
+/// Stores the plan and in the same step the request whether it may start. That request ends with the
+/// call that waits for it, as every request of a tool does (docs/extension.md section 10.3).
+fn set_and_ask(
     shared: &Shared,
     link: &Link,
     server: Option<Proc>,
@@ -149,10 +201,6 @@ fn set(
     now: i64,
     ask: Ask,
 ) -> ApiResult<Value> {
-    if arguments["ask"] != true {
-        let written = plan::set(shared, who, arguments, change, now)?;
-        return Ok(json!({ "text": tell::stored(&written.plan, arguments) }));
-    }
     // Takes in a call this host has not seen yet: without it the conversation would not be linked.
     plan::project_of(shared, who, now)?;
     let linked = link::resolve(shared, link, now, false)?;
@@ -360,6 +408,7 @@ mod tests {
                 called: T0,
                 times: 1,
                 by: crate::app::callfile::By::Hook,
+                joined: None,
             };
             write(&root, &call).unwrap();
             shared
@@ -752,6 +801,7 @@ mod tests {
             called: T0,
             times: 1,
             by: crate::app::callfile::By::Hook,
+            joined: None,
         };
         write(rig.shared.root(), &call).unwrap();
         rig.link.conversation.as_mut().unwrap().id = "b".to_owned();

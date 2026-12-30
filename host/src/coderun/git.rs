@@ -242,24 +242,63 @@ fn temp_index(tmp: &Path) -> Result<PathBuf, String> {
 /// does not exclude, and the files `also` whatever it says of them), built in a temporary index
 /// (section 14.3).
 fn capture_tree(repo: &Path, tmp: &Path, also: &[String]) -> Result<String, String> {
-    let index = temp_index(tmp)?;
-    let env = [("GIT_INDEX_FILE", index.as_os_str())];
-    let result = (|| {
-        let read = run(repo, &["read-tree", "HEAD"], &env);
-        if !read.ok {
-            return Err(failure("read-tree", &read));
-        }
-        let add = run(repo, &["add", "-A"], &env);
+    tree_of(repo, tmp, "HEAD", |env| {
+        let add = run(repo, &["add", "-A"], env);
         if !add.ok {
             return Err(failure("add", &add));
         }
         if !also.is_empty() {
             let args = ["update-index", "--add", "-z", "--stdin"];
-            let add = run_input(repo, &args, &env, Some(also.join("\0").as_bytes()));
+            let add = run_input(repo, &args, env, Some(also.join("\0").as_bytes()));
             if !add.ok {
                 return Err(failure("update-index", &add));
             }
         }
+        Ok(())
+    })
+}
+
+/// The tree of the commit `base` with each file of `changes` as it is after its change: a result
+/// without the files of it that are not named (section 14.5).
+pub fn tree_with(
+    repo: &Path,
+    tmp: &Path,
+    base: &str,
+    changes: &[FileChange],
+) -> Result<String, String> {
+    let none = "0".repeat(base.len());
+    let entries: String = changes
+        .iter()
+        .map(|change| match &change.to {
+            Some(to) => format!("{} {}\t{}\0", to.mode(), to.id, change.path),
+            None => format!("0 {none}\t{}\0", change.path),
+        })
+        .collect();
+    tree_of(repo, tmp, base, |env| {
+        let args = ["update-index", "-z", "--index-info"];
+        let set = run_input(repo, &args, env, Some(entries.as_bytes()));
+        if !set.ok {
+            return Err(failure("update-index", &set));
+        }
+        Ok(())
+    })
+}
+
+/// The tree of a temporary index that begins as the one of `from` and that `change` changes.
+fn tree_of(
+    repo: &Path,
+    tmp: &Path,
+    from: &str,
+    change: impl FnOnce(&[(&str, &OsStr)]) -> Result<(), String>,
+) -> Result<String, String> {
+    let index = temp_index(tmp)?;
+    let env = [("GIT_INDEX_FILE", index.as_os_str())];
+    let result = (|| {
+        let read = run(repo, &["read-tree", from], &env);
+        if !read.ok {
+            return Err(failure("read-tree", &read));
+        }
+        change(&env)?;
         let tree = run(repo, &["write-tree"], &env);
         if !tree.ok {
             return Err(failure("write-tree", &tree));
@@ -629,6 +668,17 @@ fn digest_of(head: &str, state: &CheckoutState, older: Option<&Path>) -> String 
         }
     }
     hex::encode(hasher.finalize())
+}
+
+/// The digest of a checkout of `commit` in which nothing differs from it: the base of a Run that begins at
+/// a branch (section 14.3).
+pub fn digest_at(commit: &str) -> String {
+    let same = CheckoutState {
+        diff: Vec::new(),
+        untracked: Vec::new(),
+        unwatched: Vec::new(),
+    };
+    digest_of(commit, &same, None)
 }
 
 /// One side of a changed file: a blob and how a checkout writes it.
@@ -1802,18 +1852,15 @@ pub fn conclude_merge(dir: &Path) -> Result<String, String> {
 }
 
 /// `git cherry-pick <commit>` onto the worktree's branch with LEMON's identity. A pick that does
-/// not apply is aborted and reported as `Ok(false)`.
-pub fn cherry_pick(dir: &Path, commit: &str) -> Result<bool, String> {
-    let out = run(
-        dir,
-        &with_identity(&[
-            "cherry-pick",
-            "--allow-empty",
-            "--keep-redundant-commits",
-            commit,
-        ]),
-        &[],
-    );
+/// not apply is aborted and reported as `Ok(false)`. With `renames` a change of a file follows it to
+/// another name in the worktree.
+pub fn cherry_pick(dir: &Path, commit: &str, renames: bool) -> Result<bool, String> {
+    let mut args = vec!["cherry-pick", "--allow-empty", "--keep-redundant-commits"];
+    if !renames {
+        args.push("-Xno-renames");
+    }
+    args.push(commit);
+    let out = run(dir, &with_identity(&args), &[]);
     if out.ok {
         return Ok(true);
     }

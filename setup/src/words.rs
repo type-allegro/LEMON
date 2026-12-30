@@ -171,7 +171,7 @@ impl Words {
         let why = match problem {
             Problem::Damaged => self.pick(
                 "This file is damaged or was not downloaded to its end. Download it again.",
-                "파일이 손상되었거나 끝까지 내려받지 못했습니다. 다시 내려받으세요.",
+                "파일이 손상되었거나 끝까지 다운로드되지 않았습니다. 다시 다운로드하세요.",
             ),
             Problem::InUse(file) => {
                 let file = file.display();
@@ -182,7 +182,7 @@ impl Words {
             }
             Problem::Host => self.pick(
                 "The background program of LEMON does not stop. Try again in a moment.",
-                "LEMON의 백그라운드 프로그램이 끝나지 않습니다. 잠시 뒤 다시 시도하세요.",
+                "LEMON 호스트가 종료되지 않습니다. 잠시 뒤 다시 시도하세요.",
             ),
             Problem::Foreign(folder) => {
                 let folder = folder.display();
@@ -214,7 +214,7 @@ impl Words {
             }
             Problem::Cancelled => self.pick("You cancelled.", "취소했습니다."),
         };
-        let nothing = self.pick("Nothing was changed.", "바뀐 것은 없습니다.");
+        let nothing = self.pick("Nothing was changed.", "변경된 것은 없습니다.");
         let title = match removing {
             false => ("LEMON is not installed", "LEMON을 설치하지 못했습니다"),
             true => ("LEMON is not removed", "LEMON을 제거하지 못했습니다"),
@@ -277,7 +277,7 @@ mod tests {
                 let said = Words::English.problem(problem, removing);
                 assert!(said.text.ends_with("Nothing was changed."), "{said:?}");
                 let said = Words::Korean.problem(problem, removing);
-                assert!(said.text.ends_with("바뀐 것은 없습니다."), "{said:?}");
+                assert!(said.text.ends_with("변경된 것은 없습니다."), "{said:?}");
             }
         }
     }

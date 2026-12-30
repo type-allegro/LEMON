@@ -12,17 +12,17 @@ export const checks = {
   ],
   "check.refused.notStarted": [
     "LEMON can stop only a check that was started here.",
-    "LEMON은 여기서 시작한 검사만 멈출 수 있습니다.",
+    "LEMON은 여기서 시작한 검사만 중지할 수 있습니다.",
   ],
   "check.refused.running": [
     "{command} is still running. Stop it first.",
-    "{command} 검사가 아직 실행 중입니다. 먼저 멈추세요.",
+    "{command} 검사가 아직 실행 중입니다. 먼저 중지하세요.",
   ],
   "check.refused.unknown": [
     "This check is not in LEMON any more.",
     "이 검사는 LEMON에 더 이상 없습니다.",
   ],
-  "event.check.closed": ["Stopped when LEMON closed: {command}", "LEMON이 닫혀 멈춤: {command}"],
-  "event.check.late": ["Stopped after 10 minutes: {command}", "10분이 지나 멈춤: {command}"],
-  "event.check.stopped": ["Stopped: {command}", "멈춤: {command}"],
+  "event.check.closed": ["Stopped when LEMON closed: {command}", "LEMON이 닫혀 중지됨: {command}"],
+  "event.check.late": ["Stopped after 10 minutes: {command}", "10분이 지나 중지됨: {command}"],
+  "event.check.stopped": ["Stopped: {command}", "중지됨: {command}"],
 } as const satisfies Texts;

@@ -242,6 +242,25 @@ impl Journal {
         })
     }
 
+    /// A save in LEMON's own window, which knows what the file was before it (docs/desktop.md section 6.7).
+    pub(crate) fn record_own(
+        &mut self,
+        root: &Path,
+        path: &str,
+        before: Vec<u8>,
+        text: &str,
+        at: i64,
+    ) -> ApiResult<usize> {
+        self.record_save(Save {
+            root,
+            path,
+            text: Some(text),
+            head: Some(before),
+            at,
+            seen: false,
+        })
+    }
+
     /// Stores what the person made of a file, unless the newest version has it already.
     pub(super) fn record_save(&mut self, save: Save<'_>) -> ApiResult<usize> {
         let found = paths::resolve(save.root);

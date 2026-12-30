@@ -15,7 +15,7 @@ async function ask(channel: string, ...args: unknown[]): Promise<Reply> {
 }
 
 const bridge: Bridge = {
-  call: (method, params) => ask("lemonade:call", method, params),
+  call: (method, params, options) => ask("lemonade:call", method, params, options),
   on(listener) {
     const hear = (_event: unknown, event: BridgeEvent) => {
       listener(event);

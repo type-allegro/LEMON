@@ -1,0 +1,7 @@
+/* The map of the code under its tab: it takes the height the frame leaves. */
+.tl-flow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}

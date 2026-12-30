@@ -480,6 +480,7 @@ describe("CN15: the entries of another LEMON root", () => {
       const handler = { type: "command", command: OLD_HOST, args: ["hook", "claude-code"] };
       const text = JSON.stringify({
         hooks: {
+          PostToolUse: [{ hooks: [handler] }],
           PreToolUse: [{ hooks: [handler] }],
           Stop: [{ hooks: [{ command: "a" }, handler] }],
         },
@@ -487,7 +488,9 @@ describe("CN15: the entries of another LEMON root", () => {
       const file = sb.write(sb.file("claude-code", "settings.json"), text);
       await sb.connect("claude-code");
       const { hooks } = JSON.parse(sb.read(file));
-      expect(hooks.PreToolUse).toBeUndefined();
+      expect(hooks.PostToolUse).toBeUndefined();
+      expect(hooks.PreToolUse).toHaveLength(1);
+      expect(JSON.stringify(hooks)).not.toContain(JSON.stringify(OLD_HOST));
       expect(hooks.Stop).toEqual([{ hooks: [{ command: "a" }] }]);
       await sb.disconnect("claude-code");
       expect(JSON.parse(sb.read(file))).toEqual({

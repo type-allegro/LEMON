@@ -8,7 +8,7 @@ const NOW: i64 = 1_800_000_000_000;
 
 impl Rig {
     /// `mcp.call` with a link that names the conversation `<agent>/<id>`.
-    fn tool(&self, who: &str, tool: &str, arguments: Value) -> Value {
+    pub fn tool(&self, who: &str, tool: &str, arguments: Value) -> Value {
         let (agent, id) = who.split_once('/').unwrap();
         self.call(agent, json!({"agent": agent, "id": id}), tool, arguments)
     }

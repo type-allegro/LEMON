@@ -3,7 +3,10 @@
 //! the parser of `session::claude` maps them; this reader adds what only a transcript has: usage
 //! per `message.id`, subagent activity (lines of the session's file, or a file of the sub-agent's
 //! own), the generated title, modes, turn durations and the running cost.
-use super::item::{After, Asked, Edit, EditKind, End, Item, line_time, no_file};
+use super::{
+    item::{After, Asked, Edit, EditKind, End, Item, line_time, no_file},
+    limit,
+};
 use crate::{
     approval::asks::Seen,
     hook::words,
@@ -763,11 +766,13 @@ impl Reader {
             if !sidechain && let Some(error) = error_of(line) {
                 items.extend(self.turn_over());
                 items.extend(self.settle("commentary", false));
-                items.push(Item::Error {
+                let key = text(line, "uuid").map_or_else(|| at.to_string(), str::to_owned);
+                let limit = limit::of_claude(line, &error, at, &key);
+                items.push(limit.unwrap_or(Item::Error {
                     at,
-                    key: text(line, "uuid").map_or_else(|| at.to_string(), str::to_owned),
+                    key,
                     text: error,
-                });
+                }));
                 self.end_turn(line, End::Failed, at, &mut items);
             }
             return items;

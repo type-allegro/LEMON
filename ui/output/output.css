@@ -1,0 +1,195 @@
+/* The commands of a step and what they wrote, in both looks. A row reads as those of the place it
+   stands in: the files of the tab `Step`, the buttons of the card of a step. The colours are those of
+   ui/kit/tokens.css. */
+.out {
+  min-width: 0;
+}
+.out-title {
+  font-weight: 600;
+}
+.out-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.out-row > * {
+  flex: none;
+}
+.out-row > .out-command {
+  flex: 1;
+}
+.out-command,
+.out-text {
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-variant-ligatures: none;
+}
+.out-row > time {
+  color: var(--ink2);
+}
+/* The name of a paired computer leaves most of the row to the command, and ends with an ellipsis. */
+.out-row > .out-where {
+  max-width: 24%;
+  font-size: 13px;
+}
+/* That computer is away: what was read of it has no colour. */
+.out-row:disabled {
+  --red: currentColor;
+  color: var(--ink2);
+  cursor: default;
+}
+.out-press {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.out-all {
+  height: 30px;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- what a command wrote ---- */
+.out-wrote {
+  padding: 2px 0 12px;
+}
+.out-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-height: 20px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 20px;
+}
+.out-refused > p {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.out-refused > .kit-btn {
+  margin-top: 8px;
+}
+.out-line:empty {
+  min-height: 0;
+}
+/* Sixteen lines at most, or as many as its place has room for (bring.ts), and what is longer scrolls. A
+   line without a break goes on in the next one, and so do its blanks, as in a terminal: none of them
+   stands out of the box at the end of a line. */
+.out-text {
+  --out-line: 21px;
+  --out-lines: 16;
+  box-sizing: content-box;
+  max-height: calc(var(--out-line) * var(--out-lines));
+  margin-top: 6px;
+  padding: 0 11px;
+  /* The room above and below stays free while the lines scroll. */
+  border: solid transparent;
+  border-width: 7px 0;
+  overflow: hidden auto;
+  color: var(--ink);
+  line-height: var(--out-line);
+  white-space: break-spaces;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* ---- on the canvas ---- */
+.kit-lite.out {
+  border-top: 1px solid var(--cardb);
+}
+.kit-lite > .out-title {
+  padding-top: 11px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.kit-lite > .out-list {
+  margin-top: 3px;
+}
+.kit-lite > .out-list > li + li {
+  border-top: 1px solid var(--cardb);
+}
+.kit-lite .out-row {
+  height: 34px;
+}
+.kit-lite .out-command {
+  font-size: 12.6px;
+}
+.kit-lite .out-row > time {
+  font-size: 13px;
+}
+.kit-lite .out-press {
+  font-size: 13px;
+  font-weight: 650;
+}
+.kit-lite > .out-all {
+  font-weight: 650;
+}
+.kit-lite .out-text {
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 12.6px;
+}
+
+/* ---- on the timeline ---- */
+.kit-pro.out {
+  margin-top: 14px;
+}
+.kit-pro > .out-title {
+  font-size: 14px;
+  line-height: 20px;
+}
+.kit-pro > .out-list {
+  margin-top: 6px;
+  border-top: 1px solid var(--ln);
+}
+.kit-pro > .out-list > li {
+  border-bottom: 1px solid var(--ln);
+}
+.kit-pro .out-row {
+  height: 28px;
+}
+.kit-pro .out-command {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.kit-pro .out-row > time {
+  font:
+    500 13px "Geist Mono",
+    monospace;
+}
+.kit-pro .out-press {
+  font-size: 13px;
+  font-weight: 600;
+}
+.kit-pro > .out-all {
+  font-weight: 600;
+}
+.kit-pro .out-text {
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 13px;
+}
+
+/* ---- the focus and the pointer ---- */
+.out :is(.out-row, .out-all, .out-text):focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+@media (hover: hover) {
+  .out-row:hover > .out-press {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

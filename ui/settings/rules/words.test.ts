@@ -24,7 +24,7 @@ describe("what a rule always allows", () => {
     });
   });
 
-  it("is the edits of a folder, of all files, or of files with a name", () => {
+  it("is the edits of a folder, of all files, of files with a name, or of one file", () => {
     const edits = (pathGlob: string) => wordsOf(rule({ pathGlob }, { toolName: "Edit" }));
     expect(edits("test/**")).toEqual({ what: "test/", code: true, about: "edits in this folder" });
     expect(edits("src/a b/**").what).toBe("src/a b/");
@@ -35,6 +35,12 @@ describe("what a rule always allows", () => {
       about: "edits of these files",
     });
     expect(edits("src/*/**").what).toBe("src/*/**");
+    // A rule by hand can name one file.
+    expect(edits("src/io/csv.mjs")).toEqual({
+      what: "src/io/csv.mjs",
+      code: true,
+      about: "edits of this file",
+    });
   });
 
   it("knows the edits of Codex as edits, and another tool by its name", () => {

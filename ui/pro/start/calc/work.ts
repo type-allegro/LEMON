@@ -41,10 +41,14 @@ export const eventsOf = ({ lanes }: Track): AppEvent[] =>
 const agentOf = ({ agents }: CodeRun, letter: string | null) =>
   agents.find((agent) => agent.letter === letter);
 
-/** The Run a piece of work stands in: a result that is checked again goes on in another one. */
-export function newestOf(runs: readonly CodeRun[], run: string): CodeRun | null {
+/** The last Run that a Run goes on in, as long as `goesOn` says so of the one before it. */
+function followed(
+  runs: readonly CodeRun[],
+  run: string,
+  goesOn: (run: CodeRun) => boolean,
+): CodeRun | null {
   let last = runs.find(({ id }) => id === run) ?? null;
-  for (let left = runs.length; left > 0 && last?.successor; left--) {
+  for (let left = runs.length; left > 0 && last?.successor && goesOn(last); left--) {
     const { successor } = last;
     const next = runs.find(({ id }) => id === successor);
     if (!next) break;
@@ -52,6 +56,51 @@ export function newestOf(runs: readonly CodeRun[], run: string): CodeRun | null 
   }
   return last;
 }
+
+/**
+ * The Run a result stands in: one that is checked again goes on in another Run. One that was applied
+ * stays where it is. What its approval left out has a Run of its own (`restOf`).
+ */
+export const newestOf = (runs: readonly CodeRun[], run: string): CodeRun | null =>
+  followed(runs, run, ({ applied }) => applied === null);
+
+/** What became of the files that an approval left out (docs/inside.md section 5). */
+export interface RestAt {
+  /** The Run they wait in, or in which that ended. */
+  run: CodeRun;
+  state: "waits" | "applied" | "discarded";
+  /** How many files these are. */
+  count: number;
+  /** When they were applied or discarded. Null while they wait. */
+  at: number | null;
+}
+
+/** In these states of its Run a rest is gone. */
+const DISCARDED: ReadonlySet<string> = new Set(["rejected", "cancelled", "cancelling"]);
+
+/** How the files stand that a Run has as the rest of another one. Null for every other Run. */
+export function restAt(run: CodeRun): RestAt | null {
+  const { applied, rest, state, updatedAt } = run;
+  if (!rest) return null;
+  if (applied) return { run, state: "applied", count: applied.files.length, at: applied.at };
+  const count = rest.files.length;
+  return DISCARDED.has(state)
+    ? { run, state: "discarded", count, at: updatedAt }
+    : { run, state: "waits", count, at: null };
+}
+
+/**
+ * What the approval of a Run left out, however often that was checked again or applied in part since.
+ * Null when nothing was left out, and until the host told of the Run of the rest.
+ */
+export function restOf(runs: readonly CodeRun[], run: string): RestAt | null {
+  const last = followed(runs, run, () => true);
+  return last && last.id !== run ? restAt(last) : null;
+}
+
+/** The Run in which files of this work were applied last: this one, or the one whose rest it has. */
+export const appliedIn = (runs: readonly CodeRun[], run: CodeRun): CodeRun =>
+  run.applied || !run.rest ? run : (runs.find(({ id }) => id === run.rest?.of) ?? run);
 
 /** A Run and the ones whose results it has, the newest first. */
 function lineOf(runs: readonly CodeRun[], run: string | null): CodeRun[] {
@@ -94,6 +143,7 @@ export interface WorkAt {
   run: CodeRun | null;
   /** The agent of the Run that is chosen. */
   letter: string | null;
+  /** The conversation of the work. Null asks how the result of the Run itself stands. */
   call: Call | null;
   /** A request of it is open. */
   asked: boolean;
@@ -120,6 +170,9 @@ const FAILED = "event.session.failed";
 export function stateOf(at: WorkAt): WorkState {
   const { run, letter, call, asked, isPast = false, last = WHOLE } = at;
   if (!run) return stateOfCall(call, asked, last);
+  // The host names the Run of the rest with a conversation whose result was applied in part. Its work is
+  // applied, whatever becomes of the rest.
+  if (call && run.rest) return "applied";
   const over = OVER[run.state];
   if (over) return over;
   if (run.interrupted || run.state === "interrupted") return "interrupted";

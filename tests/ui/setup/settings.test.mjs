@@ -1,4 +1,4 @@
-// The settings (docs/desktop.md section 14.4): five pages in a dialog over the window. Every change
+// The settings (docs/desktop.md section 14.4): six pages in a dialog over the window. Every change
 // counts at once.
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
@@ -51,6 +51,8 @@ describe("the dialog", { concurrency: 4 }, () => {
       assert.equal(await focused(page), "General");
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("ArrowDown");
+      assert.equal(await focused(page), "Computers");
+      await page.keyboard.press("ArrowDown");
       assert.equal(await focused(page), "Rules");
       await page.keyboard.press("Enter");
       await dialog(page).getByRole("region", { name: "Rules" }).waitFor();
@@ -77,7 +79,7 @@ describe("the dialog", { concurrency: 4 }, () => {
             null,
             { address: `${mode}:ask`, size: { width, height: 700 }, language, theme },
             async (view, page) => {
-              for (const name of ["general", "agents", "rules", "data", "about"]) {
+              for (const name of ["general", "agents", "computers", "rules", "data", "about"]) {
                 await openSettings(view, name);
                 const within = "[role=dialog]";
                 assert.deepEqual(await measure(page, { within }), [], name);
@@ -113,6 +115,22 @@ describe("general", { concurrency: 4 }, () => {
         { language: "ko" },
       ]);
     }));
+
+  test("the last part has the check command of every project, and a change goes to that one", () =>
+    atPage(
+      "general",
+      { answers: { "app.checks": { result: { set: "npm run check", found: null } } } },
+      async (view, page) => {
+        const part = page.getByRole("region", { name: "Check command" });
+        assert.equal(await part.locator("input").count(), 3);
+        const field = part.getByRole("textbox", { name: "Check command of shop-web" });
+        await field.fill("npm run check");
+        await field.press("Enter");
+        await part.getByText("Saved").waitFor();
+        const [{ project, command }, ...more] = await view.calls("app.checks");
+        assert.deepEqual([project, command, more], ["w-shop-web", "npm run check", []]);
+      },
+    ));
 
   test("only the editors that are there can be chosen", () =>
     atPage(
@@ -171,6 +189,229 @@ describe("general", { concurrency: 4 }, () => {
     }));
 });
 
+describe("how long Codex waits", { concurrency: 4 }, () => {
+  const DAY = 86_400_000;
+  const UNTIL = "Until I answer";
+  const ASKS = "Codex then asks once in its terminal whether to trust the changed hook.";
+  const RENEWED = { do: "connect", agents: ["codex"] };
+  const wait = (page) => page.getByRole("radiogroup", { name: "Codex waits here for" });
+  const radio = (page, name) => wait(page).getByRole("radio", { name, exact: true });
+  const chosen = (page) =>
+    wait(page)
+      .locator(":checked")
+      .evaluate((one) => one.closest("label").textContent);
+  const question = (page) => page.getByRole("group", { name: ASKS, exact: true });
+  const row = (page) => page.locator(".setting").filter({ has: wait(page) });
+  const has = (codexWaitMs) => ({ "app.settings": { result: { codexWaitMs } } });
+  /** The values that were sent, without the questions for the one the host has. */
+  const sent = async (view) =>
+    (await view.calls("app.settings")).flatMap(({ codexWaitMs }) => codexWaitMs ?? []);
+  const codex =
+    (connected) =>
+    ({ agents }) => {
+      agents.find(({ agent }) => agent === "codex").connected = connected;
+    };
+  const connected = async (page, failed = []) => ({
+    result: { agents: await page.evaluate(() => window.harness.sample.agents), failed },
+  });
+  /** Chooses `Until I answer` and says yes. */
+  const use = async (view, page) => {
+    await radio(page, UNTIL)
+      .check({ force: true, noWaitAfter: true })
+      .catch(() => {});
+    await question(page).waitFor();
+    await view.answer("app.settings", { result: { codexWaitMs: DAY } });
+    await button(page, "Use it").click();
+  };
+
+  test("the row has the five times and Until I answer, and a time asks nothing", () =>
+    atPage("general", {}, async (view, page) => {
+      const texts = await wait(page).locator("label").allInnerTexts();
+      assert.deepEqual(texts, ["30 s", "1 min", "2 min", "5 min", "9 min", UNTIL]);
+      const TIMES = { "2 min": 120_000, "5 min": 300_000, "9 min": 540_000, "30 s": 30_000 };
+      for (const [name, codexWaitMs] of Object.entries(TIMES)) {
+        await view.answer("app.settings", { result: { codexWaitMs } });
+        await radio(page, name).check({ force: true });
+        assert.equal(await chosen(page), name);
+        assert.equal(await question(page).count(), 0);
+        assert.match(await row(page).innerText(), /After that Codex asks itself\./);
+      }
+      assert.deepEqual(await sent(view), Object.values(TIMES));
+      assert.deepEqual(await view.acts("connect"), []);
+    }));
+
+  test("Until I answer says first what Codex asks, and Cancel leaves everything as it was", () =>
+    atPage("general", {}, async (view, page) => {
+      await radio(page, UNTIL).click({ force: true });
+      await question(page).waitFor();
+      assert.ok(await question(page).evaluate((one) => one === document.activeElement));
+      assert.equal(await chosen(page), "1 min");
+      await button(page, "Cancel").click();
+      assert.equal(await question(page).count(), 0);
+      assert.equal(await chosen(page), "1 min");
+      assert.ok(await radio(page, "1 min").evaluate((one) => one === document.activeElement));
+      assert.deepEqual(await sent(view), []);
+      assert.deepEqual(await view.acts("connect"), []);
+    }));
+
+  test("Use it sets it and then has Codex connected again, in this order", () =>
+    atPage("general", {}, async (view, page) => {
+      await view.answer("connect", await connected(page));
+      await use(view, page);
+      assert.equal(await question(page).count(), 0);
+      assert.equal(await chosen(page), UNTIL);
+      assert.ok(await radio(page, UNTIL).evaluate((one) => one === document.activeElement));
+      await page.waitForFunction(() =>
+        window.harness.log.some(({ action }) => action?.do === "connect"),
+      );
+      assert.deepEqual(await sent(view), [DAY]);
+      assert.deepEqual(await view.acts("connect"), [RENEWED]);
+      const order = (await view.log()).flatMap((one) =>
+        one.kind === "act" && one.action.do === "connect"
+          ? "connect"
+          : one.kind === "call" && one.method === "app.settings" && one.params.codexWaitMs
+            ? "value"
+            : [],
+      );
+      assert.deepEqual(order, ["value", "connect"]);
+      assert.match(await row(page).innerText(), /The request stays here until you answer it\./);
+      assert.equal(await page.getByRole("alert").filter({ hasText: /\S/ }).count(), 0);
+    }));
+
+  test("with the keys: the question gets the focus, then Use it and Cancel", () =>
+    atPage("general", { answers: has(540_000) }, async (view, page) => {
+      await radio(page, "9 min").focus();
+      await page.keyboard.press("ArrowRight");
+      await question(page).waitFor();
+      assert.deepEqual(await sent(view), []);
+      await page.keyboard.press("Tab");
+      assert.equal(await focused(page), "Use it");
+      await page.keyboard.press("Tab");
+      assert.equal(await focused(page), "Cancel");
+      await page.keyboard.press("Enter");
+      assert.ok(await radio(page, "9 min").evaluate((one) => one === document.activeElement));
+    }));
+
+  test("a time that is chosen while it asks is the answer", () =>
+    atPage("general", {}, async (view, page) => {
+      await radio(page, UNTIL).click({ force: true });
+      await question(page).waitFor();
+      await view.answer("app.settings", { result: { codexWaitMs: 120_000 } });
+      await radio(page, "2 min").check({ force: true });
+      assert.equal(await question(page).count(), 0);
+      assert.deepEqual(await sent(view), [120_000]);
+      assert.deepEqual(await view.acts("connect"), []);
+    }));
+
+  test("leaving it asks nothing and has Codex connected again", () =>
+    atPage("general", { answers: has(DAY) }, async (view, page) => {
+      await page.waitForFunction(() => document.querySelector("[role=radiogroup] :checked"));
+      assert.equal(await chosen(page), UNTIL);
+      await view.answer("connect", await connected(page));
+      await view.answer("app.settings", { result: { codexWaitMs: 300_000 } });
+      await radio(page, "5 min").check({ force: true });
+      await page.waitForFunction(() =>
+        window.harness.log.some(({ action }) => action?.do === "connect"),
+      );
+      assert.equal(await question(page).count(), 0);
+      assert.deepEqual(await sent(view), [300_000]);
+      assert.deepEqual(await view.acts("connect"), [RENEWED]);
+      assert.equal(await chosen(page), "5 min");
+    }));
+
+  test("a host that does not take it says why, the row has the earlier value, and nothing is connected", () =>
+    atPage("general", {}, async (view, page) => {
+      await radio(page, UNTIL).click({ force: true });
+      await view.answer("app.settings", { error: { message: "The host is busy." } });
+      await button(page, "Use it").click();
+      await page.getByRole("alert").filter({ hasText: "The host is busy." }).waitFor();
+      assert.equal(await chosen(page), "1 min");
+      assert.deepEqual(await view.acts("connect"), []);
+    }));
+
+  test("when Codex cannot be connected again the row says why and has what the host has", () =>
+    atPage("general", {}, async (view, page) => {
+      await view.answer("connect", { error: { message: "Codex is being updated." } });
+      await use(view, page);
+      await page.getByRole("alert").filter({ hasText: "Codex is being updated." }).waitFor();
+      assert.equal(await chosen(page), UNTIL);
+    }));
+
+  test("a file that cannot be written stands there with its reason", () =>
+    atPage("general", {}, async (view, page) => {
+      const file = { agent: "codex", path: "~/.codex/hooks.json", reason: "It is read-only." };
+      await view.answer("connect", await connected(page, [file]));
+      await use(view, page);
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "~/.codex/hooks.json: It is read-only." })
+        .waitFor();
+      assert.equal(await chosen(page), UNTIL);
+    }));
+
+  test("while Codex is not connected Until I answer is off and says why", () =>
+    atPage("general", { change: codex("no") }, async (view, page) => {
+      const why = "To wait until you answer, connect Codex on the page Agents.";
+      assert.ok(await radio(page, UNTIL).isDisabled());
+      assert.equal(await radio(page, UNTIL).getAttribute("aria-description"), why);
+      assert.ok((await row(page).innerText()).includes(why));
+      const looks = await wait(page)
+        .locator("label")
+        .evaluateAll((all) => all.map((one) => getComputedStyle(one).opacity));
+      assert.deepEqual(looks, ["1", "1", "1", "1", "1", "0.45"]);
+      await radio(page, "9 min").check({ force: true });
+      assert.deepEqual(await sent(view), [540_000]);
+    }));
+
+  test("leaving it while Codex is not connected connects nothing", () =>
+    atPage("general", { answers: has(DAY), change: codex("no") }, async (view, page) => {
+      await view.answer("app.settings", { result: { codexWaitMs: 60_000 } });
+      await radio(page, "1 min").check({ force: true });
+      await page.waitForTimeout(200);
+      assert.deepEqual(await sent(view), [60_000]);
+      assert.deepEqual(await view.acts("connect"), []);
+    }));
+
+  test("with a part of its files Codex counts as connected", () =>
+    atPage("general", { change: codex("part") }, async (_view, page) =>
+      assert.ok(await radio(page, UNTIL).isEnabled()),
+    ));
+
+  for (const mode of ["lite", "pro"])
+    for (const [width, height] of [
+      [1440, 900],
+      [480, 640],
+    ])
+      for (const language of ["en", "ko"])
+        for (const theme of ["light", "dark"])
+          test(`nothing of the question is cut (${mode}, ${width} px, ${language}, ${theme})`, () =>
+            atPage(
+              "general",
+              { address: `${mode}:ask`, size: { width, height }, language, theme },
+              async (_view, page) => {
+                await page.locator(".setting input[type=radio]").last().click({ force: true });
+                const name = page
+                  .locator(".setting", { has: page.locator(".wait-ask") })
+                  .locator("b");
+                await page.locator(".wait-ask").waitFor();
+                await page.locator(".wait-ask button").last().scrollIntoViewIfNeeded();
+                const lines = await name.evaluate(
+                  (one) =>
+                    one.getBoundingClientRect().height /
+                    parseFloat(getComputedStyle(one).lineHeight),
+                );
+                assert.ok(lines < 1.5, `the name of the row has ${lines} lines`);
+                const within = "[role=dialog]";
+                assert.deepEqual(await measure(page, { within }), []);
+                assert.deepEqual(await measureControls(page, { within }), []);
+                const wide = await page
+                  .locator(".settings-page")
+                  .evaluate((one) => one.scrollWidth - one.clientWidth);
+                assert.ok(wide <= 0, `the page is ${wide} px too wide`);
+              },
+            ));
+});
+
 describe("agents", { concurrency: 4 }, () => {
   const connectedNow = (page, agent, connected) =>
     page.evaluate(
@@ -209,12 +450,14 @@ describe("agents", { concurrency: 4 }, () => {
       assert.equal((await view.acts("disconnect")).length, 1);
     }));
 
-  test("the hook that is not trusted has its command, and Cursor's own rules are told", () =>
+  test("the hook that is not trusted names its command, and Cursor's own rules are told", () =>
     atPage("agents", {}, async (view, page) => {
       const codex = page.getByRole("region", { name: "Codex" });
-      await codex.getByText("LEMON’s hook is not trusted yet.").waitFor();
-      await codex.getByRole("button", { name: "Copy /hooks" }).click();
-      assert.deepEqual(await view.acts("copy"), [{ do: "copy", text: "/hooks" }]);
+      const line = codex.getByText("LEMON’s hook is not trusted yet.");
+      await line.waitFor();
+      assert.match(await line.innerText(), /Type \/hooks in Codex and trust the hook\.$/);
+      // The trust is given in Codex, and no button copies words for it (docs/inside.md 1, rule 1).
+      assert.equal(await codex.getByRole("button", { name: /Copy/ }).count(), 0);
       const cursor = page.getByRole("region", { name: "Cursor" });
       assert.match(await cursor.innerText(), /LEMON can only deny a command/);
       await cursor.getByRole("button", { name: "Sign in: Cursor" }).click();

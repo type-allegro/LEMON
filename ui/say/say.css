@@ -1,0 +1,178 @@
+/* The field for a message and the buttons of a conversation, in both looks. The colours are those of
+   ui/kit/tokens.css. */
+.say {
+  min-width: 0;
+}
+.say-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.say .say-field {
+  --say-line: 20px;
+  --say-room: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 12px;
+  border: 0;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+}
+/* One line, and six at most: what is longer scrolls. */
+.say .say-field > textarea {
+  box-sizing: border-box;
+  min-height: calc(var(--say-line) + var(--say-room) * 2);
+  max-height: calc(var(--say-line) * 6 + var(--say-room) * 2);
+  padding: var(--say-room) 0;
+  color: inherit;
+  font: inherit;
+  line-height: var(--say-line);
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.say .say-field > textarea::placeholder {
+  color: var(--ink2);
+  opacity: 1;
+}
+.say .say-field:has(> textarea:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.say[data-away] .say-field {
+  background: none;
+  color: var(--ink2);
+}
+.kit-lite.say .say-field {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.kit-pro.say .say-field {
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.say-send {
+  flex: none;
+}
+.say-send[aria-busy] {
+  opacity: 0.55;
+}
+
+/* ---- the line below the field ---- */
+.say-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+.say-foot:first-child {
+  margin-top: 0;
+}
+.say-foot > p {
+  flex: 1 1 0;
+  min-width: min(200px, 100%);
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.say-refused {
+  margin-bottom: 8px;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* ---- the buttons ---- */
+.say-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.say-foot > .say-controls {
+  margin-left: auto;
+}
+.say-controls > .say-refused {
+  flex: 1 0 100%;
+  margin-bottom: 0;
+}
+.say-controls[data-small] > .kit-btn {
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12.5px;
+}
+
+/* ---- behind the name of a conversation ---- */
+.say-mark {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  color: var(--ink2);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* ---- a conversation at a usage limit ---- */
+.say-limit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.say-limit > header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.say-limit > header > b {
+  font-weight: 600;
+}
+/* Six lines, so that the field below it stays in sight. What is longer scrolls. */
+.say-limit-text {
+  max-height: 126px;
+  margin: 0;
+  padding-right: 6px;
+  overflow: hidden auto;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  user-select: text;
+  white-space: pre-wrap;
+}
+.say-limit-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.say-limit > .say-refused {
+  margin: 4px 0 0;
+}
+.say-limit-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+  margin-top: 4px;
+}
+/* It stays there while it is empty: a reader hears only what comes into a part it knows. */
+.say-limit-end > p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.say-limit-end > p:not(:empty) {
+  margin-right: 10px;
+}

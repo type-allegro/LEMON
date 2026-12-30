@@ -44,7 +44,7 @@ pub(super) fn payload_session(source: &str, payload: &Value) -> Option<(&'static
 
 /// What a pre-tool `record` prints for a session's control file (section 4.13), and the message
 /// it delivered. A message is taken out of the file when it is printed, so it is printed once.
-pub(super) fn answer(
+pub(crate) fn answer(
     root: &Path,
     source: &str,
     payload: &Value,
@@ -214,14 +214,14 @@ impl Journal {
         self.transact(|c| release(c, session)).map_err(internal)
     }
 
-    /// The Codex sessions LEMON does not lead that have a message left for a tool call, though no
-    /// turn runs that could make one: it ended, or nothing was heard of it for six hours. What waits
-    /// in a paused session waits with it.
+    /// The sessions LEMON does not lead that have a message left, though no turn runs whose tool call or
+    /// end it could wait for: it ended, or nothing was heard of it for six hours. What waits in a paused
+    /// session waits with it.
     pub(crate) fn messages_left(&self, now: i64) -> ApiResult<Vec<i64>> {
         let read = || -> anyhow::Result<Vec<i64>> {
             let mut stmt = self.db().prepare_cached(&format!(
                 "SELECT DISTINCT s.id FROM controls c JOIN sessions s ON s.id=c.session
-                 WHERE c.state='active' AND c.action='message' AND s.actor='codex'
+                 WHERE c.state='active' AND c.action='message' AND s.actor IN ('codex', 'claude-code')
                    AND COALESCE(s.control, '')<>'driven'
                    AND (s.state IN ('idle', 'ended') OR s.updated<=?1) AND NOT {}",
                 held("s.id")

@@ -1,0 +1,317 @@
+/* A step in time (SPEC.md 8.6). The head stands above the scale; the rows of the scale have their
+   places from StepTime.tsx. */
+.tl-step {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.tl-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px 24px;
+  box-sizing: border-box;
+  min-height: 170px;
+  padding: 16px 24px 18px;
+}
+.tl-step-name {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.tl-step-name p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.tl-step-name p:first-child {
+  gap: 10px;
+}
+.tl-step-name b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-step-name .kit-ags {
+  color: var(--ink);
+}
+.tl-step-worker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.kit-pro .tl-step-back {
+  flex: none;
+  width: 36px;
+  padding: 0;
+}
+.tl-step-name h2 {
+  display: flex;
+  margin: 10px 0 8px;
+  font-size: 40px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.tl-step-sums {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+  margin-left: auto;
+}
+.tl-step-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* How much of what: a small name and a large number. */
+.tl-sums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 34px;
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.tl-sums > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tl-sums dd {
+  margin: 0;
+}
+.tl-sums dd:nth-of-type(1) {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+/* ---- the time ---- */
+
+.tl-step-time {
+  position: relative;
+  overflow: hidden;
+}
+.tl-step-time > * {
+  position: absolute;
+  margin: 0;
+}
+.tl-step-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.tl-step-who {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.tl-step-line {
+  height: 1px;
+  background: var(--ln);
+  pointer-events: none;
+}
+.tl-step-none {
+  color: var(--ink2);
+  font-size: 14.5px;
+}
+
+.tl-step-clip {
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--f, var(--ln2));
+  color: var(--ct);
+}
+/* It goes on: the edge at now is straight. */
+.tl-step-clip-open {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tl-step-did {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.tl-did {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+}
+.tl-did svg {
+  display: block;
+  opacity: 0.92;
+}
+.tl-did-failed {
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--ct) 0 3px, var(--bad) 3px 8px);
+}
+/* The person was asked: hatched when it is over, yellow while it is not. */
+.tl-step-wait {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border: 1.4px solid var(--ln2);
+  background: repeating-linear-gradient(135deg, var(--pan2) 0 6px, transparent 6px 12px), var(--bg);
+}
+.tl-step-wait-open {
+  border: 0;
+  background: var(--yw);
+}
+
+.tl-touched {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--pan2);
+  color: var(--ink);
+  font:
+    500 13.5px/36px "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-touched-changed {
+  background: var(--fe, var(--pan2));
+  color: var(--fet, var(--ink));
+  cursor: pointer;
+}
+.tl-touched-changed:hover {
+  filter: brightness(var(--hov));
+}
+.tl-touched em {
+  margin-left: 8px;
+  font-style: normal;
+}
+.tl-check {
+  height: 38px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bg);
+  font:
+    600 14px/38px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-check-failed {
+  background: var(--bad);
+  color: var(--ct);
+}
+.tl-step-failed {
+  overflow: hidden;
+  font:
+    500 14px "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-said {
+  font-size: 17px;
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+}
+/* Three lines have room above the row that follows; the whole text comes with the pointer. */
+.tl-said p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.tl-said footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  margin-top: 12px;
+}
+
+/* ---- the commands, as one more row below the time ---- */
+
+/* The names of the rows and what stands beside them have the places of StepTime.tsx. */
+.tl-step-ran > .out {
+  display: grid;
+  grid-template-columns: 178px minmax(0, 860px);
+  gap: 0 12px;
+  padding: 0 24px 28px;
+}
+.tl-step-ran .out-title {
+  font-size: 15px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.tl-step-ran .out-list {
+  margin-top: 0;
+}
+/* The page has the ground that the box of an output has elsewhere. */
+.tl-step-ran .out-text {
+  background: var(--pan2);
+}
+.tl-step-ran .out-all {
+  grid-column: 2;
+  justify-self: start;
+}
+@media (max-width: 1179px) {
+  .tl-step-ran > .out {
+    grid-template-columns: 114px minmax(0, 860px);
+  }
+}
+
+/* ---- a narrow window ---- */
+
+.tl-step[data-narrow] .tl-step-head {
+  flex-flow: column nowrap;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px;
+}
+.tl-step[data-narrow] .tl-step-name {
+  flex: none;
+  width: 100%;
+}
+.tl-step[data-narrow] h2 {
+  font-size: 26px;
+}
+.tl-step[data-narrow] .tl-step-sums {
+  align-items: flex-start;
+  gap: 14px;
+  margin-left: 0;
+}
+.tl-step[data-narrow] .tl-step-ways {
+  justify-content: flex-start;
+}
+.tl-step[data-narrow] .tl-step-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tl-step[data-narrow] .tl-step-ran > .out {
+  display: block;
+  padding: 0 16px 24px;
+}

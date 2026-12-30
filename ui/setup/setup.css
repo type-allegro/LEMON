@@ -433,31 +433,69 @@
    last file above it is cut where the list goes on. */
 .setup-problems {
   flex: none;
-  max-height: 45%;
+  max-height: 50%;
   overflow: hidden auto;
   scroll-margin-bottom: 14px;
   font-size: 13px;
   line-height: 20px;
+}
+.setup-box > footer .ui-button {
+  scroll-margin-bottom: 14px;
 }
 .setup-problems:not(:empty) {
   margin: 0 -4px;
   padding: 12px 4px 18px;
   border-top: 1px solid var(--line-firm);
 }
-.setup-problems li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 8px;
+.setup-refusal {
+  color: var(--removed);
+}
+.setup-refusal + p {
+  margin-top: 8px;
+}
+/* The line of the settings (settings/agents/agents.css), after the mark of its agent. */
+.setup-problems > ul > li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 8px;
   margin-top: 6px;
+}
+.setup-problems > ul > li > p {
+  grid-column: 2;
+}
+.setup-problems > ul > li > .ui-button {
+  grid-column: 3;
 }
 .setup-problems code {
   font-size: 12.5px;
 }
-.setup-problems li > span {
-  flex: 1 1 100%;
-  padding-left: 22px;
-  color: var(--text-second);
+
+/* ---- a file of an agent that is open (docs/desktop.md 4.8) ---- */
+/* It stands in the place of the step, on the same sheet, and its lines go from edge to edge. What is
+   between them has the sides of the step, and the buttons of the step stay where they are. */
+.setup-box:has(.agent-file) {
+  --side: 32px;
+  --foot: 26px;
+  padding: 0;
+}
+[data-mode="pro"] .setup-box:has(.agent-file) {
+  --side: 33px;
+  --foot: 27px;
+}
+.setup-box .agent-file > :is(header, .agent-file-line) {
+  padding-inline: var(--side);
+}
+.setup-box:has(.agent-file) > header {
+  display: none;
+}
+.setup-body:has(> .agent-file) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.setup-box:has(.agent-file) > footer {
+  padding: 14px var(--side) var(--foot);
+  border-top: 1px solid var(--line-soft);
 }
 
 /* A smaller window, or a larger size of the interface: the way goes over the question. */
@@ -505,6 +543,21 @@
   }
   [data-mode="pro"] .setup-box {
     padding: 12px 4px;
+  }
+  /* The text scrolls in itself, so the sheet has the height that is left. */
+  [data-mode] .setup:has(.agent-file) {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-mode] .setup-box:has(.agent-file) {
+    --side: 20px;
+    --foot: 20px;
+    flex: 1 0 360px;
+    padding: 0;
+  }
+  [data-mode="pro"] .setup-box:has(.agent-file) {
+    --side: 4px;
+    --foot: 12px;
   }
 }
 /* One below the other, each with the upper part of its picture, so that the page is not too long. */

@@ -5,7 +5,16 @@ import { Profiler } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useData } from "../../state/data.ts";
 import { useShell } from "../../state/shell.ts";
-import { call, fakeBridge, plan, project, request, settings, step } from "../../state/testing.ts";
+import {
+  call,
+  fakeBridge,
+  newer,
+  plan,
+  project,
+  request,
+  settings,
+  step,
+} from "../../state/testing.ts";
 import { useView } from "../../state/view.ts";
 import { Notices } from "./index.tsx";
 
@@ -17,6 +26,7 @@ beforeEach(() => {
     host: { state: "ready", version: "1" },
     settings: settings(),
     agents: [],
+    update: { state: "none" },
   });
   useView.setState({ project: "one" });
   useData.setState({
@@ -49,4 +59,16 @@ it("draws one line once when a conversation ends", () => {
   expect(screen.getByText("Codex’s conversation has ended")).toBeTruthy();
   act(() => useData.setState({ calls: [call("a", { state: "waiting" }), ended] }));
   expect(drawn).toHaveBeenCalledTimes(1);
+});
+
+it("draws nothing for a newer version while another line stands there", () => {
+  const ended = call("b", { state: "ended", ended: { at: 5, how: "closed" }, resume: "codex go" });
+  act(() => useData.setState({ calls: [call("a"), ended] }));
+  drawn.mockClear();
+  act(() => useShell.setState({ update: newer.found("2.0.0") }));
+  act(() => useShell.setState({ update: newer.working("2.0.0", "getting", 1, 9) }));
+  act(() => useData.setState({ running: 1 }));
+  expect(drawn).toHaveBeenCalledTimes(0);
+  act(() => useData.setState({ calls: [call("a")] }));
+  expect(screen.getByText("Downloading LEMON 2.0.0")).toBeTruthy();
 });

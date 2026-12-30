@@ -1,0 +1,60 @@
+.tl-toast {
+  position: absolute;
+  z-index: 80;
+  right: 0;
+  bottom: 46px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 11px 15px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: tl-toast 0.2s ease-out;
+}
+/* What does not fit beside the button goes on in a second line, such as a long name of a computer. */
+.tl-toast > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.tl-toast-way {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tl-toast-way:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tl-toast-way:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}
+@keyframes tl-toast {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-toast {
+    animation: none;
+  }
+}

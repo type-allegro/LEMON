@@ -14,6 +14,8 @@ import { ends as endsNow, hostOf, isAlive, processOf } from "./system.mjs";
 ensureHost();
 
 const SEED = Number(process.env.STABLE_SEED ?? 1);
+/** For how long a hook looks for the next host (docs/desktop.md section 7.2), and what a busy computer adds. */
+const NEXT_HOST = 20_000 + 5_000;
 /** How a card says a decision. */
 const HOW = { allow: "allowed", deny: "denied" };
 
@@ -31,24 +33,25 @@ async function desk(t) {
   const open = async () =>
     (await at.call("app.state")).requests.filter(({ state }) => state === "open");
   /**
-   * An agent asks: its call, its hook, and the ID of the card once the window shows it. A host that
-   * began just now has no window yet and sends the hook away, so it is run until one takes it.
+   * An agent asks: its call, its hook, the ID of the card once the window shows it, and when its hook
+   * ended, null while it waits. A host that began just now has no window yet and sends the hook of a new
+   * request away, so it is run until one takes it.
    */
   const asks = async (agent, command) => {
     const wanted = await agent.wants(command, "");
     const shown = async () =>
       (await open()).find((card) => JSON.stringify(card).includes(command))?.id;
     for (;;) {
-      let isOver = false;
+      let over = null;
       const hook = agent.hook({ hook_event_name: "PermissionRequest", ...wanted.payload });
       const said = hook.then((answer) => {
-        isOver = true;
+        over = Date.now();
         return answer?.hookSpecificOutput?.decision ?? null;
       });
       let id;
-      const isTaken = async () => (id = await shown()) !== undefined || isOver;
+      const isTaken = async () => (id = await shown()) !== undefined || over !== null;
       await waitFor(isTaken, { interval: 5, label: `the card of ${command}` });
-      if (id !== undefined) return { wanted, id, said };
+      if (id !== undefined) return { wanted, id, said, over: () => over };
     }
   };
   /** One click. The host's word, a refusal in its own words, or null when the host went. */
@@ -60,21 +63,26 @@ async function desk(t) {
       return /connection|did not answer/.test(error.message) ? null : { refused: error.message };
     }
   };
-  /** How the store says the request ended. */
-  const card = (id) => {
-    const db = new DatabaseSync(join(at.root, "journal.sqlite"), { readOnly: true });
+  /** One row of the store, also while the next host opens it. */
+  const row = (sql, ...values) => {
+    const path = join(at.root, "journal.sqlite");
+    const db = new DatabaseSync(path, { readOnly: true, timeout: 5000 });
     try {
-      return { ...db.prepare("SELECT how, ended_by AS place FROM asks WHERE id=?").get(id) };
+      return { ...db.prepare(sql).get(...values) };
     } finally {
       db.close();
     }
   };
+  /** How the store says the request ended. */
+  const card = (id) => row("SELECT how, ended_by AS place FROM asks WHERE id=?", id);
+  /** How many requests were ever asked. */
+  const count = () => row("SELECT COUNT(*) AS n FROM asks").n;
   const ends = (id, how, about) =>
     waitFor(() => card(id).how === how, { label: `${about}: ${how}` }).catch((error) => {
       error.message += `, the card says ${JSON.stringify(card(id))}`;
       throw error;
     });
-  return { at, one, two, open, asks, clicks, card, ends };
+  return { at, one, two, open, asks, clicks, card, count, ends };
 }
 
 test("the window and the terminal answer in the same millisecond", async (t) => {
@@ -110,45 +118,90 @@ test("the window and the terminal answer in the same millisecond", async (t) => 
 });
 
 test("a host that ends around an answer leaves one answer", async (t) => {
-  const { at, one, two, open, asks, clicks, card, ends } = await desk(t);
+  const { at, one, two, asks, clicks, card, count, ends, open } = await desk(t);
   const chance = dice(SEED + 1);
-  const seen = { "the hook had it": 0, "stored, and the agent asked": 0, "not stored": 0 };
+  const seen = {
+    "the hook had it": 0,
+    "stored, and the next host handed it out": 0,
+    "not stored, and clicked again": 0,
+    "not stored, and answered in the terminal": 0,
+  };
+  /**
+   * Until `is` holds at the next host. The person presses "Start again" meanwhile: a window that lost
+   * five hosts within a minute waits for that (section 16.2).
+   */
+  const atTheNext = (is, label) =>
+    waitFor(
+      async () => {
+        await at.window.ask("again").catch(() => {});
+        return is();
+      },
+      { timeout: NEXT_HOST, label },
+    );
+  /** Whether the window can answer the request `id`. */
+  const isAsked = async (id) => {
+    const state = await at.window
+      .ask("asks", { method: "app.state", params: {} })
+      .catch(() => null);
+    return state?.requests.some((one) => one.id === id && one.can.includes("allow"));
+  };
   for (let round = 0; round < 32; round += 1) {
     const agent = round & 1 ? one : two;
     const here = round & 2 ? "allow" : "deny";
     const there = round & 4 ? "allow" : "deny";
     const about = `STABLE_SEED=${SEED}, round ${round}, ${agent.id}, ${here} in the window`;
-    const { wanted, id, said } = await asks(agent, `node round-${round}.mjs`);
+    const { wanted, id, said, over } = await asks(agent, `node round-${round}.mjs`);
     const change = `round-${round}`;
     const host = await hostOf(at.root);
     const click = clicks(id, here, change);
     await delay(chance.next() * 8);
     assert.ok(await endsNow(host), `${about}: it was there`);
+    let heard = await click;
+    const isStored = card(id).how !== null;
+    if (heard) assert.ok(isStored, `${about}: the window heard of an answer that nobody stored`);
+    // "A hook whose host went away without letting it go looks for the next host for 20 s and waits on
+    // there with the same request" (docs/inside.md section 10). Claude Code asks in its terminal all the
+    // while (section 7.1), so the person who saw their click go nowhere can answer there instead.
+    const byTerminal = !isStored && agent === one && (round & 8) !== 0;
+    if (byTerminal) await (there === "allow" ? wanted.runs() : wanted.refuses());
+    else if (!isStored) {
+      // Until its hook has found this host, the request is one that waits in the terminal, and a click is
+      // refused with those words (sections 7.2 and 7.6): the person clicks again.
+      const isAnswered = async () => {
+        if (!(await isAsked(id))) return false;
+        assert.equal(over(), null, `${about}: its hook waits on`);
+        heard = await clicks(id, here, change);
+        return heard !== null && !/^This request is in .* now\./.test(heard.refused ?? "");
+      };
+      await atTheNext(isAnswered, `${about}: the request at the next host`);
+      assert.ok(heard.taken, `${about}: ${JSON.stringify(heard)}`);
+    }
+    // What the host before had stored and could not hand out is the first answer, and counts (7.2).
+    await atTheNext(() => over() !== null, `${about}: the end of its hook`);
     const window = await said;
-    const heard = await click;
-    if (window) assert.equal(window.behavior, here, about);
-    // Without an answer the agent asks by itself, and the person says what they want there.
-    if (!window) await (there === "allow" ? wanted.runs() : wanted.refuses());
-    else await (here === "allow" ? wanted.runs() : wanted.obeys(window.message));
+    assert.equal(window?.behavior ?? null, byTerminal ? null : here, about);
+    if (window) await (here === "allow" ? wanted.runs() : wanted.obeys(window.message));
+    await ends(id, HOW[window ? here : there], about);
+    assert.equal(card(id).place, window ? "window" : "terminal", about);
     // The window sends its click once more, with the same change.
     let again = null;
-    await waitFor(
-      async () => {
-        await at.window.ask("again").catch(() => {});
-        return (again = await clicks(id, here, change)) !== null;
-      },
-      { label: `${about}: a host` },
+    await atTheNext(
+      async () => (again = await clicks(id, here, change)) !== null,
+      `${about}: a host`,
     );
-    if (heard) assert.deepEqual(again, heard, about);
     if (window) assert.ok(again.taken, `${about}: the hook had an answer that nobody stored`);
-    await ends(id, HOW[window ? here : there], about);
-    if (window) assert.equal(card(id).place, "window", about);
+    else assert.match(again.refused ?? "", /^This request was already .* in Claude Code\./, about);
+    if (heard) assert.deepEqual(again, heard, about);
     await waitFor(async () => (await open()).length === 0, { label: `${about}: no request` });
-    const how = window
-      ? "the hook had it"
-      : again.taken
-        ? "stored, and the agent asked"
-        : "not stored";
+    assert.equal(count(), round + 1, `${about}: it was asked once`);
+    const { started } = await at.call("hello");
+    const how = byTerminal
+      ? "not stored, and answered in the terminal"
+      : !isStored
+        ? "not stored, and clicked again"
+        : over() < started
+          ? "the hook had it"
+          : "stored, and the next host handed it out";
     seen[how] += 1;
   }
   t.diagnostic(`32 kills of the host: ${JSON.stringify(seen)}`);

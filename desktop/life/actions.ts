@@ -14,17 +14,40 @@ const areAgents: Check = (value) =>
 /** Without a NUL: no system has it in the name of a file. */
 const isPath: Check = (value) => isText(4_096)(value) && !(value as string).includes("\0");
 const isLine: Check = (value) => Number.isInteger(value) && (value as number) >= 1;
+/** A time of a clock, in ms. */
+const isMoment: Check = (value) => Number.isSafeInteger(value) && (value as number) > 0;
+const isFiles: Check = (value) =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 10_000;
+/** A paired computer (docs/remote.md section 2). */
+const isComputer: Check = (value) => typeof value === "string" && /^h-[0-9a-f]{16}$/.test(value);
+/** As it is typed from another screen: the host reads it. */
+const isTyped = (most: number): Check => {
+  return (value) => isText(most)(value) && /^[\x20-\x7e]+$/.test(value as string);
+};
+
+/** The SHA-256 of a file. */
+const isHash: Check = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+/** A settings file of an agent. Which one it may be is known where the files are found. */
+const agentFile = { agent: isAgent, path: isPath };
 
 /** The parameters of each action; one with `?` behind its name may be left out. */
 const ACTIONS: Readonly<Record<ActionName, Readonly<Record<string, Check>>>> = {
   minimize: {},
   maximize: {},
   close: { "stop?": (value) => typeof value === "boolean" },
+  unsaved: { files: isFiles },
+  stay: {},
   start: {},
+  olderHost: {},
+  endHost: {},
   settings: { change: isChange },
   agents: {},
   connect: { agents: areAgents },
   disconnect: { agents: areAgents },
+  writable: agentFile,
+  agentFile,
+  // One that is too long for a file is refused with a sentence.
+  agentFileSave: { ...agentFile, text: isText(16 * 1024 * 1024, 0), was: isHash },
   signIn: { agent: isAgent },
   install: { agent: isAgent },
   editors: {},
@@ -33,6 +56,14 @@ const ACTIONS: Readonly<Record<ActionName, Readonly<Record<string, Check>>>> = {
   folder: {},
   data: {},
   about: {},
+  update: { what: (value) => value === "look" || value === "apply" || value === "page" },
+  removal: {},
+  remove: { records: (value) => typeof value === "boolean" },
+  pairOffer: { "replace?": isComputer },
+  pairCancel: {},
+  pairJoin: { address: isTyped(64), code: isTyped(32), "replace?": isComputer },
+  pairRemove: { ref: isComputer },
+  remind: { call: isText(300), at: (value) => value === null || isMoment(value) },
 };
 
 /** The action with its known parameters, or null when it is none. */

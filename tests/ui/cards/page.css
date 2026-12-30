@@ -1,0 +1,72 @@
+/* The panel of the canvas and the column of the timeline, as the reference places them
+   (docs/design/canvas-timeline/demo/css: `.lite .panel` and `.pro .rbody`). */
+.page {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: var(--bg);
+}
+.page-map {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+}
+.page-side {
+  position: absolute;
+  overflow: auto;
+}
+.kit-lite > .page-side {
+  top: 16px;
+  right: 16px;
+  width: min(306px, 100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+}
+.kit-lite > .page-wide {
+  width: min(424px, 100% - 32px);
+}
+.kit-pro > .page-side {
+  top: 0;
+  right: 0;
+  width: min(420px, 100%);
+  max-height: 100%;
+  padding: 10px 14px 14px;
+  background: var(--pan);
+}
+/* The sheet of a narrow window (`.lite .sheet`), without its head. */
+.kit-lite > .page-sheet {
+  inset: auto 0 0;
+  width: auto;
+  max-height: 76%;
+  padding: 20px 8px 10px;
+  border-radius: 20px 20px 0 0;
+  background: var(--card);
+}
+/* The large timeline (`.pro .cards` and SPEC.md 8.3): the screen gives each card its width. */
+.kit-pro > .page-bare {
+  top: 12px;
+  right: 24px;
+  width: auto;
+  overflow: visible;
+  padding: 0;
+  background: none;
+}
+.page-bare .cd-card {
+  width: 440px;
+}
+.page-bare .cd-card:is([data-kind="tool"], [data-kind="conflict"]):not(.cd-danger) {
+  width: 308px;
+}
+.page-bare .cd-card[data-kind="plan"] {
+  width: 520px;
+}
+/* The narrow window (`.pro .nreq`). */
+.kit-pro > .page-low {
+  width: 100%;
+  padding: 18px 12px 14px;
+  background: none;
+}

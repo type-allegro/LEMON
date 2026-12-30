@@ -99,7 +99,7 @@ describe("the plan", { concurrency: 4 }, () => {
     await isAt(page, 867);
     await page.locator(".lite-goal").getByText("0.4 ready").waitFor();
   });
-  shows("lite-run", (page) => page.locator(".lite-goal").getByText("0.4 완성").waitFor(), "ko");
+  shows("lite-run", (page) => page.locator(".lite-goal").getByText("0.4 완료").waitFor(), "ko");
   shows("lite-open", (page) => page.locator('[data-block="a2"].lite-opened .lite-tasks').waitFor());
   shows("lite-far", async (page) => {
     await percent(page, 45);
@@ -231,7 +231,8 @@ describe("the notices", { concurrency: 4 }, () => {
     await cards(page).getByText("Install date-fns?").waitFor();
   });
   shows("lite-proposed", async (page) => {
-    await told(page, /The plan has not started yet[\s\S]*To start it, type this in Claude Code/);
+    await told(page, /The plan has not started yet/);
+    await notice(page).getByRole("button", { name: "Start" }).waitFor();
     assert.deepEqual(await waiting(page), []);
   });
   for (const name of ["pro-ended", "pro-ended-narrow"])
@@ -261,7 +262,7 @@ describe("the notices", { concurrency: 4 }, () => {
         `${mode}-versions-stays`,
         "An older LEMON did not end",
         ["0.1.0", "0.0.9"],
-        /end its process: lemonade-host serve/,
+        /was asked to end and still runs/,
       ],
       [`${mode}-versions-records`, "Install the newer LEMON", ["0.1.0"], /records in \/home/],
     ])
@@ -271,6 +272,12 @@ describe("the notices", { concurrency: 4 }, () => {
         assert.deepEqual(await page.locator(".versions-card dd").allInnerTexts(), versions);
         assert.match(await page.locator(".versions-card > p").innerText(), why);
         assert.equal(await notice(page).count(), 0);
+      });
+    for (const name of [`${mode}-versions-end`, `${mode}-versions-end-narrow`])
+      shows(name, async (page) => {
+        const question = page.getByRole("dialog", { name: "End the older LEMON?" });
+        await question.getByText("LEMON 0.0.9, process 41208").waitFor();
+        await question.getByRole("button", { name: "End it" }).waitFor();
       });
     shows(`${mode}-closing`, (page) =>
       page.getByRole("dialog").getByRole("button", { name: "Stop it and close" }).waitFor(),
@@ -327,6 +334,29 @@ describe("the setup", { concurrency: 4 }, () => {
       });
   }
   shows("setup-agents-lite-files", (page) => page.locator(".setup-files code").first().waitFor());
+});
+
+describe("the repairs of a settings file", { concurrency: 4 }, () => {
+  const dialog = (page) => page.getByRole("dialog", { name: "Settings" });
+  for (const [name, look] of [
+    [
+      "failed",
+      (page) =>
+        dialog(page)
+          .getByRole("button", { name: /^Make it writable: / })
+          .waitFor(),
+    ],
+    ["file", (page) => dialog(page).getByRole("button", { name: "Edit" }).waitFor()],
+    ["editing", (page) => dialog(page).getByRole("button", { name: /^Save/ }).waitFor()],
+    ["saved", (page) => dialog(page).getByText("Saved. Codex is connected.").waitFor()],
+    ["stale", (page) => dialog(page).getByRole("button", { name: "Reload" }).waitFor()],
+    ["asked", (page) => page.getByRole("button", { name: "Keep editing" }).waitFor()],
+  ])
+    for (const width of ["", "-narrow"])
+      shows(`lite-repair-${name}${width}`, async (page) => {
+        await dialog(page).waitFor();
+        await look(page);
+      });
 });
 
 test("no whole window is left without a look at what it shows", () => {

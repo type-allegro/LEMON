@@ -40,6 +40,8 @@ pub enum Kind {
     Prompt,
     /// The agent asks for a permission.
     Request,
+    /// Claude Code is about to use a tool.
+    Tool,
     Start,
     End,
     /// Cursor only: an event for the engine, with its phase (docs/extension.md section 4.6).
@@ -71,6 +73,7 @@ impl Event {
             | (CURSOR, "beforeSubmitPrompt") => Kind::Prompt,
             (CLAUDE | CODEX, "PermissionRequest")
             | (CURSOR, "beforeShellExecution" | "beforeMCPExecution") => Kind::Request,
+            (CLAUDE, "PreToolUse") => Kind::Tool,
             (CLAUDE | CODEX, "SessionStart") | (CURSOR, "sessionStart") => Kind::Start,
             (CLAUDE | CODEX, "SessionEnd") | (CURSOR, "sessionEnd") => Kind::End,
             (CURSOR, "preToolUse") => Kind::Report("pre"),

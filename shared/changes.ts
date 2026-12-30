@@ -286,6 +286,12 @@ export interface ChangesMethods {
       partial?: string[];
       /** As `RevertPreview.staged`, of the files it wrote; absent when there are none. */
       staged?: string[];
+      /**
+       * What it did to the plan (docs/desktop.md section 8.3): the steps it set back, by their IDs, and
+       * the percentage before and after, or why the plan stayed as it was. Absent when nothing of the
+       * plan was to change, and from an older host.
+       */
+      plan?: { id: string; steps: string[]; before: number; after: number } | { problem: Coded };
     };
   };
 }

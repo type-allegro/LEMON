@@ -1,0 +1,215 @@
+/* The colours of the canvas and of the timeline (docs/design/canvas-timeline/SPEC.md chapter 6), by the
+   names the reference gives them. A part takes them from the class of its screen: `kit-lite` for the
+   canvas, `kit-pro` for the timeline (look.ts). Yellow means that an agent waits for the person. */
+.kit-lite {
+  --bg: #edeff2;
+  --dot: #c6ccd4;
+  --ink: #14171c;
+  --ink2: #464d59;
+  --ink3: #5c6471;
+  --line: #8a93a1;
+  --blk: rgba(92, 103, 122, 0.17);
+  --blkb: rgba(60, 70, 88, 0.15);
+  --card: #ffffff;
+  --cardb: #d3d8df;
+  --soft: #f3f5f7;
+  --ybg: #fff3c6;
+  --yb: #d8a200;
+  --yt: #5e4500;
+  --yellow: #ffd23f;
+  --yink: #2a2100;
+  --red: #c2352b;
+  --sh: 0 10px 28px rgba(28, 36, 52, 0.13);
+  --bar: rgba(250, 251, 252, 0.94);
+  --pane: #f8f9fa;
+  --cc: #b4532f;
+  --cx: #2f5fd3;
+  --cu: #1b7a53;
+  --me: #14171c;
+  --focus: #2f5fd3;
+  --gapc: #c6ccd4;
+  --add: rgba(38, 140, 90, 0.14);
+  --del: rgba(200, 60, 50, 0.13);
+  --hk: #7a3fa0;
+  --hs: #9a470f;
+  --hf: #2357c5;
+  --hn: #0c7049;
+  --hc: #5c6471;
+  --pa: #0c7049;
+  --pd: #b0302a;
+  --hov: 0.97;
+}
+:root[data-theme="dark"] .kit-lite {
+  --bg: #16181c;
+  --dot: #2d323a;
+  --ink: #f2f4f6;
+  --ink2: #bec4cd;
+  --ink3: #a0a7b2;
+  --line: #717a88;
+  --blk: rgba(170, 184, 206, 0.15);
+  --blkb: rgba(190, 202, 222, 0.16);
+  --card: #24272d;
+  --cardb: #3a3f48;
+  --soft: #1d2025;
+  --ybg: #3b3213;
+  --yb: #d7a81c;
+  --yt: #ffe28c;
+  --red: #f0766b;
+  --sh: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --bar: rgba(28, 31, 36, 0.96);
+  --pane: #1c1f24;
+  --me: #f2f4f6;
+  --focus: #8db4ff;
+  --gapc: #3a3f48;
+  --add: rgba(70, 190, 130, 0.16);
+  --del: rgba(235, 95, 85, 0.17);
+  --hk: #c9a2f0;
+  --hs: #f0b48a;
+  --hf: #8db4ff;
+  --hn: #7fd6ae;
+  --hc: #9aa2ae;
+  --pa: #7fd6ae;
+  --pd: #ff9c93;
+  --hov: 1.12;
+}
+.kit-pro {
+  --bg: #121316;
+  --pan: #1a1b1f;
+  --pan2: #222429;
+  --ink: #f1f2f4;
+  --ink2: #a9aeb7;
+  --ln: #25272c;
+  --ln2: #41444b;
+  --cc: #b94d22;
+  --cx: #2c5bd6;
+  --cu: #16774d;
+  --ct: #fff;
+  --est: #7f858f;
+  --yw: #ffd21f;
+  --yt: #1b1600;
+  --yl: #ffd21f;
+  --fut: rgba(255, 255, 255, 0.025);
+  --cci: #ee9468;
+  --cxi: #8db0ff;
+  --cui: #63ce9b;
+  --card: #222429;
+  --cardb: #3a3d44;
+  --soft: #2c2f35;
+  --line: #565a62;
+  --focus: #8db0ff;
+  --gapc: #41444b;
+  --red: #ff8b7d;
+  --hov: 1.12;
+  --me: #f1f2f4;
+  --add: rgba(52, 168, 110, 0.17);
+  --del: rgba(226, 75, 58, 0.2);
+  --hk: #ff9d73;
+  --hs: #9be0b4;
+  --hn: #f3c969;
+  --hf: #9dbbff;
+  --hc: #8f959e;
+  --pa: #7fe0ac;
+  --pd: #ff9c8f;
+  --fce: #5b2b18;
+  --fcet: #ffe3d6;
+  --fxe: #1d3570;
+  --fxet: #dde7ff;
+  --fue: #124532;
+  --fuet: #d3f3e3;
+}
+:root[data-theme="light"] .kit-pro {
+  --bg: #f4f5f6;
+  --pan: #ffffff;
+  --pan2: #eceef0;
+  --ink: #101214;
+  --ink2: #4f545c;
+  --ln: #dfe2e6;
+  --ln2: #b9bec6;
+  --est: #7d838c;
+  --yl: #b98a00;
+  --fut: rgba(16, 18, 20, 0.028);
+  --cci: #b94d22;
+  --cxi: #2c5bd6;
+  --cui: #16774d;
+  --card: #ffffff;
+  --cardb: #d3d7dc;
+  --soft: #f1f3f5;
+  --line: #8f959e;
+  --focus: #2c5bd6;
+  --gapc: #b9bec6;
+  --red: #c0301f;
+  --hov: 0.97;
+  --me: #101214;
+  --add: rgba(38, 140, 90, 0.14);
+  --del: rgba(200, 60, 50, 0.13);
+  --hk: #b23a0c;
+  --hs: #0f6b43;
+  --hn: #8a5a00;
+  --hf: #1f4dc4;
+  --hc: #5f656e;
+  --pa: #0f6b43;
+  --pd: #b0302a;
+  --fce: #f6dcd0;
+  --fcet: #6b2a0f;
+  --fxe: #dae4fb;
+  --fxet: #17367f;
+  --fue: #d3ecdf;
+  --fuet: #0c4a30;
+}
+
+.kit-lite,
+.kit-pro {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+.kit-lite {
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+}
+.kit-pro {
+  font-family: "Geist", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  /* What failed or is lost for good, under white text: the same red in both kinds of brightness. */
+  --bad: #d32a1c;
+}
+
+/* The colour of an agent for what stands inside an element of its class: `--a` on the canvas, and on
+   the timeline the face of its clips, its ink, and the face and ink of what it has yet to do. */
+.kit-of-claude-code {
+  --a: var(--cc);
+}
+.kit-of-codex {
+  --a: var(--cx);
+}
+.kit-of-cursor {
+  --a: var(--cu);
+}
+.kit-of-me {
+  --a: var(--me);
+}
+.kit-pro .kit-of-claude-code {
+  --f: var(--cc);
+  --fi: var(--cci);
+  --fe: var(--fce);
+  --fet: var(--fcet);
+}
+.kit-pro .kit-of-codex {
+  --f: var(--cx);
+  --fi: var(--cxi);
+  --fe: var(--fxe);
+  --fet: var(--fxet);
+}
+.kit-pro .kit-of-cursor {
+  --f: var(--cu);
+  --fi: var(--cui);
+  --fe: var(--fue);
+  --fet: var(--fuet);
+}
+.kit-pro .kit-of-me {
+  --f: var(--ink);
+  --fi: var(--ink);
+}

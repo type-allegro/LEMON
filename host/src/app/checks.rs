@@ -6,6 +6,7 @@
 //! | `check.run`     | `run`: the one place where LEMON runs something of a project by itself   |
 //! | `check.stop`    | `run`, as the end of the host and an emptied project do                  |
 //! | `check.failed`  | `failed`, which reads the stored output with `output`                    |
+//! | `app.checks`    | here: the command the person sets in the place of the one LEMON finds    |
 mod command;
 mod failed;
 mod output;
@@ -13,16 +14,22 @@ mod run;
 
 pub use run::{CheckEnd, Checks, OpenCheck, close, recover, stop_in};
 
-use super::App;
+use super::{App, model::CheckCommand, once, store};
 use crate::{
-    api::{ApiResult, ErrorKind, fail},
+    api::{ApiResult, ErrorKind, fail, refuse},
+    approval::record::next_seq,
+    coded,
+    coderun::detect_verify,
     flow::{self, Flow},
     journal::{Shared, internal},
     rpc::call,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::path::PathBuf;
+
+/// How long a check command may be, as of a Run (docs/extension.md section 14.4).
+const LONGEST: usize = 2_000;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -89,8 +96,40 @@ pub fn call_method(
     }
 }
 
+/// `app.checks`: the check command of a project. An empty one takes away what the person set.
+pub fn set(
+    journal: &Shared,
+    (project, command): (&str, &str),
+    change: &str,
+    params: &Value,
+    now: i64,
+) -> ApiResult<Value> {
+    let command = command.trim();
+    if command.chars().count() > LONGEST || command.contains(['\n', '\r', '\0']) {
+        return Err(refuse(
+            ErrorKind::Invalid,
+            coded!(
+                "check.refused.command",
+                json!({}),
+                "Give the check command on one line, at most 2,000 characters."
+            ),
+        ));
+    }
+    let found = detect_verify(&folder(journal, project)?, None);
+    let set = Some(command).filter(|command| !command.is_empty());
+    once(journal, "app.checks", change, params, now, |j| {
+        j.transact(|c| {
+            let seq = next_seq(c)?;
+            store::set_check_command(c, project, set, seq)
+        })
+        .map_err(internal)?;
+        let set = set.map(str::to_owned);
+        serde_json::to_value(CheckCommand { set, found }).map_err(internal)
+    })
+}
+
 /// The folder of a project, which has to be there.
-fn folder(journal: &Shared, project: &str) -> ApiResult<PathBuf> {
+pub(super) fn folder(journal: &Shared, project: &str) -> ApiResult<PathBuf> {
     let found = journal.with(|j| {
         let mut read = j
             .db()
@@ -104,11 +143,11 @@ fn folder(journal: &Shared, project: &str) -> ApiResult<PathBuf> {
     })?;
     let root = PathBuf::from(found.ok_or_else(super::storage::unknown_project)?);
     if !root.is_dir() {
-        return Err(crate::api::refuse(
+        return Err(refuse(
             ErrorKind::NotFound,
-            crate::coded!(
+            coded!(
                 "check.refused.noFolder",
-                serde_json::json!({}),
+                json!({}),
                 "The folder of this project is not there."
             ),
         ));

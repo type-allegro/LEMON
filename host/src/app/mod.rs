@@ -2,7 +2,7 @@
 //! the conversations that called LEMON, their projects, and what the window shows of them.
 //!
 //! What other modules call:
-//! - `callfile`: whether a conversation called LEMON, without a host or a journal;
+//! - `callfile`: whether a conversation called LEMON or joined, without a host or a journal;
 //! - `known`: what the host knows of a called conversation;
 //! - `App::lease`: whether a window is attached and visible;
 //! - `settings::read`: what the host needs of the settings;
@@ -13,15 +13,22 @@ pub mod changes;
 pub mod checks;
 pub mod compare;
 pub mod events;
+pub mod git;
+pub mod joins;
 pub mod lease;
 pub mod model;
+pub mod output;
+pub mod pair;
 pub mod projects;
+pub mod reach;
 pub mod requests;
+pub mod rules;
 pub mod settings;
 pub mod state;
 pub mod storage;
 pub mod store;
 pub mod work;
+pub mod write;
 
 use crate::{
     api::{ApiResult, ErrorKind, fail},
@@ -55,6 +62,8 @@ pub struct App {
     /// When the folders of the call files changed last, as far as they were taken in.
     folders: Mutex<[Option<SystemTime>; callfile::AGENTS.len()]>,
     followed: Mutex<calls::Followed>,
+    /// The journal's sequence number up to which the file of the joins says what the rows do.
+    joins: Mutex<Option<i64>>,
     /// The project on screen, as it is stored.
     shown: Mutex<Option<String>>,
     memo: Mutex<state::Memo>,
@@ -66,8 +75,14 @@ pub struct App {
     looks: AtomicU64,
     /// The map of the host (section 12.2).
     pub flow: std::sync::OnceLock<crate::flow::Flow>,
+    /// The previews of an undo, for a branch with what one would leave (section 9.1).
+    pub reverts: std::sync::OnceLock<Arc<crate::revert::Reverts>>,
     /// The checks of the person that run (section 12.2).
     pub checks: checks::Checks,
+    /// The commits and pushes of the person that run (section 9.1).
+    git: git::Working,
+    /// The offer to pair that is open, and the joins (docs/remote.md section 11).
+    pairing: pair::Pairing,
 }
 
 #[derive(Deserialize)]
@@ -78,10 +93,31 @@ struct Attach {
     visible: bool,
 }
 
+impl Attach {
+    fn window(self) -> Window {
+        Window {
+            pid: self.pid,
+            version: self.version,
+            visible: self.visible,
+            focused: false,
+            project: None,
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct Attached {
     version: &'static str,
     app: u32,
+}
+
+impl Attached {
+    fn here() -> Self {
+        Self {
+            version: env!("CARGO_PKG_VERSION"),
+            app: CONTRACT,
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -102,13 +138,17 @@ impl App {
             called_only,
             folders: Mutex::default(),
             followed: Mutex::default(),
+            joins: Mutex::default(),
             shown: Mutex::default(),
             memo: Mutex::default(),
             making: Mutex::default(),
             told: Mutex::default(),
             looks: AtomicU64::new(0),
             flow: std::sync::OnceLock::new(),
+            reverts: std::sync::OnceLock::new(),
             checks: checks::Checks::default(),
+            git: git::Working::default(),
+            pairing: pair::Pairing::default(),
         }
     }
 
@@ -138,6 +178,11 @@ pub fn known(
     now: i64,
 ) -> ApiResult<Option<store::Called>> {
     calls::known(journal, agent, conversation, now)
+}
+
+/// Whether LEMON runs an agent in a called conversation now (section 5.9).
+pub(crate) fn leads(journal: &Shared, called: &store::Called) -> ApiResult<bool> {
+    calls::leads(journal, called)
 }
 
 /// How often the host looks after the called conversations.
@@ -180,6 +225,8 @@ pub fn look(app: &App, journal: &Shared, now: i64) {
         if count == 0 {
             calls::catch_up(journal, now);
         }
+        calls::follow_lemon(journal, now);
+        joins::look(app, journal);
         calls::follow_ends(app, journal, now);
         if processes {
             calls::end_gone(app, journal, now);
@@ -190,13 +237,15 @@ pub fn look(app: &App, journal: &Shared, now: i64) {
     }
     journal.write_again();
     projects::shown(app, journal, now);
-    let Some(window) = app.lease.window(Instant::now()) else {
-        return;
-    };
-    if let Some(project) = &window.project {
+    let at = Instant::now();
+    let own = app.lease.own(at);
+    if let Some(project) = own.as_ref().and_then(|window| window.project.as_ref()) {
         crate::journal::person::look(journal, project, now);
     }
-    state::watch(app, journal, window.project.as_deref(), processes, now);
+    // The window of a paired computer hears of a change as well as the one here.
+    if let Some(window) = own.or_else(|| app.lease.window(at)) {
+        state::watch(app, journal, window.project.as_deref(), processes, now);
+    }
 }
 
 /// Whether work runs that was started in the app, so that the host stays without a window
@@ -232,27 +281,43 @@ pub(crate) fn once_in(
     now: i64,
     body: impl FnOnce(&mut Journal) -> ApiResult<Value>,
 ) -> ApiResult<Value> {
+    journal.batch(|j| {
+        if let Some(answer) = answered(j, method, change, params)? {
+            return Ok(answer);
+        }
+        let answer = body(j)?;
+        j.command_store(change, method, &fingerprint(params), &answer, now)?;
+        Ok(answer)
+    })
+}
+
+/// The stored answer of a change ID, `None` for one that is not used yet.
+fn answered(
+    journal: &Journal,
+    method: &str,
+    change: &str,
+    params: &Value,
+) -> ApiResult<Option<Value>> {
     if !valid_id(change) {
         return Err(fail(
             ErrorKind::Invalid,
             "change must be 1 to 80 letters, digits, hyphens or underscores.",
         ));
     }
-    let fingerprint = digest(params.to_string().as_bytes());
-    journal.batch(|j| {
-        if let Some((of, stored, answer)) = j.command_result(change)? {
-            if of == method && stored == fingerprint {
-                return Ok(answer);
-            }
-            return Err(fail(
-                ErrorKind::Conflict,
-                "The change ID was used with different content.",
-            ));
+    match journal.command_result(change)? {
+        None => Ok(None),
+        Some((of, stored, answer)) if of == method && stored == fingerprint(params) => {
+            Ok(Some(answer))
         }
-        let answer = body(j)?;
-        j.command_store(change, method, &fingerprint, &answer, now)?;
-        Ok(answer)
-    })
+        Some(_) => Err(fail(
+            ErrorKind::Conflict,
+            "The change ID was used with different content.",
+        )),
+    }
+}
+
+fn fingerprint(params: &Value) -> String {
+    digest(params.to_string().as_bytes())
 }
 
 // ------------------------------------------------------------------------------ the methods
@@ -270,6 +335,14 @@ struct Settings {
     #[serde(rename = "codexWaitMs")]
     codex_wait_ms: Option<i64>,
     change: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SetChecks {
+    project: String,
+    command: String,
+    change: String,
 }
 
 #[derive(Deserialize)]
@@ -337,6 +410,14 @@ struct Folder {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Joins {
+    project: String,
+    joins: bool,
+    change: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct List {
     project: Option<String>,
 }
@@ -358,7 +439,17 @@ fn plan_of(journal: &Shared, project: &str) -> ApiResult<Option<Plan>> {
     journal.with(|j| plan::store::current(j.db(), project).map_err(internal))
 }
 
-/// Runs an `app.*` or `call.*` method. `conn` is the connection that asks.
+/// `app.attach` on the connection `conn` of a paired computer: its window can answer the requests here and
+/// is no window of this computer (docs/inside.md section 9.3).
+pub fn attach_far(app: &App, conn: u64, params: &Value) -> ApiResult<Value> {
+    call(params, |p: Attach| {
+        app.lease.attach_far(conn, p.window(), Instant::now());
+        Ok(Attached::here())
+    })
+}
+
+/// Runs an `app.*`, `branch.*`, `call.*`, `check.*`, `file.*`, `git.*`, `pair.*` or `rule.*` method.
+/// `conn` is the connection that asks.
 pub fn call_method(
     app: &App,
     journal: &Shared,
@@ -367,21 +458,30 @@ pub fn call_method(
     params: &Value,
     now: i64,
 ) -> ApiResult<Value> {
-    let attached = || app.lease.window(Instant::now()).is_some();
+    let answer = answer(app, journal, conn, method, params, now);
+    // A hook that runs after the answer reads what the method changed.
+    if matches!(
+        method,
+        "app.empty" | "app.joins" | "app.open" | "call.event" | "call.forget" | "call.open"
+    ) {
+        joins::keep(app, journal);
+    }
+    answer
+}
+
+fn answer(
+    app: &App,
+    journal: &Shared,
+    conn: u64,
+    method: &str,
+    params: &Value,
+    now: i64,
+) -> ApiResult<Value> {
+    let attached = || app.lease.own(Instant::now()).is_some();
     match method {
         "app.attach" => call(params, |p: Attach| {
-            let window = Window {
-                pid: p.pid,
-                version: p.version,
-                visible: p.visible,
-                focused: false,
-                project: None,
-            };
-            app.lease.attach(conn, window, Instant::now());
-            Ok(Attached {
-                version: env!("CARGO_PKG_VERSION"),
-                app: CONTRACT,
-            })
+            app.lease.attach(conn, p.window(), Instant::now());
+            Ok(Attached::here())
         }),
         "app.beat" => call(params, |p: Beat| {
             let held = app
@@ -415,6 +515,9 @@ pub fn call_method(
                 serde_json::to_value(read).map_err(internal)
             }
         }),
+        "app.checks" => call(params, |p: SetChecks| {
+            checks::set(journal, (&p.project, &p.command), &p.change, params, now)
+        }),
         "app.empty" => call(params, |p: Empty| {
             storage::empty(app, journal, &p.project, &p.change, params, now)
         }),
@@ -427,6 +530,11 @@ pub fn call_method(
             work::stop(journal, &p.change, params, now)
         }),
         "app.storage" => call(params, |_: Storage| storage::storage(journal.root())),
+        "app.joins" => call(params, |p: Joins| {
+            once(journal, method, &p.change, params, now, |j| {
+                joins::set(j, &p.project, p.joins).map(|()| json!({}))
+            })
+        }),
         "app.open" => call(params, |p: Folder| {
             once(journal, method, &p.change, params, now, |j| {
                 projects::open(j, &p.root, now).map(|project| json!({ "project": project }))
@@ -498,9 +606,18 @@ pub fn call_method(
         }),
         "app.changes" => changes::answer(app, journal, params, now),
         "app.compare" => compare::answer(app, journal, params, now),
+        "app.output" => call(params, |p: output::Asked| output::answer(journal, &p)),
+        "file.write" => call(params, |p: write::Save| {
+            write::save(journal, &p, params, now)
+        }),
+        "rule.add" => call(params, |p: rules::Add| rules::add(journal, &p, params, now)),
         "check.command" | "check.failed" | "check.run" | "check.stop" => {
             checks::call_method(app, journal, method, params, now)
         }
+        _ if method.starts_with("git.") || method.starts_with("branch.") => {
+            git::call_method(app, journal, method, params, now)
+        }
+        _ if method.starts_with("pair.") => pair::call_method(app, journal, method, params, now),
         _ => unsupported_method(method, params, &[]),
     }
 }

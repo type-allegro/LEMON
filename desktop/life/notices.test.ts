@@ -89,7 +89,7 @@ describe("the notification of a request", () => {
     setLanguage("ko");
     ask(request("a"), request("b"));
     vi.advanceTimersByTime(2_000);
-    expect(told[0]?.body).toBe("요청 2개가 기다리고 있습니다");
+    expect(told[0]?.body).toBe("요청 2개가 답 대기 중입니다");
   });
 
   it("is not there when the person sees the window, turned it off, or nothing waits any more", () => {

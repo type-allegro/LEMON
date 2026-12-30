@@ -21,6 +21,7 @@ import { changedLines, type ChangedFile } from "./diff.ts";
 import { Files } from "./files.tsx";
 import { focusWhenMade } from "./focus.ts";
 import { Frame, Sentence, type CardProps, type Size } from "./frame.tsx";
+import { Modes } from "./modes.tsx";
 import { Reason } from "./reason.tsx";
 import { useAnswer, useKept, useStepName, type Answer } from "./use.ts";
 import { Quote } from "./words.tsx";
@@ -200,6 +201,7 @@ function Answers({
           {t("ask.there", { agent: AGENTS[request.agent].name })}
         </Button>
       )}
+      <Modes request={request} answer={answer} what="allow" size="card" className="asks-mode" />
     </Buttons>
   );
 }

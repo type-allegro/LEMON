@@ -623,6 +623,17 @@ export function madeHost({ project, minute, view }: Shown, language: Language): 
               "This folder is not a git repository.",
             ),
           },
+    // What `Make a repository here` shows in the window of a new task (docs/inside.md section 7).
+    "git.look": () => ({
+      repository: "none",
+      files: 14,
+      bytes: 52_000,
+      most: 50_000,
+      folders: [],
+      secrets: [],
+      name: "One",
+      email: "one@example.com",
+    }),
     "coderun.show": ({ run }) => runs().find(({ id }) => id === run) ?? null,
     "flow.find": ({ query, limit }) => ({
       matches: flowFind(code(), String(query)).slice(0, Number(limit ?? 50)),

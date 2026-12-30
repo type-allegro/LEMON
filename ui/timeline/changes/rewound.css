@@ -1,0 +1,10 @@
+.tl-rewound {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tl-rewound b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}

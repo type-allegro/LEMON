@@ -212,7 +212,8 @@ CREATE INDEX IF NOT EXISTS approvals_call ON approvals(session, call);
 CREATE TABLE IF NOT EXISTS approval_rules(
   id TEXT PRIMARY KEY, workspace TEXT NOT NULL, agent TEXT NOT NULL, tool_name TEXT NOT NULL,
   match TEXT NOT NULL, session INTEGER, risk TEXT NOT NULL DEFAULT '[]',
-  created INTEGER NOT NULL, removed INTEGER, seq INTEGER NOT NULL);
+  created INTEGER NOT NULL, removed INTEGER, seq INTEGER NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0, last INTEGER);
 CREATE INDEX IF NOT EXISTS approval_rules_workspace ON approval_rules(workspace, seq);
 -- Questions of `ask_decision` (section 10.3).
 CREATE TABLE IF NOT EXISTS questions(
@@ -421,7 +422,7 @@ pub(super) fn set_version(db: &Connection) -> Result<()> {
 /// Columns that version 2 got after its first journals were written: `TABLES` makes them in a new
 /// file, and a file without them gets them here, with null or 0 in the rows it has. An older
 /// LEMON reads such a file as before.
-const ADDED: [(&str, &str, &str); 14] = [
+const ADDED: [(&str, &str, &str); 18] = [
     ("versions", "missing", "INTEGER"),
     ("transcripts", "skipped", "INTEGER NOT NULL DEFAULT 0"),
     ("transcripts", "hidden", "INTEGER NOT NULL DEFAULT 0"),
@@ -440,10 +441,14 @@ const ADDED: [(&str, &str, &str); 14] = [
     ("sessions", "subagent", "INTEGER NOT NULL DEFAULT 0"),
     ("call_times", "behind", "INTEGER NOT NULL DEFAULT 0"),
     ("plan_changes", "task", "TEXT"),
+    ("plan_steps", "minutes", "REAL"),
+    ("plan_steps", "undone", "INTEGER"),
     ("called", "begun", "INTEGER"),
     ("called", "since", "INTEGER"),
     ("asks", "handed", "INTEGER NOT NULL DEFAULT 1"),
     ("asides", "title", "TEXT"),
+    ("approval_rules", "used", "INTEGER NOT NULL DEFAULT 0"),
+    ("approval_rules", "last", "INTEGER"),
 ];
 
 fn add_columns(db: &Connection) -> Result<()> {
@@ -453,8 +458,18 @@ fn add_columns(db: &Connection) -> Result<()> {
             [table, column],
             |r| r.get(0),
         )?;
-        if !known {
-            db.execute_batch(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"))?;
+        if known {
+            continue;
+        }
+        db.execute_batch(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"))?;
+        // What the rules answered before they were counted (docs/inside.md section 6).
+        if (table, column) == ("approval_rules", "last") {
+            db.execute_batch(
+                "UPDATE approval_rules SET used=known.used, last=known.last
+                 FROM (SELECT rule, count(*) AS used, max(decided) AS last FROM approvals
+                       WHERE decided_by='rule' GROUP BY rule) AS known
+                 WHERE known.rule=approval_rules.id",
+            )?;
         }
     }
     // The deletions since a `seq`, for the count of section 16.1.

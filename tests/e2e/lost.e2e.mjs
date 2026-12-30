@@ -14,6 +14,7 @@ import {
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { runHook, startHook } from "../app/support.mjs";
 import { sent } from "../app/stand-in-host.mjs";
 import { scratch, serve } from "../host.mjs";
@@ -48,7 +49,7 @@ async function killHost(page, box) {
   );
 }
 
-test("a request whose host was killed goes back to the terminal, and the next one is asked here", async () => {
+test("a request whose host was killed waits on at the next one, and both it and the one after are answered here", async () => {
   await withApp(async ({ page, box }) => {
     const cwd = await called(box, "lost-1");
     const ask = (command) =>
@@ -61,23 +62,41 @@ test("a request whose host was killed goes back to the terminal, and the next on
         { env: appEnv(box) },
       );
     const asks = page.locator(".asks");
+    const open = async () =>
+      (await result(page, "app.state")).requests.filter(({ state }) => state === "open");
+    /** The person allows the only request that can be allowed, and its hook tells the agent. */
+    const allows = async (hook) => {
+      await asks.getByRole("button", { name: "Allow once" }).click();
+      const { code, json } = await within(hook.done, 5_000, "the answer");
+      assert.equal(code, 0);
+      assert.deepEqual(json.hookSpecificOutput.decision, { behavior: "allow" });
+      await waitFor(async () => (await open()).length === 0, "the end of the request");
+    };
     const lost = ask("npm install left-pad");
     await asks.getByText("npm install left-pad", { exact: true }).waitFor();
-    const killed = killHost(page, box);
-    // What fails first is what the test says: the window is closed after it, which ends this wait too.
-    killed.catch(() => {});
-    // The hook says nothing, so the agent asks where it asked before LEMON was there.
-    const { code, stdout } = await within(lost.done, 1_000, "the hook to step aside");
-    assert.deepEqual([code, stdout], [0, ""]);
-    await killed;
-    await asks.getByText("Waiting in Claude Code").waitFor();
-    assert.equal(await asks.getByRole("button", { name: "Allow once" }).count(), 0);
+    const [before] = await open();
+    await killHost(page, box);
+    // "A hook whose host went away without letting it go looks for the next host for 20 s and waits on
+    // there with the same request" (docs/inside.md section 10).
+    const isBack = async () => (await open()).some(({ can }) => can.includes("allow"));
+    await waitFor(isBack, "the request in the next host", 20_000);
+    // A host that began just now first says of it that it waits in the terminal, until its hook is there
+    // (docs/desktop.md section 7.2). From then on it stays answerable.
+    await delay(1_000);
+    assert.deepEqual(
+      (await open()).map(({ id, can }) => [id, can.includes("allow")]),
+      [[before.id, true]],
+      "the same request, once",
+    );
+    assert.equal(lost.child.exitCode, null, "its hook waits on");
+    assert.equal(await asks.getByText("Waiting in Claude Code").count(), 0);
+    await allows(lost);
 
     const next = ask("npm test");
     await asks.getByText("npm test", { exact: true }).waitFor();
-    await asks.getByRole("button", { name: "Allow once" }).click();
-    const { json } = await within(next.done, 5_000, "the answer");
-    assert.deepEqual(json.hookSpecificOutput.decision, { behavior: "allow" });
+    // A second press within 0.7 s does nothing (docs/desktop.md section 7.12).
+    await delay(700);
+    await allows(next);
   });
 });
 
@@ -181,8 +200,8 @@ test("a host that stands still is named, with what the list of the system's prog
     await says(`End its process, ${name}, and start again.`);
     const korean = await act(page, { do: "settings", change: { language: "ko" } });
     assert.ok(korean.ok, JSON.stringify(korean));
-    await says("LEMON의 백그라운드 프로그램이 시작되지 않았습니다.");
-    await says(`${name} 프로세스를 끝내고 다시 시작하세요.`);
+    await says("LEMON 호스트가 시작되지 않았습니다.");
+    await says(`${name} 프로세스를 종료하고 다시 시작하세요.`);
     // The person does what it says.
     assert.ok(await ends(host));
     await notice.getByRole("button", { name: "다시 시작" }).click();

@@ -10,6 +10,22 @@ LEMON is installed for one person. No administrator is needed.
 
 ## Linux
 
+Paste this line into a terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/type-allegro/LEMON/main/get-lemon.sh | sh
+```
+
+It downloads the newest package from the public repository, checks it against its SHA-256, installs it and starts LEMON when a desktop is there.
+
+On a computer without `curl`, such as a new Ubuntu, `wget` does the same:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/type-allegro/LEMON/main/get-lemon.sh | sh
+```
+
+To install it yourself, download the package and its `.sha256` from a release, then:
+
 ```sh
 sha256sum -c lemonade-<version>-linux-x64.tar.gz.sha256
 tar -xzf lemonade-<version>-linux-x64.tar.gz
@@ -53,27 +69,33 @@ The app is not signed with a certificate of Apple, so macOS refuses the first st
 
 LEMON asks for the mode, Lite or Pro, and shows the agents it found with the settings files it would change. `Connect and open` writes them.
 
-Codex asks once whether it may run the new hooks before `$lemon app` works. Start Codex in a terminal and choose `Trust all` when it asks, or type `/hooks` and trust LEMON's four hooks there. Until then, LEMON shows `Codex does not run LEMON's hook yet` under the title bar, and Settings, Agents shows `/hooks` beside Codex.
+Codex asks once whether it may run the new hooks before `$lemon app` works. Start Codex in a terminal and choose `Trust all` when it asks, or type `/hooks` and trust LEMON's four hooks there. Until then, LEMON shows `Codex does not run LEMON's hook yet` under the title bar, and Settings, Agents says the same beside Codex.
 
 In Cursor, reload any window that was open before connecting so it runs the new hooks. Cursor asks for permission itself, so LEMON can only deny a command or pass it on with `Go on in Cursor`. The first call in a project writes `.cursor/rules/lemonade.mdc` and hides it from git in `.git/info/exclude`.
 
-After that, `/lemon app` in Claude Code or Cursor and `$lemon app` in Codex open the window with that conversation. Mode and connections can be changed in the settings.
+After that, `/lemon app` in Claude Code or Cursor and `$lemon app` in Codex open the window with that conversation. A project that was called once connects the conversations that start in it later by themselves, without opening the window; Settings, Agents has the switch `Connect new conversations` for each project. Mode and connections can be changed in the settings.
 
 The desktop apps read the same settings files. In the Code tab of the Claude desktop app, type `/lemon app` as in a terminal. In the ChatGPT desktop app, trust the hooks at `Review hooks` or in Settings, Hooks, then type `@`, choose `lemon` and write `app` behind it.
 
 Settings folders that `CLAUDE_CONFIG_DIR` or `CODEX_HOME` names are found too, and listed with the files.
 
-Closing LEMON stops no agent. What a conversation asked in its window is asked in the conversation itself then. A task that was started in Pro goes on, and what it asks waits until LEMON is open again.
+Closing LEMON stops no agent. What a conversation asked in its window is asked in the conversation itself then. A task that was started in LEMON goes on, and what it asks waits until LEMON is open again.
 
 ## A newer version
 
-On Linux and Windows, install it over the old one in the same way. An open LEMON is closed first. The new version takes the place of the old one in one step, and an installation that is cut off leaves the old one working.
+LEMON asks the public repository for a newer version at its start and once a day. When there is one, a line under the title bar says `LEMON <version> is here`. On Linux and Windows, `Update and restart` downloads the package of this system, checks it against its SHA-256 and replaces the program. On macOS the line has `Download`, which opens the page of the release. The button is off while a task that was started in LEMON runs. When the new version cannot be installed, the old one starts again and says so. Settings, General turns the looking off and has `Look now`.
+
+By hand, on Linux and Windows, install it over the old one in the same way. An open LEMON is closed first. The new version takes the place of the old one in one step, and an installation that is cut off leaves the old one working.
 
 On macOS, close LEMON first, open the new `.dmg`, and drag LEMON over the old one in Finder. LEMON does not close itself and does not replace the old version in one step there. When the new version starts, it updates its background program in the data folder.
 
 Records and settings stay.
 
 ## Removing
+
+Settings, About ends with `Remove LEMON…`. It names what goes, has the check box `Delete the records too` with the size of your records, and asks once. Then it closes LEMON and removes it. It is off while a task that was started in LEMON runs.
+
+Without the window:
 
 - **Linux:** `sh ~/.local/opt/lemonade/uninstall.sh`, with `--with-data` to remove your records too. It ends with 0, with 1 when nothing was changed, and with 2 when something is left, which it names.
 - **Windows:** Settings, Apps, Installed apps, LEMON, `Uninstall`. In the window that opens, `Remove my records too` removes your records with the program. A conversation that is still open holds one program file of LEMON: the window names it, and you can delete it when the conversation is closed. Without a window: `uninstall.exe --quiet` in the program's folder, with `--with-data` for the records.
@@ -87,6 +109,17 @@ Records and settings stay.
   ```
 
 Removing closes LEMON, stops its background program and takes its entries out of the settings of Claude Code, Codex and Cursor. A settings file that could not be changed is named, and the rest is removed all the same.
+
+## Another computer
+
+Two computers with LEMON can be paired. A repository that both have is then one project in the window of either, with the conversations, requests and changes of the other computer beside its own.
+
+1. On one computer open Settings, Computers and choose `Add a computer`. It shows an address and a code of eight letters, for ten minutes.
+2. On the other computer open the same page, choose `Enter a code` and type both.
+
+The two connect directly, so each has to reach the other at an IPv4 address: one of a tailnet is offered before a private one. The code is taken on a port from 47110 to 47117, and after that each computer serves the other on a port from 47100 to 47107. A firewall has to let these through.
+
+Without `Stay reachable` a computer is seen only while its LEMON is open. With it, LEMON's background program starts when you sign in, without a window. `Remove` forgets a computer on this side, and the other one keeps this one until it is removed there too.
 
 ## Where your data is
 
@@ -106,12 +139,14 @@ Some systems, Ubuntu 24.04 and later among them, refuse the user namespaces that
 
 ## When something does not work
 
+- **A settings file of an agent could not be written.** The window names the file and the reason, and what repairs it: `Try again` for a file that was busy, `Make it writable` for one of yours that may not be written, and `Open it` for one that cannot be read as its format, which the window then shows at the place, with `Edit` and `Save`.
+- **An older LEMON does not end.** The window says so and has `End it`. It asks once, names the process and what ends with it, and then starts its own.
 - **The package is not complete, or a file is damaged.** Compare it with its `.sha256`, and download or unpack it again.
 - **LEMON is open and cannot be replaced or removed.** Close its window. On Windows the message names the file or folder that is in use.
 - **The window says that the background program is missing.** The program's folder is not complete. Install LEMON again.
 - **LEMON cannot create or write its data folder.** Correct the permissions of the folder that the message names, or set `LEMONADE_ROOT`.
 - **No window opens.** Start the program in a terminal and read what it prints: `~/.local/opt/lemonade/lemonade-app` on Linux, `%LOCALAPPDATA%\Programs\lemonade\lemonade-app.exe` on Windows, `/Applications/LEMON.app/Contents/MacOS/lemonade-app` on macOS (or the same below `~/Applications`). `logs/window.log` in the data folder says what happened, too.
-- **A copy of the records.** Close LEMON first. Its background program goes on for 10 s after that, and for as long as a task that was started in Pro runs. Copy the data folder once `bin/lemonade-host status` in it (`bin\lemonade-host.exe status` on Windows) says `The LEMON host is not running.`
+- **A copy of the records.** Close LEMON first. Its background program goes on for 10 s after that, and for as long as a task that was started in LEMON runs. With `Stay reachable` on it does not end, so turn that off first. Copy the data folder once `bin/lemonade-host status` in it (`bin\lemonade-host.exe status` on Windows) says `The LEMON host is not running.`
 
 ## Building the packages
 

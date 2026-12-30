@@ -3,9 +3,16 @@
 // What the window shows and asks for (docs/desktop.md section 9). Field names are those of the Rust
 // structs in host/src/app/model.rs.
 import type { ChangeFile } from "./changes.js";
+import type { CodeRunRest } from "./coderun.js";
 import type { Actor, Coded, Tool } from "./journal.js";
 import type { Plan } from "./plan.js";
-import type { Approval, ApprovalDecision, RiskSignal, RuleRequest } from "./session.js";
+import type {
+  Approval,
+  ApprovalDecision,
+  ApprovalRule,
+  RiskSignal,
+  RuleRequest,
+} from "./session.js";
 
 /** A folder whose conversations called LEMON. */
 export interface Project {
@@ -22,11 +29,199 @@ export interface Project {
   opened: number | null;
   /** Requests that wait. */
   waiting: number;
+  checks: CheckCommand;
+  /** Whether its new conversations join by themselves (section 5.2): from its first call on. */
+  joins: boolean;
+  /**
+   * The repository it is a folder of, the same on every computer: the commit its history begins with
+   * (docs/inside.md section 9.3). Null without a repository or a commit. Absent from a host that
+   * does not say.
+   */
+  repo?: string | null;
+}
+
+/** The check command of a project (docs/desktop.md section 12.2): `set`, else `found`. */
+export interface CheckCommand {
+  /** The one the person set. */
+  set: string | null;
+  /** The one LEMON finds in the folder. */
+  found: string | null;
+}
+
+/** A file that differs from the last commit, as it stands in the folder. */
+export interface GitFile {
+  path: string;
+  /** `conflict`: a merge left more than one version of it. */
+  status: "added" | "modified" | "deleted" | "conflict";
+}
+
+/** Where a push of the branch goes. */
+export interface GitTarget {
+  remote: string;
+  branch: string;
+  /** False when the branch follows none yet: from the push on it follows this one. */
+  follows: boolean;
+  /** Commits the remote does not have, and commits only the remote had when git asked it last. */
+  ahead: number;
+  behind: number;
+}
+
+export interface GitStatus {
+  /** `empty`: it has no commit yet. */
+  repository: "none" | "empty" | "ready";
+  branch: string | null;
+  /** Null when a push goes nowhere: `refused.push` says why. */
+  target: GitTarget | null;
+  /**
+   * The remotes a push can name, when the branch follows none and the repository has several: then
+   * `target` is null and `git.push` takes one of them as `remote`. Empty in every other case, absent
+   * from an older host.
+   */
+  remotes?: string[];
+  /** Why a commit of any file, and why a push, would be refused now; null when it would not. */
+  refused: { commit: Coded | null; push: Coded | null };
+  /** Who commits. Where one is null, `git.commit` and `git.init` need it from the person. */
+  name: string | null;
+  email: string | null;
+  /** The first 5,000 files by name, and how many there are more. */
+  files: GitFile[];
+  more: number;
+}
+
+/** A branch that has commits which the checked-out branch lacks (`git.branches`). */
+export interface Branch {
+  /**
+   * What `branch.preview` and `branch.apply` take: `topic` for a branch of the repository,
+   * `origin/topic` for one of a remote.
+   */
+  name: string;
+  /** Its remote, which had it so when git asked last; null for a branch of the repository. */
+  remote: string | null;
+  /** Its newest commit, with its title and its time. */
+  commit: string;
+  title: string;
+  at: number;
+  /** Commits it has that the checked-out branch lacks, and commits of that one that it lacks. */
+  ahead: number;
+  behind: number;
+  /** The folder that has it checked out; null when none has. */
+  worktree: {
+    path: string;
+    /** The conversation whose agent has a turn there now; null when LEMON knows of none. */
+    call: CallId | null;
+    /** The Run whose copy it is, until that is applied or discarded. */
+    run: string | null;
+  } | null;
+}
+
+export interface Branches {
+  /** The checked-out branch; null when none is. */
+  into: string | null;
+  /** The one with the newest commit first, 200 at most, and how many there are more. */
+  branches: Branch[];
+  more: number;
+  /** When git asked a remote last; null when it never did, and when the last time failed. */
+  fetched: number | null;
+  /** Why no branch at all can be applied now, and why `git.fetch` would be refused; else null. */
+  refused: { apply: Coded | null; fetch: Coded | null };
+}
+
+/** What applying a branch to the checked-out one would do (`branch.preview`). */
+export interface BranchPreview {
+  branch: string;
+  /** The checked-out branch. */
+  into: string;
+  /** Names the newest commits of both, for `branch.apply`. */
+  digest: string;
+  /** `forward`: `into` only moves to the newest commit of `branch`. `merge`: a merge commit is made. */
+  how: "forward" | "merge";
+  /** The commits that come in, the newest first, 200 at most, and how many there are more. */
+  commits: { commit: string; title: string; author: string; at: number }[];
+  moreCommits: number;
+  /**
+   * What happens to the files of the folder: the first 5,000 by name, and how many there are more. With
+   * `conflicts` there is no result, and it is what the branch itself changed.
+   */
+  files: ChangedPath[];
+  moreFiles: number;
+  /** The files git cannot merge: both sides changed the same lines, or one deleted what the other changed. */
+  conflicts: string[];
+  /** Why `branch.apply` would be refused now; null when it would not. */
+  refused: Coded | null;
+}
+
+/** What `branch.apply` and `git.pull` did. */
+export interface BranchApplied {
+  /** The branch that came in; for a pull the one of the remote, such as `origin/main`. */
+  branch: string;
+  into: string;
+  /** `none`: a pull found nothing that `into` lacks. */
+  how: "forward" | "merge" | "none";
+  /** The commit `into` is at now. */
+  commit: string;
+  /** How many commits of `branch` came in, a merge commit not among them. */
+  commits: number;
+  /** What it changed in the folder: the first 5,000 files, and how many there are more. */
+  files: ChangedPath[];
+  moreFiles: number;
+}
+
+/** What a first commit of a folder would take (`git.look`). */
+export interface GitLook {
+  repository: "none" | "empty";
+  files: number;
+  bytes: number;
+  /** `git.init` refuses more files than these. */
+  most: number;
+  /**
+   * Folders that are usually not committed and are not ignored, all of one name together, the one with
+   * the most files first. `files` and `bytes` above count them too.
+   */
+  folders: { name: string; files: number; bytes: number }[];
+  /** The other files whose name says that they hold a secret. */
+  secrets: string[];
+  name: string | null;
+  email: string | null;
 }
 
 export type CallState = "working" | "waiting" | "idle" | "ended";
 /** The name of a called conversation everywhere: `<agent>/<conversation>`. */
 export type CallId = string;
+
+/** How LEMON reaches a conversation (docs/inside.md section 3). */
+export interface Reach {
+  /**
+   * `lemon`: LEMON runs its agent (work started in the app, and a called conversation LEMON went on
+   * with). `daemon`: Codex's shared daemon takes LEMON's messages. `hooks`: its own program runs it,
+   * and a hook of LEMON runs before each of its tool calls, where a pause and a stop hold. `none`:
+   * nothing of LEMON reaches it while it works, so it has no pause and no stop.
+   */
+  by: "lemon" | "daemon" | "hooks" | "none";
+  /**
+   * What a message does now. `now`: it is taken at once. `tool`: at the agent's next tool call.
+   * `turn`: when the turn that runs has ended, and LEMON goes on with the conversation then.
+   * `takes`: LEMON goes on with the conversation now, and the message is its next turn. `never`:
+   * nothing takes it, and `why` says so.
+   */
+  send: "now" | "tool" | "turn" | "takes" | "never";
+  /** The host's sentence for `never`, null otherwise. */
+  why: Coded | null;
+  /**
+   * The pause or the stop of the person that holds now, whatever runs the conversation: `pause` from
+   * the press until `Continue` or a message, `stop` until the turn has ended.
+   */
+  hold: "pause" | "stop" | null;
+}
+
+/** A usage limit that ended a turn of a conversation (docs/inside.md section 10). */
+export interface Limit {
+  /** When the record of the agent told of it. */
+  at: number;
+  /** The agent's own sentence, as its record has it. */
+  text: string;
+  /** When the agent is free again, where its record says so without a doubt; else null. */
+  until: number | null;
+}
 
 export interface Call {
   id: CallId;
@@ -55,6 +250,12 @@ export interface Call {
   resume: string | null;
   /** The first lines are still being read (section 6.2): 0 to 1, null when all is read. */
   reading: number | null;
+  reach: Reach;
+  /**
+   * Its last turn ended at a usage limit of its agent; null once a later turn began, and when it
+   * ended otherwise. Absent from a host that does not say.
+   */
+  limit?: Limit | null;
 }
 
 /** What `Always` would cover, made by the host from the request (section 7.9). */
@@ -92,6 +293,13 @@ export interface AppRequest {
   goesOn?: true;
   can: RequestAnswer[];
   offers: Offer[];
+  /**
+   * The permission modes Claude Code suggests with this request, by its own names and in its order
+   * (`acceptEdits`), for `mode` of `approval.decide`: `Allow` and `Start` can take one along. Empty when
+   * it suggests none, for every other agent, and when the request cannot be allowed here any more
+   * (section 7.3). Absent from an older host.
+   */
+  modes?: string[];
   detail: ToolDetail | QuestionDetail | PlanDetail | ApplyDetail | ConflictDetail;
   state: "open" | "ended";
   ended: {
@@ -140,6 +348,12 @@ export interface PlanDetail {
   /** The proposed plan; null when the agent wrote a text and reported no steps. */
   plan: string | null;
   text: string | null;
+  /**
+   * The last message of its agent in this turn, for a request that has neither `plan` nor `text`. It is
+   * no plan: a card says what it is. Null for every other request, and when the record has none
+   * (section 7.5). Absent from an older host.
+   */
+  lastMessage?: string | null;
   steps: number;
   size: number;
   /** The agent that proposes it, then the others whose conversations work in the project. */
@@ -159,6 +373,8 @@ export interface ApplyDetail {
   shared: string[] | null;
   /** Why it cannot be applied now, null when it can. */
   blocked: Coded | null;
+  /** Of what a partial approval left out (docs/inside.md section 5); absent for every other result. */
+  rest?: CodeRunRest;
 }
 
 /**
@@ -218,6 +434,20 @@ export interface Comparison {
 }
 /** `ok` is false for a command that ended with an error. */
 export type Shown = { text: string; ok: boolean };
+
+/** What a command of a conversation wrote, as the record of that conversation has it. */
+export interface Output {
+  /** The command as the agent ran it; null where the record does not have it. */
+  command: string | null;
+  /** The end of what it wrote, 256 KiB at most. Null where the record has no output for it. */
+  text: string | null;
+  /** How many bytes it wrote before `text` begins: 0 when `text` is all of it. */
+  before: number;
+  /** The code it ended with; null where the record does not say, and while it runs. */
+  exit: number | null;
+  /** How long it ran, in ms; null where the record does not say. */
+  took: number | null;
+}
 
 /** A recorded event as the timeline and the list of events show it (sections 12.5 and 14.6). */
 export interface AppEvent {
@@ -330,9 +560,58 @@ export interface AppState {
   records?: Coded | null;
 }
 
+/** This computer shown to another one for ten minutes (docs/inside.md section 9.2). */
+export interface PairOffer {
+  /**
+   * Where the other computer finds this one, each with the port and the likeliest first:
+   * `100.64.1.7:47110`. One of them is typed there.
+   */
+  addresses: string[];
+  /** Eight letters and digits. The page writes them in two groups of four. */
+  code: string;
+  /** When it ends. */
+  until: number;
+}
+
+/** A computer this one is paired with, as its host keeps it. */
+export interface Paired {
+  /** `h-` and sixteen hex digits of its key (docs/remote.md section 2). */
+  ref: string;
+  /** How it named itself. */
+  name: string;
+  /** Where its host is reached. */
+  address: string;
+}
+
+/**
+ * A paired computer as a host names it where it keeps something about it: the `ref` of a `Paired`,
+ * and its name for a sentence.
+ */
+export interface Far {
+  computer: string;
+  name: string;
+}
+
+/** A call of a plan tool that waits to be carried to the computer of its plan (section 9.3). */
+export interface PlanCarry {
+  /** Names it for `plan.carried`. */
+  id: string;
+  /** The repository of its project (`Project.repo`). */
+  repo: string;
+  /** The tool and what the agent gave it, as the plan tools take them (docs/desktop.md chapter 8). */
+  tool: string;
+  args: unknown;
+  /** The conversation that calls. */
+  from: { agent: Tool; conversation: string; title: string };
+}
+
 /** What the host needs of the settings. */
 export interface HostSettings {
-  codexWaitMs: 30000 | 60000 | 120000 | 300000;
+  /**
+   * How long a request of Codex waits in the window. 86400000 is `Until I answer`: then the hook of
+   * Codex has a longer limit, which Connect writes and Codex asks once to trust (sections 4.5, 7.6).
+   */
+  codexWaitMs: 30000 | 60000 | 120000 | 300000 | 540000 | 86400000;
 }
 
 export interface AppStorage {
@@ -350,7 +629,13 @@ export interface CallFile {
   config: string | null;
   process: { pid: number; start: number } | null;
   called: number;
+  /** 0 for a conversation that joined. */
   times: number;
+  /**
+   * Set while nobody called in the conversation: its project joins (section 5.2). `told` when its agent
+   * has had the text of section 5.4.
+   */
+  joined?: "untold" | "told";
 }
 
 export interface AppMethods {
@@ -379,6 +664,14 @@ export interface AppMethods {
     result: { seq: number; events: AppEvent[]; more: boolean };
   };
   /**
+   * Turns it on or off that the new conversations of a project join by themselves (section 5.2). Those
+   * that joined stay.
+   */
+  "app.joins": {
+    params: { project: string; joins: boolean; change: string };
+    result: Record<string, never>;
+  };
+  /**
    * Instructions and messages as they were written (section 14.7), where an event has one line of
    * them: 100 events at most. An event that is neither, or of another project, is left out.
    */
@@ -396,6 +689,11 @@ export interface AppMethods {
     result: { sets: ChangeSet[]; files: ChangedPath[] };
   };
   "app.compare": { params: { run: string; path: string }; result: Comparison };
+  /** The check command of a project (section 12.2). An empty one takes away what the person set. */
+  "app.checks": {
+    params: { project: string; command: string; change: string };
+    result: CheckCommand;
+  };
   "app.settings": { params: Partial<HostSettings> & { change?: string }; result: HostSettings };
   "app.empty": { params: { project: string; change: string }; result: AppStorage };
   /** Stops all work that was started in the app (10.3). */
@@ -428,6 +726,186 @@ export interface AppMethods {
       at: number;
       tests: { path: string; title: string | null; lines: string[] }[];
     } | null;
+  };
+  /**
+   * What a command wrote (docs/inside.md section 10). `event`: a `run` or a `check` of `app.events`. The
+   * host reads it from the record of the conversation when it is asked, and stores none of it.
+   */
+  "app.output": { params: { project: string; event: number }; result: Output };
+  /**
+   * The text of the person for a file of the project's folder (docs/inside.md section 10). `was`: the
+   * hash `journal.file` gave for what the view read. The file is written only while it still has that
+   * hash, through a temporary name and a rename, and the save is a change of the person. Text files of
+   * 1 MiB at most.
+   */
+  "file.write": {
+    params: { project: string; path: string; text: string; was: string; change: string };
+    result: { hash: string; size: number };
+  };
+  /**
+   * The branch, where a push of it goes, who commits, and the files that differ from the last commit,
+   * or those of `files` that do. It changes nothing.
+   */
+  "git.status": { params: { project: string; files?: string[] }; result: GitStatus };
+  /**
+   * One commit of these files as they stand in the folder, and of nothing else. `name` and `email` are
+   * kept in the configuration of this repository.
+   */
+  "git.commit": {
+    params: {
+      project: string;
+      message: string;
+      files: string[];
+      name?: string;
+      email?: string;
+      change: string;
+    };
+    result: { commit: string; files: GitFile[] };
+  };
+  /**
+   * Opens the offer to pair (docs/inside.md section 9.2), or answers the one that is open. `name`:
+   * how this computer is called on the other one. `addresses`: those of this computer to listen at,
+   * without a port. `replace`: the paired computer whose place the new pairing takes.
+   */
+  "pair.offer": {
+    params: { name: string; addresses: string[]; replace?: string };
+    result: PairOffer;
+  };
+  "pair.cancel": { params: Record<string, never>; result: Record<string, never> };
+  /** Pairs with the computer that shows this address and this code. */
+  "pair.join": {
+    params: { name: string; address: string; code: string; replace?: string; change: string };
+    result: Paired;
+  };
+  /** `reachable`: the host does not end when its window is gone (`Stay reachable`). */
+  "pair.list": {
+    params: Record<string, never>;
+    result: { computers: Paired[]; offer: PairOffer | null; reachable: boolean };
+  };
+  /** Forgets a paired computer on this one. */
+  "pair.remove": { params: { ref: string; change: string }; result: Record<string, never> };
+  /**
+   * The calls of plan tools that wait here for the computer of their plan (docs/inside.md section
+   * 9.3), after at most `wait` ms when there is none. `plans`: where the plan of a repository lives,
+   * as the window that asks sees it; the host keeps that. A call that was given out and is not
+   * answered within 20 s is given out again.
+   */
+  "plan.carry": {
+    params: { plans: ({ repo: string } & Far)[]; wait?: number };
+    result: { calls: PlanCarry[] };
+  };
+  /** The answer of the plan's computer to a call that was carried there, or why there is none. */
+  "plan.carried": {
+    params: { id: string; answer: { result: unknown } | { refused: Coded } };
+    result: Record<string, never>;
+  };
+  /**
+   * Does a plan tool for a conversation of another computer, in the plan of the project here whose
+   * repository is `repo`. `change` is the `id` of the call, so that it is done once.
+   */
+  "plan.far": {
+    params: {
+      repo: string;
+      tool: string;
+      args: unknown;
+      from: PlanCarry["from"] & Far;
+      change: string;
+    };
+    result: unknown;
+  };
+  /**
+   * The plan of this project gives way to the one of another computer: it is kept as replaced, and
+   * the conversations here report to that computer from then on.
+   */
+  "plan.yield": {
+    params: { project: string; to: Far; change: string };
+    result: Record<string, never>;
+  };
+  "pair.reachable": { params: { on: boolean; change: string }; result: { on: boolean } };
+  /**
+   * A rule the person makes without a request (docs/inside.md section 6). It allows the commands that
+   * begin with these words, or the edits of this file or below this folder of the project.
+   * `project`: where it counts, null for all projects. The host makes one rule for each agent whose
+   * tool has a name of its own, and answers them.
+   */
+  "rule.add": {
+    params: {
+      project: string | null;
+      what: { command: string } | { path: string };
+      change: string;
+    };
+    result: { rules: ApprovalRule[] };
+  };
+  /** The branch goes to its `GitTarget`. `commits` is 0 when the remote had them all. */
+  "git.push": {
+    /** `remote`: one of `GitStatus.remotes`. The branch follows its branch of that remote from then on. */
+    params: { project: string; remote?: string; change: string };
+    result: { remote: string; branch: string; commits: number };
+  };
+  /**
+   * The branches with something new for the checked-out one: those of the repository, and those of its
+   * remotes as git knows them since it asked last. It asks no network and changes nothing.
+   */
+  "git.branches": { params: { project: string }; result: Branches };
+  /**
+   * Asks the remotes for their branches, and forgets those that are gone there. `fetched`: when that
+   * was. `changed`: how many branches of the remotes are new, gone or at another commit.
+   */
+  "git.fetch": {
+    params: { project: string; change: string };
+    result: { fetched: number; changed: number };
+  };
+  /**
+   * Asks the remote for the branch that a push goes to (`GitTarget`), and brings it into the
+   * checked-out one as `branch.apply` does. It pushes nothing.
+   */
+  "git.pull": {
+    /**
+     * `remote`: one of `GitStatus.remotes`, for a branch that follows none: its branch of the same
+     * name there is asked. `name` and `email`: as `branch.apply` takes them.
+     */
+    params: { project: string; remote?: string; name?: string; email?: string; change: string };
+    result: BranchApplied;
+  };
+  /** `branch`: the `name` of a `Branch`. It changes nothing. */
+  "branch.preview": { params: { project: string; branch: string }; result: BranchPreview };
+  /**
+   * Brings the branch into the checked-out one, whole or not at all. `digest`: the one of the preview.
+   * When one of the two has moved since, it is refused with `branch.refused.moved`.
+   */
+  "branch.apply": {
+    /**
+     * `name` and `email`: who makes the merge commit, where git has none of its own
+     * (`GitStatus.name`, `GitStatus.email`). Both are stored for the repository, as a commit stores them.
+     */
+    params: {
+      project: string;
+      branch: string;
+      digest: string;
+      name?: string;
+      email?: string;
+      change: string;
+    };
+    result: BranchApplied;
+  };
+  /**
+   * Makes a branch whose newest commit has the files of the folder as an undo would leave them
+   * (docs/inside.md section 8): `preview` and `digest` are those of `revert.preview`. The folder, its
+   * index and the checked-out branch stay as they are. `files`: how many differ from the folder.
+   */
+  "branch.at": {
+    params: { project: string; preview: string; digest: string; change: string };
+    result: { branch: string; commit: string; files: number };
+  };
+  /** `root` is the folder of a project that is no repository or has no commit. It changes nothing. */
+  "git.look": { params: { root: string }; result: GitLook };
+  /**
+   * The repository where there is none, and one commit of everything that is not ignored. `ignore`: names
+   * and paths that go into `.gitignore` first. `files`: how many files the commit has.
+   */
+  "git.init": {
+    params: { root: string; ignore: string[]; name?: string; email?: string; change: string };
+    result: { commit: string; branch: string; files: number };
   };
   "call.open": {
     params: { call: CallFile };
@@ -462,5 +940,7 @@ export interface CardDecision {
   rule?: RuleRequest;
   /** The question's text to the label, the labels or the words of the person (section 7.4). */
   answers?: Record<string, string | string[]>;
+  /** With `allow` alone: one of the request's `modes`, which Claude Code works in from then on. */
+  mode?: string;
   change: string;
 }

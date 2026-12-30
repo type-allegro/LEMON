@@ -4,6 +4,7 @@ import type { AppEvent, Call } from "../../../shared/app.ts";
 import type { PlanStep } from "../../../shared/plan.ts";
 import type { View } from "../harness.ts";
 import { planAsText } from "../asks/table.ts";
+import { reachOf } from "../../../ui/state/testing.ts";
 import { drafts, type Sample } from "../sample.ts";
 import type { Shot } from "../table.ts";
 
@@ -33,6 +34,7 @@ export const planner = (sample: Sample, state: Call["state"]): Call => ({
   ...{ id: "claude-code/limits", project: sample.settings.project!, origin: "called", run: null },
   ...{ agent: "claude-code", conversation: "limits", session: 1, title: "", state },
   ...{ called: sample.now, ended: null, resume: null, reading: null },
+  reach: reachOf({ origin: "called", agent: "claude-code", state }),
 });
 /** The turn ended before the person started the plan (14.11). */
 const notStarted: Change = (sample) => {

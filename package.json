@@ -1,7 +1,7 @@
 {
   "name": "lemonade",
   "productName": "LEMON",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "description": "A window beside your coding agent: the plan and the progress of a conversation, live, and the agent's requests to answer",
   "main": "dist/app/desktop/main.js",

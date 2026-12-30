@@ -5,6 +5,8 @@ import type { ChangeScope } from "../../../shared/changes.ts";
 import type { CodeRun } from "../../../shared/coderun.ts";
 import type { Decision, Tool } from "../../../shared/journal.ts";
 import { useData } from "../../state/data.ts";
+import { useFar } from "../../state/far.ts";
+import { whereIs } from "../../state/keyed.ts";
 import { useLoaded } from "../../state/loaded.ts";
 import { useCode } from "./code.ts";
 import { useRecorded } from "./recorded.ts";
@@ -68,7 +70,10 @@ export function useRuns() {
 /** That work with `run`, which can have ended long before the newest. Undefined until it is known. */
 export function useRunsWith(run: string | null): readonly CodeRun[] | undefined {
   const project = useShown();
-  const changed = useData(({ runs }) => `${runs}`);
+  const here = useData(({ runs }) => runs);
+  // A Run of a paired computer changes with the news of that one: `Data.runs` counts only those here.
+  const there = useFar(({ computers }) => computers[whereIs(run)?.computer ?? ""]?.runs ?? 0);
+  const changed = `${here} ${there}`;
   const newest = useRuns().data?.runs;
   const isOlder = run !== null && newest !== undefined && !newest.some(({ id }) => id === run);
   const asked = isOlder && project !== null ? { workspace: project, run, limit: 1 } : null;

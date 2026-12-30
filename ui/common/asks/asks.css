@@ -157,7 +157,15 @@
   gap: 7px;
 }
 
-/* The text of a plan. What goes on below its edge gets lost in it. */
+/* The text of a plan, or the last message in its place. What goes on below its edge gets lost in it. */
+.asks-text-name {
+  margin-top: 14px;
+  color: var(--text-second);
+  font-weight: var(--weight-firm);
+}
+.asks-inside > .asks-text-name + .asks-text {
+  margin-top: 6px;
+}
 .asks-text {
   position: relative;
   border: 1px solid var(--line-firm);
@@ -234,6 +242,16 @@
 }
 .asks-refused > svg {
   margin-top: 2px;
+}
+
+/* An answer with the permission mode Claude Code suggests: beside the others where there is room, else
+   below them. The name of a mode is as long as it is. */
+.asks-foot .asks-mode {
+  min-width: 0;
+  padding-block: 4px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .asks-choose {

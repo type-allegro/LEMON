@@ -20,12 +20,14 @@ use super::{
         self, Agent, AgentResult, AgentVerify, Attempt, Base, Change, Conflict, Merge, Pick, Place,
         Reason, Run, Verification, said,
     },
+    rest,
     share::{self, Shares},
     shells::Interpreter,
     text, unknown_run, verify, versions,
 };
 use crate::{
     api::{ApiError, ApiResult, ErrorKind, fail, refuse},
+    app::git::commit_of,
     coded,
     coded::Coded,
     journal::{Shared, internal},
@@ -33,7 +35,7 @@ use crate::{
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeSet, HashSet},
+    collections::{BTreeSet, HashSet, VecDeque},
     path::{Path, PathBuf},
     sync::{Arc, PoisonError, Weak, atomic::Ordering},
     thread,
@@ -222,6 +224,16 @@ fn no_base(e: NoSnapshot) -> Coded {
     }
 }
 
+/// What the refs of a folder say that a Run could begin in, or why none could: no repository, no commit.
+pub(crate) fn can_begin(repo: &Path) -> ApiResult<Refs> {
+    git::refs(repo).map_err(|e| refused(no_base(e)))
+}
+
+/// git could not capture a folder; `e` says why, for the log.
+pub(crate) fn not_captured(e: String) -> ApiError {
+    refused(no_base(NoSnapshot::Capture(e)))
+}
+
 /// The main checkout as a new Run finds it, with the files `also` git ignores there, read without the
 /// engine lock.
 fn read_folder(state: &State, repo: &Path, also: &[String]) -> ApiResult<Snapshot> {
@@ -266,6 +278,7 @@ fn base_of(repo: &Path, number: i64, seen: &Snapshot) -> Result<Base, Coded> {
         digest: seen.digest.clone(),
         kinds: true,
         branch: seen.refs.branch.clone(),
+        ..Base::default()
     })
 }
 
@@ -273,7 +286,7 @@ fn base_of(repo: &Path, number: i64, seen: &Snapshot) -> Result<Base, Coded> {
 /// each queued with the worktree and branch it is to get. Its base has no commit yet: the caller
 /// makes it (`base_of`), or the background pass does. The caller holds the claim of the workspace's
 /// next number until the Run is stored.
-fn draft(
+pub(super) fn draft(
     state: &State,
     journal: &Shared,
     spec: &Spec,
@@ -293,7 +306,7 @@ fn draft(
     let id = format!("cr-{}", &uuid::Uuid::new_v4().simple().to_string()[..16]);
     let verify = match &spec.verify {
         Some(v) => Some(v.trim().to_owned()).filter(|v| !v.is_empty()),
-        None => verify::detect(repo, None),
+        None => verify::of_project(journal, &spec.workspace, repo)?,
     };
     let task = spec.task.clone();
     let title = title_of(spec.title.as_deref(), &task);
@@ -407,18 +420,37 @@ fn suffix_of(id: &str) -> &str {
     id.get(3..11).unwrap_or(id)
 }
 
-/// Stores a drafted Run with its first events, together with the Run it replaces if there is one.
+/// Stores a drafted Run, together with the Run it replaces if there is one.
 fn store_new(
     journal: &Shared,
     run: &mut Run,
     replaced: Option<&mut Run>,
     now: i64,
 ) -> ApiResult<()> {
+    journal.with(|j| {
+        j.transact(|c| {
+            insert_new(c, run, now)?;
+            if let Some(old) = replaced {
+                model::save(c, old, now)?;
+            }
+            Ok(())
+        })
+        .map_err(internal)
+    })
+}
+
+/// Writes a drafted Run with its first events, in `c`'s transaction.
+pub(super) fn insert_new(c: &Connection, run: &mut Run, now: i64) -> anyhow::Result<()> {
+    let mut base = json!({
+        "head": run.base.head, "commit": run.base.commit, "dirty": run.base.dirty,
+    });
+    if let Some(from) = &run.base.from {
+        base["from"] = json!(from);
+    }
     run.push(
         "run.created",
         json!({
-            "number": run.number, "title": run.title, "task": run.task,
-            "base": { "head": run.base.head, "commit": run.base.commit, "dirty": run.base.dirty },
+            "number": run.number, "title": run.title, "task": run.task, "base": base,
             "verify": run.verify, "hold": run.hold, "agents": run.agents.len(),
         }),
     );
@@ -435,21 +467,12 @@ fn store_new(
             json!({ "agent": agent.id, "number": 1 }),
         ));
     }
-    journal.with(|j| {
-        j.transact(|c| {
-            c.execute(
-                "UPDATE workspaces SET next_run=next_run+1 WHERE id=?1",
-                [&run.workspace],
-            )?;
-            model::insert(c, run)?;
-            model::save(c, run, now)?;
-            if let Some(old) = replaced {
-                model::save(c, old, now)?;
-            }
-            Ok(())
-        })
-        .map_err(internal)
-    })
+    c.execute(
+        "UPDATE workspaces SET next_run=next_run+1 WHERE id=?1",
+        [&run.workspace],
+    )?;
+    model::insert(c, run)?;
+    model::save(c, run, now)
 }
 
 /// The result of a worktree: its branch head and the files it changes against the base.
@@ -515,9 +538,24 @@ pub fn start(state: &State, journal: &Shared, p: StartParams, now: i64) -> ApiRe
     // base (`capture_base`), makes the worktrees side by side and starts the agents, all in the
     // same pass (section 14.3). A request through `lemonade-host client` must answer within 30 s, and
     // reading a large folder with git takes longer than that on a busy machine.
-    let refs = git::refs(&repo).map_err(|e| refused(no_base(e)))?;
+    let refs = can_begin(&repo)?;
+    // A branch is a commit already: there is no folder to capture.
+    let from = match p.base {
+        Some(name) => Some((commit_of(&repo, &name)?, name)),
+        None => None,
+    };
     let _number = state.claims.take(&format!("number/{}", spec.workspace));
     let mut run = draft(state, journal, &spec, &repo, &refs, now)?;
+    if let Some((commit, name)) = from {
+        run.base = Base {
+            digest: git::digest_at(&commit),
+            head: commit.clone(),
+            commit,
+            kinds: true,
+            from: Some(name),
+            ..run.base
+        };
+    }
     store_new(journal, &mut run, None, now)?;
     Ok(model::view(&run))
 }
@@ -1194,15 +1232,20 @@ fn start_base_job(state: &Arc<State>, run: &Run) {
     });
 }
 
-/// The base of a Run that `coderun.start` stored without one: the folder as it is now. A folder
-/// that git cannot capture ends the Run with the reason on its page: no agent has started.
+/// The base of a Run that was stored without one: the folder as it is now. A folder that git cannot
+/// capture ends a new Run with the reason on its page: no agent has started. What an approval left out
+/// is a result, so it stays and says the reason: a retry captures the folder again.
 fn capture_base(state: &State, journal: &Shared, run_id: &str) -> ApiResult<()> {
     let run = load(journal, run_id)?;
     if model::is_final(&run.state) || !run.base.commit.is_empty() {
         return Ok(());
     }
     let repo = repo_of(journal, &run)?;
-    let base = git::snapshot(&repo, &state.tmp(), &[])
+    // As for a recheck: what stands where the files of a rest go, whatever git thinks of it.
+    let of_rest = run.base.rest.iter();
+    let paths = of_rest.flat_map(|rest| rest.applied.iter().chain(&rest.files));
+    let paths: BTreeSet<&str> = paths.map(String::as_str).collect();
+    let base = git::snapshot(&repo, &state.tmp(), &folder::standing(&repo, &paths))
         .map_err(no_base)
         .and_then(|seen| base_of(&repo, run.number, &seen));
     let now = now_ms();
@@ -1217,7 +1260,19 @@ fn capture_base(state: &State, journal: &Shared, run_id: &str) -> ApiResult<()> 
                 "run.base",
                 json!({ "head": base.head, "commit": base.commit, "dirty": base.dirty }),
             );
-            run.base = base;
+            run.base = Base {
+                rest: run.base.rest.take(),
+                whole: run.base.whole.take(),
+                ..base
+            };
+        }
+        Err(reason) if run.base.rest.is_some() => {
+            let why = refused(reason);
+            for i in 0..run.agents.len() {
+                let error = said(text::start_failed(&run.agents[i].tool, &why));
+                end_attempt(&mut run, i, "failed", json!({ "error": error }), now);
+                run.agents[i].state = "failed".to_owned();
+            }
         }
         Err(reason) => {
             for i in 0..run.agents.len() {
@@ -1274,7 +1329,7 @@ fn prepare(state: &State, journal: &Shared, run_id: &str, agent_id: &str) -> Api
         suffix_of(&run.id),
     );
     let picked = (made.is_ok() && agent.attempt.is_pick())
-        .then(|| pick(&dir, &run, agent, agent.attempt.reason.pick.as_ref()));
+        .then(|| pick(state, &dir, &run, agent, agent.attempt.reason.pick.as_ref()));
     let now = now_ms();
     let _guard = state.lock();
     let mut run = load(journal, run_id)?;
@@ -1327,18 +1382,30 @@ fn prepare(state: &State, journal: &Shared, run_id: &str, agent_id: &str) -> Api
     save(journal, &mut run, now)
 }
 
-/// Re-applies an agent's whole result, one commit against the old base, onto the new one.
-fn pick(dir: &Path, run: &Run, agent: &Agent, pick: Option<&Pick>) -> Picked {
-    let applied = match pick {
-        None => Ok(true),
-        Some(p) => {
-            let message = format!("LEMON Run #{} agent {}: {}", p.run, agent.letter, run.title);
-            match git::commit_tree(dir, &format!("{}^{{tree}}", p.commit), &p.base, &message) {
-                Ok(commit) => git::cherry_pick(dir, &commit),
-                Err(e) => Err(e),
-            }
+/// Re-applies a result, one commit against the old base, onto the new one: `false` when it conflicts
+/// with what the folder has now. Of a result that was applied in part, only the files that are left.
+/// Those that were applied are in the new base, and git must not take one of them for the new name of a
+/// file that is left.
+fn re_apply(state: &State, dir: &Path, pick: &Pick, message: &str) -> Result<bool, String> {
+    let tree = match &pick.files {
+        None => format!("{}^{{tree}}", pick.commit),
+        Some(files) => {
+            let left: HashSet<&str> = files.iter().map(String::as_str).collect();
+            let mut changes = git::diff_files(dir, &pick.base, &pick.commit)?;
+            changes.retain(|change| left.contains(change.path.as_str()));
+            git::tree_with(dir, &state.tmp(), &pick.base, &changes)?
         }
     };
+    let commit = git::commit_tree(dir, &tree, &pick.base, message)?;
+    git::cherry_pick(dir, &commit, pick.files.is_none())
+}
+
+/// Re-applies an agent's result in its new copy.
+fn pick(state: &State, dir: &Path, run: &Run, agent: &Agent, pick: Option<&Pick>) -> Picked {
+    let applied = pick.map_or(Ok(true), |p| {
+        let message = format!("LEMON Run #{} agent {}: {}", p.run, agent.letter, run.title);
+        re_apply(state, dir, p, &message)
+    });
     let result = match applied {
         Ok(false) => return Picked::Conflict,
         Ok(true) => result_of(dir, &run.base.commit),
@@ -1729,7 +1796,7 @@ fn end_turn(state: &State, run: &Run, i: usize) -> TurnWork {
 }
 
 /// The agent has a result: its worktree is verified next, or the agent is done when the Run has no
-/// verify command.
+/// verify command or the copy is no whole project (`Run::has_part`).
 fn record_result(run: &mut Run, i: usize, result: AgentResult, now: i64) {
     let agent = &run.agents[i];
     let old = agent.result.as_ref();
@@ -1753,10 +1820,11 @@ fn record_result(run: &mut Run, i: usize, result: AgentResult, now: i64) {
         json!({ "agent": id, "commit": result.commit, "files": result.files,
                 "added": result.added, "removed": result.removed }),
     );
+    let is_checked = run.verify.is_some() && !run.has_part(&run.agents[i]);
     let agent = &mut run.agents[i];
     agent.result = Some(result);
     agent.verify = None;
-    if run.verify.is_some() {
+    if is_checked {
         agent.attempt.state = "verifying".to_owned();
         agent.state = "verifying".to_owned();
     } else {
@@ -2136,7 +2204,8 @@ fn continue_merge(state: &State, journal: &Shared, run_id: &str) -> ApiResult<()
 }
 
 /// The merge of section 14.4: a scratch worktree at the base, each agent's branch in letter order,
-/// stopping at a conflict; continued once every conflict of the step is resolved. The worktree may
+/// stopping at a conflict; continued once every conflict of the step is resolved. A rest takes the
+/// merged result it is of instead, unless that does not fit the folder as one. The worktree may
 /// be further than the Run says, when the host ended before the last step was recorded: a merge in
 /// progress there names the agent it is at.
 fn carry_merge(state: &State, run: &mut Run, repo: &Path) {
@@ -2151,6 +2220,22 @@ fn carry_merge(state: &State, run: &mut Run, repo: &Path) {
             waits: std::mem::take(&mut run.merge.waits),
             ..Merge::default()
         };
+        if let Some(whole) = run.stands_in() {
+            let message = format!("LEMON Run #{}: {}", whole.run, run.title);
+            match re_apply(state, &dir, whole, &message) {
+                Ok(true) => {
+                    run.merge.merged = run.agents.iter().map(|a| a.letter.clone()).collect();
+                    record_merged(run, &dir);
+                    return;
+                }
+                Ok(false) => {}
+                Err(e) => {
+                    log(&e);
+                    run.merge.error = Some("merge".to_owned());
+                    return;
+                }
+            }
+        }
         merge_next(run, &dir, None);
         return;
     }
@@ -2258,6 +2343,11 @@ fn merge_next(run: &mut Run, dir: &Path, mut in_progress: Option<String>) {
             }
         }
     }
+    record_merged(run, dir);
+}
+
+/// The merge worktree holds the merged result: its commit and its files.
+fn record_merged(run: &mut Run, dir: &Path) {
     let (head, changes) = match git::head_and_changes(dir, &run.base.commit) {
         Ok(end) => end,
         Err(e) => {
@@ -2665,7 +2755,7 @@ fn tidy_approvals(state: &Arc<State>) {
 }
 
 /// Whether the worktrees of `id` can go: `Some` with the Run when it is final and with `None` when
-/// there is no such Run. A Run that a recheck replaced keeps them until its results are re-applied.
+/// there is no such Run. One that a newer Run goes on for keeps them until that has its results.
 #[allow(clippy::option_option)]
 fn removable(journal: &Shared, id: &str) -> ApiResult<Option<Option<Run>>> {
     journal.with(|j| {
@@ -2675,17 +2765,11 @@ fn removable(journal: &Shared, id: &str) -> ApiResult<Option<Option<Run>>> {
         if !model::is_final(&run.state) {
             return Ok(None);
         }
-        let next = match &run.successor {
-            Some(next) => model::load(j.db(), next).map_err(internal)?,
-            None => None,
-        };
-        let picking = next.is_some_and(|n| {
-            !model::is_final(&n.state)
-                && n.agents
-                    .iter()
-                    .any(|a| a.attempt.reason.prepare && a.attempt.is_pick())
-        });
-        Ok((!picking).then_some(Some(run)))
+        // The rest of a result can be checked again before it was made: the first Run still has it then.
+        let next = model::newest(j.db(), id).map_err(internal)?;
+        let next = model::load(j.db(), &next).map_err(internal)?;
+        let is_needed = next.is_some_and(|next| next.takes());
+        Ok((!is_needed).then_some(Some(run)))
     })
 }
 
@@ -2706,25 +2790,30 @@ fn remove_worktrees(state: &State, journal: &Shared, id: &str, run: Option<&Run>
 /// `interrupted`; a cancelling Run becomes `cancelled` with `confirmedAt` null; nothing restarts
 /// without a command; a pending approval is replayed (section 14.5). An attempt whose worktree was
 /// still being made, or whose result was being re-applied, was queued and is lost as well: its
-/// retry does that again. The worktrees of final Runs are left to the sweep.
+/// retry does that again. What an approval left out is made by git alone, and that goes on; only its
+/// checks wait for a command. The worktrees of final Runs are left to the sweep.
 pub fn recover(state: &State, journal: &Shared) {
     let _guard = state.lock_to_recover();
     let now = now_ms();
     let ids = journal
         .with(|j| model::open_runs(j.db()).map_err(internal))
         .unwrap_or_default();
-    for id in ids {
+    let mut ids = VecDeque::from(ids);
+    while let Some(id) = ids.pop_front() {
         let Ok(mut run) = load(journal, &id) else {
             continue;
         };
         if run.applying {
             super::apply::replay(state, journal, &mut run, now);
+            // The Run of what the approval left out was made with it.
+            ids.extend(run.successor);
             continue;
         }
         let mut lost = Vec::new();
         for i in 0..run.agents.len() {
             let attempt_state = run.agents[i].attempt.state.clone();
-            let queued_lost = attempt_state == "queued" && !run.hold;
+            let queued_lost =
+                attempt_state == "queued" && !run.hold && !run.has_part(&run.agents[i]);
             if attempt_state == "stopping" {
                 end_attempt(&mut run, i, "cancelled", Value::Null, now);
                 after_stop(&mut run, i);
@@ -2757,11 +2846,14 @@ pub fn recover(state: &State, journal: &Shared) {
         }
         // No agent starts by itself after a host start, not even at what it was asked before.
         reopen_queued(&mut run, None);
-        let merged_unverified =
-            run.merge.state == "merged" && run.verification.is_none() && !run.unchecked();
+        let is_made = |a: &Agent| matches!(a.state.as_str(), "queued" | "done");
+        let makes_rest = run.stands_in().is_some() && run.agents.iter().all(is_made);
+        let is_to_check = (run.merge.state == "merged" || makes_rest)
+            && run.verification.is_none()
+            && !run.unchecked();
         if run.cancel_at.is_some() {
             run.unconfirmed = true;
-        } else if !lost.is_empty() || merged_unverified {
+        } else if !lost.is_empty() || is_to_check {
             run.interrupted = true;
             run.push("run.interrupted", json!({ "lost": lost }));
         }
@@ -2982,7 +3074,7 @@ pub fn cancel(
 /// 12.10). It is interrupted as after a host start: nothing goes on without a command
 /// (`coderun.resume`, `coderun.retry`), and the copies stay until the person discards the Run. One
 /// that is being applied or cancelled ends by itself, and one that waits to be applied has nothing
-/// to stop.
+/// to stop. No agent works while git makes what an approval left out: only its checks stop.
 pub fn interrupt(state: &State, journal: &Shared, id: &str, now: i64) -> ApiResult<()> {
     let _guard = state.lock();
     let mut run = load(journal, id)?;
@@ -2990,13 +3082,17 @@ pub fn interrupt(state: &State, journal: &Shared, id: &str, now: i64) -> ApiResu
         run.state.as_str(),
         "running" | "pausing" | "paused" | "blocked"
     );
-    if !works || run.applying || run.cancel_at.is_some() {
+    let makes_rest = run.stands_in().is_some() && run.unchecked();
+    if !works || run.applying || run.cancel_at.is_some() || makes_rest {
         return Ok(());
     }
     let driven = state.driven()?;
     reopen_queued(&mut run, None);
     for i in 0..run.agents.len() {
-        stop_attempt(journal, &*driven, &mut run, i, now, None);
+        let agent = &run.agents[i];
+        if !(agent.attempt.to_prepare() && run.has_part(agent)) {
+            stop_attempt(journal, &*driven, &mut run, i, now, None);
+        }
     }
     run.interrupted = true;
     run.push("run.interrupted", json!({ "lost": [] }));
@@ -3517,7 +3613,7 @@ fn reopen_queued(run: &mut Run, by: Option<&str>) {
 }
 
 /// `coderun.setVerify { verify }`: the command for this Run; each done worktree and the merged
-/// tree are verified again with it.
+/// tree are verified again with it. Of a rest the merged tree alone, which stays as it is.
 pub fn set_verify(
     state: &State,
     journal: &Shared,
@@ -3534,9 +3630,16 @@ pub fn set_verify(
     final_refusal(&run)?;
     if run.verify.as_deref() != Some(command) {
         run.verify = Some(command.to_owned());
-        discard_merge(&mut run, "verify");
-        for agent in run.agents.iter_mut() {
-            if agent.state == "done" && agent.result.is_some() && !agent.attempt.is_active() {
+        if run.stands_in().is_some() && run.merge.state == "merged" {
+            run.verification = None;
+        } else {
+            discard_merge(&mut run, "verify");
+        }
+        for i in 0..run.agents.len() {
+            let is_checked = !run.has_part(&run.agents[i]);
+            let agent = &mut run.agents[i];
+            let is_done = agent.state == "done" && agent.result.is_some();
+            if is_checked && is_done && !agent.attempt.is_active() {
                 agent.verify = None;
                 agent.attempt.state = "verifying".to_owned();
                 agent.attempt.ended = None;
@@ -3593,10 +3696,13 @@ fn recheck_refusal(run: &Run, moved: bool) -> ApiResult<()> {
             "Your folder has not changed since this task started: there is nothing to recheck."
         )));
     }
+    // What an approval left out did not fit the folder: it is still there, and tried on the next one.
+    let has_none =
+        |a: &Agent| a.result.is_none() && (a.attempt.state == "queued" || !run.has_part(a));
     if run
         .agents
         .iter()
-        .any(|a| a.result.is_none() || a.attempt.is_active())
+        .any(|a| has_none(a) || a.attempt.is_active())
     {
         return Err(refused(coded!(
             "run.refused.recheckTooEarly",
@@ -3605,6 +3711,26 @@ fn recheck_refusal(run: &Run, moved: bool) -> ApiResult<()> {
         )));
     }
     Ok(())
+}
+
+/// What a Run is made of that goes on with the results of `run`.
+pub(super) fn spec_of(run: &Run) -> Spec {
+    let first = run.agents.first().map(|a| &a.attempt.reason);
+    let agent = |a: &Agent| AgentSpec {
+        tool: a.tool.clone(),
+        model: a.model.clone(),
+        extra: a.extra.clone(),
+    };
+    Spec {
+        workspace: run.workspace.clone(),
+        title: Some(run.title.clone()),
+        task: run.task.clone(),
+        agents: run.agents.iter().map(agent).collect(),
+        verify: Some(run.verify.clone().unwrap_or_default()),
+        hold: false,
+        tools: first.and_then(|r| r.tools.clone()),
+        effort: first.and_then(|r| r.effort.clone()),
+    }
 }
 
 /// `coderun.recheck`: a successor Run on the folder as it is now; the old Run ends `superseded`
@@ -3617,9 +3743,13 @@ pub fn recheck(state: &State, journal: &Shared, id: &str, now: i64) -> ApiResult
     // The person's own files where the agents wrote theirs, in the new base whatever git thinks of them.
     let versions = run.versions();
     let agents = versions.agents.iter().flat_map(|(_, of)| of.keys());
-    let paths: BTreeSet<&str> = versions.merged.keys().chain(agents).copied().collect();
+    let mut paths: BTreeSet<&str> = versions.merged.keys().chain(agents).copied().collect();
+    if let Some(rest) = &run.base.rest {
+        paths.extend(rest.applied.iter().chain(&rest.files).map(String::as_str));
+    }
     let seen = read_folder(state, &repo, &folder::standing(&repo, &paths))?;
-    let moved = seen.digest != run.base.digest || {
+    let is_unmade = run.base.whole.is_some() && run.merge.commit.is_none();
+    let moved = seen.digest != run.base.digest || is_unmade || {
         let in_the_way = merged_files(state, &repo, &run).and_then(|files| {
             let names = folder::names_of(&repo, files.iter().map(|f| f.path.as_str()));
             folder::in_the_way(&repo, &files, &folder::now_at(&names, &files))
@@ -3631,25 +3761,7 @@ pub fn recheck(state: &State, journal: &Shared, id: &str, now: i64) -> ApiResult
         !in_the_way.files.is_empty()
     };
     recheck_refusal(&run, moved)?;
-    let first = run.agents.first().map(|a| &a.attempt.reason);
-    let spec = Spec {
-        workspace: run.workspace.clone(),
-        title: Some(run.title.clone()),
-        task: run.task.clone(),
-        agents: run
-            .agents
-            .iter()
-            .map(|a| AgentSpec {
-                tool: a.tool.clone(),
-                model: a.model.clone(),
-                extra: a.extra.clone(),
-            })
-            .collect(),
-        verify: Some(run.verify.clone().unwrap_or_default()),
-        hold: false,
-        tools: first.and_then(|r| r.tools.clone()),
-        effort: first.and_then(|r| r.effort.clone()),
-    };
+    let spec = spec_of(&run);
     check_spec(&spec)?;
     let _number = state.claims.take(&format!("number/{}", spec.workspace));
     let mut successor = draft(state, journal, &spec, &repo, &seen.refs, now)?;
@@ -3665,14 +3777,18 @@ pub fn recheck(state: &State, journal: &Shared, id: &str, now: i64) -> ApiResult
         agent.model.clone_from(&old.model);
         let reason = &mut agent.attempt.reason;
         reason.why = "recheck".to_owned();
-        let result = old.result.as_ref().filter(|r| r.files > 0);
-        reason.pick = result.map(|r| Pick {
-            run: run.number,
-            base: run.base.commit.clone(),
-            commit: r.commit.clone(),
-        });
+        reason.pick = match &old.result {
+            Some(result) => (result.files > 0).then(|| Pick {
+                run: run.number,
+                base: run.base.commit.clone(),
+                commit: result.commit.clone(),
+                files: None,
+            }),
+            None => old.attempt.reason.pick.clone(),
+        };
         reason.report = old.report().cloned();
     }
+    rest::go_on(&run, &mut successor);
     run.successor = Some(successor.id.clone());
     run.disposition = Some("superseded".to_owned());
     run.push(

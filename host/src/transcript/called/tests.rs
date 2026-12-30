@@ -157,6 +157,7 @@ fn call_of(agent: &str, cwd: &Path) -> CallFile {
         called: 1,
         times: 1,
         by: callfile::By::Hook,
+        joined: None,
     }
 }
 

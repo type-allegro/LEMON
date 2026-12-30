@@ -1,0 +1,306 @@
+/* The board of the canvas and what floats on it (docs/design/canvas-timeline/SPEC.md chapter 7.1). */
+.cv-board {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  outline: none;
+}
+.cv-board:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.cv-ground,
+.cv-board:has(> .cv-empty) {
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1.1px, transparent 1.3px);
+  background-position: 10px 6px;
+  background-size: 20px 20px;
+}
+.cv-ground {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+.cv-moves {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+}
+.cv-eases:not([data-drags]) {
+  transition: background-position 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cv-eases:not([data-drags]) .cv-moves {
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cv-ground[data-drags] {
+  cursor: grabbing;
+}
+.cv-board[data-away] .cv-moves {
+  opacity: 0.62;
+  filter: grayscale(1);
+}
+
+/* ---- the percentage ---- */
+.cv-percent {
+  position: absolute;
+  left: 36px;
+  top: 22px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  border-radius: 14px;
+  user-select: none;
+}
+.cv-over {
+  background: var(--bar);
+  box-shadow: 0 0 0 12px var(--bar);
+}
+.cv-percent > b {
+  font-size: 64px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 58px;
+}
+.cv-percent > b i {
+  margin-left: 2px;
+  font-size: 32px;
+  letter-spacing: 0;
+}
+.cv-percent em {
+  display: block;
+  font-weight: 650;
+}
+.cv-percent span {
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+/* ---- the pills ---- */
+.cv-pill {
+  position: absolute;
+  bottom: 18px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--cardb),
+    var(--sh);
+  color: var(--ink2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.cv-pill button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-radius: 15px;
+}
+:is(.cv-pill, .cv-empty) button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.cv-levels {
+  left: 36px;
+  gap: 4px;
+  padding: 0 8px;
+}
+.cv-levels button {
+  gap: 7px;
+  min-width: 30px;
+  padding: 0 7px;
+}
+.cv-levels button:disabled {
+  opacity: 0.4;
+}
+.cv-levels b {
+  min-width: 42px;
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.cv-levels > i {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--cardb);
+}
+.cv-follow {
+  gap: 9px;
+  padding: 0 14px;
+}
+.cv-follow:has(button) {
+  padding-right: 6px;
+}
+.cv-follow > .where {
+  max-width: 150px;
+}
+.cv-follow button,
+.cv-message {
+  gap: 6px;
+  padding: 0 13px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.cv-follow > :is(span, .say-mark, svg) + button {
+  margin-left: 6px;
+}
+/* A narrow window has room for one of the two marks. The message bar has both. */
+@media (max-width: 719px) {
+  .cv-follow > .say-mark:has(+ .say-mark-limit) {
+    display: none;
+  }
+}
+.cv-message > kbd {
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  opacity: 0.72;
+}
+.cv-pill[data-tight] .cv-message > kbd {
+  display: none;
+}
+/* Its balloon stands for the word only where the word does not fit. */
+.cv-message > .kit-ico {
+  display: none;
+}
+.cv-pill[data-bare] .cv-message {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+.cv-pill[data-bare] .cv-message > .kit-ico {
+  display: block;
+}
+.cv-pill[data-bare] .cv-message > span {
+  display: none;
+}
+/* What goes on with a conversation that ended comes first, and there is one dark button. */
+.cv-follow > .cv-go-on ~ .cv-message {
+  margin-left: -3px;
+  background: var(--blk);
+  color: var(--ink);
+}
+.cv-go-on:disabled {
+  opacity: 0.55;
+}
+.cv-pill > .cv-pill-refused {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--cardb),
+    var(--sh);
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: normal;
+}
+.cv-float {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cv-float > * {
+  pointer-events: auto;
+}
+
+/* ---- before there is a plan ---- */
+.cv-empty {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(440px, calc(100% - 40px));
+  transform: translate(-50%, -54%);
+}
+.cv-empty-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  color: var(--ink2);
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+.cv-empty-block b {
+  font-weight: 600;
+}
+.cv-empty ul {
+  margin-top: 18px;
+}
+.cv-empty li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  border-bottom: 1px solid var(--cardb);
+  font-size: 15px;
+}
+.cv-empty li button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 9px;
+  border-radius: 8px;
+}
+.cv-empty code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cv-empty-none {
+  margin-top: 18px;
+  text-align: center;
+}
+.cv-empty-none p {
+  margin-bottom: 14px;
+  color: var(--ink2);
+  font-size: 15px;
+}
+/* It hangs below the call, which keeps its place. A low window scrolls to it, as the list of a narrow
+   one does. */
+.cv-board:has(> .cv-empty > .tl-begin) {
+  overflow: hidden auto;
+}
+.cv-empty > .tl-begin {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  margin-top: 24px;
+  padding-bottom: 24px;
+}
+.cv-list > .cv-empty > .tl-begin {
+  position: static;
+}
+.cv-empty-none + .tl-begin {
+  justify-content: center;
+}
+@media (hover: hover) {
+  :is(.cv-levels, .cv-empty li) button:not(:disabled):hover {
+    background: var(--blk);
+  }
+  :is(.cv-message, .cv-go-on):not(:disabled):hover {
+    filter: brightness(var(--hov));
+  }
+}

@@ -171,6 +171,8 @@ fn new_step(given: &GivenStep, feature: &str, by: &By<'_>, reason: Option<Reason
         by: by.claim(),
         reason,
         part: 0.0,
+        minutes: given.minutes,
+        undone: None,
     }
 }
 
@@ -312,6 +314,7 @@ pub fn apply(plan: &mut Plan, number: usize, change: &Change, by: &By<'_>) -> To
             if step.state != StepState::Done {
                 step.state = StepState::Done;
                 step.ended = Some(by.at);
+                step.undone = None;
                 step.now = None;
                 step.share = None;
                 for task in &mut step.tasks {
@@ -325,6 +328,8 @@ pub fn apply(plan: &mut Plan, number: usize, change: &Change, by: &By<'_>) -> To
             let step = counting(plan, &at, id)?;
             match step.state {
                 StepState::Done => {}
+                // One that an undo set back is taken up again, and began with that.
+                StepState::Todo if step.undone.is_some() => step.started = Some(by.at),
                 StepState::Doing => {
                     return Err(format!(
                         "{at}: \"{id}\" is in progress. Send now or task_done for the work on it."
@@ -338,6 +343,7 @@ pub fn apply(plan: &mut Plan, number: usize, change: &Change, by: &By<'_>) -> To
             }
             step.state = StepState::Doing;
             step.ended = None;
+            step.undone = None;
             // How much of a finished step still holds nobody said: its tasks are open again, so
             // that the percentage never tells more than was reported.
             for task in &mut step.tasks {
@@ -357,9 +363,14 @@ pub fn apply(plan: &mut Plan, number: usize, change: &Change, by: &By<'_>) -> To
             let before = step.after.clone();
             hand_on(plan, id, &before);
         }
-        Deed::Resize { size, reason } => {
+        Deed::Resize {
+            size,
+            minutes,
+            reason,
+        } => {
             let step = counting(plan, &at, id)?;
             step.size = *size;
+            step.minutes = minutes.or(step.minutes);
             step.by = by.claim();
             step.reason = by.reason(ReasonKind::Resized, reason);
         }
@@ -452,6 +463,7 @@ fn begin<'a>(plan: &'a mut Plan, at: &str, id: &str, by: &By<'_>) -> Told<&'a mu
         StepState::Todo => {
             step.state = StepState::Doing;
             step.started = Some(by.at);
+            step.undone = None;
         }
         _ => {}
     }
@@ -588,6 +600,7 @@ fn add(plan: &mut Plan, at: &str, id: &str, deed: &Deed, by: &By<'_>) -> Told<()
     let Deed::Add {
         name,
         size,
+        minutes,
         feature,
         after,
         before,
@@ -626,6 +639,7 @@ fn add(plan: &mut Plan, at: &str, id: &str, deed: &Deed, by: &By<'_>) -> Told<()
             id: id.to_owned(),
             name: name.clone(),
             size: *size,
+            minutes: *minutes,
             after: after.clone(),
             state: Begun::No,
             tasks: tasks.clone(),

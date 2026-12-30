@@ -36,10 +36,17 @@ export function userNamespaces() {
 /**
  * A temporary folder for one test. dataName is the name of the data folder inside it: a test may
  * give it a space and a non-ASCII character. settings is what the window kept: the first setup is
- * over unless a test says otherwise, null is a computer that never had LEMON. env is that of the
- * launch: only Linux takes the language of the system from it, elsewhere the settings name it.
+ * over unless a test says otherwise, null is a computer that never had LEMON. screens are those the
+ * tests look at, the map and the workbench; null leaves the choice to the app, as for a person who
+ * never chose (docs/canvas-timeline.md section 2). env is that of the launch: only Linux takes the
+ * language of the system from it, elsewhere the settings name it.
  */
-export function makeBox({ dataName = "data", settings = { setup: true }, env = {} } = {}) {
+export function makeBox({
+  dataName = "data",
+  settings = { setup: true },
+  screens = { lite: "map", pro: "workbench" },
+  env = {},
+} = {}) {
   // The run knows by it what is its own (run.mjs).
   const dir = scratch("e2e" + (process.env.LEMON_E2E_RUN ?? ""));
   const data = join(dir, dataName);
@@ -60,7 +67,8 @@ export function makeBox({ dataName = "data", settings = { setup: true }, env = {
   if (settings) {
     mkdirSync(join(data, "app"), { recursive: true, mode: 0o700 });
     const language = env.LANGUAGE ?? "en";
-    const kept = process.platform === "linux" ? settings : { language, ...settings };
+    const said = screens ? { screens, ...settings } : settings;
+    const kept = process.platform === "linux" ? said : { language, ...said };
     writeFileSync(join(data, "app", "settings.json"), JSON.stringify(kept));
   }
   return box;

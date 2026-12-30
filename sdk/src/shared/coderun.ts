@@ -81,6 +81,16 @@ export interface CodeRunAgent {
   failure: Coded | null;
 }
 
+/** Of a Run that goes on with what a partial approval left out (section 14.5): whose rest it is. */
+export interface CodeRunRest {
+  /** The Run whose result was applied in part. */
+  of: string;
+  /** The files of the result that were applied before, in every part so far. */
+  applied: string[];
+  /** The files that are left. */
+  files: string[];
+}
+
 export interface CodeRun {
   id: string;
   number: number;
@@ -89,9 +99,17 @@ export interface CodeRun {
   task: string;
   /**
    * `branch` is the main checkout's branch at start, null when HEAD was detached. `commit` is ""
-   * until the background pass has captured the folder (section 14.2).
+   * until the background pass has captured the folder (section 14.2). `from`: the branch whose newest
+   * commit the copies began at (`coderun.start` with `base`), absent when they began at the folder.
    */
-  base: { head: string; commit: string; dirty: boolean; digest: string; branch: string | null };
+  base: {
+    head: string;
+    commit: string;
+    dirty: boolean;
+    digest: string;
+    branch: string | null;
+    from?: string;
+  };
   agents: CodeRunAgent[];
   verify: string | null;
   state: string;
@@ -143,7 +161,10 @@ export interface CodeRun {
     testsFailed: number | null;
   } | null;
   disposition: string | null;
-  /** `rest` is what the person left out of the result; absent in a Run applied by an older host. */
+  /**
+   * `rest` is what the person left out of the result: it waits in the Run `successor`. An older host made
+   * no such Run, and one before it no `rest`.
+   */
   applied: {
     files: string[];
     rest?: string[];
@@ -151,7 +172,10 @@ export interface CodeRun {
     change: string;
     episode: number;
   } | null;
+  /** The Run that goes on with the results of this one: after a recheck, or with the rest of them. */
   successor: string | null;
+  /** Absent in every other Run. */
+  rest?: CodeRunRest;
   /** What the Run tab says about the last state change, such as a replay that stopped. */
   notice: Coded | null;
   /** When the cancel was confirmed (every process ended); null after a host restart. */
@@ -215,6 +239,11 @@ export interface CodeRunMethods {
       agents: { tool: RunAgentTool; model?: string; extra?: string }[];
       verify?: string;
       hold?: boolean;
+      /**
+       * The branch whose newest commit the copies begin at (`branch.at`, docs/inside.md section 8).
+       * Absent: the folder as it is now.
+       */
+      base?: string;
       command: string;
     };
     result: CodeRun;
@@ -239,7 +268,8 @@ export interface CodeRunMethods {
     /**
      * `rest` lists the files of the Run's result that `files` leaves out. `changed` names what the
      * person has in the folder at a path the Run writes, other than the base and git does not show:
-     * an approval is refused while there is any. Absent from an older host.
+     * a file, or with a slash at its end a folder that holds none. An approval is refused while there
+     * is any, and one with `aside` moves such folders out of the way. Absent from an older host.
      */
     result: { files: CodeRunFileChange[]; digest: string; rest?: string[]; changed?: string[] };
   };
@@ -265,9 +295,22 @@ export interface CodeRunMethods {
   };
   "coderun.setVerify": { params: RunCommand & { verify: string }; result: CodeRun };
   "coderun.approve": {
-    params: RunCommand & { digest: string; files?: string[] };
-    /** `rest` lists the files of the Run's result that were left out: they go with the worktrees. */
-    result: { run: CodeRun; files: string[]; episode: number; rest?: string[] };
+    /**
+     * `aside`: a folder that stands where the result writes a file is moved to a free name beside it
+     * first (docs/inside.md section 10), and nothing is deleted.
+     */
+    params: RunCommand & { digest: string; files?: string[]; aside?: boolean };
+    /**
+     * `rest` lists the files of the Run's result that were left out: they wait in `run.successor`.
+     * `moved` names each folder that was moved aside, and where it is now.
+     */
+    result: {
+      run: CodeRun;
+      files: string[];
+      episode: number;
+      rest?: string[];
+      moved?: { from: string; to: string }[];
+    };
   };
   "coderun.reject": { params: RunCommand & { reason?: string }; result: CodeRun };
   "coderun.recheck": { params: RunCommand; result: CodeRun };

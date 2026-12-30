@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   ArrowRight,
   ArrowUp,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronRight,
@@ -136,6 +137,7 @@ const ICONS = {
   refresh: RefreshCw,
   plug: Plug,
   disk: HardDrive,
+  calendar: CalendarDays,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

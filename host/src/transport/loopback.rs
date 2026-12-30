@@ -576,7 +576,7 @@ async fn a_failed_ping_is_dropped() {
         Channel::open(near, &client, &host.public, true),
         Channel::open(far, &host, &client.public, false)
     );
-    let served = tokio::spawn(exchange(theirs.unwrap(), Arc::new(Echo), false));
+    let served = tokio::spawn(exchange(theirs.unwrap(), Arc::new(Echo), None));
     // The input never has a line, so only the keepalive speaks.
     let (_quiet, input) = tokio::io::duplex(64);
     let forwarding = tokio::spawn(forward(
@@ -621,7 +621,7 @@ async fn an_answer_has_the_time_its_connection_gives_it() {
             Channel::open(far, &host, &client.public, false)
         );
         let slow = Arc::new(Slow(Duration::from_millis(600)));
-        let served = tokio::spawn(exchange(theirs.unwrap(), slow, false));
+        let served = tokio::spawn(exchange(theirs.unwrap(), slow, None));
         let (mut asks, input) = tokio::io::duplex(256);
         let (output, answers) = tokio::io::duplex(256);
         let forwarding = tokio::spawn(forward(
@@ -652,6 +652,53 @@ async fn an_answer_has_the_time_its_connection_gives_it() {
     assert!(LOCAL_ANSWER > Duration::from_secs(75));
 }
 
+/// A push that a paired computer asks for has 60 s (docs/desktop.md section 9.1).
+#[tokio::test]
+async fn a_paired_client_waits_longer_for_an_answer_than_for_a_write() {
+    use tokio::io::AsyncBufReadExt;
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("client");
+    let host = Identity::open(&tmp.path().join("host")).unwrap();
+    let client = Identities::load(&root).unwrap().host.public;
+    let free = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+    let port = free.local_addr().unwrap().port();
+    drop(free);
+    let link = |key: [u8; 32]| Link {
+        name: "paired".to_owned(),
+        client: Ipv4Addr::LOCALHOST,
+        host: Ipv4Addr::LOCALHOST,
+        port,
+        peer_key: hex::encode(key),
+    };
+    let (mut asks, input) = tokio::io::duplex(256);
+    let (output, answers) = tokio::io::duplex(256);
+    let profile = Some(link(host.public));
+    let forwarding = tokio::spawn(async move {
+        client_with(&root, profile, BufReader::new(input), output, KEEPALIVE).await
+    });
+    let to_client = link(client);
+    let channel = before(10, "the client to listen", async {
+        loop {
+            if let Ok(channel) = to_client.dial(&host).await {
+                break channel;
+            }
+            sleep(POLL).await;
+        }
+    })
+    .await;
+    let slow = Arc::new(Slow(RPC_TIMEOUT + Duration::from_secs(1)));
+    let served = tokio::spawn(exchange(channel, slow, Some(client)));
+    asks.write_all(b"{\"id\":\"q\"}\n").await.unwrap();
+    let mut line = String::new();
+    let mut answers = BufReader::new(answers);
+    before(60, "the answer", answers.read_line(&mut line))
+        .await
+        .unwrap();
+    assert!(line.contains("result"), "the client gave up: {line:?}");
+    assert!(!forwarding.is_finished());
+    served.abort();
+}
+
 #[tokio::test]
 async fn a_flood_on_a_remote_channel_is_answered_with_invalid_and_pings_do_not_count() {
     let tmp = tempfile::tempdir().unwrap();
@@ -663,7 +710,7 @@ async fn a_flood_on_a_remote_channel_is_answered_with_invalid_and_pings_do_not_c
         Channel::open(far, &host, &client.public, false)
     );
     let (mut mine, theirs) = (mine.unwrap(), theirs.unwrap());
-    let served = tokio::spawn(exchange(theirs, Arc::new(Echo), true));
+    let served = tokio::spawn(exchange(theirs, Arc::new(Echo), Some([1; 32])));
     // A hundred pings leave the burst whole.
     for _ in 0..100 {
         mine.write(PING).await.unwrap();

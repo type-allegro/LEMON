@@ -20,15 +20,24 @@ import { BranchMenu } from "./BranchMenu.tsx";
 import { IconButton } from "./Button.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
 import { Logo, ProductName, Word } from "./Logo.tsx";
+import { names } from "./names.ts";
 import { Rule } from "./Pane.tsx";
 import { ProjectMenu } from "./ProjectMenu.tsx";
 import { Segmented } from "./Switches.tsx";
 import { tip } from "./Tooltip.tsx";
 import "./TitleBar.css";
 
-const Bar = ({ children, kind }: { children: ReactNode; kind: Mode | "setup" }) => (
+const Bar = ({
+  children,
+  kind,
+  look,
+}: {
+  children: ReactNode;
+  kind: Mode | "setup";
+  look?: string | undefined;
+}) => (
   <header
-    className={`ui-title ui-title-${kind}`}
+    className={names("ui-title", `ui-title-${kind}`, look)}
     data-region=""
     tabIndex={-1}
     aria-label={t("app.title")}
@@ -164,7 +173,9 @@ function Find() {
 
 function Branch() {
   const { copies, open } = useCopies();
-  return <BranchMenu copies={copies} onCopy={({ id }) => open(id)} />;
+  // The day of all projects is about no folder alone (docs/canvas-timeline.md section 13).
+  const all = useOffered("day")?.on === true;
+  return all ? null : <BranchMenu copies={copies} onCopy={({ id }) => open(id)} />;
 }
 
 export interface TitleBarProps {
@@ -172,9 +183,16 @@ export interface TitleBarProps {
   setup?: boolean;
   /** Below stands no project, only that the versions do not fit: nothing to find, no panel (14.3). */
   bare?: boolean;
+  /**
+   * Over the canvas and over the timeline (docs/canvas-timeline.md section 2): the class of their
+   * look, and what stands in the middle of the bar. The finder and the buttons of the panels belong
+   * to the workbench and are not there then.
+   */
+  look?: string | undefined;
+  middle?: ReactNode;
 }
 
-export function TitleBar({ setup = false, bare = false }: TitleBarProps) {
+export function TitleBar({ setup = false, bare = false, look, middle }: TitleBarProps) {
   const mode = useView((view) => view.mode);
   if (setup)
     return (
@@ -189,14 +207,15 @@ export function TitleBar({ setup = false, bare = false }: TitleBarProps) {
     );
   const pro = mode === "pro";
   return (
-    <Bar kind={mode}>
+    <Bar kind={mode} look={look}>
       <div className="ui-title-start">
         <Logo />
         <ProjectMenu />
         {pro && <Branch />}
       </div>
+      {!bare && middle}
       <div className="ui-title-end">
-        {pro && !bare && (
+        {pro && !bare && look === undefined && (
           <>
             <Find />
             <span className="ui-title-panels">

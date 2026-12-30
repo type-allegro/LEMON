@@ -180,6 +180,7 @@ function asksBoth(now) {
     goesOn: true,
     can: [],
     offers: [],
+    modes: [],
     detail: { kind: "question", questions: [COLOR, NAME], why: null },
     state: "open",
     ended: null,

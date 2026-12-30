@@ -4,15 +4,21 @@ import type {
   AppSettings,
   Bridge,
   BridgeEvent,
+  Computer,
   HostState,
+  Reminder,
   Reply,
+  UpdateState,
 } from "../../shared/bridge.ts";
-import type { AppRequest, AppState, Call, Project } from "../../shared/app.ts";
+import type { AppRequest, AppState, Call, PairOffer, Project, Reach } from "../../shared/app.ts";
+import type { Coded } from "../../shared/journal.ts";
 import type { Plan, PlanStep } from "../../shared/plan.ts";
 
 export interface Asked {
   method: string;
   params: Record<string, unknown>;
+  /** The paired computer whose host is asked, null for the one of this computer. */
+  computer: string | null;
   /** Answers this one call. */
   answer: (result: unknown) => Promise<void>;
   refuse: (kind: string, message: string) => Promise<void>;
@@ -39,7 +45,7 @@ export function fakeBridge(): FakeBridge {
     asked: [],
     acted: [],
     open: () => [...waiting],
-    call: (method, params) =>
+    call: (method, params, options) =>
       new Promise<Reply>((resolve) => {
         const end = (reply: Reply) => {
           waiting.delete(asked);
@@ -49,6 +55,7 @@ export function fakeBridge(): FakeBridge {
         const asked: Asked = {
           method,
           params,
+          computer: options?.computer ?? null,
           answer: (result) => end({ ok: true, result }),
           refuse: (kind, message) => end({ ok: false, error: { kind, message, code: null } }),
         };
@@ -81,6 +88,7 @@ export function fakeBridge(): FakeBridge {
 export const settings = (change: Partial<AppSettings> = {}): AppSettings => ({
   setup: true,
   mode: "lite",
+  screens: { lite: "map", pro: "workbench" },
   language: "system",
   brightness: "mode",
   notify: { requests: true, finished: true },
@@ -89,8 +97,50 @@ export const settings = (change: Partial<AppSettings> = {}): AppSettings => ({
   project: null,
   zoom: 1,
   keptClosed: 0,
+  updates: true,
+  reachable: false,
   ...change,
 });
+
+const page = (version: string) => `https://example.invalid/releases/tag/v${version}`;
+
+/** What the main process says of a newer version, in each of its states. */
+export const newer = {
+  found: (version: string, self = true): UpdateState => ({
+    ...{ state: "found", version, page: page(version), self },
+  }),
+  working: (
+    version: string,
+    step: Extract<UpdateState, { state: "working" }>["step"],
+    got: number,
+    of: number | null,
+  ): UpdateState => ({ state: "working", version, step, got, of }),
+  failed: (version: string, why: Coded, self = true): UpdateState => ({
+    ...{ state: "failed", version, page: page(version), self, why },
+  }),
+};
+
+/** A paired computer. The last digit of its key is `key`. */
+export const computer = (name: string, key: number, change: Partial<Computer> = {}): Computer => ({
+  ref: `h-00000000000000${String(key).padStart(2, "0")}`,
+  name,
+  address: `100.64.1.${key}`,
+  state: "connected",
+  why: null,
+  seen: 1,
+  ...change,
+});
+
+/** This computer is shown to another one until `until`. */
+export const pairOffer = (until: number, change: Partial<PairOffer> = {}): PairOffer => ({
+  addresses: ["100.64.1.7:47110"],
+  code: "K7QM4XTR",
+  until,
+  ...change,
+});
+
+/** A notification that waits for the end of a usage limit of this conversation. */
+export const reminder = (call: string, at: number): Reminder => ({ call, at });
 
 export const project = (id: string, change: Partial<Project> = {}): Project => ({
   id,
@@ -102,8 +152,33 @@ export const project = (id: string, change: Partial<Project> = {}): Project => (
   called: 1,
   opened: null,
   waiting: 0,
+  checks: { set: null, found: null },
+  joins: true,
   ...change,
 });
+
+/**
+ * How the host says a conversation is reached in the usual case of its origin, its agent and what it
+ * does (docs/inside.md section 3). A test of another case writes its own.
+ */
+export function reachOf({ origin, agent, state }: Pick<Call, "origin" | "agent" | "state">): Reach {
+  const said = { why: null, hold: null };
+  if (origin === "app") return { by: "lemon", send: "now", ...said };
+  if (agent === "cursor") {
+    const text = "Cursor takes messages in its own chat.";
+    return {
+      by: "hooks",
+      send: "never",
+      why: { code: "session.refused.cursor", args: {}, text },
+      hold: null,
+    };
+  }
+  const turn = state === "working" || state === "waiting";
+  return { by: agent === "codex" ? "none" : "hooks", send: turn ? "turn" : "takes", ...said };
+}
+
+/** A conversation with the usual `reach` of what it is. */
+export const withReach = (call: Omit<Call, "reach">): Call => ({ ...call, reach: reachOf(call) });
 
 export const call = (id: string, change: Partial<Call> = {}): Call => ({
   id,
@@ -119,6 +194,7 @@ export const call = (id: string, change: Partial<Call> = {}): Call => ({
   ended: null,
   resume: null,
   reading: null,
+  reach: reachOf({ origin: "called", agent: "codex", state: "working", ...change }),
   ...change,
 });
 
@@ -137,6 +213,7 @@ export const request = (id: string, change: Partial<AppRequest> = {}): AppReques
   where: "both",
   can: ["answer"],
   offers: [],
+  modes: [],
   detail: { kind: "question", questions: [], why: null },
   state: "open",
   ended: null,

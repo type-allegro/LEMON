@@ -1,0 +1,104 @@
+/* A project nobody called yet (SPEC.md chapter 10), as the reference draws it
+   (docs/design/canvas-timeline/demo/css/pro.css). The line stands at 29% of the height of the window,
+   which has 44 px more than this place, in a narrow one at 26% of the height without its bar of 52 px,
+   and never so high that the label of now is cut. */
+.tl-before {
+  --tl-before-y: max(29% - 31px, 104px);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.tl-before-line {
+  position: absolute;
+  top: var(--tl-before-y);
+  right: 0;
+  left: 0;
+  border-top: 2px dashed var(--ln2);
+}
+.tl-before-now {
+  position: absolute;
+  top: calc(var(--tl-before-y) - 90px);
+  left: 26%;
+  width: 2px;
+  height: 180px;
+  background: var(--ink);
+}
+.tl-before-now span {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  padding: 0 9px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-before-words {
+  position: absolute;
+  top: calc(var(--tl-before-y) + 24px);
+  left: calc(26% + 26px);
+  max-width: calc(74% - 50px);
+  padding-bottom: 24px;
+}
+.tl-before h1 {
+  margin-bottom: 16px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+.tl-before ul {
+  max-width: 480px;
+}
+.tl-before li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  border-bottom: 1px solid var(--ln);
+}
+.tl-before li .kit-btn {
+  height: 32px;
+  margin-left: auto;
+}
+.tl-before code {
+  font:
+    600 14px "JetBrains Mono",
+    monospace;
+}
+.tl-before p {
+  margin-top: 14px;
+  color: var(--ink2);
+}
+.tl-before p + .kit-btn {
+  margin-top: 16px;
+}
+/* It takes the width the words above have, and gives them none. */
+.tl-before .tl-begin {
+  contain: inline-size;
+  max-width: 480px;
+  margin-top: 28px;
+}
+.tl-before .tl-begin > p {
+  margin-top: 0;
+}
+
+@media (width < 720px) {
+  .tl-before {
+    --tl-before-y: max(26% - 2px, 104px);
+  }
+  .tl-before-now {
+    left: 12%;
+  }
+  .tl-before-words {
+    top: calc(var(--tl-before-y) + 120px);
+    right: 20px;
+    left: 20px;
+    max-width: none;
+  }
+}

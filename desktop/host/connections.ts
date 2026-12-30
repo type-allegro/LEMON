@@ -14,6 +14,20 @@ const LONG: Partial<Record<LemonMethod, number>> = {
   "app.stop": 75_000,
   "app.storage": 75_000,
   "coderun.approve": 75_000,
+  // A merge has 10 minutes for the hooks of the repository. Asking again with the same `change`
+  // answers what it did (docs/desktop.md 9.1).
+  "branch.apply": 75_000,
+  // git reads every file of a large folder that changed since the last commit.
+  "branch.at": 75_000,
+  // A push, a fetch and a pull have 60 s for the remote, and a hook of the repository can take as long.
+  "git.commit": 75_000,
+  "git.fetch": 75_000,
+  "git.init": 75_000,
+  "git.look": 75_000,
+  "git.pull": 75_000,
+  "git.push": 75_000,
+  // The other computer may not answer, and an answer of the person never waits behind that.
+  "pair.join": 35_000,
   "revert.apply": 75_000,
   "revert.preview": 75_000,
 };
@@ -28,6 +42,11 @@ const SESSION: ReadonlySet<string> = new Set<LemonMethod>([
   "session.start",
   "session.stop",
 ]);
+
+/** How long an answer of `method` may take where that is longer than for the others. */
+export function longOf(method: string): number | undefined {
+  return Object.hasOwn(LONG, method) ? LONG[method as LemonMethod] : undefined;
+}
 
 export function roadOf(method: string): Road {
   if (method.startsWith("flow.")) return "map";

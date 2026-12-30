@@ -11,6 +11,10 @@ export function newlineOf(text: string): "\n" | "\r\n" {
   return at > 0 && text[at - 1] === "\r" ? "\r\n" : "\n";
 }
 
+/** The line in which the offset `at` is, counted from 1. */
+export const lineAt = (text: string, at: number): number =>
+  (text.slice(0, at).match(/\r\n?|\n/g)?.length ?? 0) + 1;
+
 /** One level of indentation: that of the first indented line, else two spaces. */
 export function indentOf(text: string): string {
   const found = /^([ \t]+)\S/m.exec(text);

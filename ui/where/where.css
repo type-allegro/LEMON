@@ -1,0 +1,62 @@
+/* The name of a paired computer beside what is on it. It takes the size of the words around it, and in
+   a menu, which has no colours of the kit, their colour too. */
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 28px;
+  max-width: 160px;
+  color: var(--ink2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* In a row it gives way before what cannot be cut, also where the row lets nothing shrink. */
+.where.where {
+  flex: 0 1 auto;
+}
+/* Beside words that end with an ellipsis it is short, and those give way first: a name as short as
+   most are is not cut for the sake of a long title. */
+.where:has(+ .ui-cut),
+.ui-cut + .where {
+  max-width: 110px;
+}
+.where + .ui-cut,
+.ui-cut:has(+ .where) {
+  flex-shrink: 1000;
+}
+
+.where-mark {
+  flex: none;
+}
+
+.where-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Behind the words of the line under the title bar. A narrow window has no room for what stands there,
+   but it says where the conversation is, on a line of its own. */
+@media (max-width: 759px) {
+  .ui-notice > p:has(> .where.where) {
+    display: flex;
+    flex: 1 1 calc(100% - 24px);
+    order: 3;
+    margin: -4px 0 0 24px;
+  }
+}
+
+/* At the end of the row of a menu, which has the name of the conversation to show first. */
+.where-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.where-end > .where {
+  max-width: 96px;
+}
+
+/* What was read before its computer went away stays, without colour. */
+.where-off {
+  filter: grayscale(1);
+}

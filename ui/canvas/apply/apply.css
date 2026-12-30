@@ -1,0 +1,471 @@
+/* Applying to main on the canvas (docs/design/canvas-timeline/demo/css/lite.css: `.page`, `.apply`,
+   `.fcard`, `.mainl`, `.apc` and `.checks`). */
+.cv-apply {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 14px 36px 40px;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1.1px, transparent 1.3px);
+  background-size: 20px 20px;
+  animation: cv-apply-in 0.18s;
+  outline: none;
+  font-variant-numeric: normal;
+}
+@keyframes cv-apply-in {
+  from {
+    opacity: 0;
+  }
+}
+.cv-apply :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cv-apply-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.cv-apply-top > h2 {
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.cv-apply-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  border-radius: 9px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+.cv-apply-back:hover {
+  background: var(--blk);
+}
+.cv-apply-away {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  max-width: 1404px;
+  margin: 0 auto 12px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+}
+.cv-apply-away > b {
+  font-weight: 650;
+}
+.cv-apply-away > span {
+  color: var(--ink2);
+}
+
+.cv-apply-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  align-items: start;
+  gap: 22px;
+  max-width: 1404px;
+  margin: 0 auto;
+}
+.cv-apply-still {
+  filter: grayscale(1);
+}
+.cv-apply-left {
+  min-width: 0;
+}
+
+/* ---- the features ---- */
+.cv-apply-features {
+  --cv-apply-columns: 4;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cv-apply-columns), minmax(0, 1fr));
+  gap: 16px;
+}
+.cv-apply-feature {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+}
+/* The button of a file keeps the ring of its focus. */
+.cv-apply-off > header,
+.cv-apply-off .cv-apply-file > *,
+.cv-apply-off .cv-apply-more {
+  opacity: 0.5;
+}
+.cv-apply-feature > header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  height: 40px;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.cv-apply-feature i {
+  flex: none;
+  font-style: normal;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.cv-apply-feature u,
+.cv-apply-feature s {
+  height: 4px;
+  border-radius: 2px;
+}
+.cv-apply-feature u {
+  position: absolute;
+  top: 29px;
+  right: 0;
+  left: 0;
+  background: var(--cardb);
+}
+.cv-apply-feature s {
+  display: block;
+  background: var(--ink);
+}
+.cv-apply-pick {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 19px;
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+.cv-apply-pick > .kit-pm {
+  margin-left: auto;
+}
+.cv-apply-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--bg);
+}
+.cv-apply-tick[aria-checked="true"] {
+  background: var(--ink);
+  box-shadow: none;
+}
+.cv-apply-tick:disabled {
+  opacity: 0.55;
+}
+.cv-apply-feature > ul {
+  max-height: 364px;
+  margin: 0 -8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.cv-apply-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--ink2);
+  font:
+    600 12.5px / 26px "JetBrains Mono",
+    monospace;
+  text-align: left;
+}
+.cv-apply-file:focus-visible {
+  outline-offset: -2px;
+}
+.cv-apply-file > .kit-ico {
+  margin-right: -4px;
+  color: var(--ink);
+}
+.cv-apply-file > .kit-pm {
+  flex: none;
+  margin-left: auto;
+}
+.cv-apply-file:hover {
+  background: var(--soft);
+}
+.cv-apply-file[aria-pressed="true"] {
+  background: var(--blk);
+  color: var(--ink);
+}
+.cv-apply-more {
+  padding: 0 8px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 26px;
+}
+
+/* ---- the lines down to main ---- */
+.cv-apply-wires {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.cv-apply-wire,
+.cv-apply-wire-done {
+  fill: none;
+  stroke: var(--yb);
+  stroke-width: 2.6;
+}
+.cv-apply-wire-done {
+  stroke: var(--ink2);
+  stroke-width: 1.7;
+}
+.cv-apply-wire-end {
+  fill: var(--yb);
+}
+.cv-apply-wire-done-end {
+  fill: var(--ink2);
+}
+
+/* ---- the line of main ---- */
+.cv-apply-main {
+  margin-top: 22px;
+}
+.cv-apply-main-joined {
+  margin-top: 48px;
+}
+.cv-apply-main > b {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-weight: 650;
+}
+.cv-apply-main > ol {
+  --cv-apply-block: 196px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+.cv-apply-main-joined > ol {
+  flex-wrap: nowrap;
+}
+.cv-apply-block {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-content: start;
+  column-gap: 8px;
+  width: var(--cv-apply-block);
+  height: 58px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--blk);
+  box-shadow: inset 0 0 0 1px var(--blkb);
+}
+/* The line that joins it to the next one. */
+.cv-apply-block:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 100%;
+  width: 20px;
+  height: 1.7px;
+  background: var(--ink2);
+}
+.cv-apply-block:nth-last-child(2):has(+ .cv-apply-block-next)::after {
+  background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
+}
+.cv-apply-block > .kit-sti {
+  margin-top: 1.5px;
+  color: var(--ink2);
+}
+.cv-apply-block > :is(b, .ui-cut) {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.cv-apply-block > span:not(.ui-cut) {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.cv-apply-block-waiting {
+  background: var(--ybg);
+  box-shadow:
+    inset 0 0 0 1.5px var(--yb),
+    var(--sh);
+  color: var(--yt);
+}
+.cv-apply-block-waiting > span:not(.ui-cut) {
+  color: var(--yt);
+}
+.cv-apply-block-todo,
+.cv-apply-block-next {
+  border: 1.5px dashed var(--line);
+  background: none;
+  box-shadow: none;
+  color: var(--ink2);
+}
+.cv-apply-block-todo {
+  padding: 9.5px 11.5px;
+}
+.cv-apply-block-next {
+  align-content: center;
+  width: 150px;
+  padding: 8px 12px;
+}
+.cv-apply-block-next > b {
+  font-weight: 600;
+}
+.cv-apply-block > .cd-pin {
+  position: absolute;
+  top: -10px;
+  right: -9px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* ---- the lines of a file ---- */
+.cv-apply-code {
+  /* On the ground of an added line the colour of a comment has 4.37 : 1 in the dark look. */
+  --hc: var(--ink3);
+  margin-top: 24px;
+  padding: 14px 0 10px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+  scroll-margin-top: 14px;
+}
+.cv-apply-code > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 0 16px 10px;
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.cv-apply-code > header > code {
+  min-width: 0;
+  color: var(--ink);
+  font:
+    650 13.5px "JetBrains Mono",
+    monospace;
+  overflow-wrap: anywhere;
+}
+.cv-apply-code > header > .kit-pm {
+  margin-left: auto;
+}
+.cv-apply-code > p {
+  padding: 0 16px 6px;
+  color: var(--ink2);
+}
+
+/* ---- the request, and what was looked at ---- */
+.cv-apply .cv-apply-after > h3 {
+  margin-top: 0;
+}
+.cv-apply-after > .git {
+  margin-top: 12px;
+}
+.cv-apply-after > :is(.ap-before, .ap-rest, .ap-moved) {
+  margin-top: 10px;
+}
+.cv-apply-after > .cd-refused {
+  margin: 12px 0 0;
+}
+.cv-apply-after > :is(.cv-apply-ways, .ap-ask) {
+  margin-top: 14px;
+}
+.cv-apply-ways {
+  display: grid;
+  gap: 7px;
+}
+.cv-apply-after > .ap-rest {
+  padding-top: 12px;
+  border-top: 1px solid var(--cardb);
+}
+.cv-apply-after > .ap-rest > .ui-button {
+  flex: 1 0 auto;
+}
+.cv-apply-after > .cv-apply-undo {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.cv-apply .cd-known .kit-pm {
+  font-weight: 550;
+}
+.cv-apply-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 6px 0;
+  font-size: 14.5px;
+}
+.cv-apply-rows > li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+}
+.cv-apply-rows > li > svg {
+  margin-top: 2px;
+}
+.cv-apply-rows b {
+  margin-right: 7px;
+  font-weight: 650;
+}
+.cv-apply-rows span {
+  color: var(--ink2);
+}
+.cv-apply-rows > [data-ok="false"] {
+  color: var(--red);
+}
+
+@media (width < 1180px) {
+  .cv-apply-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cv-apply-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cv-apply-right {
+    order: -1;
+  }
+}
+@media (width < 720px) {
+  .cv-apply {
+    padding: 12px 16px 40px;
+  }
+  .cv-apply-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cv-apply-main > ol {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cv-apply-block {
+    width: auto;
+  }
+  .cv-apply-block::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-apply {
+    animation: none;
+  }
+}

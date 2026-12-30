@@ -108,6 +108,12 @@
   outline-offset: 2px;
 }
 
+.settings-updates {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 /* ---- agents ---- */
 .settings-agent {
   padding: 14px 0 13px;
@@ -181,12 +187,209 @@
   color: var(--text-second);
 }
 
+/* ---- computers ---- */
+.settings-computers > li {
+  padding: 14px 0 13px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-computers header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+/* A long name has a line of its own, and its state the next one. */
+.settings-computers header > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+.settings-computers header .ui-cut {
+  max-width: 100%;
+}
+.settings-computers header b {
+  font-size: 14px;
+  font-weight: 620;
+}
+.settings-computers header > div > span {
+  color: var(--text-second);
+}
+.settings-computers b {
+  color: var(--text);
+}
+.settings-computers header > div > .settings-refused-state {
+  color: var(--removed);
+}
+.settings-computers .settings-buttons {
+  flex: none;
+}
+.settings-computers code {
+  color: var(--text-second);
+  font-size: 12.5px;
+}
+.settings-computers .settings-refusal {
+  padding: 4px 0 0;
+  text-wrap: pretty;
+}
+/* A question or a form that stands in the page. */
+.settings-question {
+  outline-offset: 6px;
+}
+.settings-question > b {
+  display: block;
+  font-weight: var(--weight-firm);
+}
+.settings-question p {
+  color: var(--text-second);
+  text-wrap: pretty;
+}
+/* What says nothing now takes no room, and what is said of the title stands right below it. */
+:is(.settings-question, .settings-join) > :not(:first-child, :empty, b + *) {
+  margin-top: 12px;
+}
+.settings-question .settings-refusal {
+  padding: 0;
+  color: var(--removed);
+}
+.settings-question-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.settings-question-buttons > p {
+  margin-left: 8px;
+}
+.settings-computers .settings-question {
+  margin-top: 12px;
+}
+.settings-pairing {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-projects {
+  padding: 16px 0 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-projects > h3 {
+  font-size: 14px;
+  font-weight: 620;
+}
+.settings-projects > p,
+.settings-projects li li > p {
+  color: var(--text-second);
+  text-wrap: pretty;
+}
+.settings-projects > p {
+  padding: 6px 0 12px;
+}
+.settings-projects > ul > li {
+  padding: 12px 0;
+}
+.settings-projects > ul > li + li {
+  border-top: 1px solid var(--line-soft);
+}
+.settings-projects header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.settings-projects header b {
+  font-weight: 560;
+}
+.settings-projects header small {
+  color: var(--text-second);
+}
+.settings-projects li li {
+  margin-top: 6px;
+  outline-offset: 4px;
+}
+/* What is asked of one computer stands apart from the next one. */
+.settings-projects li li:has(button) + li {
+  margin-top: 14px;
+}
+/* What is said of one computer stands in one line while there is room. */
+.settings-projects li li > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+.settings-projects li li > p:first-child > span {
+  max-width: 100%;
+}
+.settings-projects li li:not([data-quiet]) > p:first-child > :first-child {
+  color: var(--text);
+}
+/* A long name ends with dots, so that what is said of it can be read. */
+.settings-projects li li .ui-cut {
+  display: inline-block;
+  max-width: 220px;
+  vertical-align: bottom;
+}
+.settings-projects li li > :is(.settings-question, .settings-question-buttons) {
+  margin-top: 8px;
+}
+.settings-projects .settings-question p {
+  overflow-wrap: anywhere;
+}
+/* Its words begin where the words of the page begin. */
+.settings-ways > :first-child {
+  margin-left: calc(-1 * var(--control-side));
+}
+.settings-pairs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+/* The first address is the one to type. */
+.settings-pairs > :is(dt, label),
+.settings-pairs dd > div + div {
+  color: var(--text-second);
+}
+.settings-pairs code {
+  font-size: 13px;
+}
+.settings-pairs > dd > .settings-code {
+  font-size: var(--type-figure);
+  line-height: var(--type-figure-line);
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  user-select: all;
+}
+.settings-pairs input {
+  font-family: var(--font-code);
+  font-weight: var(--weight-code);
+}
+.settings-pairs > .ui-field-box {
+  max-width: 280px;
+}
+.settings-typed-code input {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* ---- rules and records ---- */
 .settings-project {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
   min-height: 40px;
   margin-top: 6px;
+}
+.settings-project > .ui-button:last-child:not(:first-child) {
+  margin-left: auto;
+}
+/* It stands beside a button here, and not in the place of a list. */
+.settings-project > .ui-none {
+  padding: 0;
+  border: 0;
 }
 .settings-table {
   width: 100%;
@@ -218,6 +421,67 @@
   color: var(--text-second);
   font-size: 12.5px;
 }
+.settings-table .ui-choice {
+  vertical-align: middle;
+}
+/* A long command ends with dots, and the other cells keep their room. */
+.settings-rules {
+  table-layout: fixed;
+}
+.settings-rules td {
+  padding-block: 6px;
+}
+.settings-rules td:first-child {
+  width: 46%;
+}
+.settings-rules td:last-child {
+  width: 92px;
+}
+.settings-rules :is(.ui-cut, small) {
+  display: block;
+}
+.settings-rules tr:focus-visible {
+  outline-offset: -1px;
+}
+.settings-group {
+  margin-top: 22px;
+}
+.settings-group + .settings-rules {
+  margin-top: 8px;
+}
+
+/* ---- a rule by hand ---- */
+.settings-rule {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-rule > b {
+  font-weight: var(--weight-firm);
+}
+/* The field with what stands below it. */
+.settings-rule > div:has(> .ui-field-box) {
+  width: min(100%, 400px);
+}
+.settings-rule input[type="text"] {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+}
+.settings-rule > div > p {
+  margin-top: 5px;
+  color: var(--text-second);
+  text-wrap: pretty;
+}
+.settings-rule .ui-field-problem {
+  color: var(--removed);
+}
+.settings-rule-buttons {
+  display: flex;
+  gap: 6px;
+}
 .settings-sizes {
   margin-top: 0;
   border-top: 0;
@@ -237,6 +501,63 @@
 }
 .settings-refused span {
   color: var(--removed);
+}
+
+/* ---- removing LEMON ---- */
+.settings-remove {
+  margin-top: 14px;
+  color: var(--text-second);
+}
+/* Its words begin where the words of the page begin. */
+.settings-remove > .ui-button {
+  margin-left: calc(-1 * var(--control-side));
+}
+.settings-remove p {
+  margin-top: 4px;
+  text-wrap: pretty;
+}
+.settings-removal {
+  margin-top: 16px;
+  outline-offset: 6px;
+}
+/* What says nothing now takes no room. */
+.settings-removal > :not(:first-child, :empty) {
+  margin-top: 10px;
+}
+.settings-removal > .ui-choice {
+  display: flex;
+}
+.settings-removal > b {
+  font-weight: var(--weight-firm);
+}
+.settings-removal p {
+  color: var(--text-second);
+  text-wrap: pretty;
+}
+.settings-removal ul {
+  margin: 2px 0 8px;
+}
+.settings-removal li,
+.settings-removal small {
+  display: flex;
+  gap: 8px;
+}
+.settings-removal code {
+  font-size: 12.5px;
+}
+.settings-removal small > span:last-child {
+  flex: none;
+}
+.settings-removal .ui-choice > span:last-child {
+  min-width: 0;
+}
+.settings-removal .settings-refusal {
+  padding: 0;
+  color: var(--removed);
+}
+.settings-removal-buttons {
+  display: flex;
+  gap: 6px;
 }
 
 /* ---- licenses ---- */

@@ -11,43 +11,103 @@ import {
 import type { Coded } from "../../shared/journal.ts";
 import { messagesOf, type Texts } from "../../shared/texts.ts";
 import { app } from "./app.ts";
+import { apply } from "./apply.ts";
 import { asks } from "./asks.ts";
 import { calls } from "./calls.ts";
+import { canvas } from "./canvas.ts";
+import { canvasBig } from "./canvasBig.ts";
+import { canvasLevels } from "./canvasLevels.ts";
+import { canvasSide } from "./canvasSide.ts";
+import { cards } from "./cards.ts";
 import { changes } from "./changes.ts";
 import { checks } from "./checks.ts";
+import { computers } from "./computers.ts";
 import { connect } from "./connect.ts";
 import { decisions } from "./decisions.ts";
+import { far } from "./far.ts";
+import { farBack } from "./farBack.ts";
+import { farFiles } from "./farFiles.ts";
+import { farGit } from "./farGit.ts";
+import { farWork } from "./farWork.ts";
+import { git } from "./git.ts";
+import { joins } from "./joins.ts";
+import { kit } from "./kit.ts";
 import host from "./host.json" with { type: "json" };
+import { life } from "./life.ts";
+import { limit } from "./limit.ts";
 import { lite } from "./lite.ts";
 import { map } from "./map.ts";
+import { out } from "./out.ts";
 import { parts } from "./parts.ts";
 import { plan } from "./plan.ts";
 import { pro } from "./pro.ts";
+import { repair } from "./repair.ts";
 import { runs } from "./runs.ts";
+import { say } from "./say.ts";
 import { setup } from "./setup.ts";
 import { start } from "./start.ts";
+import { time } from "./time.ts";
+import { timeAsk } from "./timeAsk.ts";
+import { timeBoard } from "./timeBoard.ts";
+import { timeDay } from "./timeDay.ts";
+import { timeNarrow } from "./timeNarrow.ts";
+import { timePages } from "./timePages.ts";
+import { timeTabs } from "./timeTabs.ts";
+import { timeWide } from "./timeWide.ts";
+import { timeWork } from "./timeWork.ts";
 import { timeline } from "./timeline.ts";
+import { two } from "./two.ts";
 import { work } from "./work.ts";
 
 export type { Language, MessageArgs };
 
 const areas = {
   ...app,
+  ...apply,
   ...asks,
   ...calls,
+  ...canvas,
+  ...canvasBig,
+  ...canvasLevels,
+  ...canvasSide,
+  ...cards,
   ...changes,
   ...checks,
+  ...computers,
   ...connect,
   ...decisions,
+  ...far,
+  ...farBack,
+  ...farFiles,
+  ...farGit,
+  ...farWork,
+  ...git,
+  ...joins,
+  ...kit,
+  ...life,
+  ...limit,
   ...lite,
   ...map,
+  ...out,
   ...parts,
   ...plan,
   ...pro,
+  ...repair,
   ...runs,
+  ...say,
   ...setup,
   ...start,
+  ...time,
+  ...timeAsk,
+  ...timeBoard,
+  ...timeDay,
+  ...timeNarrow,
+  ...timePages,
+  ...timeTabs,
+  ...timeWide,
+  ...timeWork,
   ...timeline,
+  ...two,
   ...work,
 };
 export type Key = keyof typeof areas | keyof typeof host;

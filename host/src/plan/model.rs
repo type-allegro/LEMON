@@ -91,6 +91,10 @@ pub struct Step {
     pub reason: Option<Reason>,
     /// 0 to 1, by the rule of section 8.4.
     pub part: f64,
+    /// The minutes the agent expects it to take, when it said any.
+    pub minutes: Option<f64>,
+    /// When an undo of the person set it back to do again (section 8.3), until an agent takes it up.
+    pub undone: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -144,7 +148,7 @@ pub struct PlanChange {
     pub plan: String,
     pub at: i64,
     pub conversation: Option<String>,
-    /// The `op` of `report_progress`, or `set`.
+    /// The `op` of `report_progress`, `set`, or `undo`, which has no conversation.
     pub op: String,
     pub step: Option<String>,
     pub reason: Option<String>,

@@ -2,6 +2,7 @@
 // plays a script. The call itself is in call.test.mjs. Synthetic data only.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import {
   existsSync,
@@ -17,9 +18,10 @@ import {
 import { cpus } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { createConnect } from "../../desktop/connect/index.ts";
 import { ready } from "../win/processes.mjs";
-import { PAYLOADS, sent, standInHost } from "./stand-in-host.mjs";
+import { HELLO, PAYLOADS, sent, standInHost } from "./stand-in-host.mjs";
 import {
   binary,
   cleanup,
@@ -226,6 +228,78 @@ test("an event the hook has no part in does nothing in a called conversation eit
   assert.deepEqual(host.heard, []);
 });
 
+// ---- before a tool call of Claude Code (section 4.4) ----------------------------------------------
+
+/** What Claude Code sends before it uses a tool. */
+const toolCall = () => ({
+  ...sent("claude-code", "PermissionRequest"),
+  hook_event_name: "PreToolUse",
+  tool_use_id: "toolu_01",
+});
+
+/** The control file of the conversation, as the host writes it (docs/extension.md section 4.13). */
+function control(at, conversation, file) {
+  const name = createHash("sha256").update(`claude-code\n${conversation}`).digest("hex");
+  const path = join(at.root, "control", name.slice(0, 32) + ".json");
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  writeFileSync(path, JSON.stringify({ v: 1, ...file, since: 1000 }));
+}
+
+test("before a tool call the control file alone answers, and the hook says once that it ran", async (t) => {
+  const at = desk(t);
+  const host = await standInHost(t, at.root);
+  const payload = toolCall();
+  const before = async (more) => {
+    const done = await at.hook("claude-code", { ...payload, ...more });
+    assert.deepEqual([done.code, done.stderr], [0, ""]);
+    return done.json;
+  };
+  control(at, payload.session_id, { state: "paused" });
+  const all = everything(at.base);
+  assert.equal(await before(), null, "it did not call");
+  assert.deepEqual(everything(at.base), all);
+
+  at.mark("claude-code", payload);
+  const denied = (reason) => ({
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: reason,
+    },
+  });
+  const paused = denied("Paused in LEMON. Wait: the person will resume this session.");
+  assert.deepEqual(await before(), paused);
+  const ran = join(at.root, "calls", "claude-code", payload.session_id + ".tools");
+  assert.ok(existsSync(ran));
+  const kept = everything(at.base);
+  assert.deepEqual(await before({ tool_name: "AskUserQuestion", tool_input: {} }), paused);
+  assert.deepEqual(everything(at.base), kept, "each call is denied, and nothing is written again");
+  control(at, payload.session_id, { state: "stopped" });
+  assert.deepEqual(await before(), denied("Stopped in LEMON. Stop working and end your turn now."));
+  // A message waits for the end of the turn.
+  control(at, payload.session_id, { message: "Use tabs." });
+  const waits = everything(at.base);
+  assert.equal(await before(), null);
+  assert.deepEqual(everything(at.base), waits);
+  assert.deepEqual(at.spool(), []);
+  assert.deepEqual(host.heard, []);
+});
+
+test("the hook before a tool call takes at most 50 ms", async (t) => {
+  const at = desk(t);
+  t.diagnostic(`${cpus()[0].model}, ${cpus().length} threads, ${process.platform}`);
+  const payload = toolCall();
+  for (const [name, called] of [
+    ["not called", false],
+    ["called, nothing holds", true],
+  ]) {
+    if (called) at.mark("claude-code", payload);
+    const all = [];
+    for (let i = 0; i < 200; i++) all.push((await at.hook("claude-code", payload)).ms);
+    assert.ok(statistics(t, `PreToolUse, ${name}`, all) < 200);
+  }
+});
+
 // ---- requests ------------------------------------------------------------------------------------
 
 const REQUESTS = {
@@ -408,22 +482,92 @@ test("a host that is stopped or silent holds a request up no longer than the con
     assert.ok(ms > 2300 && ms < 3400, `${ms}`);
 });
 
-test("a host that dies while the hook waits lets it go at once", async (t) => {
+/** The `hello` of the host that started as the n-th one. */
+const startedAs = (n) => ({ result: { ...HELLO, started: n } });
+
+test("a hook whose host dies while it waits looks 20 s for the next one, and no longer", async (t) => {
+  await Promise.all(
+    AGENTS.map(async (agent) => {
+      const at = desk(t);
+      at.mark(agent, command(agent));
+      const host = await standInHost(t, at.root, {
+        "approval.request": asked(),
+        "approval.wait": { never: true },
+      });
+      const hook = at.start(agent, command(agent));
+      await host.hears((h) => h.method === "approval.wait");
+      const since = performance.now();
+      await host.kill();
+      const done = await hook.done;
+      const waited = performance.now() - since;
+      assert.deepEqual([done.code, done.stdout, done.stderr], [0, "", ""]);
+      assert.ok(waited > 19_000 && waited < 22_500, `section 7.11: ${waited} ms`);
+    }),
+  );
+});
+
+test("a hook asks the next host about the same request, until that one has its window", async (t) => {
   for (const agent of AGENTS) {
     const at = desk(t);
     at.mark(agent, command(agent));
-    const host = await standInHost(t, at.root, {
+    const first = await standInHost(t, at.root, {
+      hello: startedAs(1),
       "approval.request": asked(),
       "approval.wait": { never: true },
     });
     const hook = at.start(agent, command(agent));
-    await host.hears((h) => h.method === "approval.wait");
-    const since = performance.now();
-    await host.kill();
+    await first.hears((h) => h.method === "approval.wait");
+    await delay(600);
+    await first.kill();
+    const next = await standInHost(t, at.root, {
+      hello: startedAs(2),
+      "approval.request": [{ result: { leave: true, soon: true } }, asked()],
+      "approval.wait": [waited(), waited({ decided: [decided("deny", "No.")] })],
+    });
     const done = await hook.done;
-    assert.deepEqual([done.code, done.stdout], [0, ""]);
-    assert.ok(performance.now() - since < 1000, "section 7.11");
+    if (agent === "cursor") assert.equal(done.json.permission, "deny");
+    else assert.deepEqual(decisionOf(done), { behavior: "deny", message: "No." });
+    const [before] = first.asked("approval.request");
+    const again = next.asked("approval.request");
+    assert.equal(again.length, 2);
+    for (const { again: about, ...request } of again) {
+      assert.deepEqual(request, before, "the same request");
+      assert.equal(about.approval, "a-1");
+      assert.ok(about.waited >= 600 && about.waited < 15_000, `${about.waited} ms`);
+    }
+    assert.ok(again[0].again.waited < again[1].again.waited);
+    assert.equal(next.asked("approval.wait").length, 2);
   }
+});
+
+test("a hook that the next host lets go, refuses or leaves without a word ends", async (t) => {
+  const agent = "claude-code";
+  const cases = {
+    "let go": { "approval.request": { result: { leave: true } } },
+    refused: {},
+    silent: { "approval.request": { never: true } },
+  };
+  await Promise.all(
+    Object.entries(cases).map(async ([name, script]) => {
+      const at = desk(t);
+      at.mark(agent, command(agent));
+      const first = await standInHost(t, at.root, {
+        hello: startedAs(1),
+        "approval.request": asked(),
+        "approval.wait": { never: true },
+      });
+      const hook = at.start(agent, command(agent));
+      await first.hears((h) => h.method === "approval.wait");
+      await first.kill();
+      const next = await standInHost(t, at.root, { hello: startedAs(2), ...script });
+      await next.hears((h) => h.method === "approval.request");
+      const since = performance.now();
+      const done = await hook.done;
+      assert.deepEqual([done.code, done.stdout], [0, ""], name);
+      assert.ok(performance.now() - since < 3400, name);
+      assert.equal(next.asked("approval.request").length, 1, name);
+    }),
+  );
 });
 
 test("a hook the agent ends closes its connection and leaves nothing behind", async (t) => {

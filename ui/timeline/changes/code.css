@@ -1,0 +1,108 @@
+.tl-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 380px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--pan);
+}
+.tl-code-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--pan2);
+  color: var(--ink2);
+  font-size: 14px;
+}
+.tl-code-head b {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-code-of {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-code-where {
+  flex: 0 1 auto;
+  max-width: 200px;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.tl-code-head > .kit-btn {
+  flex: none;
+  height: 27px;
+}
+.tl-code-count {
+  margin-left: auto;
+  font:
+    500 13.5px "Geist Mono",
+    monospace;
+}
+.tl-code-tabs {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.tl-code-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink2);
+  font:
+    500 13px "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tl-code-tab:hover {
+  color: var(--ink);
+}
+.tl-code-tab-on {
+  background: var(--ln2);
+  color: var(--ink);
+}
+.tl-code-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tl-code-more {
+  flex: none;
+  align-self: center;
+  padding: 0 9px;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.tl-code-lines {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tl-code-lines:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tl-code-note {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.6;
+}

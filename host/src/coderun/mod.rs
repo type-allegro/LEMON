@@ -8,9 +8,11 @@
 //!   verifies each worktree, retries, merges and verifies the merged tree.
 //! - `apply`: preview, approve under the apply claim, exactly once or not at all, and the replay at
 //!   host start.
+//! - `aside`: the folders that an approval moves out of the way of its files.
 //! - `files`: a file of the main checkout read, written in one step and put back.
 //! - `folder`: what the person has at the paths a Run writes, where git does not show it too.
 //! - `record`: what an applied Run writes to the journal (versions and `edit` events).
+//! - `rest`: the Run of the files that an approval left out.
 //! - `claims`: who works on what now: a command, a worktree, an approval.
 //!
 //! A request answers within the 30 s of the host transport however slow git is. Starting git is
@@ -23,6 +25,7 @@
 //! Agents are driven sessions (section 7). The session layer is reached through `Driven`, which
 //! the host wires with `CodeRuns::connect`.
 mod apply;
+mod aside;
 mod claims;
 mod engine;
 mod examples;
@@ -35,6 +38,7 @@ mod model;
 pub(crate) mod names;
 mod record;
 mod report;
+mod rest;
 pub(crate) mod result;
 pub(crate) mod runners;
 mod share;
@@ -66,12 +70,15 @@ use std::{
     time::Instant,
 };
 
-pub(crate) use engine::begun_with;
+pub(crate) use engine::{begun_with, can_begin, not_captured};
 pub(crate) use examples::{given, of as examples_of};
-pub(crate) use model::{Agent, Conflict, Gave, Run, Wait, is_final, line, load as run_of, newest};
+pub(crate) use model::{
+    Agent, Conflict, Gave, Rest, Run, Wait, is_final, line, load as run_of, newest,
+};
 pub(crate) use report::{Stored, at_top, is_asked, is_over};
 pub(crate) use text::ended;
 pub use verify::detect as detect_verify;
+pub(crate) use verify::of_project as verify_of;
 pub(crate) use verify::{LIMIT as CHECK_LIMIT, end_tree, run_while};
 
 /// The session layer as a Run sees it: `session.start`, `session.send`, `session.stop`,
@@ -326,7 +333,8 @@ impl CodeRuns {
     }
 
     /// For tests of a write that fails (RN28): each try to write `path` in an approval, or with
-    /// `back` to put it back, ends with an error of `kind`, as a full disk gives it.
+    /// `back` to put it back, ends with an error of `kind`, as a full disk gives it. A folder that is
+    /// moved aside (RN41) has a slash at its end.
     #[doc(hidden)]
     pub fn fail_write(&self, path: &str, kind: std::io::ErrorKind, back: bool) {
         self.fail_tries(path, kind, back, usize::MAX);
@@ -387,7 +395,7 @@ pub fn start_isolated(
 /// The params of each method (docs/extension.md section 22.1).
 fn params_of(method: &str) -> &'static [&'static str] {
     match method {
-        "coderun.approve" => &["run", "digest", "files", "command"],
+        "coderun.approve" => &["run", "digest", "files", "aside", "command"],
         "coderun.assign" => &["run", "agent", "tool", "model", "command"],
         "coderun.cancel" => &["run", "agent", "command"],
         "coderun.events" => &["run", "after", "limit"],
@@ -410,6 +418,7 @@ fn params_of(method: &str) -> &'static [&'static str] {
             "agents",
             "verify",
             "hold",
+            "base",
             "command",
         ],
         _ => &[],
@@ -438,6 +447,9 @@ pub(crate) struct StartParams {
     pub verify: Option<String>,
     #[serde(default)]
     pub hold: Option<bool>,
+    /// The branch the copies begin at, in the place of the folder.
+    #[serde(default)]
+    pub base: Option<String>,
     pub command: String,
 }
 
@@ -585,6 +597,9 @@ pub(crate) struct ApproveParams {
     pub digest: String,
     #[serde(default)]
     pub files: Option<Vec<String>>,
+    /// Whether a folder in the place of a file is moved to a free name beside it.
+    #[serde(default)]
+    pub aside: bool,
     pub command: String,
 }
 

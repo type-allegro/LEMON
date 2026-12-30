@@ -1,0 +1,64 @@
+/* The two looks side by side, each with its parts in every state. */
+.sheets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-height: 100%;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--bg);
+}
+.sheet h2 {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sheet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.sheet-state {
+  width: 80px;
+}
+.sheet-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.sheet-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--fe);
+  color: var(--fet);
+}
+.sheet-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--f);
+  color: var(--ct);
+}
+.sheet-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sheet-code {
+  max-width: 100%;
+}
+.sheet-narrow {
+  width: 300px;
+}

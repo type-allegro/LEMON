@@ -17,9 +17,9 @@ export interface RowProps {
 function useTitle(request: AppRequest): string {
   const branch = useBranch(request);
   if (request.kind === "plan") return t("ask.plan.start");
-  if (request.kind === "apply")
-    return branch === null ? t("ask.apply.project") : t("ask.apply.to", { branch });
-  return tc(request.title);
+  if (request.kind !== "apply" || (request.detail.kind === "apply" && request.detail.rest))
+    return tc(request.title);
+  return branch === null ? t("ask.apply.project") : t("ask.apply.to", { branch });
 }
 
 /** One that waits where the agent runs, or one that ended: there is nothing to press. */

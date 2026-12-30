@@ -86,6 +86,7 @@ test("the result of an agent that took several steps belongs to the work, of one
     const first = events.find(({ kind, text }) => kind === "prompt" && text.text === title);
     const { sets } = await client.rpc("app.changes", { project, since: at.since });
     return {
+      run,
       asks: request.step,
       set: sets.find((set) => set.run === run).task,
       // What LEMON did with the result, and the time in which it waited.
@@ -127,6 +128,23 @@ test("the result of an agent that took several steps belongs to the work, of one
     ["merge", null],
   ]);
   assert.ok(existsSync(join(repo, "src/c.txt")));
+  // Of the two steps in it only the finished one is set back by an undo of the result.
+  const target = { kind: "run", run: two.run };
+  const undo = await client.rpc("revert.preview", { workspace: project, target });
+  const undone = await client.rpc("revert.apply", {
+    ...{ workspace: project, preview: undo.id, digest: undo.digest, retire: [], change: "undo" },
+  });
+  assert.ok(!existsSync(join(repo, "src/c.txt")));
+  const { id, steps, percent } = await client.rpc("plan.show", { workspace: project });
+  assert.deepEqual(undone.plan, { id, steps: ["format"], before: 50, after: 0 });
+  assert.deepEqual(
+    steps.map((step) => [step.state, step.undone === null]),
+    [
+      ["todo", false],
+      ["doing", true],
+    ],
+  );
+  assert.deepEqual([percent.value, percent.was.value], [0, 50]);
 });
 
 test("a Run is told from its start to its undoing", async (t) => {

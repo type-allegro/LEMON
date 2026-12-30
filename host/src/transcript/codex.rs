@@ -6,6 +6,7 @@
 use super::{
     exec::{Script, unescaped},
     item::{After, Asked, Edit, EditKind, End, Item, line_time, no_file},
+    limit,
 };
 use crate::{
     approval::asks::Seen,
@@ -163,6 +164,8 @@ pub struct Reader {
     steps: crate::steps::CodexReader,
     model: Option<String>,
     unknown: Vec<String>,
+    /// What the rollout said last of the limits of the account.
+    windows: Value,
     /// The turn that ended last, and how, until another one starts.
     over: Option<(String, End)>,
     /// The conversation called LEMON (docs/desktop.md chapter 6): the lines of its calls are read
@@ -574,6 +577,9 @@ impl Reader {
                 }
             }
             "token_count" => {
+                if let Some(windows) = payload.get("rate_limits").filter(|w| !w.is_null()) {
+                    self.windows = windows.clone();
+                }
                 if let Some(snap) = from_rollout(payload) {
                     items.push(Item::Snapshot {
                         at,
@@ -597,8 +603,14 @@ impl Reader {
             "task_complete" | "turn_complete" => {
                 // Only a turn that an error ended names one: a limit was reached, or the account
                 // does not have the model.
-                let failed = payload.get("error").is_some_and(|error| !error.is_null());
-                let end = if failed { End::Failed } else { End::Done };
+                let error = payload.get("error").filter(|error| !error.is_null());
+                let end = if error.is_some() {
+                    End::Failed
+                } else {
+                    End::Done
+                };
+                let key = text(payload, "turn_id").map_or_else(|| at.to_string(), str::to_owned);
+                items.extend(error.and_then(|e| limit::of_codex(e, &self.windows, at, &key)));
                 self.end_turn(payload, end, at, items);
             }
             "turn_aborted" => self.end_turn(payload, End::Interrupted, at, items),

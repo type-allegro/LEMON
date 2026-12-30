@@ -410,27 +410,11 @@ impl<'a> Maker<'a> {
     fn blank(&mut self, of: &Of, episode: Option<i64>, at: i64, kind: Kind) -> Result<AppEvent> {
         let task = self.tasks.of(of.session, episode, at)?;
         Ok(AppEvent {
-            id: 0,
-            at,
-            until: Some(at),
             call: of.who.conversation.clone(),
             actor: of.actor.clone(),
-            subagent: None,
-            kind,
-            ok: None,
-            denied: false,
-            stopped: None,
-            unsure: None,
-            whole: None,
-            calls: None,
-            text: plain(""),
-            files: Vec::new(),
-            created: Vec::new(),
-            deleted: Vec::new(),
-            lines: None,
-            tests: None,
             step: task.step,
             prompt: task.prompt,
+            ..of_person(at, kind)
         })
     }
 
@@ -1302,11 +1286,20 @@ impl<'a> Maker<'a> {
         let Some((at, conversation, op, step, title, name, task)) = row else {
             return Ok(None);
         };
-        let session = match &conversation {
-            Some(conversation) => self.session_of(conversation)?,
-            None => None,
+        let Some(conversation) = conversation else {
+            // The person undid the work of the step: no conversation did that (section 8.3).
+            let name = name.or_else(|| step.clone()).unwrap_or_default();
+            return Ok(Some(Made {
+                session: None,
+                loose: false,
+                event: AppEvent {
+                    text: changed(&op, &title, &name, None),
+                    step,
+                    ..of_person(at, Kind::Plan)
+                },
+            }));
         };
-        let Some(session) = session else {
+        let Some(session) = self.session_of(&conversation)? else {
             return Ok(None);
         };
         let of = self.of(session)?;
@@ -1389,6 +1382,33 @@ fn asked_for(questions: &Value) -> Coded {
     }
 }
 
+/// An event of the person at `at`, without what its kind says.
+fn of_person(at: i64, kind: Kind) -> AppEvent {
+    AppEvent {
+        id: 0,
+        at,
+        until: Some(at),
+        call: None,
+        actor: "person".to_owned(),
+        subagent: None,
+        kind,
+        ok: None,
+        denied: false,
+        stopped: None,
+        unsure: None,
+        whole: None,
+        calls: None,
+        text: plain(""),
+        files: Vec::new(),
+        created: Vec::new(),
+        deleted: Vec::new(),
+        lines: None,
+        tests: None,
+        step: None,
+        prompt: None,
+    }
+}
+
 /// What a change made of the plan.
 fn changed(op: &str, title: &str, step: &str, task: Option<&str>) -> Coded {
     let args = json!({ "step": step });
@@ -1411,6 +1431,11 @@ fn changed(op: &str, title: &str, step: &str, task: Option<&str>) -> Coded {
         }
         "done" => crate::coded!("event.plan.done", args, format!("Done: {step}")),
         "reopen" => crate::coded!("event.plan.reopen", args, format!("Reopened: {step}")),
+        "undo" => crate::coded!(
+            "event.plan.undo",
+            args,
+            format!("Undone, to do again: {step}")
+        ),
         "add" => crate::coded!("event.plan.add", args, format!("Added: {step}")),
         "split" => crate::coded!("event.plan.split", args, format!("Split: {step}")),
         "drop" => crate::coded!("event.plan.drop", args, format!("Dropped: {step}")),

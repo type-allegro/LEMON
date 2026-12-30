@@ -1,6 +1,7 @@
 // A new task and the folder of another project (docs/desktop.md sections 5.8 and 12.10).
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { FOLDER } from "../git/places.ts";
 import {
   answerOf,
   askedFor,
@@ -39,6 +40,7 @@ const begin = async (view, run, session = 99) => {
           ...{ id: "codex/new", project, origin: "app", run, agent: "codex", session },
           ...{ conversation: "new", title: "Sort by date", state: "working", called: at },
           ...{ ended: null, resume: null, reading: null },
+          reach: { by: "lemon", send: "now", why: null, hold: null },
         },
         at,
       ];
@@ -234,17 +236,31 @@ describe("a new task", { concurrency: 4 }, () => {
       assert.deepEqual(started, [{ tool: "claude-code" }, { tool: "codex" }]);
     }));
 
-  test("says why no copy can be made", () =>
-    inWindow({ address: "pro:nogit" }, async (view, page) => {
-      await open(page);
-      await dialog(page).getByText("A copy needs a git repository with a commit").waitFor();
-      assert.ok(await page.getByRole("radio", { name: "A copy" }).isDisabled());
-      assert.ok(await page.getByRole("radio", { name: "This folder" }).isChecked());
-      await field(page).fill("Sort the list");
-      await button(page, "Start").click();
-      assert.equal((await askedFor(view, "session.start")).length, 1);
-      assert.deepEqual(await view.calls("coderun.start"), []);
-    }));
+  test("offers the repository where no copy can be made, and says why at the choice", () =>
+    inWindow(
+      { address: "pro:nogit", answers: { "git.look": { result: FOLDER } } },
+      async (view, page) => {
+        await open(page);
+        // tests/ui/git/task.test.mjs has what the card does.
+        await dialog(page).getByRole("button", { name: "Make a repository here" }).waitFor();
+        const copy = page.getByRole("radio", { name: "A copy" });
+        assert.ok(await copy.isDisabled());
+        // The card stands in the place of the sentence, which is left to who hears the choice.
+        const why = "A copy needs a git repository with a commit";
+        assert.equal(await copy.getAttribute("aria-description"), why);
+        assert.equal(await dialog(page).getByText(why).count(), 0);
+        assert.ok(await page.getByRole("radio", { name: "This folder" }).isChecked());
+        // Two agents always get copies: they wait for the repository, and the window says so.
+        await choose(page, "Claude Code", /^Both/);
+        await dialog(page).getByText(why).waitFor();
+        assert.ok(await button(page, "Start").isDisabled());
+        await choose(page, "Both, a copy each", /^Claude Code/);
+        await field(page).fill("Sort the list");
+        await button(page, "Start").click();
+        assert.equal((await askedFor(view, "session.start")).length, 1);
+        assert.deepEqual(await view.calls("coderun.start"), []);
+      },
+    ));
 
   test("has an agent off that cannot start, with the reason", () =>
     inWindow(

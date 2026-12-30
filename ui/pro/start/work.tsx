@@ -19,6 +19,7 @@ import {
   AgentMark,
   AGENTS,
   Button,
+  Cut,
   Dialog,
   GrowField,
   Segmented,
@@ -485,6 +486,9 @@ function Work({
   const agent = AGENTS[part.tool].name;
   const inCopy = part.copy === null ? agent : t("start.work.copy", { agent, copy: SPOT });
   const [before, after] = isInFolder ? [t("start.work.folder", { agent }), ""] : inCopy.split(SPOT);
+  /** The branch its copies began at, in the place of the folder (docs/inside.md section 8). */
+  const from = run?.base.from;
+  const [ahead, behind] = t("start.work.base", { branch: SPOT }).split(SPOT);
   return (
     <div className="start-work">
       <Subject
@@ -492,12 +496,23 @@ function Work({
         // What the person wrote is the first message below.
         brief
         note={
-          <span className="start-work-where">
-            <AgentMark agent={part.tool} named />
-            {before?.trim()}
-            {part.copy !== null && <code>{part.copy}</code>}
-            {after}
-          </span>
+          <>
+            <span className="start-work-where">
+              <AgentMark agent={part.tool} named />
+              {before?.trim()}
+              {part.copy !== null && <code>{part.copy}</code>}
+              {after}
+            </span>
+            {from !== undefined && (
+              <span className="start-work-where">
+                {ahead?.trim()}
+                <Cut>
+                  <code>{from}</code>
+                </Cut>
+                {behind}
+              </span>
+            )}
+          </>
         }
       >
         {!(run && isGone) && (

@@ -1,0 +1,258 @@
+/* The day of all projects (SPEC.md 8.13), as the reference draws it
+   (docs/design/canvas-timeline/demo/css/pro.css). Where a thing stands comes from layout.ts. */
+.tl-day {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  font-variant-numeric: normal;
+}
+.tl-day-place {
+  position: relative;
+}
+.tl-day h1 {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.tl-day-sums {
+  position: absolute;
+  top: 14px;
+  right: 24px;
+  display: flex;
+  gap: 0 34px;
+  color: var(--ink2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tl-day-sums div {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.tl-day-sums dd {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+/* ---- the scale ---- */
+
+.tl-day-hours :is(i, span) {
+  position: absolute;
+}
+.tl-day-hours i {
+  width: 1px;
+  background: var(--ln);
+}
+.tl-day-hours span {
+  color: var(--ink2);
+  font:
+    500 13px/1.4 "Geist Mono",
+    monospace;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-day-hours .tl-day-first {
+  transform: none;
+}
+.tl-day-now {
+  position: absolute;
+  z-index: 3;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.tl-day-now time {
+  position: absolute;
+  top: -26px;
+  left: 1px;
+  padding: 0 9px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--bg);
+  font:
+    600 14px/24px "Geist Mono",
+    monospace;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+/* ---- a project ---- */
+
+.tl-day-band {
+  position: absolute;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  word-break: inherit;
+  cursor: pointer;
+}
+.tl-day-here {
+  box-shadow: inset 0 0 0 1.6px var(--ink);
+}
+.tl-day-band:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .tl-day-band:hover,
+  .tl-day-narrow .tl-day-band:hover .tl-day-project > * {
+    background: var(--pan);
+  }
+}
+.tl-day-project {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.35;
+}
+.tl-day-project b {
+  display: flex;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tl-day-above {
+  margin-left: 7px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+/* The comma goes with the end of a text that is cut, and is no part of what the pointer shows. */
+.tl-day-comma::after {
+  content: ",";
+}
+.tl-day-plan {
+  display: flex;
+  color: var(--ink2);
+  font:
+    500 14px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  white-space: pre;
+  word-spacing: -0.22em;
+}
+.tl-day-narrow .tl-day-project {
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 9px;
+  height: 24px;
+}
+/* The line of now passes behind these words. */
+.tl-day-narrow .tl-day-project {
+  z-index: 4;
+}
+.tl-day-narrow .tl-day-project > * {
+  background: var(--bg);
+}
+.tl-day-narrow .tl-day-project > :is(b, .tl-day-plan) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.tl-day-narrow .tl-day-project b {
+  font-size: 16px;
+}
+.tl-day-project em {
+  flex: none;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* ---- its rows ---- */
+
+.tl-day-rows,
+.tl-day-row {
+  position: absolute;
+  left: 0;
+}
+.tl-day-clip {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--f);
+  color: var(--ct);
+}
+.tl-day-wait {
+  z-index: 2;
+  border-radius: 4px 0 0 4px;
+  background: var(--yw);
+}
+.tl-day-name {
+  position: absolute;
+  inset: 0 4px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tl-day-two {
+  align-items: flex-start;
+  top: calc(50% - 17px);
+  line-height: 17px;
+}
+.tl-day-two .kit-ag {
+  margin-top: 2px;
+}
+
+/* ---- what waits there ---- */
+
+.tl-day-note {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tl-day-note b {
+  display: flex;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tl-day-since {
+  display: flex;
+  color: var(--ink2);
+  font-size: 14px;
+  white-space: pre;
+}
+.tl-day-answer {
+  position: absolute;
+}
+
+.tl-day-text {
+  padding: 0 24px 20px;
+  color: var(--ink2);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.tl-day-away {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}

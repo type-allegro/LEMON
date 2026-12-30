@@ -4,12 +4,27 @@
 import type { Canned } from "../bridge.ts";
 import { withOlder } from "../decisions/states.ts";
 import type { OpenOptions, View } from "../harness.ts";
-import type { Sample } from "../sample.ts";
-import { SETTINGS } from "../setup/table.ts";
-import { REQUESTS } from "../asks/table.ts";
+import type { ApprovalRule } from "../../../shared/session.ts";
+import { ruleOf, type Sample } from "../sample.ts";
+import {
+  BROKEN,
+  computersAt,
+  failedFiles,
+  NEWER,
+  nowOf,
+  offerNow,
+  pairProjects,
+  PART,
+  REMOVAL,
+  SETTINGS,
+  tellComputers,
+  WITH_REPOSITORIES,
+} from "../setup/table.ts";
+import { REQUESTS, WITH_MODES } from "../asks/table.ts";
 import { TABLE } from "../table.ts";
 import {
   article,
+  backTo,
   banner,
   button,
   checkbox,
@@ -20,6 +35,7 @@ import {
   group,
   heading,
   into,
+  item,
   list,
   listbox,
   menu,
@@ -37,6 +53,7 @@ import {
   table,
   tabTo,
   textbox,
+  toggle,
   toolbar,
   tree,
   treeitem,
@@ -502,6 +519,13 @@ const THE_REQUESTS: Line[] = [
     also: [menuitem(/./, { in: menu("Always") })],
   },
   {
+    ...{ name: "Allow once and not be asked for edits", section: "7.3", where: "both" },
+    start: "ask",
+    open: { change: WITH_MODES.ask, answers: ALLOWED },
+    way: press(button("Allow, and do not ask for edits")),
+    end: [{ call: "approval.decide", with: { decision: "allow", mode: "acceptEdits" } }],
+  },
+  {
     ...{ name: "Deny without a reason", section: "7.3", where: "both", start: "ask" },
     open: { answers: ALLOWED },
     way: ["Alt+d", "Enter"],
@@ -634,6 +658,13 @@ const THE_REQUESTS: Line[] = [
     open: { change: REQUESTS.text?.("lite"), answers: ALLOWED },
     way: press(button(/^Start/)),
     end: [{ call: "approval.decide", with: { decision: "allow" } }],
+  },
+  {
+    ...{ name: "Start with a plan and not be asked for edits", section: "7.5", where: "both" },
+    start: "text",
+    open: { change: WITH_MODES.text, answers: ALLOWED },
+    way: press(button("Start, and do not ask for edits")),
+    end: [{ call: "approval.decide", with: { decision: "allow", mode: "acceptEdits" } }],
   },
   {
     ...{ name: "Ask for changes of a plan", section: "7.5", where: "both", start: "text" },
@@ -1527,6 +1558,8 @@ const THE_DECISIONS: Line[] = [
 
 const TASK = dialog("New task");
 const WHAT = textbox("What should change?");
+/** The repository that the folder of the task lacks (docs/inside.md section 7). */
+const FIRST_COMMIT = group("Make a repository here", { in: TASK });
 const NEW_TASK: Line[] = [
   {
     ...{ name: "Start a task", section: "12.10", where: "pro", start: "ask" },
@@ -1567,6 +1600,42 @@ const NEW_TASK: Line[] = [
     way: ["Control+n", { see: TASK }, "Escape"],
     end: [{ gone: TASK }],
     also: [button("Cancel", { in: TASK }), button("Close")],
+  },
+  {
+    ...{ name: "Make the repository a new task needs", section: "12.10", where: "pro" },
+    start: "nogit",
+    open: { answers: { "git.init": done({ commit: "a".repeat(40), branch: "main", files: 14 }) } },
+    way: ["Control+n", { see: FIRST_COMMIT }, ...press(button(/./, { in: FIRST_COMMIT }))],
+    end: [{ call: "git.init" }, { gone: button("Make a repository here") }],
+    also: [button("Make a repository here", { in: FIRST_COMMIT })],
+  },
+  {
+    ...{ name: "Say what a first commit has and whose it is", section: "12.10", where: "pro" },
+    start: "nogit",
+    open: {
+      answers: {
+        ...openOf("pro-first-commit")?.answers,
+        "git.init": done({ commit: "a".repeat(40), branch: "main", files: 199 }),
+      },
+    },
+    way: [
+      "Control+n",
+      { see: FIRST_COMMIT },
+      tabTo(checkbox(/^\.env/, { in: FIRST_COMMIT })),
+      " ",
+      tabTo(textbox("Name", { in: FIRST_COMMIT })),
+      { type: "One" },
+      tabTo(textbox("E-mail", { in: FIRST_COMMIT })),
+      { type: "one@example.com" },
+      "Enter",
+    ],
+    end: [
+      {
+        call: "git.init",
+        with: { ignore: ["node_modules"], name: "One", email: "one@example.com" },
+      },
+    ],
+    also: [checkbox(/^node_modules/, { in: FIRST_COMMIT })],
   },
 ];
 
@@ -1663,6 +1732,25 @@ const TWO: Line[] = [
 // ---- the first setup ------------------------------------------------------------------------------
 
 const NEXT = press(button("Next"));
+
+// The files of Codex that a Connect could not write, each with its repair (docs/inside.md section 10).
+const HOOKS = "~/.codex/hooks.json";
+const UNREAD = button(`Open it: ${BROKEN.path}`);
+const LOCKED = button(`Make it writable: ${HOOKS}`);
+const AGAIN = button(/^Try again: /);
+const TEXT = region("Text of config.toml");
+const FIELD = textbox("Text of config.toml");
+/** A Connect of Codex fails at four files. Each repair succeeds at its own one. */
+async function cannotWrite(view: View): Promise<void> {
+  const failed = await failedFiles(view);
+  const agents = await view.page.evaluate(() => window.harness.sample.agents);
+  const left = (repair: string) => failed.filter((one) => one.repair !== repair);
+  await view.answer("agents", { result: agents });
+  await view.answer("connect", { result: { agents, failed } });
+  await view.answer("writable", { result: { agents, failed: left("writable") } });
+  await view.answer("agentFile", { result: { text: BROKEN.text, hash: "0a".repeat(32) } });
+  await view.answer("agentFileSave", { result: { hash: "0b".repeat(32) } });
+}
 const SETUP: Line[] = [
   {
     ...{ name: "Choose how much to see", section: "13", where: "setup", start: "setup:mode:lite" },
@@ -1756,6 +1844,24 @@ const SETUP: Line[] = [
     way: [...NEXT, ...press(button("Check again"))],
     end: [{ act: "agents" }],
   },
+  {
+    ...{ name: "Make a settings file writable in the setup", section: "13", where: "setup" },
+    start: "setup:agents:pro",
+    happens: (view) => cannotWrite(view),
+    way: [...NEXT, ...press(button("Connect and open")), { see: LOCKED }, ...press(LOCKED)],
+    end: [{ act: "writable", with: { agent: "codex", path: HOOKS } }, { gone: LOCKED }],
+  },
+  {
+    ...{ name: "Repair a settings file in the setup", section: "13", where: "setup" },
+    start: "setup:agents:pro",
+    happens: (view) => cannotWrite(view),
+    way: [
+      ...[...NEXT, ...press(button("Connect and open")), { see: UNREAD }, ...press(UNREAD)],
+      ...[{ see: TEXT }, ...press(button("Edit")), { see: FIELD }],
+      ...[{ type: "#" }, "Escape", backTo(button("Save")), "Enter"],
+    ],
+    end: [{ act: "agentFileSave", with: { agent: "codex", path: BROKEN.path } }, { gone: TEXT }],
+  },
 ];
 
 // ---- the settings ---------------------------------------------------------------------------------
@@ -1783,6 +1889,27 @@ const withLicenses = answering({
   }),
 });
 
+/** The time from which one key leads to `Until I answer`. Codex is connected, before and after it. */
+const waitsLong = {
+  ...answering({ "app.settings": done({ codexWaitMs: 540_000 }) }),
+  happens: async (view: View) => {
+    const agents = await view.page.evaluate(() => window.harness.sample.agents);
+    await view.answer("connect", { result: { agents, failed: [] } });
+  },
+};
+const ASKS_ONCE = group(/^Codex then asks once/);
+const withBroken = { ...inSettings, open: PART, happens: cannotWrite } as const;
+const connectCodex = [...page("Agents"), ...press(button("Connect: Codex"))];
+const openFile = [...connectCodex, { see: UNREAD }, ...press(UNREAD), { see: TEXT }];
+/** Something was typed, so that it can be lost. */
+const editFile: Step[] = [...openFile, ...press(button("Edit")), { see: FIELD }, { type: "#" }];
+const DISCARDS = group("Discard the changes to config.toml?");
+const NEW_RULE = group("Add a rule");
+const newRule: Step[] = [...page("Rules"), ...press(button("Add a rule")), { see: NEW_RULE }];
+const withNewRule = (match: ApprovalRule["match"]) =>
+  answering({ "rule.add": done({ rules: [ruleOf("r-new", { match })] }) });
+const REMOVES = group("Remove LEMON from this computer?");
+
 const THE_SETTINGS: Line[] = [
   {
     ...{ name: "Open the settings and close them with the keys", section: "14.4", ...inSettings },
@@ -1799,6 +1926,19 @@ const THE_SETTINGS: Line[] = [
     ...{ name: "Choose the mode in the settings", section: "14.4", ...inSettings },
     way: [...page("General"), tabTo(radio(/^(Lite|Pro)$/, { in: SETTINGS_DIALOG })), "ArrowRight"],
     end: [{ act: "settings" }],
+  },
+  // What each mode shows (docs/canvas-timeline.md 2). The sample has the map and the workbench.
+  {
+    ...{ name: "Choose what Lite shows", section: "14.4", ...inSettings },
+    way: [...page("General"), tabTo(radio("Plan map")), "ArrowLeft"],
+    end: [{ act: "settings", with: { change: { screens: { lite: "canvas", pro: "workbench" } } } }],
+    also: [radio("Canvas")],
+  },
+  {
+    ...{ name: "Choose what Pro shows", section: "14.4", ...inSettings },
+    way: [...page("General"), tabTo(radio("Workbench")), "ArrowLeft"],
+    end: [{ act: "settings", with: { change: { screens: { lite: "map", pro: "timeline" } } } }],
+    also: [radio("Timeline")],
   },
   {
     ...{ name: "Choose the language", section: "14.4", ...inSettings },
@@ -1826,6 +1966,53 @@ const THE_SETTINGS: Line[] = [
     also: [radio(/^(30 s|5 min)$/)],
   },
   {
+    ...{ name: "Have Codex wait until the answer", section: "14.4", ...inSettings },
+    ...waitsLong,
+    way: [...page("General"), tabTo(radio("9 min")), "ArrowRight", ...press(button("Use it"))],
+    end: [
+      { call: "app.settings", with: { codexWaitMs: 86_400_000 } },
+      { act: "connect", with: { agents: ["codex"] } },
+      { on: radio("Until I answer") },
+    ],
+  },
+  {
+    ...{ name: "Leave how long Codex waits as it is", section: "14.4", ...inSettings },
+    ...waitsLong,
+    way: [
+      ...[...page("General"), tabTo(radio("9 min")), "ArrowRight", { see: ASKS_ONCE }],
+      ...press(button("Cancel", { in: ASKS_ONCE })),
+    ],
+    end: [{ gone: ASKS_ONCE }, { on: radio("9 min") }],
+  },
+  {
+    ...{ name: "Give a project its check command", section: "12.2", ...inSettings },
+    ...answering({ "app.checks": done({ set: "npm run check", found: null }) }),
+    way: [
+      ...page("General"),
+      tabTo(textbox("Check command of expense-cli")),
+      { type: "npm run check" },
+      "Enter",
+    ],
+    end: [
+      { call: "app.checks", with: { project: "w-expense-cli", command: "npm run check" } },
+      { on: textbox("Check command of expense-cli") },
+    ],
+    also: [textbox(/^Check command of /)],
+  },
+  {
+    ...{ name: "Look for a newer version", section: "14.12", ...inSettings },
+    way: [...page("General"), ...press(button("Look now"))],
+    end: [{ act: "update", with: { what: "look" } }, { on: button("Look now") }],
+  },
+  {
+    ...{ name: "Choose whether LEMON looks by itself", section: "14.12", ...inSettings },
+    way: [...page("General"), tabTo(toggle("Look for a newer version")), " "],
+    end: [
+      { act: "settings", with: { change: { updates: false } } },
+      { on: toggle("Look for a newer version") },
+    ],
+  },
+  {
     ...{ name: "Choose the editor", section: "14.4", ...inSettings },
     way: [...page("General"), ...press(button(/^Open files in: /)), "ArrowUp", "Enter"],
     end: [{ act: "settings" }, { on: button(/^Open files in: /) }],
@@ -1844,9 +2031,70 @@ const THE_SETTINGS: Line[] = [
     end: [{ see: button(/settings files$/, { expanded: true }) }],
   },
   {
-    ...{ name: "Copy the command that shows the hook", section: "14.5", ...inSettings },
-    way: [...page("Agents"), ...press(button("Copy /hooks", { in: SETTINGS_DIALOG }))],
-    end: [{ act: "copy", with: { text: "/hooks" } }],
+    ...{ name: "Choose whether new conversations connect", section: "5.2", ...inSettings },
+    ...answering({ "app.joins": done() }),
+    way: [...page("Agents"), tabTo(toggle("Connect new conversations of expense-cli")), " "],
+    end: [
+      { call: "app.joins", with: { project: "w-expense-cli", joins: false } },
+      { on: toggle("Connect new conversations of expense-cli") },
+    ],
+    also: [toggle(/^Connect new conversations of /)],
+  },
+  {
+    ...{ name: "Make a settings file writable", section: "4.8", ...withBroken },
+    way: [...connectCodex, { see: LOCKED }, ...press(LOCKED)],
+    end: [{ act: "writable", with: { agent: "codex", path: HOOKS } }, { gone: LOCKED }],
+  },
+  {
+    ...{ name: "Try a settings file again", section: "4.8", ...withBroken },
+    way: [...connectCodex, { see: AGAIN }, ...press(AGAIN)],
+    end: [{ act: "connect", with: { agents: ["codex"] } }, { on: AGAIN }],
+  },
+  {
+    ...{ name: "Read a settings file and go back", section: "4.8", ...withBroken },
+    way: [...openFile, ...press(button("Back", { in: SETTINGS_DIALOG }))],
+    end: [{ gone: TEXT }, { on: UNREAD }],
+  },
+  // In the field Tab writes an indent, so the way out of it is Escape or Shift Tab (15.4).
+  {
+    ...{ name: "Change a settings file and save it", section: "4.8", ...withBroken },
+    way: [...editFile, "Tab", "Escape", { see: TEXT }, backTo(button("Save")), "Enter"],
+    end: [
+      { act: "agentFileSave", with: { agent: "codex", path: BROKEN.path } },
+      { gone: FIELD },
+      { on: TEXT },
+    ],
+  },
+  {
+    ...{ name: "Save a settings file with the keys", section: "4.8", ...withBroken },
+    way: [...editFile, "Control+s"],
+    end: [{ act: "agentFileSave", with: { agent: "codex", path: BROKEN.path } }, { on: TEXT }],
+  },
+  {
+    ...{ name: "Take back the changes of a settings file", section: "4.8", ...withBroken },
+    way: [
+      ...[...editFile, backTo(button("Discard")), "Enter", { see: DISCARDS }],
+      ...[backTo(button("Discard", { in: DISCARDS })), "Enter"],
+    ],
+    end: [{ gone: FIELD }, { on: TEXT }],
+  },
+  {
+    ...{ name: "Keep the changes of a settings file", section: "4.8", ...withBroken },
+    way: [...editFile, backTo(button("Discard")), "Enter", { see: DISCARDS }, "Enter"],
+    end: [{ gone: DISCARDS }, { on: FIELD }],
+    also: [button("Keep editing", { in: DISCARDS })],
+  },
+  {
+    ...{ name: "Read a settings file again that changed meanwhile", section: "4.8", ...withBroken },
+    happens: async (view) => {
+      await cannotWrite(view);
+      await view.answer("agentFileSave", { error: { kind: "stale", message: "It changed." } });
+    },
+    way: [
+      ...[...editFile, "Control+s", { see: button("Reload") }, backTo(button("Reload")), "Enter"],
+      ...[{ see: DISCARDS }, backTo(button("Discard", { in: DISCARDS })), "Enter"],
+    ],
+    end: [{ gone: button("Reload") }, { on: FIELD }],
   },
   {
     ...{ name: "See the rules of another project", section: "14.4", ...inSettings },
@@ -1866,7 +2114,39 @@ const THE_SETTINGS: Line[] = [
     ...answering({ "approval.removeRule": done() }),
     way: [...page("Rules"), ...press(button("Remove npm test …"))],
     end: [{ call: "approval.removeRule", with: { rule: "r1" } }],
-    also: [button(/^Remove /)],
+    also: [button(/^Remove (npm|test)/)],
+  },
+  {
+    ...{ name: "Make a rule for a command", section: "7.9", ...inSettings },
+    ...withNewRule({ commandPrefix: ["npm", "run", "build"] }),
+    way: [...newRule, { type: "npm run build" }, "Enter"],
+    end: [
+      {
+        call: "rule.add",
+        with: { project: "w-expense-cli", what: { command: "npm run build" } },
+      },
+      { gone: NEW_RULE },
+      { on: row(/^npm run build/) },
+    ],
+    // The rule that was made has the focus, and with it every row can have it.
+    also: [textbox("A command"), row(/, (command|edits in this folder)$/)],
+  },
+  {
+    ...{ name: "Make a rule for a folder in all projects", section: "7.9", ...inSettings },
+    ...withNewRule({ pathGlob: "docs/**" }),
+    way: [
+      ...[...newRule, backTo(radio("A command")), "ArrowRight"],
+      ...[tabTo(textbox("A file or folder")), { type: "docs/" }],
+      ...[tabTo(radio(/^In this project/)), "ArrowDown", ...press(button("Add"))],
+    ],
+    end: [{ call: "rule.add", with: { project: null, what: { path: "docs/" } } }],
+    also: [radio(/^(A file or folder|In all projects)$/)],
+  },
+  {
+    ...{ name: "Leave a new rule", section: "7.9", ...inSettings },
+    way: [...newRule, "Escape"],
+    end: [{ gone: NEW_RULE }, { on: button("Add a rule") }],
+    also: [button("Cancel", { in: NEW_RULE })],
   },
   {
     ...{ name: "Show the folder of the records", section: "14.4", ...inSettings },
@@ -1902,6 +2182,139 @@ const THE_SETTINGS: Line[] = [
     ],
     end: [{ see: button("All licenses") }],
   },
+  {
+    ...{ name: "Remove LEMON and its records", section: "14.12", ...inSettings },
+    ...answering({ removal: done(REMOVAL) }),
+    way: [
+      ...[...page("About"), ...press(button("Remove LEMON…")), { see: REMOVES }],
+      ...[tabTo(checkbox(/^Delete the records too/)), " "],
+      ...press(button("Remove LEMON", { in: REMOVES })),
+    ],
+    end: [{ act: "remove", with: { records: true } }],
+  },
+  {
+    ...{ name: "Keep LEMON", section: "14.12", ...inSettings },
+    ...answering({ removal: done(REMOVAL) }),
+    way: [
+      ...[...page("About"), ...press(button("Remove LEMON…")), { see: REMOVES }],
+      ...press(button("Cancel", { in: REMOVES })),
+    ],
+    end: [{ gone: REMOVES }, { on: button("Remove LEMON…") }],
+  },
+];
+
+// ---- the computers ------------------------------------------------------------------------------
+
+const OFFER = group("Add a computer");
+const JOIN = group("Enter a code");
+const STUDIO = "Pair studio again";
+const REMOVES_NAS = group("Remove nas?");
+const inComputers = {
+  ...inSettings,
+  happens: async (view: View) => {
+    const computers = computersAt(await nowOf(view));
+    await tellComputers(view, computers);
+    await view.answer("pairOffer", { result: await offerNow(view) });
+    await view.answer("pairJoin", { result: computers[0] });
+  },
+} as const;
+/** Two computers have the same repository, and each has a plan of it (docs/inside.md section 9.3). */
+const withPlans = {
+  ...inSettings,
+  open: WITH_REPOSITORIES,
+  happens: (view: View) => pairProjects(view),
+} as const;
+const KEEP_HERE = button("Keep the plan of this computer");
+const KEEPS = group(/^Keep the plan of this computer/);
+
+const THE_COMPUTERS: Line[] = [
+  {
+    ...{ name: "Show this computer to another one", section: "14.13", ...inComputers },
+    way: [...page("Computers"), ...press(button("Add a computer"))],
+    end: [{ act: "pairOffer" }, { on: OFFER }],
+  },
+  {
+    ...{ name: "Take the code of this computer back", section: "14.13", ...inComputers },
+    way: [
+      ...[...page("Computers"), ...press(button("Add a computer")), { see: OFFER }],
+      ...press(button("Cancel", { in: OFFER })),
+    ],
+    end: [{ act: "pairCancel" }, { on: button("Add a computer") }],
+  },
+  {
+    ...{ name: "Pair with the code of another computer", section: "14.13", ...inComputers },
+    way: [
+      ...[...page("Computers"), ...press(button("Enter a code"))],
+      ...[{ see: JOIN }, { type: "100.64.1.7:47110" }],
+      ...[tabTo(textbox("Code")), { type: "k7qm-4xtr" }, ...press(button("Pair"))],
+    ],
+    end: [
+      { act: "pairJoin", with: { address: "100.64.1.7:47110", code: "K7QM4XTR" } },
+      { on: group("Pair a computer") },
+    ],
+    also: [textbox("Address")],
+  },
+  {
+    ...{ name: "Leave the code of another computer", section: "14.13", ...inComputers },
+    way: [...page("Computers"), ...press(button("Enter a code")), { see: JOIN }, "Escape"],
+    end: [{ gone: JOIN }, { on: button("Enter a code") }],
+    also: [button("Cancel", { in: JOIN })],
+  },
+  {
+    ...{ name: "Pair a computer again", section: "14.13", ...inComputers },
+    way: [
+      ...[...page("Computers"), ...press(button(STUDIO)), { see: group(STUDIO) }],
+      ...press(button("Add a computer")),
+    ],
+    end: [{ act: "pairOffer", with: { replace: "h-0000000000000014" } }],
+    also: [button("Cancel", { in: group(STUDIO) })],
+  },
+  {
+    ...{ name: "Remove a computer", section: "14.13", ...inComputers },
+    way: [
+      ...[...page("Computers"), ...press(button("Remove nas")), { see: REMOVES_NAS }],
+      ...press(button("Remove", { in: REMOVES_NAS })),
+    ],
+    end: [
+      { act: "pairRemove", with: { ref: "h-0000000000000012" } },
+      { gone: button("Remove nas") },
+      { on: group("Paired computers") },
+    ],
+    also: [button(/^Remove /, { in: group("Paired computers") })],
+  },
+  {
+    ...{ name: "Keep a computer", section: "14.13", ...inComputers },
+    way: [
+      ...[...page("Computers"), ...press(button("Remove nas")), { see: REMOVES_NAS }],
+      ...press(button("Cancel", { in: REMOVES_NAS })),
+    ],
+    end: [{ gone: REMOVES_NAS }, { on: button("Remove nas") }],
+  },
+  {
+    ...{ name: "Choose which plan of two computers goes on", section: "14.13", ...withPlans },
+    way: [
+      ...[...page("Computers"), { see: KEEP_HERE }, ...press(KEEP_HERE), { see: KEEPS }],
+      ...press(button("Keep", { in: KEEPS })),
+    ],
+    end: [{ gone: KEEPS }, { on: item(/^Also on macbook-air.*The plan is on this computer\./) }],
+    also: [button(/^Keep the plan of /)],
+  },
+  {
+    ...{ name: "Leave the plans of two computers as they are", section: "14.13", ...withPlans },
+    way: [
+      ...[...page("Computers"), { see: KEEP_HERE }, ...press(KEEP_HERE), { see: KEEPS }],
+      ...press(button("Cancel", { in: KEEPS })),
+    ],
+    end: [{ gone: KEEPS }, { on: KEEP_HERE }],
+  },
+  {
+    ...{ name: "Choose whether this computer stays reachable", section: "14.13", ...inComputers },
+    way: [...page("Computers"), tabTo(toggle("Stay reachable")), " "],
+    end: [
+      { act: "settings", with: { change: { reachable: true } } },
+      { on: toggle("Stay reachable") },
+    ],
+  },
 ];
 
 // ---- a notice, a version that does not fit, and the end -----------------------------------------------
@@ -1922,6 +2335,15 @@ const kept: Change = (sample) => {
     text: "LEMON could not read its records and began new ones.",
   };
 };
+const NOTICE = region("Notice");
+const ENDS = dialog("End the older LEMON?");
+/** It was asked to end and is still there. */
+const stays = {
+  open: {
+    ...openOf("lite-versions-stays"),
+    answers: { ...SETTINGS.answers, olderHost: done({ version: "0.0.9", process: 1, running: 2 }) },
+  },
+};
 const NOTICES: Line[] = [
   {
     ...{ name: "Start the background program again", section: "14.1", where: "notice" },
@@ -1931,24 +2353,49 @@ const NOTICES: Line[] = [
     end: [{ act: "start" }],
   },
   {
-    ...{ name: "Copy the command that shows the hook to trust", section: "14.5", where: "notice" },
-    start: "trust",
-    open: { change: untrusted },
-    way: press(button("Copy /hooks")),
-    end: [{ act: "copy", with: { text: "/hooks" } }, { on: button("Copy /hooks") }],
-  },
-  {
     ...{ name: "Hide a notice", section: "14", where: "notice", start: "trust" },
     open: { change: untrusted },
     way: press(button("Hide")),
     end: [{ gone: button("Hide") }],
   },
   {
-    ...{ name: "Copy the command that goes on with a conversation", section: "14.2" },
+    ...{ name: "Go on with a conversation that ended", section: "14.2" },
     ...{ where: "notice", start: "ended" },
-    way: press(button(/^Copy claude --resume/)),
-    end: [{ act: "copy" }, { on: button(/^Copy claude --resume/) }],
-    also: [button("Copy /lemon app")],
+    open: { answers: { "session.resume": done() } },
+    way: press(button("Go on here")),
+    end: [{ call: "session.resume" }],
+  },
+  {
+    ...{ name: "Start a plan that nobody started", section: "14.11", where: "notice" },
+    start: "lite:plan",
+    open: { ...openOf("lite-proposed"), answers: { "session.send": done() } },
+    way: press(button("Start", { in: NOTICE })),
+    end: [{ call: "session.send", with: { text: "Start the plan" } }],
+  },
+  {
+    ...{ name: "Install a newer version", section: "14.12", where: "notice", start: "ask" },
+    happens: (view) => view.send({ type: "update", update: NEWER.found }),
+    way: press(button("Update and restart")),
+    end: [{ act: "update", with: { what: "apply" } }],
+  },
+  {
+    ...{ name: "Read what a newer version has", section: "14.12", where: "notice", start: "ask" },
+    happens: (view) => view.send({ type: "update", update: NEWER.found }),
+    way: press(button("Release notes")),
+    end: [{ act: "update", with: { what: "page" } }, { on: button("Release notes") }],
+  },
+  {
+    ...{ name: "Try a newer version again", section: "14.12", where: "notice", start: "ask" },
+    happens: (view) => view.send({ type: "update", update: NEWER.failed }),
+    way: press(button("Try again", { in: NOTICE })),
+    end: [{ act: "update", with: { what: "apply" } }],
+  },
+  {
+    ...{ name: "Get a newer version from its page", section: "14.12", where: "notice" },
+    start: "ask",
+    happens: (view) => view.send({ type: "update", update: NEWER["found-elsewhere"] }),
+    way: press(button("Download")),
+    end: [{ act: "update", with: { what: "page" } }, { on: button("Download") }],
   },
   {
     ...{ name: "Show the records that were kept", section: "16.1", where: "notice", start: "ask" },
@@ -1980,21 +2427,34 @@ const NOTICES: Line[] = [
     end: [{ act: "start" }],
   },
   {
+    ...{ name: "End an older LEMON that stays", section: "14.3", where: "notice" },
+    ...{ start: "versions", ...stays },
+    way: [...press(button("End it")), { see: ENDS }, ...press(button("End it", { in: ENDS }))],
+    end: [{ act: "endHost" }, { gone: ENDS }],
+  },
+  {
+    ...{ name: "Let an older LEMON run", section: "14.3", where: "notice" },
+    ...{ start: "versions", ...stays },
+    way: [...press(button("End it")), { see: ENDS }, "Enter"],
+    end: [{ gone: ENDS }, { on: button("End it") }],
+    also: [button("Cancel", { in: ENDS })],
+  },
+  {
     ...{ name: "Close the window and let the work go on", section: "10.3", where: "both" },
     start: "ask",
-    happens: (view) => view.send({ type: "closing", running: 1 }),
+    happens: (view) => view.send({ type: "closing", running: 1, unsaved: 0 }),
     way: [{ see: dialog(/^One task you started here/) }, "Enter"],
     end: [{ act: "close" }],
   },
   {
     ...{ name: "Stop the work and close the window", section: "10.3", where: "both", start: "ask" },
-    happens: (view) => view.send({ type: "closing", running: 1 }),
+    happens: (view) => view.send({ type: "closing", running: 1, unsaved: 0 }),
     way: [{ see: dialog(/^One task you started here/) }, ...press(button("Stop it and close"))],
     end: [{ act: "close", with: { stop: true } }],
   },
   {
     ...{ name: "Stay in the window", section: "10.3", where: "both", start: "ask" },
-    happens: (view) => view.send({ type: "closing", running: 1 }),
+    happens: (view) => view.send({ type: "closing", running: 1, unsaved: 0 }),
     way: [{ see: dialog(/^One task you started here/) }, "Escape"],
     end: [{ gone: dialog(/^One task you started here/) }],
   },
@@ -2021,5 +2481,6 @@ export const FUNCTIONS: readonly Line[] = [
   ...TWO,
   ...SETUP,
   ...THE_SETTINGS,
+  ...THE_COMPUTERS,
   ...NOTICES,
 ];

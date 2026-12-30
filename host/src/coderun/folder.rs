@@ -4,6 +4,7 @@
 //! at by itself: a file the base did not have is the person's, and no approval replaces it. Nor does a
 //! file take the place of a folder that stays when the Run's removals are done.
 use super::{
+    aside::Move,
     files::Content,
     git::{self, FileChange, Look},
     held::SHORT,
@@ -48,6 +49,18 @@ pub struct InTheWay {
 }
 
 impl InTheWay {
+    /// What is left of it without what `moves` take out of the way.
+    pub fn without(mut self, moves: &[Move]) -> InTheWay {
+        let stays = |path: &String| {
+            !moves
+                .iter()
+                .any(|one| one.takes(path.trim_end_matches('/')))
+        };
+        self.files.retain(stays);
+        self.folders.retain(stays);
+        self
+    }
+
     pub fn all(self) -> Vec<String> {
         let mut all = self.files;
         all.extend(self.folders);
@@ -194,8 +207,21 @@ pub fn standing(repo: &Path, paths: &BTreeSet<&str>) -> Vec<String> {
     found.into_iter().collect()
 }
 
+/// The folders that stand where the Run writes a file and stay there when its removals are done, in the
+/// order of `changes`: those that an approval can move aside.
+pub fn in_place(names: &Names, changes: &[FileChange]) -> Vec<String> {
+    let removed = removed_by(changes);
+    let written = (changes.iter()).filter(|c| c.to.is_some() && c.kind() != Some("submodule"));
+    let paths = written.map(|c| c.path.as_str()).filter(|path| {
+        let place = names.root().join(path);
+        let is_kept = || !below(names.root(), path, &removed, 1).all().is_empty();
+        !names.taken(&place) && is_folder(&place) && is_kept()
+    });
+    paths.map(str::to_owned).collect()
+}
+
 /// A folder of its own, not a link to one.
-fn is_folder(path: &Path) -> bool {
+pub fn is_folder(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir())
 }
 

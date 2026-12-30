@@ -5,11 +5,11 @@ use super::{
     plan::{Current, Named, absolute, differs, out_of_reach, read_current, text_if_text},
     record::{self, Record, Written},
     staged::staged,
-    target::is_checkout,
+    target::{ScopeRef, Target, is_checkout},
 };
 use crate::{
     api::{ApiError, ApiResult, ErrorKind, fail, refuse},
-    changes::data::{Kinds, empty_hash, internal},
+    changes::data::{Kinds, Scope, empty_hash, internal},
     coded,
     coded::Coded,
     coderun::{
@@ -20,8 +20,9 @@ use crate::{
     },
     domain::{digest, valid_id},
     journal::{Shared, person},
+    plan::undone,
 };
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -626,7 +627,14 @@ fn store(
             if let Some(known) = known {
                 return Ok(serde_json::from_str::<Value>(&known)?);
             }
-            let result = record::record(c, &rec)?;
+            let mut result = record::record(c, &rec)?;
+            if let Some(plan) = undone::follow(c, &undo_of(c, &rec, &result)?)? {
+                result["plan"] = plan;
+                c.execute(
+                    "UPDATE reverts SET result=?2 WHERE change=?1",
+                    params![intent.change, serde_json::to_string(&result)?],
+                )?;
+            }
             c.execute(
                 "INSERT OR IGNORE INTO commands(change, method, digest, result, at)
                  VALUES (?1, 'revert.apply', ?2, ?3, ?4)",
@@ -643,6 +651,125 @@ fn store(
     })?;
     let _ = files::take_away(&intent_path(revert, &intent.change));
     Ok(result)
+}
+
+/// What the plan has to know of an undo that was just recorded (docs/desktop.md section 8.3).
+fn undo_of<'a>(
+    c: &Connection,
+    rec: &Record<'a>,
+    result: &Value,
+) -> rusqlite::Result<undone::Undo<'a>> {
+    let event = c.query_row(
+        "SELECT id FROM events WHERE episode=?1 AND kind='revert'",
+        [result["episode"].as_i64()],
+        |row| row.get(0),
+    )?;
+    let files = rec.files.iter();
+    Ok(undone::Undo {
+        workspace: rec.workspace,
+        event,
+        files: files.map(|f| (f.tree.clone(), f.path.clone())).collect(),
+        since: gone_back_to(rec.target),
+        at: rec.now,
+    })
+}
+
+/// The first moment that is taken back by a target that goes back to a moment: everything since then,
+/// whoever changed it.
+fn gone_back_to(target: &Value) -> Option<i64> {
+    match Target::parse(target) {
+        Ok(Target::Files {
+            scope:
+                ScopeRef::Wide {
+                    scope: Scope::Since { since, until: None },
+                    who: None,
+                },
+            ..
+        }) => Some(since),
+        _ => None,
+    }
+}
+
+/// What the undo of a preview would leave in the folder.
+pub struct Leaves {
+    /// The folder of the project.
+    pub root: PathBuf,
+    /// The moment whose files these are: the last one before what is taken back, for an undo that goes back
+    /// to a moment, else the one of the preview, which is the folder without one change.
+    pub moment: i64,
+    pub files: Vec<Leaf>,
+}
+
+/// One file of it.
+pub struct Leaf {
+    pub tree: String,
+    pub path: String,
+    /// `Kinds::kind`
+    pub kind: Option<String>,
+    /// `None` for no file.
+    pub bytes: Option<Vec<u8>>,
+}
+
+/// What the undo of a preview would leave, for a branch with it (docs/inside.md section 8), under the
+/// checks of `apply`: the preview is of this project and has this digest, and every file is as it saw it.
+/// It writes nothing, and the preview stands as before.
+pub fn leaves(
+    revert: &Reverts,
+    journal: &Shared,
+    workspace: &str,
+    (preview, digest_): (&str, &str),
+    now: i64,
+) -> ApiResult<Leaves> {
+    let held = {
+        let previews = revert
+            .previews
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let held = previews.get(preview).filter(|p| {
+            p.workspace == workspace
+                && p.ok
+                && p.digest == digest_
+                && now.saturating_sub(p.created) < super::PREVIEW_TTL_MS
+        });
+        held.map(|p| {
+            let files = p.files.iter().map(|f| IntentFile {
+                tree: f.tree.clone(),
+                path: f.path.clone(),
+                action: f.action.to_owned(),
+                current_sha256: f.current_sha.clone(),
+                result: f.result.as_ref().map(hex::encode),
+                kinds: f.kinds.clone(),
+            });
+            let since = gone_back_to(&p.target);
+            let moment = since.map_or(p.created, |since| since - 1);
+            (moment, files.collect::<Vec<_>>())
+        })
+    };
+    let (moment, files) = held.ok_or_else(preview_again)?;
+    if !files.iter().any(IntentFile::changes) {
+        return Err(preview_again());
+    }
+    let root = PathBuf::from(journal.with(|j| j.workspace_root_of(workspace))?);
+    let known = checkouts(&root, files.iter().map(|f| f.tree.as_str()));
+    let names = names_of(&root, &files);
+    let moved = files
+        .iter()
+        .filter(|f| !known[&f.tree] || !f.as_seen(&names));
+    let moved: Vec<String> = moved.map(|f| super::joined(&f.tree, &f.path)).collect();
+    if !moved.is_empty() {
+        return Err(moved_since(&moved));
+    }
+    let files = files.into_iter().map(|file| Leaf {
+        bytes: file.left(),
+        tree: file.tree,
+        path: file.path,
+        kind: file.kinds.kind,
+    });
+    Ok(Leaves {
+        files: files.collect(),
+        root,
+        moment,
+    })
 }
 
 /// At host start: completes each intent record an earlier host left behind (step 4's record).

@@ -1,0 +1,310 @@
+/* The list of a narrow window and the sheet over it
+   (docs/design/canvas-timeline/demo/css/lite.css). Its cards are those of ../side/side.css. */
+.cv > .cv-list {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 14px 20px 60px;
+  overflow: auto;
+  background: radial-gradient(circle at 1px 1px, var(--dot) 1.1px, transparent 1.3px) 0 0 / 20px
+    20px;
+  color: var(--ink);
+  font-size: 14px;
+}
+/* The end of the list comes out from behind the sheet. */
+.cv > .cv-list-short {
+  padding-bottom: 330px;
+}
+
+/* ---- how far the plan is ---- */
+.cv-far {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.cv-far > b {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 46px;
+  letter-spacing: -0.05em;
+}
+.cv-far i {
+  margin-left: 2px;
+  font-size: 24px;
+  letter-spacing: 0;
+}
+.cv-far em {
+  display: block;
+  font-weight: 650;
+}
+.cv-far span {
+  color: var(--ink2);
+}
+
+/* ---- what else is to be known ---- */
+.cv-list-others {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--cardb);
+}
+.cv-list-others > .cv-from {
+  padding: 0;
+}
+.cv-list-part {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Before there is a plan the way to call stands in the list, below what else is there. */
+.cv-list > .cv-empty {
+  position: static;
+  width: auto;
+  margin-top: 28px;
+  transform: none;
+}
+
+/* ---- a feature ---- */
+.cv-group {
+  margin-bottom: 17px;
+}
+.cv-group > header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  height: 42px;
+  font-size: 16.5px;
+  line-height: 22px;
+}
+.cv-group h2 {
+  display: flex;
+  min-width: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.cv-group header > i {
+  font-weight: 650;
+}
+.cv-group header > u {
+  position: absolute;
+  top: 29px;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--cardb);
+}
+.cv-group header s {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: width 0.5s;
+}
+
+/* ---- a line ---- */
+.cv-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 7px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  background: var(--blk);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+}
+.cv-row > .kit-sti {
+  margin-top: 2px;
+}
+.cv-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.cv-row b {
+  display: block;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.cv-row-text > span {
+  display: flex;
+  gap: 6px;
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.cv-row .kit-ags {
+  height: 1.4em;
+}
+.cv-row:is([data-look="doing"], [data-look="limit"]) {
+  background: var(--card);
+  box-shadow: var(--sh);
+}
+.cv-row[data-look="waiting"] {
+  background: var(--ybg);
+  box-shadow: inset 0 0 0 1.5px var(--yb);
+}
+.cv-row[data-look="waiting"] .cv-row-text > span {
+  color: var(--yt);
+}
+.cv-row[data-look="todo"] {
+  padding: 7px 12px;
+  border: 1.4px dashed var(--line);
+  background: none;
+  color: var(--ink2);
+}
+/* To do again after an undo, as its block on the canvas. */
+.cv-row[data-look="undone"] {
+  padding: 7.6px 11.6px;
+  border: 1.4px dashed var(--line);
+  background: var(--soft);
+}
+.cv-row[data-look="stopped"] {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.6px var(--red);
+}
+.cv-row[data-look="dropped"] {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--blk) 6px 7px);
+  color: var(--ink3);
+}
+.cv-row[data-look="dropped"] b {
+  font-weight: 550;
+  text-decoration: line-through;
+}
+.cv-asked {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--yellow);
+  color: var(--yink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+.cv-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 8px 14px 10px 40px;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cv-detail > .cv-tasks {
+  margin-top: 0;
+}
+.cv-detail > .cv-go {
+  padding: 4px 0;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cv-detail > .cv-go > svg {
+  display: none;
+}
+
+/* ---- the sheet ---- */
+.cv > .cv-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 15;
+  display: block;
+  max-height: 76%;
+  padding: 20px 8px 14px;
+  overflow: auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--card);
+  box-shadow: var(--cv-sh-sheet);
+  color: var(--ink);
+  font-size: 14px;
+  animation: cv-slide-up 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes cv-slide-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.cv-grab {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 80px;
+  height: 20px;
+  border-radius: 10px;
+  transform: translateX(-50%);
+}
+.cv-grab::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 20px;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cardb);
+}
+.cv-sheet > .cv-head {
+  padding: 0 14px;
+}
+/* The sheet is the frame of its card. */
+.cv-sheet .cd-card:not(.cd-danger)::after {
+  box-shadow: none;
+}
+/* One request at a time: the head goes to the others. Those that wait in a terminal have no card, so
+   their lines stay. */
+.cv-sheet .cd-rows {
+  padding-inline: 14px;
+}
+.cv-sheet .cd-rows li:not(.cd-rest),
+.cv-sheet .cd-rows:not(:has(.cd-rest)) {
+  display: none;
+}
+.cv > .cv-handle-low {
+  top: auto;
+  bottom: 16px;
+}
+/* The pill of the conversation, at the other end of the same line. */
+.cv > .cv-pill-low {
+  bottom: 16px;
+  left: 16px;
+}
+.cv > .cv-pill-above {
+  bottom: 64px;
+}
+.cv > .cv-list:has(~ .cv-pill-above) {
+  padding-bottom: 112px;
+}
+.cv-pill-low .cv-message > kbd {
+  display: none;
+}
+
+/* ---- the focus ---- */
+:is(.cv-list, .cv-sheet) button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cv-sheet > .cv-grab:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .cv-list button.cv-row:hover {
+    filter: brightness(var(--hov));
+  }
+}

@@ -1,0 +1,28 @@
+/* The title bar over the canvas and over the timeline: the bar of the app (docs/desktop.md 10.1) with
+   the height, the font and the colours of the reference. What stands in it is unchanged. */
+.ui-title.kit-lite,
+.ui-title.kit-pro {
+  --bar-title: 44px;
+  --type-bar: 14px;
+  --type-bar-line: 20px;
+  --text: var(--ink);
+  --text-second: var(--ink2);
+  margin-bottom: 0;
+}
+.ui-title.kit-lite {
+  --surface-bar: var(--bar);
+  --text-third: var(--ink3);
+  --surface-picked: var(--blk);
+  --surface-field: var(--soft);
+  --line-soft: var(--cardb);
+  --line-firm: var(--line);
+  border-bottom: 1px solid var(--cardb);
+}
+.ui-title.kit-pro {
+  --surface-bar: var(--pan);
+  --text-third: var(--ink2);
+  --surface-picked: var(--pan2);
+  --surface-field: var(--pan2);
+  --line-soft: var(--ln);
+  --line-firm: var(--ln2);
+}

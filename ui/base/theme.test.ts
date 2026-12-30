@@ -1,10 +1,14 @@
-// theme.css is the one place of a colour (docs/desktop.md section 15.2).
+// theme.css is the one place of a colour (docs/desktop.md section 15.2). The canvas and the timeline
+// have the colours of their reference in the tokens.css of their folders (docs/canvas-timeline.md
+// section 10), and nowhere else either.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const UI = join(import.meta.dirname, "..");
 const THEME = "base/theme.css";
+const TOKENS = /^(?:kit|cards|canvas|timeline)\/tokens\.css$/;
+const isPalette = (path: string) => path === THEME || TOKENS.test(path);
 const files = readdirSync(UI, { recursive: true, encoding: "utf8" })
   .map((path) => path.replaceAll("\\", "/"))
   .filter((path) => /\.(css|tsx?)$/.test(path) && !/\.test\.tsx?$/.test(path));
@@ -36,10 +40,11 @@ function set(selector: string): string[] {
 }
 
 describe("the colours", () => {
-  it("stand in theme.css and nowhere else", () => {
+  it("stand in theme.css, in the tokens of the canvas and the timeline, and nowhere else", () => {
     expect(files).toContain(THEME);
+    expect(files).toContain("kit/tokens.css");
     expect(
-      files.filter((path) => path !== THEME).flatMap((path) => colours(path, read(path))),
+      files.filter((path) => !isPalette(path)).flatMap((path) => colours(path, read(path))),
     ).toEqual([]);
   });
 
@@ -61,7 +66,10 @@ describe("the colours", () => {
   });
 
   it("are used by a name that exists", () => {
-    const known = new Set([...theme.matchAll(/(--[\w-]+):/g)].map((match) => match[1]));
+    const palettes = [theme, ...files.filter((path) => TOKENS.test(path)).map(read)];
+    const known = new Set(
+      palettes.flatMap((text) => [...text.matchAll(/(--[\w-]+):/g)].map((match) => match[1])),
+    );
     const unknown = files.flatMap((path) => {
       const text = withoutComments(read(path));
       const own = new Set([...text.matchAll(/["']?(--[\w-]+)["']?:/g)].map((match) => match[1]));

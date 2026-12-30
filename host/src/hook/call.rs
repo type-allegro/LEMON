@@ -178,10 +178,8 @@ fn wait(
     }
 }
 
-/// Writes the call file and the live file (section 5.3). Two hooks of one conversation at the same
-/// moment can count as one call; every reader sees a whole file.
-fn remember(root: &Path, caller: &Caller) -> Result<CallFile> {
-    let before = callfile::read(root, caller.agent, caller.conversation);
+/// The call file of a conversation in which nobody called yet, from now on.
+pub(super) fn file_of(caller: &Caller) -> CallFile {
     let variable = match caller.agent {
         event::CLAUDE => "CLAUDE_CONFIG_DIR",
         event::CODEX => "CODEX_HOME",
@@ -191,20 +189,34 @@ fn remember(root: &Path, caller: &Caller) -> Result<CallFile> {
         .then(|| env::var(variable).ok())
         .flatten()
         .filter(|folder| !folder.is_empty());
-    let (known, settings, times) = before.map_or((None, None, 0), |before| {
-        (before.transcript, before.config, before.times)
-    });
-    let file = CallFile {
+    CallFile {
         v: callfile::VERSION,
         agent: caller.agent.to_owned(),
         conversation: caller.conversation.to_owned(),
         cwd: caller.cwd.clone(),
-        transcript: caller.transcript.clone().or(known),
-        config: config.or(settings),
+        transcript: caller.transcript.clone(),
+        config,
         process: caller.process,
         called: now_ms(),
-        times: times.saturating_add(1),
+        times: 0,
         by: caller.by,
+        joined: None,
+    }
+}
+
+/// Writes the call file and the live file (section 5.3). Two hooks of one conversation at the same
+/// moment can count as one call; every reader sees a whole file.
+fn remember(root: &Path, caller: &Caller) -> Result<CallFile> {
+    let before = callfile::read(root, caller.agent, caller.conversation);
+    let (known, settings, times) = before.map_or((None, None, 0), |before| {
+        (before.transcript, before.config, before.times)
+    });
+    let now = file_of(caller);
+    let file = CallFile {
+        transcript: now.transcript.or(known),
+        config: now.config.or(settings),
+        times: times.saturating_add(1),
+        ..now
     };
     callfile::write(root, &file)?;
     if let Some(process) = caller.process {

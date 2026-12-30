@@ -1,10 +1,22 @@
 // The made-up project of the approved screens (docs/design/app) as the host would tell it: the
 // shared types, in both languages, for each address of the drafts. The texts and the plan are those of
 // the scripts the drafts are drawn with (drafts.ts), so both show the same.
-import type { AppRequest, AppState, Call, Project, ToolDetail } from "../../shared/app.ts";
-import type { AgentFile, AgentState, AppSettings, Mode } from "../../shared/bridge.ts";
+import type {
+  AppEvent,
+  AppRequest,
+  AppState,
+  Call,
+  Far,
+  Output,
+  Project,
+  ToolDetail,
+} from "../../shared/app.ts";
+import { reachOf, withReach } from "../../ui/state/testing.ts";
+import type { AgentFile, AgentState, AppSettings, Computer, Mode } from "../../shared/bridge.ts";
 import type { Coded, Tool } from "../../shared/journal.ts";
 import type { Plan, PlanStep, StepSize } from "../../shared/plan.ts";
+import type { ApprovalRule } from "../../shared/session.ts";
+import type { Canned } from "./bridge.ts";
 import {
   at,
   conversation,
@@ -151,6 +163,8 @@ const project = (name: string, called: number, change: Partial<Project> = {}): P
   called: at(called),
   opened: at(called),
   waiting: 0,
+  checks: { set: null, found: null },
+  joins: true,
   ...change,
 });
 
@@ -167,6 +181,26 @@ const HAS_WORK: [task: string, who: Who, began: number][] = [
   ["readme", "cu", 864],
 ];
 
+/** A paired computer with what its host has, by the IDs of that host (docs/inside.md section 9.3). */
+export interface FarSample {
+  computer: Computer;
+  /** The answer to its `app.state`, without a plan. */
+  state: Required<Omit<AppState, "plan">>;
+  /** The plan of each project there, by the ID that host gives it. */
+  plans: Record<string, Plan | null>;
+  /** All else its host answers, as `OpenOptions.answers` has it for the host of this computer. */
+  answers: Record<string, Canned>;
+  /** By the project. */
+  events: Record<string, AppEvent[]>;
+  /** The number of the journal an event came with, by its ID. One that is not here was there at first. */
+  stored: Record<number, number>;
+  /** The whole texts, by the event. */
+  words: Record<number, string>;
+  outputs: Record<number, Output>;
+  /** The conversations of the sample that are there: the host of this computer has none of their events. */
+  has: string[];
+}
+
 export interface Sample {
   /** What the clock of the page says. */
   now: number;
@@ -178,6 +212,8 @@ export interface Sample {
   plans: Record<string, Plan | null>;
   /** Plans that were replaced or finished before, the newest first. The drafts show none. */
   older: Plan[];
+  /** The paired computers, and how this one is named there. Without them no window hears of any. */
+  far?: { self: Far; computers: FarSample[] };
 }
 
 const round = (part: number, all: number) => (all === 0 ? 0 : Math.round((part / all) * 100));
@@ -381,6 +417,7 @@ export function sampleOf(address: Address, language: Language): Sample {
       at: at(now - minutes),
       where: "both",
       offers: [],
+      modes: [],
       state: "open",
       ended: null,
       ...change,
@@ -497,6 +534,7 @@ export function sampleOf(address: Address, language: Language): Sample {
         kind: "plan",
         plan: plan.id,
         text: null,
+        lastMessage: null,
         steps: plan.steps.length,
         size: plan.percent.total,
         agents: ["claude-code", "codex", "cursor"],
@@ -600,7 +638,7 @@ export function sampleOf(address: Address, language: Language): Sample {
       const waits = requests.some((one) => one.call === id || one.id.startsWith(`${run}`));
       const over = ended !== null && ended <= now;
       const gone = who === "cc" && !over ? left : null;
-      return {
+      return withReach({
         id,
         project: pro ? shown : "w-expense-cli",
         origin: run ? "app" : "called",
@@ -615,13 +653,14 @@ export function sampleOf(address: Address, language: Language): Sample {
         ended: over ? { at: at(ended), how: "closed" } : gone && { at: at(now - 0.4), how: gone },
         resume: gone && "claude --resume 5f0c2a9e",
         reading: null,
-      };
+      });
     });
   if (view === "empty" && pro)
     calls.push({
       ...{ id: "claude-code/new-idea", project: shown, origin: "called", run: null },
       ...{ agent: "claude-code", conversation: "new-idea", session: 1, title: "new-idea" },
       ...{ state: "idle", called: at(now), ended: null, resume: null, reading: null },
+      reach: reachOf({ origin: "called", agent: "claude-code", state: "idle" }),
     });
 
   return {
@@ -629,6 +668,8 @@ export function sampleOf(address: Address, language: Language): Sample {
     settings: {
       setup: mode !== "setup",
       mode: mode === "setup" ? (pick ?? "lite") : mode,
+      // The approved drafts of docs/design/app are the map and the workbench.
+      screens: { lite: "map", pro: "workbench" },
       language: "system",
       brightness: "mode",
       notify: { requests: true, finished: true },
@@ -637,6 +678,8 @@ export function sampleOf(address: Address, language: Language): Sample {
       project: none || mode === "setup" ? null : shown,
       zoom: 1,
       keptClosed: 0,
+      updates: true,
+      reachable: false,
     },
     agents: agentsOf(state === "mixed", mode !== "setup", view === "trust" || view === "settings"),
     state: {
@@ -651,6 +694,8 @@ export function sampleOf(address: Address, language: Language): Sample {
               project("expense-cli", 864, {
                 waiting: waitsIn("w-expense-cli"),
                 ...(view === "nogit" && { git: false, branch: null }),
+                // Only where conversations are called by hand is a new one in the terminal told.
+                ...(view === "cleared" && { joins: false }),
                 ...(view === "long" && pro && { name: LONG.project, branch: LONG.branch }),
               }),
               project("shop-web", 640, { waiting: waitsIn("w-shop-web") }),
@@ -726,4 +771,72 @@ function agentsOf(mixed: boolean, connected: boolean, untrusted: boolean): Agent
       trust: untrusted && agent === "codex" ? "needed" : "ok",
     };
   });
+}
+
+// ---- what is always allowed (docs/inside.md section 6) --------------------------------------
+
+/** A rule as the host tells it: of the project on screen, for a command, and without its use. */
+export const ruleOf = (id: string, change: Partial<ApprovalRule> = {}): ApprovalRule => ({
+  id,
+  workspace: "w-expense-cli",
+  agent: "*",
+  toolName: "Bash",
+  match: { commandPrefix: ["npm", "test"] },
+  session: null,
+  risk: [],
+  created: 0,
+  seq: 1,
+  ...change,
+});
+
+/** A command that no line of a card and none of the settings has room for. */
+export const LONG_WORDS = [
+  ...["npm", "run", "report", "--"],
+  ...["--input=fixtures/accounts/2026-12/all-accounts-of-the-year.csv", "--format=json"],
+  "--output=out/report-of-the-year.json",
+];
+
+/** Rules of the project and of all projects, with every form of how often one was used. */
+export function rulesAt(now: number): ApprovalRule[] {
+  const moment = (daysAgo: number, hours: number, minutes: number) => {
+    const day = new Date(now);
+    return new Date(
+      ...([day.getFullYear(), day.getMonth(), day.getDate() - daysAgo, hours, minutes] as const),
+    ).getTime();
+  };
+  const command = (id: string, words: string, change: Partial<ApprovalRule>) =>
+    ruleOf(id, { match: { commandPrefix: words.split(" ") }, ...change });
+  const all = { workspace: "*" };
+  return [
+    command("p-test", "npm test", { used: 12, last: moment(0, 14, 2) }),
+    command("p-install", "npm install", { used: 1, last: moment(1, 9, 30) }),
+    ruleOf("p-folder", { toolName: "Edit", match: { pathGlob: "test/**" }, used: 0, last: null }),
+    command("p-long", LONG_WORDS.join(" "), { used: 3, last: moment(40, 11, 5) }),
+    command("a-status", "git status", { ...all, used: 208, last: moment(0, 13, 48) }),
+    command("a-log", "git log", { ...all, used: 2, last: moment(1, 18, 0) }),
+    ruleOf("a-docs", {
+      ...{ ...all, agent: "claude-code", toolName: "Edit", match: { pathGlob: "docs/**" } },
+      ...{ used: 0, last: null },
+    }),
+  ];
+}
+
+/** The host offers the whole of a long command, and its first words. */
+export function offerLong(request: AppRequest): void {
+  const [first] = request.offers;
+  if (!first) throw new Error(`${request.id} has no offer`);
+  const words = LONG_WORDS.slice(0, 3);
+  request.offers = [
+    {
+      text: { code: "sample.text", args: {}, text: LONG_WORDS.join(" ") },
+      rule: { ...first.rule, match: { commandPrefix: [...LONG_WORDS] } },
+    },
+    {
+      text: {
+        ...{ code: "ask.offer.command", args: { words: words.join(" ") } },
+        text: `${words.join(" ")} …`,
+      },
+      rule: { ...first.rule, match: { commandPrefix: words } },
+    },
+  ];
 }

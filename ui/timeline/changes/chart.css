@@ -1,0 +1,131 @@
+.tl-chart {
+  position: relative;
+  flex: none;
+}
+.tl-chart ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tl-chart > i {
+  position: absolute;
+}
+.tl-file {
+  position: absolute;
+  right: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--ln);
+  color: var(--ink2);
+  font:
+    500 13.5px "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard;
+  letter-spacing: -0.03em;
+}
+.tl-file > span {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-file-on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-file-more {
+  font-family: "Pretendard Variable", Pretendard;
+}
+.tl-chart-end {
+  right: 24px;
+  left: 24px;
+  height: 1px;
+  background: var(--ln);
+}
+.tl-pause {
+  background: repeating-linear-gradient(135deg, transparent 0 7px, var(--ln2) 7px 8px);
+}
+.tl-bar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 14px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+.tl-bar-part {
+  flex: 1;
+  background: var(--f);
+}
+.tl-bar-undone .tl-bar-part {
+  background: none;
+  box-shadow: inset 0 0 0 1.6px var(--f);
+}
+.tl-bar-undone .tl-bar-part:first-child {
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+}
+.tl-bar-undone .tl-bar-part:last-child {
+  border-bottom-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+.tl-bar-on {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--ink);
+}
+.tl-bar:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-bar-on:focus-visible {
+  outline-offset: 6px;
+}
+.tl-name {
+  position: absolute;
+  padding: 0 5px 0 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tl-name-left {
+  transform: translateX(-100%);
+}
+.tl-name-on {
+  font-weight: 600;
+}
+.tl-name > i {
+  margin-right: 8px;
+  color: var(--ink2);
+  font:
+    500 13.5px "Geist Mono",
+    monospace;
+}
+.tl-name-where {
+  max-width: 150px;
+  margin-left: 8px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  letter-spacing: 0;
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+.tl-name > em {
+  margin-left: 8px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-style: normal;
+}

@@ -232,6 +232,15 @@ impl Place {
     }
 
     fn look(&mut self, shared: &Shared, workspace: &str, now: i64) -> ApiResult<()> {
+        // `git.init` can make the repository of a folder that is on screen (docs/desktop.md section 9.1).
+        // What was committed there since the last look is told; git has seconds in its log.
+        if self.head.is_none() {
+            let found = paths::resolve(&self.root);
+            let own = found.gitdir.filter(|_| found.root == self.root);
+            let at = self.opened.max(now - AWAY + NOTED) - 1_000;
+            let read = Read::Nothing;
+            self.head = own.map(|dir| Head::of(dir, Some(Last { read, at })));
+        }
         let mut rests = true;
         let mut listed = true;
         if let Some(head) = &mut self.head {

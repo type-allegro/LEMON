@@ -1655,3 +1655,316 @@ fn a_request_that_ended_in_the_moment_it_came_is_shown() {
     host.db(|c| Ok(c.execute("UPDATE approvals SET requested=decided WHERE id=?1", [&id])?));
     assert_eq!(host.end(&id), "Stopped");
 }
+
+// ---------------------------------------------------------------------------- docs/inside.md section 10
+
+/// A request that Claude Code sends with these suggestions.
+fn suggesting(command: &str, suggestions: Value) -> Value {
+    let mut payload = bash(command);
+    payload["permission_suggestions"] = suggestions;
+    payload
+}
+
+fn mode(name: &str) -> Value {
+    json!({"type": "setMode", "mode": name, "destination": "session"})
+}
+
+#[test]
+fn a_mode_goes_with_an_allow_of_the_person_and_is_kept_with_it() {
+    let host = Host::new();
+    let folder = json!({"type": "addDirectories", "directories": ["/w"], "destination": "session"});
+    let suggested =
+        json!([folder, mode("plan"), {"type": "setMode", "mode": 1}, mode("acceptEdits")]);
+    let id = host.ask(7, "claude-code", suggesting("make all", suggested.clone()));
+    assert_eq!(host.request(&id)["modes"], json!(["plan", "acceptEdits"]));
+    for (decision, more) in [
+        ("allow", json!({"mode": "default"})),
+        ("deny", json!({"mode": "plan"})),
+        ("allowAlways", json!({"mode": "plan"})),
+    ] {
+        let (kind, _) = refused(host.decide(&id, decision, more));
+        assert_eq!(kind, ErrorKind::Invalid, "{decision}");
+    }
+    let allow = json!({"mode": "acceptEdits"});
+    host.decide(&id, "allow", allow.clone()).unwrap();
+    // The same press once more, and the same one with another mode.
+    host.decide(&id, "allow", allow).unwrap();
+    assert!(host.decide(&id, "allow", json!({"mode": "plan"})).is_err());
+    let told = json!({
+        "approval": id, "decision": "allow", "message": null, "mode": "acceptEdits",
+    });
+    assert_eq!(host.wait(7, &id, 1000)["decided"], json!([told]));
+    assert_eq!(host.end(&id), "Allowed, permission mode acceptEdits");
+    assert_eq!(host.request(&id)["modes"], json!([]));
+
+    // One that is only denied, one that the terminal answers and one of a rule tell of none.
+    let id = host.ask(7, "claude-code", suggesting("make more", suggested.clone()));
+    host.decide(&id, "deny", json!({})).unwrap();
+    assert_eq!(host.wait(7, &id, 1000)["decided"][0]["mode"], Value::Null);
+    let id = host.ask(
+        7,
+        "claude-code",
+        suggesting("npm run lint", suggested.clone()),
+    );
+    let rule = host.request(&id)["offers"][0]["rule"].clone();
+    host.decide(&id, "allowAlways", json!({ "rule": rule }))
+        .unwrap();
+    assert_eq!(host.wait(7, &id, 1000)["decided"][0]["mode"], Value::Null);
+    let by_rule = host.hook(7, "claude-code", suggesting("npm run lint", suggested));
+    assert_eq!(
+        by_rule["decided"],
+        json!({"decision": "allow", "message": null})
+    );
+}
+
+/// Sets back when the hook of `id` began to wait.
+fn waits_since(host: &Host, id: &str, ago: Duration) {
+    let mut hooks = lock(&host.approvals.inner.hooks);
+    let hook = hooks.iter_mut().find(|hook| hook.id.as_deref() == Some(id));
+    hook.unwrap().since = Instant::now().checked_sub(ago).unwrap();
+}
+
+#[test]
+fn until_the_answer_codex_waits_on_and_cursor_as_long_as_its_hook_may() {
+    let host = Host::new();
+    host.db(|c| app::settings::set(c, app::settings::UNTIL_ANSWERED));
+    let codex = host.ask(7, "codex", bash("make all"));
+    let cursor = host.ask(8, "cursor", shell("git push --force"));
+    let nothing = json!({"decided": [], "leave": []});
+    for (conn, id, waited) in [(7, &codex, 80_000), (8, &cursor, 500)] {
+        waits_since(&host, id, Duration::from_secs(waited));
+        assert_eq!(host.wait(conn, id, 100), nothing);
+    }
+    waits_since(&host, &cursor, Duration::from_secs(541));
+    assert_eq!(host.wait(8, &cursor, 100)["leave"], json!([cursor]));
+    // Nobody has to look at the window for it, as for Claude Code.
+    host.shows(false);
+    assert_eq!(host.wait(7, &codex, 100), nothing);
+    let hidden = host.ask(9, "codex", bash("make more"));
+    assert_eq!(host.wait(9, &hidden, 100), nothing);
+    assert_eq!(
+        host.hook(9, "cursor", shell("git push --force")),
+        json!({"leave": true})
+    );
+    host.decide(&hidden, "terminal", json!({})).unwrap();
+    assert_eq!(host.wait(9, &hidden, 100)["leave"], json!([hidden]));
+    // A fixed time again counts from the begin of the request.
+    host.shows(true);
+    host.db(|c| app::settings::set(c, app::settings::LONGEST));
+    assert_eq!(host.wait(7, &codex, 100)["leave"], json!([codex]));
+}
+
+/// Codex ends a hook at its limit and asks by itself then. A hook that ends before was stopped.
+#[test]
+fn a_codex_hook_that_its_own_limit_ended_is_asked_about_in_the_terminal() {
+    let host = Host::new();
+    host.db(|c| app::settings::set(c, app::settings::UNTIL_ANSWERED));
+    let long = host.ask(7, "codex", bash("make all"));
+    let short = host.ask(8, "codex", bash("make more"));
+    let claude = host.ask(9, "claude-code", bash("make last"));
+    for (id, waited) in [(&long, 600), (&short, 100), (&claude, 600)] {
+        waits_since(&host, id, Duration::from_secs(waited));
+    }
+    for conn in 7..=9 {
+        host.approvals.closed(&host.journal, conn);
+    }
+    host.until("the end of the hooks", || {
+        host.request(&long)["where"] == "terminal" && host.request(&claude)["state"] == "ended"
+    });
+    assert_eq!(host.request(&long)["state"], "open");
+    assert_eq!(host.end(&short), "Stopped");
+    let argv = json!(["/usr/bin/zsh", "-lc", "make all"]);
+    host.seen(host.session(&long), "call-1", &argv, Seen::Started);
+    assert_eq!(host.end(&long), "Allowed in Codex");
+}
+
+impl Host {
+    /// The hook of `id` asks this host, which is the next one, after it has `waited`.
+    fn again(
+        &self,
+        conn: u64,
+        agent: &str,
+        mut payload: Value,
+        (id, waited): (&str, u64),
+    ) -> Value {
+        payload["cwd"] = json!(self.repo);
+        let params = json!({
+            "agent": agent, "conversation": CONVERSATION, "payload": payload, "process": null,
+            "again": {"approval": id, "waited": waited},
+        });
+        self.rpc(conn, "approval.request", &params).unwrap()
+    }
+
+    /// What a new host does with the requests of the one before it.
+    fn is_the_next(&self) {
+        let now = super::super::now_ms() + 1;
+        lock(&self.approvals.inner.hooks).clear();
+        self.db(|c| asks::left_by_host(c, now, now));
+    }
+}
+
+#[test]
+fn a_hook_of_the_host_before_waits_on_with_the_same_request() {
+    let host = Host::new();
+    let payload = suggesting("make all", json!([mode("acceptEdits")]));
+    let id = host.ask(7, "claude-code", payload.clone());
+    host.is_the_next();
+    assert_eq!(host.request(&id)["where"], "terminal");
+    let asked = host.again(8, "claude-code", payload.clone(), (&id, 900));
+    assert_eq!(asked["approval"]["id"], json!(id));
+    let card = host.request(&id);
+    assert_eq!(
+        (&card["where"], &card["can"][0]),
+        (&json!("both"), &json!("allow"))
+    );
+    assert_eq!(card["modes"], json!(["acceptEdits"]));
+    // The requests of the host before are looked at when the first thing is written, which can be now.
+    host.is_the_next();
+    assert_eq!(host.request(&id)["where"], "both");
+    assert_eq!(host.stored(), 1);
+    // The end of its old connection says nothing of it.
+    host.decide(&id, "allow", json!({"mode": "acceptEdits"}))
+        .unwrap();
+    // It goes away before the hook hears the answer, which counts at the third one.
+    let asked = host.again(9, "claude-code", payload.clone(), (&id, 1900));
+    assert_eq!(asked["decided"]["mode"], "acceptEdits");
+    assert_eq!(host.stored(), 1);
+
+    // What was answered in the terminal meanwhile is over.
+    let id = host.ask(7, "claude-code", bash("make more"));
+    host.is_the_next();
+    host.seen(
+        host.session(&id),
+        "call-1",
+        &json!("make more"),
+        Seen::Started,
+    );
+    let leave = json!({"leave": true});
+    assert_eq!(
+        host.again(8, "claude-code", bash("make more"), (&id, 1)),
+        leave
+    );
+    assert_eq!(host.end(&id), "Allowed in Claude Code");
+}
+
+#[test]
+fn only_the_same_call_goes_on_and_its_time_counts_from_the_first_host() {
+    let host = Host::new();
+    let id = host.ask(7, "codex", bash("make all"));
+    for (agent, payload, of) in [
+        ("claude-code", bash("make all"), id.as_str()),
+        ("codex", bash("make more"), id.as_str()),
+        ("codex", bash("make all"), "a-0000000000000000"),
+    ] {
+        let asked = host.again(8, agent, payload, (of, 1));
+        assert_ne!(asked["approval"]["id"], json!(id), "another request");
+        assert!(asked["approval"]["id"].is_string());
+    }
+    host.is_the_next();
+    let since = Instant::now();
+    host.again(9, "codex", bash("make all"), (&id, 59_400));
+    assert_eq!(host.request(&id)["where"], "window");
+    assert_eq!(host.wait(9, &id, 20_000)["leave"], json!([id]));
+    let waited = since.elapsed();
+    assert!(waited < Duration::from_secs(3), "{waited:?}");
+    // No place among those that wait: its agent asks.
+    host.is_the_next();
+    let full: Vec<Seat> =
+        std::iter::from_fn(|| host.approvals.inner.seat(1, Duration::ZERO)).collect();
+    assert_eq!(
+        host.again(9, "codex", bash("make all"), (&id, 1)),
+        json!({"leave": true})
+    );
+    assert_eq!(host.request(&id)["where"], "terminal");
+    drop(full);
+}
+
+/// Without a window nobody answers. One that comes back by itself is waited for: LEMON replaces itself.
+#[test]
+fn a_request_stays_without_a_window_only_while_lemon_replaces_itself() {
+    let host = Host::new();
+    let note = host.root.join("app/update/note.json");
+    fs::create_dir_all(note.parent().unwrap()).unwrap();
+    let begun = |ago: i64| {
+        let at = super::super::now_ms() - ago;
+        fs::write(
+            &note,
+            json!({"v": 1, "version": "9.9.9", "at": at}).to_string(),
+        )
+        .unwrap();
+    };
+    let ids = [
+        host.ask(7, "claude-code", bash("make all")),
+        host.ask(8, "codex", bash("make all")),
+    ];
+    begun(1000);
+    *lock(&host.beats) = None;
+    host.app.lease.closed(WINDOW, Instant::now());
+    for (conn, id) in (7..).zip(&ids) {
+        assert_eq!(host.wait(conn, id, 100)["leave"], json!([]));
+    }
+    // A new request is not kept: nobody sees it now.
+    assert_eq!(
+        host.hook(9, "claude-code", bash("make more")),
+        json!({"leave": true})
+    );
+    for text in ["", "{}", "no note"] {
+        begun(1000);
+        assert_eq!(host.wait(7, &ids[0], 0)["leave"], json!([]));
+        fs::write(&note, text).unwrap();
+    }
+    begun(UPDATE_MS + 1000);
+    for (conn, id) in (7..).zip(&ids) {
+        assert_eq!(host.wait(conn, id, 1000)["leave"], json!([id]));
+    }
+}
+
+#[test]
+fn a_host_that_ends_does_not_take_its_requests_for_withdrawn() {
+    let host = Host::new();
+    let id = host.ask(7, "claude-code", bash("make all"));
+    host.approvals.close();
+    *lock(&host.beats) = None;
+    host.app.lease.closed(WINDOW, Instant::now());
+    assert_eq!(host.wait(7, &id, 100)["leave"], json!([]));
+    host.approvals.closed(&host.journal, 7);
+    thread::sleep(Duration::from_millis(300));
+    let card = host.request(&id);
+    assert_eq!(
+        (&card["state"], &card["where"]),
+        (&json!("open"), &json!("both"))
+    );
+}
+
+#[test]
+fn a_set_of_questions_has_any_length_that_a_card_keeps() {
+    let set = |count: usize, choices: usize| {
+        let options: Vec<Value> = (0..choices)
+            .map(|n| json!({"label": format!("Choice {n}"), "description": "Synthetic"}))
+            .collect();
+        let questions: Vec<Value> = (0..count)
+            .map(|n| json!({"question": format!("Which part {n}?"), "options": options}))
+            .collect();
+        json!({ "questions": questions })
+    };
+    for (count, choices) in [(1, 0), (4, 4), (7, 6), (200, 12)] {
+        let kept = questions(&set(count, choices)).unwrap();
+        assert_eq!(kept.as_array().unwrap().len(), count);
+        assert_eq!(
+            kept[count - 1]["options"].as_array().unwrap().len(),
+            choices
+        );
+    }
+    assert_eq!(questions(&set(0, 0)), None);
+    let mut nameless = set(3, 2);
+    nameless["questions"][1]["question"] = json!("  ");
+    assert_eq!(questions(&nameless), None);
+    let mut long = set(2, 2);
+    long["questions"][0]["question"] = json!("x".repeat(LONGEST_QUESTIONS - 1000));
+    assert!(
+        questions(&long).is_some(),
+        "the text of a question is never cut"
+    );
+    long["questions"][0]["question"] = json!("x".repeat(LONGEST_QUESTIONS));
+    assert_eq!(questions(&long), None);
+}

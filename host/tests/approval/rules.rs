@@ -1,5 +1,9 @@
 //! A6 to A9 and A16 (docs/extension.md sections 8.4 and 8.8): LEMON rules, and the rule methods.
-use super::local::{Local, command_request, process};
+use super::local::{Local, command_request, now, process};
+use lemonade_host::{
+    approval::{self, Approvals},
+    journal::Shared,
+};
 use serde_json::{Value, json};
 use std::fs;
 
@@ -699,4 +703,153 @@ fn a_request_lists_the_dependency_manifests_it_changes_and_a_rule_needs_that_ris
     );
     assert_eq!(kind, "invalid");
     assert!(message.contains("dependencies"), "{message}");
+}
+
+/// Where a rule from `allowAlways` counts is the person's choice; the rest of one for all projects is
+/// what the host offers, for work of the app as for a hook (docs/inside.md section 6).
+#[test]
+fn a_rule_for_all_projects_is_one_that_the_request_offers() {
+    let local = Local::new();
+    let session = local.session("claude-code", None);
+    let asked = bash(&local, session, "git push origin main", "all-1");
+    let decide = |decision: &str, change: &str, more: Value| {
+        let mut rule = json!({"match": {"commandPrefix": ["git", "push"]}, "agent": "*",
+                              "session": null, "risk": ["network"], "everywhere": true});
+        for (name, value) in more.as_object().unwrap() {
+            rule[name] = value.clone();
+        }
+        json!({"approval": asked["approval"]["id"], "decision": decision, "change": change,
+               "rule": rule})
+    };
+    for (change, decision, more) in [
+        (
+            "words",
+            "allowAlways",
+            json!({"match": {"commandPrefix": ["git"]}}),
+        ),
+        ("every", "allowAlways", json!({"match": {"any": true}})),
+        ("risk", "allowAlways", json!({"risk": ["network", "force"]})),
+        ("session", "allowAlways", json!({"session": session})),
+        ("once", "allowSession", json!({})),
+    ] {
+        let (kind, _) = local.refused("approval.decide", decide(decision, change, more));
+        assert_eq!(kind, "invalid", "{change}");
+    }
+    let everywhere = || {
+        let listed = local.ok("approval.rules", json!({"workspace": "*"}));
+        listed["rules"].as_array().unwrap().clone()
+    };
+    assert!(everywhere().is_empty());
+    local.ok("approval.decide", decide("allowAlways", "kept", json!({})));
+    let [rule] = &everywhere()[..] else {
+        panic!("not one rule: {:?}", everywhere());
+    };
+    assert_eq!(rule["workspace"], "*");
+    assert_eq!(rule["risk"], json!(["network"]));
+    assert!(local.rules().contains(rule), "the list of a project has it");
+    let next = bash(&local, session, "git push origin dev", "all-2");
+    assert_eq!(next["approval"]["rule"], rule["id"]);
+    let force = bash(&local, session, "git push --force", "all-3");
+    assert_eq!(force["approval"]["state"], "pending");
+}
+
+/// A rule of all projects that was removed is saved again as it was listed. It is one of no session.
+#[test]
+fn a_rule_of_all_projects_is_saved_again_and_never_for_one_session() {
+    let local = Local::new();
+    let session = local.session("claude-code", None);
+    let rule = json!({"workspace": "*", "agent": "*", "toolName": "Bash",
+                      "match": {"commandPrefix": ["touch"]}, "session": null, "risk": [],
+                      "used": 7, "last": 5});
+    let saved = local.ok(
+        "approval.saveRule",
+        json!({"rule": rule, "change": "again"}),
+    );
+    assert_eq!(
+        [&saved["workspace"], &saved["used"]],
+        [&json!("*"), &json!(0)]
+    );
+    assert_eq!(saved["last"], Value::Null);
+    let mut of_one = rule;
+    of_one["session"] = json!(session);
+    let (kind, _) = local.refused(
+        "approval.saveRule",
+        json!({"rule": of_one, "change": "of-one"}),
+    );
+    assert_eq!(kind, "invalid");
+}
+
+/// The use of a rule is a change of its request. The rule keeps its `seq`, else one use of a rule of
+/// all projects would have every project read again.
+#[test]
+fn each_request_a_rule_answers_is_counted_and_an_edit_keeps_the_count() {
+    let local = Local::new();
+    let session = local.session("claude-code", None);
+    let rule = local.save_rule(
+        json!({"agent": "*", "toolName": "Bash", "match": {"commandPrefix": ["touch"]},
+               "session": null, "risk": []}),
+        "count",
+    );
+    let find = || {
+        let found = local.rules().into_iter().find(|r| r["id"] == rule["id"]);
+        found.unwrap()
+    };
+    assert_eq!(
+        [&find()["used"], &find()["last"]],
+        [&json!(0), &Value::Null]
+    );
+    let mut decided = Value::Null;
+    for call in 1..=3 {
+        let asked = bash(&local, session, "touch a", &format!("count-{call}"));
+        decided = asked["approval"]["decided"].clone();
+        assert_eq!([&find()["used"], &find()["last"]], [&json!(call), &decided]);
+    }
+    assert_eq!(find()["seq"], rule["seq"]);
+    let mut wider = find();
+    wider["match"] = json!({"commandPrefix": ["touch", "a"]});
+    let edited = local.save_rule(wider, "count-edit");
+    assert_eq!([&edited["used"], &edited["last"]], [&json!(3), &decided]);
+}
+
+/// A store from before the counting: the requests it has say how often each rule was used.
+#[test]
+fn the_rules_of_an_older_store_begin_with_the_requests_they_answered() {
+    let local = Local::new();
+    let session = local.session("claude-code", None);
+    let rule = local.save_rule(
+        json!({"agent": "*", "toolName": "Bash", "match": {"commandPrefix": ["touch"]},
+               "session": null, "risk": []}),
+        "older",
+    );
+    for call in ["older-1", "older-2"] {
+        bash(&local, session, "touch a", call);
+    }
+    let asked = bash(&local, session, "mkdir a", "older-3");
+    let id = asked["approval"]["id"].as_str().unwrap();
+    local.decide(id, "allow", None, "older-allow");
+    let before = local.rules();
+    local
+        .journal
+        .with(|j| {
+            j.db_for_tests()
+                .execute_batch(
+                    "ALTER TABLE approval_rules DROP COLUMN used;
+                     ALTER TABLE approval_rules DROP COLUMN last;",
+                )
+                .unwrap();
+            Ok(())
+        })
+        .unwrap();
+    let next = Shared::open(&local.root);
+    let listed = approval::call_method(
+        &Approvals::new(&local.root),
+        &next,
+        "approval.rules",
+        &json!({"workspace": local.workspace}),
+        now(),
+    )
+    .unwrap();
+    assert_eq!(listed["rules"], json!(before));
+    let used = before.iter().find(|r| r["id"] == rule["id"]).unwrap();
+    assert_eq!(used["used"], 2);
 }

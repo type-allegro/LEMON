@@ -61,7 +61,7 @@ stop_host() {
     0 | 5) ;;
     *)
       stop "The background program of LEMON does not stop." \
-        "LEMON의 백그라운드 프로그램이 끝나지 않습니다."
+        "LEMON 호스트가 중지되지 않습니다."
       ;;
   esac
 }

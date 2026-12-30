@@ -1,0 +1,144 @@
+/* What a file of an agent says, and what repairs it (docs/inside.md section 10). */
+li.agent-problem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+li.agent-problem > .ui-cut {
+  color: inherit;
+}
+.agent-problem > p {
+  grid-column: 1;
+  color: var(--removed);
+  text-wrap: pretty;
+}
+.agent-problem > .ui-button {
+  grid-area: 1 / 2 / span 2;
+}
+
+/* ---- a file that is open ---- */
+.settings-page:has(> .agent-file) {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.agent-file {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.agent-file > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.agent-file > header > .ui-cut {
+  flex: 1;
+  margin: 0 4px;
+}
+.agent-file code {
+  font-size: 12.5px;
+}
+.agent-file-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  /* As high with a button as without one. */
+  min-height: 43px;
+  padding: 7px 24px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-second);
+}
+.agent-file-line > p {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.agent-file-line > .agent-file-bad {
+  color: var(--removed);
+}
+.agent-file-box {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.agent-file-box:focus-visible {
+  outline-offset: -2px;
+}
+/* A long line goes on, and the box scrolls to it. */
+.agent-file-text {
+  position: relative;
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  /* A press below the last line is one on the field. */
+  min-height: 100%;
+  padding: 8px 0 16px;
+  font: var(--weight-code) 12px / 18px var(--font-code);
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+.agent-file-mark {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  background: var(--removed-fill);
+}
+.agent-file-numbers {
+  position: relative;
+  flex: none;
+  padding-right: 18px;
+  color: var(--text-third);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+.agent-file-numbers > div {
+  content-visibility: auto;
+}
+.agent-file-text > :is(pre, textarea) {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 24px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre;
+  tab-size: inherit;
+}
+.agent-file-text > textarea {
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
+}
+.agent-file-text > textarea:focus-visible {
+  outline: none;
+}
+/* The field has no edge of its own: the box around it shows that the focus is in it. */
+.agent-file-box:has(textarea:focus-visible) {
+  outline: var(--focus-width) solid var(--strong);
+  outline-offset: -2px;
+}
+
+@media (max-width: 759px) {
+  .agent-file > header,
+  .agent-file-line {
+    padding-inline: 16px;
+  }
+  .agent-file > header kbd {
+    display: none;
+  }
+  /* The text gets the room that is empty before the numbers: they stand at the right of their column. */
+  .agent-file-numbers {
+    margin-left: -14px;
+  }
+}

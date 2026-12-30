@@ -137,6 +137,7 @@ mod tests {
                 called: 1,
                 times: 1,
                 by: callfile::By::Hook,
+                joined: None,
             },
         )
         .unwrap();

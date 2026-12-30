@@ -35,6 +35,10 @@ pub struct Link {
     next: u32,
     /// An answer did not come in time. It could still come, so nothing more is asked.
     silent: bool,
+    /// The connection ended.
+    over: bool,
+    /// When the host started, as its `hello` says it: another number is another host.
+    started: Value,
 }
 
 /// A connection that is being made while the hook does something else.
@@ -46,7 +50,7 @@ pub struct Opening {
 impl Opening {
     /// The connection. `None` when no host gives a sign within `limit` from now.
     pub fn ready(mut self, limit: Duration) -> Option<Link> {
-        self.link.heard(&self.hello?, limit)?;
+        self.link.started = self.link.heard(&self.hello?, limit)?["started"].take();
         Some(self.link)
     }
 }
@@ -68,6 +72,8 @@ impl Link {
             answers,
             next: 0,
             silent: false,
+            over: false,
+            started: Value::Null,
         };
         let hello = link.send("hello", &json!({}), true);
         Opening { link, hello }
@@ -78,6 +84,16 @@ impl Link {
     pub fn call(&mut self, method: &str, params: &Value, limit: Duration) -> Option<Value> {
         let id = self.send(method, params, true)?;
         self.heard(&id, limit)
+    }
+
+    /// Whether the connection ended: the host went away or closed it. One that is only silent has not
+    /// ended.
+    pub fn is_over(&self) -> bool {
+        self.over
+    }
+
+    pub fn is_of_the_host_of(&self, other: &Link) -> bool {
+        self.started == other.started
     }
 
     /// Tells the host something whose answer nobody needs, and does not wait until the host has
@@ -99,8 +115,8 @@ impl Link {
             "jsonrpc": "2.0", "protocol": 1, "id": id, "method": method, "params": params,
         });
         let frame = request.to_string().into_bytes();
-        self.requests.send(Asked { frame, answer }).ok()?;
-        Some(id)
+        self.over = self.requests.send(Asked { frame, answer }).is_err();
+        (!self.over).then_some(id)
     }
 
     /// The result of the request `id`, which was given last.
@@ -115,20 +131,20 @@ impl Link {
     /// What came back for the last request: its answer, or nothing once it is written.
     fn back(&mut self, limit: Duration) -> Option<Vec<u8>> {
         let answer = self.answer(limit);
-        self.silent = answer.is_none();
-        answer
+        self.silent = answer.is_err();
+        self.over = matches!(answer, Err(RecvTimeoutError::Disconnected));
+        answer.ok()
     }
 
     /// The next answer, waited for in slices: a hook that stood still with its host, because the
     /// computer slept, has lost one of them when it goes on, and not all of `limit`.
-    fn answer(&self, limit: Duration) -> Option<Vec<u8>> {
+    fn answer(&self, limit: Duration) -> Result<Vec<u8>, RecvTimeoutError> {
         let mut left = limit;
         loop {
             let slice = left.min(SLICE);
             match self.answers.recv_timeout(slice) {
-                Ok(answer) => return Some(answer),
                 Err(RecvTimeoutError::Timeout) if left > slice => left -= slice,
-                Err(_) => return None,
+                heard => return heard,
             }
         }
     }

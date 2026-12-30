@@ -38,6 +38,7 @@ const untrusted = ({ agents }) => {
   agents.find(({ agent }) => agent === "codex").trust = "needed";
 };
 
+const SENT = { "session.send": { result: {} } };
 const asksToStart = (sample) => {
   sample.state.calls = [planner(sample, "waiting")];
 };
@@ -58,17 +59,47 @@ describe("the line", { concurrency: 5 }, () => {
       assert.equal(await line(page).count(), 1);
     }));
 
-  test("its command is copied and the text that is written keeps the focus", () =>
-    inWindow({ address: "lite:ended", part: "window" }, async (view, page) => {
-      const field = page.getByRole("textbox", { name: "Answer" });
-      await field.fill("half");
-      await button(page, "Copy claude --resume 5f0c2a9e").click();
-      assert.deepEqual(await view.acts("copy"), [{ do: "copy", text: "claude --resume 5f0c2a9e" }]);
-      await page.keyboard.type(" written");
-      assert.equal(await field.inputValue(), "half written");
-      await button(page, "Copy claude --resume 5f0c2a9e").press("Enter");
-      assert.equal((await view.acts("copy")).length, 2);
-    }));
+  test("the conversation that ended goes on, and the text that is written keeps the focus", () =>
+    inWindow(
+      {
+        ...{ address: "lite:ended", part: "window" },
+        answers: { "session.resume": { error: { message: "The folder is gone." } } },
+      },
+      async (view, page) => {
+        const { session } = await page.evaluate(() =>
+          window.harness.sample.state.calls.find(({ ended }) => ended),
+        );
+        const field = page.getByRole("textbox", { name: "Answer" });
+        await field.fill("half");
+        await button(page, "Go on here").click();
+        await page.keyboard.type(" written");
+        assert.equal(await field.inputValue(), "half written");
+        await line(page).filter({ hasText: "The folder is gone." }).waitFor();
+        // A second press of a double click counts for nothing.
+        await page.waitForTimeout(750);
+        await view.answer("session.resume", { result: {} });
+        await button(page, "Go on here").press("Enter");
+        await line(page).filter({ hasText: "The folder is gone." }).waitFor({ state: "detached" });
+        assert.ok(await button(page, "Go on here").isDisabled(), "until the conversation goes on");
+        const asked = await view.calls("session.resume");
+        assert.deepEqual(
+          asked.map((one) => one.session),
+          [session, session],
+        );
+        assert.deepEqual(await view.acts("copy"), []);
+      },
+    ));
+
+  test("a conversation LEMON cannot go on with says why, and has no button", () => {
+    const why = { code: "session.refused.cursor", args: {}, text: "In its own words." };
+    const never = ({ state }) => {
+      for (const call of state.calls) call.reach = { ...call.reach, send: "never", why };
+    };
+    return inWindow({ address: "lite:ended", change: never }, async (_view, page) => {
+      await line(page).filter({ hasText: "Cursor takes messages in its own chat." }).waitFor();
+      assert.equal(await button(page, "Go on here").count(), 0);
+    });
+  });
 
   test("what was closed stays closed in the other mode, until the conversation ends again", () =>
     inWindow({ address: "lite:ended" }, async (view, page) => {
@@ -90,14 +121,28 @@ describe("the line", { concurrency: 5 }, () => {
 
   test("a new conversation in the same terminal is called with the command of its agent", () =>
     inWindow({ address: "pro:cleared" }, async (view, page) => {
-      await line(page).filter({ hasText: "A new conversation began in Claude Code" }).waitFor();
-      await button(page, "Copy /lemon app").click();
-      assert.deepEqual(await view.acts("copy"), [{ do: "copy", text: "/lemon app" }]);
+      const told = line(page).filter({ hasText: "A new conversation began in Claude Code" });
+      await told.waitFor();
+      // The words are typed in that conversation, and no button copies them (docs/inside.md 1, rule 1).
+      assert.match(await told.innerText(), /Type \/lemon app there to connect it/);
+      assert.equal(await told.getByRole("button", { name: /Copy/ }).count(), 0);
       assert.equal(await button(page, "Hide").count(), 1);
     }));
 
+  test("a project whose conversations connect by themselves has no line about a new one", () => {
+    const joins = ({ state }) => {
+      for (const project of state.projects) project.joins = true;
+    };
+    return inWindow({ address: "pro:cleared", change: joins }, async (_view, page) => {
+      await page.locator(".app-main > :not(.ui-notice)").first().waitFor();
+      await page.waitForTimeout(300);
+      // It is followed from its first hook: nobody has to type anything for it.
+      assert.equal(await line(page).filter({ hasText: "A new conversation began" }).count(), 0);
+    });
+  });
+
   test("a plan whose button went with the turn is started in the conversation", () =>
-    inWindow({ address: "lite:plan", change: asksToStart }, async (view, page) => {
+    inWindow({ address: "lite:plan", change: asksToStart, answers: SENT }, async (view, page) => {
       const start = page.getByRole("button", { name: "Start", exact: true });
       const plan = line(page).filter({ hasText: "The plan has not started yet" });
       await start.waitFor();
@@ -108,27 +153,53 @@ describe("the line", { concurrency: 5 }, () => {
       const text = { code: "ask.ended.turn", args: {}, text: "The turn ended" };
       request.state = "ended";
       request.ended = { at: state.now, how: "gone", by: "agent", text };
-      await view.put({ calls: [{ ...call, state: "idle" }], requests: [request] });
+      const reach = { ...call.reach, by: "hooks", send: "takes" };
+      await view.put({ calls: [{ ...call, state: "idle", reach }], requests: [request] });
       await plan.waitFor();
-      await start.waitFor({ state: "detached" });
-      // The words alone could be a button that starts it, so a narrow window says where they are typed too.
-      const where = page.getByText("To start it, type this in Claude Code", { exact: false });
+      // What happens in the terminal is said in a narrow window too.
+      const where = page.getByText("Claude Code goes on in LEMON, not in its terminal");
       for (const width of [480, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         assert.ok(await where.isVisible(), `${width} px`);
       }
-      await button(page, "Copy Start the plan").click();
-      assert.deepEqual(await view.acts("copy"), [{ do: "copy", text: "Start the plan" }]);
+      assert.equal(await start.count(), 1, "that of the line, not of the request that ended");
+      await line(page).getByRole("button", { name: "Start" }).click();
+      const [{ session, text: words }] = await view.calls("session.send");
+      assert.deepEqual([session, words], [call.session, "Start the plan"]);
+      assert.deepEqual(await view.acts("copy"), []);
+      assert.ok(await button(page, "Starting…").isDisabled(), "until the agent is at it");
       // The agent goes on with it.
       await view.put({ calls: [{ ...call, state: "working" }] });
       await plan.waitFor({ state: "detached" });
     }));
 
+  test("a plan whose conversation takes no message says why, and has no button", () => {
+    const why = { code: "session.refused.cursor", args: {}, text: "In its own words." };
+    const never = (sample) => {
+      asksToStart(sample);
+      const [call] = sample.state.calls;
+      sample.state.calls = [
+        { ...call, state: "idle", reach: { ...call.reach, send: "never", why } },
+      ];
+      sample.state.requests = [];
+    };
+    return inWindow({ address: "lite:plan", change: never }, async (_view, page) => {
+      const plan = line(page).filter({ hasText: "The plan has not started yet" });
+      await plan.filter({ hasText: "Cursor takes messages in its own chat." }).waitFor();
+      assert.deepEqual(
+        await plan
+          .getByRole("button")
+          .evaluateAll((all) => all.map((one) => one.ariaLabel ?? one.innerText)),
+        ["Hide"],
+      );
+    });
+  });
+
   test("the hook can be closed by who works with another agent, and is told when it is needed again", () =>
     inWindow({ address: "lite:ended", change: untrusted }, async (view, page) => {
       const hook = line(page).filter({ hasText: "Codex does not run LEMON’s hook yet" });
-      await button(page, "Copy /hooks").click();
-      assert.deepEqual(await view.acts("copy"), [{ do: "copy", text: "/hooks" }]);
+      await hook.filter({ hasText: "Type /hooks in Codex and trust the hook" }).waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Copy/ }).count(), 0);
       await button(page, "Hide").click();
       await line(page).filter({ hasText: "Claude Code’s conversation has ended" }).waitFor();
       const trust = async (state) => {
@@ -250,7 +321,7 @@ describe("the line", { concurrency: 5 }, () => {
   test("the screen of a host that stopped says from when it is", () =>
     inWindow({ address: "lite:ask", language: "ko" }, async (view, page) => {
       await view.send(away);
-      await line(page).filter({ hasText: "멈췄습니다" }).waitFor();
+      await line(page).filter({ hasText: "중지되었습니다" }).waitFor();
       // 24 hours in both languages (15.1).
       assert.match(await line(page).innerText(), /(^|\s)14:31의 화면입니다/);
       await view.send({ type: "look", language: "en", dark: false });
@@ -315,7 +386,7 @@ describe("the line", { concurrency: 5 }, () => {
       await line(page).filter({ hasText: "훅" }).waitFor();
       await page.waitForTimeout(1500);
       assert.deepEqual(await page.evaluate(() => window.said), [
-        "Codex does not run LEMON’s hook yet",
+        "Codex does not run LEMON’s hook yet Type /hooks in Codex and trust the hook",
       ]);
     }));
 
@@ -343,7 +414,7 @@ describe("the line", { concurrency: 5 }, () => {
             if (view === "stopped") {
               await opened.send(away);
               await line(page)
-                .filter({ hasText: /stopped|멈췄/ })
+                .filter({ hasText: /stopped|중지/ })
                 .waitFor();
             }
             await line(page).waitFor();
@@ -429,7 +500,7 @@ describe("versions that do not fit", { concurrency: 4 }, () => {
       [
         "olderHost",
         { code: "versions.older.stays", args: { process: "lemonade-host serve" } },
-        /asked to end[^]+lemonade-host serve/,
+        /asked to end and still runs[^]+End it/,
       ],
       [
         "newerHost",
@@ -470,7 +541,7 @@ describe("versions that do not fit", { concurrency: 4 }, () => {
 });
 
 describe("closing", { concurrency: 4 }, () => {
-  const closing = (running) => ({ type: "closing", running });
+  const closing = (running) => ({ type: "closing", running, unsaved: 0 });
   const dialog = (page) => page.getByRole("dialog");
 
   test("Close leaves the work running, and Enter is enough for it", () =>

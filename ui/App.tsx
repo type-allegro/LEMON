@@ -9,10 +9,12 @@ import { Notices } from "./common/notices/index.tsx";
 import { misfitOf, Versions } from "./common/notices/Versions.tsx";
 import { t } from "./l10n/index.ts";
 import { useLanguage } from "./l10n/react.ts";
+import { LOOK } from "./kit/look.ts";
 import { useEmptied } from "./settings/records/emptied.ts";
 import { presses, useCommand } from "./state/keys.ts";
 import { useShell } from "./state/shell.ts";
 import { useView } from "./state/view.ts";
+import { Share, Tabs } from "./timeline/Tabs.tsx";
 import "./main.css";
 
 /**
@@ -35,15 +37,23 @@ export function screen(load: () => Promise<{ default: ComponentType }>): Compone
   };
 }
 
-/** What stands below the title bar, each in a folder of its own. */
+/**
+ * What stands below the title bar, each in a folder of its own. `lite` and `pro` are the map and the
+ * workbench; the canvas and the timeline are the other screens of the two modes
+ * (docs/canvas-timeline.md section 2).
+ */
 const SCREENS = {
   lite: screen(() => import("./lite/index.tsx")),
   pro: screen(() => import("./pro/index.tsx")),
+  canvas: screen(() => import("./canvas/index.tsx")),
+  timeline: screen(() => import("./timeline/index.tsx")),
   setup: screen(() => import("./setup/index.tsx")),
   settings: screen(() => import("./settings/index.tsx")),
 } satisfies Record<string, ComponentType>;
 
-export type Screens = Record<keyof typeof SCREENS, ComponentType>;
+/** A page of the tests has no canvas and no timeline of its own: the screen of the mode stands there. */
+export type Screens = Record<"lite" | "pro" | "setup" | "settings", ComponentType> &
+  Partial<Record<"canvas" | "timeline", ComponentType>>;
 
 const SETTINGS_KEYS = "Ctrl ,";
 const closeSettings = () => useView.getState().setOver(null);
@@ -63,6 +73,15 @@ export function App({ screens = SCREENS }: { screens?: Screens }) {
   const misfit = useShell(misfitOf);
   const setup = useShell((shell) => shell.settings?.setup === false);
   const mode = useView((view) => view.mode);
+  const shown = useShell(({ settings }) =>
+    mode === "lite"
+      ? settings?.screens.lite === "canvas"
+        ? "canvas"
+        : "lite"
+      : settings?.screens.pro === "timeline"
+        ? "timeline"
+        : "pro",
+  );
   const over = useView((view) => view.over === "settings" && !setup);
   const emptied = useEmptied((state) => state.times);
   useLanguage();
@@ -82,13 +101,31 @@ export function App({ screens = SCREENS }: { screens?: Screens }) {
           run: () => useView.getState().setMode(mode === "lite" ? "pro" : "lite"),
         },
   );
-  const Screen = screens[setup ? "setup" : mode];
+  const Screen = setup ? screens.setup : (screens[shown] ?? screens[mode]);
+  // The bar has the look of the canvas or of the timeline only over a screen that is one.
+  const own =
+    !setup && (shown === "canvas" || shown === "timeline") && screens[shown] !== undefined
+      ? shown
+      : undefined;
+  const look = own && LOOK[own];
   const Settings = screens.settings;
   return (
     <div className="window" data-host={host} onKeyDown={closeByKeys}>
-      <TitleBar setup={setup} bare={misfit !== null} />
+      <TitleBar
+        setup={setup}
+        bare={misfit !== null}
+        look={look}
+        middle={
+          look === LOOK.timeline ? (
+            <>
+              <Tabs />
+              <Share />
+            </>
+          ) : undefined
+        }
+      />
       <main className="app-main">
-        <Notices />
+        <Notices screen={own} />
         <div className="app-place">
           <div className={names("app-screen", !setup && !misfit && "app-screen-last")} inert={over}>
             {misfit ? (

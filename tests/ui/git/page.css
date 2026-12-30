@@ -1,0 +1,21 @@
+/* The parts side by side, each on the ground of a card of the panel it will stand in. */
+.page-git {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  overflow: auto;
+  background: var(--bg);
+}
+.page-git > section {
+  flex: none;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+}

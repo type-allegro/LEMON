@@ -104,6 +104,8 @@ mod tests {
             },
             reason: None,
             part: 0.0,
+            minutes: None,
+            undone: None,
         }
     }
 

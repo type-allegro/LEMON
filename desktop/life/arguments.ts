@@ -1,4 +1,5 @@
-// What the program was started for (docs/desktop.md sections 5.6 and 18.4). Pure.
+// What the program was started for (docs/desktop.md sections 5.6, 10.9, 18.4 and 18.6), and what it says
+// to the LEMON that runs already. Pure.
 import type { CallId } from "../../shared/app.ts";
 import { TOOLS } from "../agents/names.ts";
 
@@ -9,11 +10,16 @@ export interface Called {
 }
 
 export interface Asked {
-  /** `version`, `disconnect` and `quit` open no window. */
-  to: "open" | "version" | "disconnect" | "quit";
+  /** Only `open` opens a window. */
+  to: "open" | "version" | "disconnect" | "quit" | "reachable";
   /** The conversation whose hook started the program. */
   call: Called | null;
 }
+
+/** With this word the program that installed an update starts LEMON again (section 18.6). */
+export const UPDATED = "--updated";
+/** With this word the system starts LEMON when the person signs in (section 10.9). */
+export const REACHABLE = "--reachable";
 
 /** As the host takes it: it is the name of a file. */
 const CONVERSATION = /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$/;
@@ -43,7 +49,12 @@ export const wordOf = ({ id, at }: Called): string => `${id}@${at}`;
  */
 export function wordsForNext(words: readonly string[], call: Called | null): string[] {
   const kept = words.filter(
-    (word, n) => word !== "--call" && !word.startsWith("--call=") && words[n - 1] !== "--call",
+    (word, n) =>
+      word !== UPDATED &&
+      word !== REACHABLE &&
+      word !== "--call" &&
+      !word.startsWith("--call=") &&
+      words[n - 1] !== "--call",
   );
   return call ? [...kept, "--call", wordOf(call)] : kept;
 }
@@ -60,7 +71,23 @@ export function readArguments(words: readonly string[], now = Date.now()): Asked
         ? "disconnect"
         : has("--quit")
           ? "quit"
-          : "open",
+          : has(REACHABLE)
+            ? "reachable"
+            : "open",
     call: calledOf(at < 0 ? joined : words[at + 1], now),
   };
+}
+
+/** What this program says to the LEMON that runs already, in whose place it wanted to start. */
+export const messageOf = ({ to, call }: Asked): Record<string, unknown> =>
+  to === "reachable" ? { reachable: true } : { call: call && wordOf(call) };
+
+/** What a LEMON that runs does when it hears that. */
+export type Wish = { do: "nothing" } | { do: "quit" } | { do: "show"; call: Called | null };
+
+export function wishOf(sent: unknown): Wish {
+  const { quit, again, reachable, call } = (sent ?? {}) as Record<string, unknown>;
+  // Who closes a window asks until it is gone, and does not mean the one after it.
+  if (quit === true) return { do: again === true ? "nothing" : "quit" };
+  return reachable === true ? { do: "nothing" } : { do: "show", call: calledOf(call) };
 }

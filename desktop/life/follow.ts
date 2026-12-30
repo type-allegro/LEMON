@@ -102,9 +102,14 @@ export class Follow {
     const isBack = this.isTold && now < this.last;
     // One that was started in the window is on screen already, and one that the program of its hook told of.
     const isShown = ({ id, called }: Call) => id === this.shown?.id && called === this.shown.at;
+    // Nobody called in one that joined (section 5.2), so it began after the last call of its project.
+    const isJoined = ({ project, called }: Call) =>
+      called > (this.project(project)?.called ?? called);
     const fresh = calls
       .filter(({ origin, called }) => origin === "called" && (called > this.last || isBack))
-      .filter((call) => call.called !== this.call(call.id)?.called && !isShown(call))
+      .filter(
+        (call) => call.called !== this.call(call.id)?.called && !isShown(call) && !isJoined(call),
+      )
       .sort((a, b) => b.called - a.called);
     this.calls = calls;
     this.isTold = true;

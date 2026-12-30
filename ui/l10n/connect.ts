@@ -4,7 +4,7 @@ import type { Texts } from "../../shared/texts.ts";
 export const connect = {
   "connect.problem.busy": [
     "Another program keeps changing this file. Close it, then try again.",
-    "다른 프로그램이 이 파일을 계속 바꾸고 있습니다. 그 프로그램을 닫은 뒤 다시 시도하세요.",
+    "다른 프로그램이 이 파일을 계속 변경하고 있습니다. 그 프로그램을 닫은 뒤 다시 시도하세요.",
   ],
   "connect.problem.chain": [
     "This file is a link to another link. Point it at the file itself, then try again.",
@@ -12,7 +12,7 @@ export const connect = {
   ],
   "connect.problem.changed": [
     "LEMON’s entries in this file were changed or removed. Connect again to restore them.",
-    "이 파일에서 LEMON 항목이 바뀌었거나 지워졌습니다. 되돌리려면 다시 연결하세요.",
+    "이 파일에서 LEMON 항목이 변경되었거나 지워졌습니다. 복원하려면 다시 연결하세요.",
   ],
   "connect.problem.folder": [
     "The folder of this file is read-only. Make it writable, then try again.",
@@ -20,7 +20,7 @@ export const connect = {
   ],
   "connect.problem.notWritten": [
     "The system did not let LEMON change this file ({code}). Try again later.",
-    "시스템이 이 파일을 바꾸지 못하게 했습니다({code}). 나중에 다시 시도하세요.",
+    "시스템이 이 파일을 변경하지 못하게 했습니다({code}). 나중에 다시 시도하세요.",
   ],
   "connect.problem.nowhere": [
     "This is a link to a file that does not exist. Create the file or remove the link, then try again.",
@@ -32,7 +32,7 @@ export const connect = {
   ],
   "connect.problem.rule": [
     "This rule was changed after LEMON wrote it, so LEMON leaves it. Delete it if you do not need it.",
-    "LEMON이 쓴 뒤에 바뀐 규칙이라서 그대로 둡니다. 필요 없으면 직접 지우세요.",
+    "LEMON이 쓴 뒤에 변경된 규칙이라서 그대로 둡니다. 필요 없으면 직접 지우세요.",
   ],
   "connect.problem.unreadable": [
     "LEMON cannot read this file. Fix it, then try again.",

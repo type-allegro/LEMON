@@ -2,7 +2,11 @@
 //! unless the person set one, run in each worktree and on the merged tree with the shell of the
 //! OS, at most 10 minutes, keeping the last 4000 characters of its output.
 use super::{runners, shells::Interpreter};
-use crate::{background, journal};
+use crate::{
+    api::ApiResult,
+    app, background,
+    journal::{self, Shared},
+};
 use std::{
     fs,
     io::Read,
@@ -52,6 +56,14 @@ pub fn detect(root: &Path, setting: Option<&str>) -> Option<String> {
         return Some("go test ./...".to_owned());
     }
     None
+}
+
+/// The verify command of a project of the journal: the one the person set for it (docs/desktop.md
+/// section 12.2), else the one `detect` finds.
+pub fn of_project(journal: &Shared, project: &str, root: &Path) -> ApiResult<Option<String>> {
+    let set = journal
+        .with(|j| app::store::check_command(j.db(), project).map_err(crate::journal::internal))?;
+    Ok(detect(root, set.as_deref()))
 }
 
 /// What one run of the verify command found.

@@ -1,0 +1,27 @@
+/* The times of a scale (SPEC.md 8.2). */
+.tl-scale-ruler {
+  position: absolute;
+  height: 24px;
+  user-select: none;
+}
+.tl-scale-ruler span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  color: var(--ink2);
+  font:
+    500 13px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  white-space: nowrap;
+}
+.tl-scale-ruler [data-side="end"] {
+  transform: translateX(-100%);
+}
+.tl-scale-ruler-line {
+  position: absolute;
+  width: 1px;
+  background: var(--ln);
+  pointer-events: none;
+}

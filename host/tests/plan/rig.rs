@@ -27,8 +27,9 @@ pub struct Rig {
     pub workspace: String,
     host: Arc<Host>,
     writes: AtomicU32,
-    _stop: tokio::sync::watch::Sender<bool>,
-    _runtime: tokio::runtime::Runtime,
+    window: bool,
+    stop: tokio::sync::watch::Sender<bool>,
+    runtime: tokio::runtime::Runtime,
 }
 
 fn canon(path: &Path) -> PathBuf {
@@ -74,8 +75,9 @@ impl Rig {
             workspace: String::new(),
             host,
             writes: AtomicU32::new(0),
-            _stop: stop,
-            _runtime: runtime,
+            window,
+            stop,
+            runtime,
         };
         let opened = rig.ok("journal.open", json!({ "root": rig.main }));
         rig.workspace = opened["id"].as_str().unwrap().to_owned();
@@ -83,6 +85,17 @@ impl Rig {
             rig.called(agent, conversation);
         }
         rig
+    }
+
+    /// The host ends, `meanwhile` happens to its store, and the next one opens it.
+    pub fn restart(&mut self, meanwhile: impl FnOnce(&Connection)) {
+        let _ = self.stop.send(true);
+        meanwhile(&self.db());
+        let _inside = self.runtime.enter();
+        let (stop, _) = tokio::sync::watch::channel(false);
+        let next = Host::open_for(&self.root, stop.clone(), Arc::new(Never), self.window);
+        self.host = Arc::new(next.unwrap());
+        self.stop = stop;
     }
 
     /// The conversation calls LEMON.
@@ -98,6 +111,7 @@ impl Rig {
             called: 1_800_000_000_000,
             times: 1,
             by: lemonade_host::app::callfile::By::Hook,
+            joined: None,
         };
         callfile::write(&self.root, &call).unwrap();
         put(&self.db(), &self.workspace, &call, 1).unwrap();

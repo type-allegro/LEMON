@@ -224,8 +224,9 @@ async fn dial_task<S: super::Service>(entry: Entry, ctx: Context<S>) {
                         // handshake proves that the old one is dead.
                         let replaced = live.take().is_some();
                         let (service, tell, id) = (ctx.service.clone(), sender.clone(), generation);
+                        let key = entry.key;
                         live = Some((id, Guard(tokio::spawn(async move {
-                            let end = exchange(*channel, service, true).await;
+                            let end = exchange(*channel, service, Some(key)).await;
                             let _ = tell.send(Message::Ended(id, end));
                         }))));
                         history.connected();

@@ -3,6 +3,7 @@
 //! What other modules call: `store::current` for the plan on the map, `store::step_of` for the step
 //! a request belongs to. The agents' tools are `tell` (what they are told) and `set` and `report`.
 mod edit;
+pub mod far;
 pub mod form;
 mod input;
 pub mod meanwhile;
@@ -115,7 +116,7 @@ pub fn call_method(journal: &Shared, method: &str, params: &Value, now: i64) -> 
         "plan.set" => call(params, |p: SetParams| {
             set(
                 journal,
-                (&p.agent, &p.conversation),
+                Who::Here(&p.agent, &p.conversation),
                 &p.plan,
                 &p.change,
                 now,
@@ -125,7 +126,7 @@ pub fn call_method(journal: &Shared, method: &str, params: &Value, now: i64) -> 
         "plan.report" => call(params, |p: ReportParams| {
             report(
                 journal,
-                (&p.agent, &p.conversation),
+                Who::Here(&p.agent, &p.conversation),
                 &p.changes,
                 &p.change,
                 now,
@@ -171,7 +172,7 @@ fn show(journal: &Shared, p: &ShowParams) -> ApiResult<Option<Plan>> {
     journal.with(|j| match (&p.workspace, &p.plan) {
         (Some(workspace), None) => {
             known_project(j.db(), workspace)?;
-            store::current(j.db(), workspace).map_err(internal)
+            store::shown(j.db(), workspace).map_err(internal)
         }
         (None, Some(plan)) => match store::by_id(j.db(), plan).map_err(internal)? {
             Some(plan) => Ok(Some(plan)),
@@ -195,11 +196,40 @@ pub struct Written {
     pub approval: Option<String>,
 }
 
-/// Stores the plan that a called conversation (agent, ID) sent. `change` is the ID of this write:
-/// sent again it changes nothing.
-pub fn set(
+/// Who writes into a plan.
+#[derive(Debug, Clone, Copy)]
+pub enum Who<'a> {
+    /// A conversation of this computer (agent, ID), in the plan of its project.
+    Here(&'a str, &'a str),
+    /// One of another computer, by the name the plan has for it, in the plan of a project here
+    /// (docs/inside.md section 9.3).
+    There { project: &'a str, name: &'a str },
+}
+
+impl<'a> From<(&'a str, &'a str)> for Who<'a> {
+    fn from((agent, conversation): (&'a str, &'a str)) -> Self {
+        Self::Here(agent, conversation)
+    }
+}
+
+impl Who<'_> {
+    /// The project, and the name of the conversation in its plan.
+    pub(crate) fn place(self, journal: &Shared, now: i64) -> ApiResult<(String, String)> {
+        match self {
+            Self::Here(agent, conversation) => Ok((
+                project_of(journal, (agent, conversation), now)?,
+                call_id(agent, conversation),
+            )),
+            Self::There { project, name } => Ok((project.to_owned(), name.to_owned())),
+        }
+    }
+}
+
+/// Stores the plan that a conversation sent. `change` is the ID of this write: sent again it changes
+/// nothing.
+pub fn set<'a>(
     journal: &Shared,
-    who: (&str, &str),
+    who: impl Into<Who<'a>>,
     plan: &Value,
     change: &str,
     now: i64,
@@ -210,9 +240,9 @@ pub fn set(
 /// The same with a request about the plan, which `ask` makes in the same transaction and names: no
 /// other conversation can change the plan between the two (section 8.2). Sent again, the write names
 /// the request it made.
-pub fn set_and_ask(
+pub fn set_and_ask<'a>(
     journal: &Shared,
-    who: (&str, &str),
+    who: impl Into<Who<'a>>,
     plan: &Value,
     change: &str,
     now: i64,
@@ -220,7 +250,7 @@ pub fn set_and_ask(
 ) -> ApiResult<Written> {
     write(
         journal,
-        who,
+        who.into(),
         ("plan.set", plan, change),
         now,
         |db, workspace, by| {
@@ -236,17 +266,17 @@ pub fn set_and_ask(
     )
 }
 
-/// Applies the changes that a called conversation (agent, ID) reported, all of them or none.
-pub fn report(
+/// Applies the changes that a conversation reported, all of them or none.
+pub fn report<'a>(
     journal: &Shared,
-    who: (&str, &str),
+    who: impl Into<Who<'a>>,
     changes: &Value,
     change: &str,
     now: i64,
 ) -> ApiResult<Written> {
     write(
         journal,
-        who,
+        who.into(),
         ("plan.report", changes, change),
         now,
         |db, workspace, by| {
@@ -295,7 +325,7 @@ fn wrong(said: String) -> anyhow::Error {
 /// with the plan as it is then.
 fn write(
     journal: &Shared,
-    who: (&str, &str),
+    who: Who<'_>,
     (method, sent, change): (&str, &Value, &str),
     now: i64,
     body: impl FnOnce(&Connection, &str, &By<'_>) -> anyhow::Result<Written>,
@@ -303,8 +333,7 @@ fn write(
     if !valid_id(change) {
         return Err(fail(ErrorKind::Invalid, "The change ID is not valid."));
     }
-    let workspace = project_of(journal, who, now)?;
-    let conversation = call_id(who.0, who.1);
+    let (workspace, conversation) = who.place(journal, now)?;
     let fingerprint = digest(json!([conversation, sent]).to_string().as_bytes());
     journal.with(|j| {
         j.transact(|db| {

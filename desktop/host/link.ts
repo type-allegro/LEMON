@@ -3,7 +3,7 @@
 // holds the window's lease (3.2), and says how the host is and when something in it changed. No
 // import from Electron, so a test runs it with a real host.
 import { existsSync } from "node:fs";
-import type { HostProblem, HostState } from "../../shared/bridge.ts";
+import type { ActionResult, HostProblem, HostState } from "../../shared/bridge.ts";
 import type { Coded } from "../../shared/journal.ts";
 import type { LemonMethod, Params, Result } from "../../shared/host.ts";
 import {
@@ -15,12 +15,22 @@ import {
   type ClientOptions,
 } from "./client.ts";
 import { Connections } from "./connections.ts";
+import {
+  GONE,
+  notEnded,
+  notFound,
+  notOurs,
+  processesOf,
+  type HostProcess,
+  type Processes,
+} from "./end.ts";
 import { buildOf, installBinary } from "./install.ts";
 import { Lease, type Presence } from "./lease.ts";
 import { CONTRACT, isOlder, meet } from "./meet.ts";
 import { installedBinary } from "./paths.ts";
 import { startServe, type Served } from "./serve.ts";
 import { Starts } from "./starts.ts";
+import { refusal } from "../update/words.ts";
 import { compareVersions } from "./version.ts";
 import { askWhy } from "./why.ts";
 import { workOf, type Ask } from "./work.ts";
@@ -45,8 +55,8 @@ const PROCESS = process.platform === "win32" ? "lemonade-host.exe" : "lemonade-h
 /** An older host without work that did not end when it was asked to. */
 const STAYS: Coded = {
   code: "versions.older.stays",
-  args: { process: PROCESS },
-  text: `It was asked to end and still runs. This window goes on when it has ended. If that takes long, end its process: ${PROCESS}.`,
+  args: {},
+  text: "It was asked to end and still runs. This window goes on when it has ended.",
 };
 
 type Hello = Result<"hello">;
@@ -73,6 +83,10 @@ export interface LinkOptions {
   onState: (state: HostState) => void;
   /** `ask` asks on the connection that waits for news, which waits again when this is done. */
   onNews: (news: News, ask: Ask) => void | Promise<void>;
+  /** The processes of this computer, unless a test has its own. */
+  processes?: Processes;
+  /** For how long a host that was asked to stop is waited for. Default `STOP_MS`. */
+  stopMs?: number;
 }
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -91,6 +105,8 @@ export class HostLink {
   private isStuck = false;
   /** When the host started that somebody decided about (section 3.3). */
   private met: number | null = null;
+  /** The process that the question of `End it` named, and the turn it was asked in. */
+  private named: { turn: number; host: HostProcess } | null = null;
   private readonly starts = new Starts();
   private served: Served | null = null;
   /** The host that was started last has not said anything yet. */
@@ -124,6 +140,53 @@ export class HostLink {
     this.starts.ask();
     if (this.state.state === "away") return Promise.resolve();
     return this.restart();
+  }
+
+  /** The older host that was asked to end and stays, null when the window has another one. */
+  private get left() {
+    const { state } = this;
+    return state.state === "failed" && state.why?.code === STAYS.code ? state : null;
+  }
+
+  private get processes(): Processes {
+    return this.options.processes ?? processesOf();
+  }
+
+  /** What the question of `End it` names (docs/desktop.md section 14.3). */
+  async older(): Promise<ActionResult<"olderHost">> {
+    const { left, turn } = this;
+    if (!left) throw refusal("not_found", GONE);
+    const [host, heard] = await Promise.all([
+      this.processes.find(this.options.root).catch((error: unknown) => {
+        this.options.log(`The processes could not be read: ${said(error)}`);
+        return null;
+      }),
+      this.withRunning(workOf),
+    ]);
+    if (turn !== this.turn || (!host && heard === "nobody")) throw refusal("not_found", GONE);
+    if (!host) throw refusal("not_found", notFound(PROCESS));
+    this.named = { turn, host };
+    return { version: left.version ?? "", process: host.pid, running: saidOf(heard) };
+  }
+
+  /**
+   * Ends the process that the question named, and goes on with the window's own host. When it was gone,
+   * the window goes on too, and the refusal says that nothing was ended.
+   */
+  async endOlder(): Promise<null> {
+    const { named, turn } = this;
+    if (named?.turn !== turn) throw refusal("not_found", this.left ? notFound(PROCESS) : GONE);
+    const { pid } = named.host;
+    const ending = await this.processes.end(named.host).catch((error: unknown) => {
+      this.options.log(`The older host could not be ended: ${said(error)}`);
+      return "stays" as const;
+    });
+    if (ending === "stays") throw refusal("internal", notEnded(pid));
+    if (turn === this.turn) void this.start();
+    if (ending === "gone") throw refusal("not_found", GONE);
+    if (ending === "other") throw refusal("not_found", notOurs(pid));
+    this.options.log(`The older host was ended: process ${pid}.`);
+    return null;
   }
 
   /** One request. Rejects with a HostError. */
@@ -296,7 +359,8 @@ export class HostLink {
    */
   private async stop(started: number): Promise<boolean> {
     await this.withRunning((ask) => ask("shutdown", {}));
-    for (const end = Date.now() + STOP_MS; Date.now() < end; await wait(50)) {
+    const { stopMs = STOP_MS } = this.options;
+    for (const end = Date.now() + stopMs; Date.now() < end; await wait(50)) {
       const heard = await this.withRunning((ask) => ask("hello", {}));
       const hello = saidOf(heard);
       if (heard === "nobody" || (hello && hello.started !== started)) return true;

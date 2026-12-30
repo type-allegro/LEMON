@@ -1,0 +1,1081 @@
+/* The workbench round the time board and the status row, as the reference draws them
+   (docs/design/canvas-timeline/demo/css/pro.css). The colours are those of ui/kit/tokens.css. */
+
+.tl-bench,
+.tl-sbar {
+  /* The numbers that stand below each other have a font in which all are as wide. */
+  font-variant-numeric: normal;
+  --num: "Geist Mono", "Pretendard Variable", Pretendard, monospace;
+  --mono: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+}
+.tl-bench {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  font-size: 14px;
+}
+.tl-bench :focus-visible,
+.tl-sbar :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-bench :is([data-region], [role="tabpanel"]):focus-visible,
+.tl-bench :is(.tl-ptab-one, .tl-tf, .tl-vcode, .ui-virtual, .tl-pl):focus-visible,
+.tl-sbar button:focus-visible {
+  outline-offset: -2px;
+}
+.tl-bench button,
+.tl-sbar button {
+  cursor: pointer;
+}
+.tl-bench button:disabled {
+  cursor: default;
+}
+
+/* ---- the three columns ---- */
+
+.tl-top {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  overflow: clip;
+}
+.tl-tree,
+.tl-viewer,
+.tl-right {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--pan);
+}
+.tl-tree {
+  flex: none;
+  width: 250px;
+}
+.tl-viewer {
+  flex: 1;
+}
+.tl-right {
+  flex: none;
+}
+/* The board below the bar, with its rows under it. */
+.tl-low {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* In a low window the rows below the board leave their height to the request. */
+.tl-bench-low > .tl-low > * + * {
+  display: none;
+}
+
+/* The tree in a window without room for it. */
+.tl-tree-over {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 260px;
+  box-shadow: var(--shadow-dialog);
+  animation: tl-drawer 0.14s;
+}
+.tl-scrim {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  background: var(--veil);
+}
+@keyframes tl-drawer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- the tabs of a column ---- */
+
+.tl-ptab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--ln);
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.tl-ptab-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.tl-ptab-one {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 8px;
+  color: var(--ink2);
+}
+.tl-ptab-one:hover,
+.tl-ptab-on {
+  color: var(--ink);
+}
+.tl-ptab-on {
+  font-weight: 600;
+}
+/* A file of a paired computer: the name of that computer on its tab and in the head. */
+.tl-ptab-where {
+  max-width: 96px;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.tl-ptab-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 35px;
+  padding: 0 7px;
+  color: var(--ink);
+}
+.tl-ptab-title {
+  padding-left: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-ptab-end {
+  margin: 0 8px 0 auto;
+}
+.tl-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--yw);
+}
+/* Text that is not saved: yellow is only for an agent that waits. */
+.tl-dot-own {
+  background: var(--ink);
+}
+.tl-linkb {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A choice of a few. */
+.tl-seg {
+  flex: none;
+  display: flex;
+  padding: 3px;
+  border-radius: 5px;
+  background: var(--bg);
+}
+.tl-seg > button {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 3px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.tl-seg > .tl-seg-on {
+  background: var(--ln2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- the tree ---- */
+
+.tl-tree-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 0 0;
+}
+.tl-tree-list {
+  scrollbar-width: thin;
+}
+.tl-tree-list > .ui-virtual-all {
+  margin-bottom: 8px;
+}
+.tl-tree-dir {
+  display: flex;
+  padding: 0 14px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.tl-tf {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px 0 14px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 19px;
+  text-align: left;
+  white-space: nowrap;
+}
+.tl-tf-deep {
+  padding-left: 26px;
+}
+.tl-tf > .kit-pm {
+  flex: none;
+  margin-left: auto;
+  font: 500 12.5px var(--num);
+}
+/* In the tree the counts are plain: the colours of the lines are for the code. */
+.tl-tf > .kit-pm > * {
+  color: inherit;
+}
+.tl-tf:hover {
+  background: var(--pan2);
+}
+.tl-tf-on {
+  background: var(--pan2);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.tl-pale {
+  color: var(--ink2);
+}
+.tl-tf-fn {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.tl-tf-fn > em {
+  flex: none;
+  max-width: 50%;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--ink2);
+  font: 500 12.5px var(--mono);
+  text-overflow: ellipsis;
+}
+.tl-tree-ft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 0 14px;
+  font-size: 13.5px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.tl-tree-ft > b {
+  min-width: 0;
+  display: flex;
+  font-weight: 600;
+}
+.tl-num {
+  flex: none;
+  margin-left: auto;
+  font: 500 12.5px var(--num);
+}
+.tl-tree-none {
+  padding: 0 14px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+/* ---- the code ---- */
+
+.tl-vsub {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--pan2);
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.tl-vsub > b {
+  min-width: 0;
+  display: flex;
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-vsub-where {
+  flex: 0 1 auto;
+  max-width: 200px;
+  color: var(--ink2);
+}
+.tl-vsub-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.tl-pm {
+  font: 500 13.5px var(--num);
+}
+.tl-vsub .tl-seg > button {
+  height: 22px;
+  padding: 0 9px;
+  font-size: 13px;
+}
+.tl-vsub .kit-btn-small {
+  height: 27px;
+}
+.tl-vsub-end > .kit-btn + .kit-btn {
+  margin-left: -6px;
+}
+.tl-bad {
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--bad);
+  color: var(--ct);
+  font: 600 13.5px/20px var(--num);
+  word-spacing: -0.22em;
+}
+.tl-vcode {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+/* What stands between the head and the text: a question, or why something was not done. */
+.tl-vask {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  /* As high with a button as without one. */
+  min-height: 42px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--ln);
+  background: var(--pan2);
+  line-height: 20px;
+}
+.tl-vask > p {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tl-vask > span {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+.tl-vask .kit-btn-small {
+  height: 27px;
+}
+.tl-vask > .tl-vask-bad {
+  color: var(--red);
+}
+.tl-vask > .tl-vask-quiet {
+  color: var(--ink2);
+}
+/* The text of a file as a field: the lines as they were, without a frame. */
+.tl-edit {
+  display: flex;
+  /* A press below the last line is one on the field. */
+  min-height: 100%;
+}
+.tl-edit-ns {
+  flex: none;
+  padding-right: 22px;
+  color: var(--ink2);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+.tl-edit-ns > div {
+  content-visibility: auto;
+}
+.tl-edit-tx {
+  field-sizing: content;
+  flex: 1 0 auto;
+  min-width: 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre;
+  tab-size: inherit;
+  resize: none;
+}
+.tl-bench .tl-edit-tx:focus-visible {
+  outline: none;
+}
+/* In a small view the keys give way to the name of the file. */
+.tl-vsub-slim kbd {
+  display: none;
+}
+.tl-vsub-slim .tl-seg > button {
+  padding: 0 7px;
+}
+/* What a computer that is away had stays without colour. */
+.tl-vcode[data-away] {
+  filter: grayscale(1);
+}
+/* A long line goes on and the box scrolls to it. */
+.tl-vcode > .kit-code {
+  width: max-content;
+  min-width: 100%;
+}
+.tl-vcode .kit-cl-tx {
+  flex: 1 0 auto;
+  padding-right: 14px;
+  overflow: visible;
+}
+.tl-terr {
+  position: sticky;
+  left: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 14px 14px 0;
+  padding: 10px 14px;
+  border: 1.6px solid var(--red);
+  border-radius: 5px;
+  font: 500 14px/1.5 var(--mono);
+}
+.tl-terr > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tl-terr > b {
+  font-weight: 600;
+}
+.tl-fullb {
+  position: sticky;
+  left: 14px;
+  margin: 12px 14px 0;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- the right column ---- */
+
+.tl-rbody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 14px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tl-rbody > * {
+  flex: none;
+}
+.tl-rbody > :first-child {
+  margin-top: 10px;
+}
+.tl-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.tl-who {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tl-who > b {
+  flex: none;
+  margin-left: auto;
+  font: 600 14px var(--num);
+}
+.tl-chg {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--pan2);
+}
+.tl-chg h3 {
+  margin: 6px 0 3px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.tl-chg p {
+  color: var(--ink2);
+  font-size: 14.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tl-chg .tl-chg-nums {
+  margin-top: 6px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.tl-chg .tl-linkb {
+  margin-left: 6px;
+}
+.tl-applied {
+  padding: 12px 14px;
+  border-radius: 6px;
+  outline: none;
+  background: var(--pan2);
+}
+.tl-applied:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tl-applied h3 {
+  margin: 6px 0 10px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.tl-applied > .ap-moved {
+  margin-bottom: 12px;
+  font-size: 14.5px;
+}
+.tl-cmd {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--bg);
+  font: 500 13.5px/21px var(--mono);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.tl-h4 {
+  margin: 4px 0 -4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tl-quiet h4 {
+  margin: 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tl-quiet > p {
+  color: var(--ink2);
+  line-height: 1.55;
+}
+.tl-quiet > p > b {
+  color: var(--ink);
+  font: 600 15px var(--num);
+}
+.tl-other {
+  padding: 0 2px;
+}
+.tl-other > .tl-lst {
+  margin-top: 10px;
+}
+.tl-lst {
+  margin-top: 6px;
+}
+.tl-lst > :is(p, div, button) {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  font-size: 14.5px;
+  line-height: 25px;
+  text-align: left;
+}
+.tl-lst > button {
+  min-height: 30px;
+  border-radius: 4px;
+}
+.tl-lst em {
+  flex: none;
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--ink2);
+  font: 500 14px var(--num);
+  white-space: nowrap;
+  word-spacing: -0.22em;
+}
+.tl-lst-end {
+  flex: none;
+  margin-left: auto;
+}
+.tl-quiet .tl-lst em {
+  max-width: 55%;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+}
+.tl-pn {
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* The plan. */
+.tl-plist section + section {
+  margin-top: 10px;
+}
+.tl-plist h4 {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.tl-plist h4 > em {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink2);
+  font: 500 13.5px var(--num);
+  line-height: inherit;
+}
+.tl-pl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 12px);
+  height: 26px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  text-align: left;
+  white-space: nowrap;
+}
+.tl-pl:hover,
+.tl-pl-on {
+  background: var(--pan2);
+}
+.tl-pl > em {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink2);
+  font: 500 13px var(--num);
+  word-spacing: -0.22em;
+}
+.tl-pl > .tl-pl-maybe {
+  opacity: 0.85;
+}
+.tl-pl-gone > .ui-cut {
+  text-decoration: line-through;
+}
+.tl-plist > .tl-pn {
+  margin-top: 10px;
+}
+
+/* The step. */
+.tl-sinfo-up {
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.tl-sinfo > h3 {
+  margin: 2px 0 6px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.tl-who2,
+.tl-who2 > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.tl-who2 b {
+  font-weight: 600;
+}
+.tl-who2-when {
+  color: var(--ink2);
+}
+.tl-back {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.tl-sinfo-why,
+.tl-sayq {
+  color: var(--ink2);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tl-sinfo-why {
+  margin-top: 8px;
+}
+.tl-cks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+}
+.tl-cks > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink2);
+}
+.tl-cks > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tl-cks > .tl-cks-ok {
+  color: var(--ink);
+}
+.tl-fls {
+  margin-top: 10px;
+  border-top: 1px solid var(--ln);
+}
+.tl-fls > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  border-bottom: 1px solid var(--ln);
+  font: 500 13.5px var(--mono);
+  text-align: left;
+}
+.tl-fls .tl-pm {
+  flex: none;
+  margin-left: auto;
+}
+.tl-sayq {
+  margin-top: 10px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+/* An earlier moment. */
+.tl-rwp {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.tl-rwp > b {
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+.tl-rwp > b > i {
+  margin-left: 3px;
+  font-size: 28px;
+  font-style: normal;
+}
+.tl-rwp > p {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.tl-rw > .tl-answers {
+  margin-top: 4px;
+}
+/* What waits for the host is pale, and its ring is not: the focus stays where the press was. */
+.tl-rw .kit-btn[aria-busy] {
+  color: var(--ink2);
+}
+/* The branch that was made of it. */
+.tl-rw-made {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+  /* It comes into view with the room that the column has below it. */
+  scroll-margin-bottom: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
+.tl-rw .tl-rw-made > :is(h4, p) {
+  margin: 0;
+}
+.tl-rw-name {
+  max-width: 100%;
+  font:
+    500 13.5px/21px "JetBrains Mono",
+    "Pretendard Variable",
+    Pretendard,
+    monospace;
+  font-variant-ligatures: none;
+  user-select: text;
+}
+.tl-rw-name > code {
+  font: inherit;
+}
+.tl-rw-made > .kit-btn {
+  margin-top: 6px;
+}
+/* Over the large timeline it is as wide as the card, with its button beside it: the card stays low. */
+.tl-wide-then .tl-rw-made {
+  column-span: all;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  margin-top: 12px;
+  border-color: var(--ln2);
+}
+.tl-wide-then .tl-rw-made > .kit-btn {
+  grid-area: 1 / 2 / span 3;
+  align-self: end;
+  margin: 0;
+}
+/* git can say more than one line. */
+.tl-rw > [role="status"] {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* The folder of a paired computer (docs/canvas-timeline.md section 15.5), below the one here. */
+.tl-rw-there {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
+.tl-rw-there:focus-visible {
+  outline-offset: 4px;
+}
+/* What was read before its computer went away stays, without colour. */
+.tl-rw-there[data-away] {
+  filter: grayscale(1);
+}
+.tl-rw-where {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tl-rw-where > .where {
+  max-width: 100%;
+}
+.tl-rw-where > .where:not([data-away]) {
+  color: var(--ink);
+}
+.tl-rw-where > span + span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-rw-where small {
+  margin-left: 8px;
+  color: var(--ink2);
+  font-size: inherit;
+}
+.tl-rw-there > :is(.tl-lst, .tl-answers) {
+  margin-top: 0;
+}
+/* What came of a press comes into view with the space that is below it. */
+.tl-rw-there,
+.tl-rw-there > .tl-answers {
+  scroll-margin-bottom: 14px;
+}
+.tl-rw-there > [role="status"] {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* How many more there are, behind the last step that has a line. */
+.tl-rw .ui-cut + span {
+  flex: none;
+  color: var(--ink2);
+}
+/* With little height the percentage is small and stands in the head, in a narrow window below it, so that
+   the buttons of two folders have room. */
+.tl-rw-tight {
+  gap: 6px;
+}
+.tl-rw-tight > :first-child {
+  margin-top: 6px;
+}
+.tl-rw-tight > .tl-rwp + .tl-h4 {
+  margin-top: 0;
+}
+:is(.tl-ptab, .tl-rw-tight) > .tl-rwp {
+  gap: 7px;
+}
+:is(.tl-ptab, .tl-rw-tight) > .tl-rwp > b {
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.03em;
+}
+:is(.tl-ptab, .tl-rw-tight) > .tl-rwp > b > i {
+  margin-left: 1px;
+  font-size: 14px;
+}
+:is(.tl-ptab, .tl-rw-tight) > .tl-rwp > p {
+  font-size: 14px;
+  line-height: 24px;
+}
+.tl-ptab > .tl-rwp {
+  margin-left: 4px;
+}
+/* Over the large timeline a folder has both columns of the card, as the one here has. */
+.tl-wide-then .tl-rw-there {
+  column-span: all;
+  display: block;
+  columns: 2;
+  column-gap: 22px;
+  margin-top: 12px;
+  border-color: var(--ln2);
+}
+.tl-wide-then .tl-rw-there > * {
+  break-inside: avoid;
+}
+/* The branch there has no button beside it. */
+.tl-wide-then .tl-rw-there > .tl-rw-made {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tl-wide-then .tl-rw-there > .tl-rw-where + * {
+  margin-top: 4px;
+}
+.tl-wide-then .tl-rw-there > :is(.tl-lst, .tl-rw-where + .tl-pn) + * {
+  margin-top: 0;
+  break-before: column;
+}
+
+/* ---- the bar with the buttons ---- */
+
+.tl-trs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 18px;
+  background: var(--pan2);
+  color: var(--ink2);
+  white-space: nowrap;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+}
+/* What the keys move the bar with. */
+.tl-trs-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tl-bench .tl-trs-edge:focus-visible {
+  outline-offset: -2px;
+}
+.tl-trs-moves,
+.tl-trs-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tl-trs-moves {
+  gap: 0;
+}
+/* The scale of the zoom gives way before a button leaves the window. */
+.tl-trs-end {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+.tl-tb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+.tl-tb:disabled {
+  opacity: 0.35;
+}
+.tl-tb:not(:disabled):hover {
+  background: var(--ln2);
+}
+.tl-tcd {
+  margin: 0 4px;
+  color: var(--ink);
+  font: 600 20px var(--num);
+  letter-spacing: -0.04em;
+}
+.tl-trs-label {
+  margin-left: 14px;
+}
+@media (width < 1080px) {
+  .tl-trs-label {
+    display: none;
+  }
+}
+
+/* ---- the status row ---- */
+
+.tl-sbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 28px;
+  padding: 0 18px;
+  background: var(--pan2);
+  color: var(--ink2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tl-sbar > :is(span, button) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tl-sbar > button {
+  height: 28px;
+  color: inherit;
+}
+.tl-sbar > button:hover {
+  color: var(--ink);
+}
+.tl-sbar > .tl-sbar-gap {
+  flex: 1;
+}
+@media (width < 1000px) {
+  .tl-sbar > .tl-sbar-more {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-tree-over {
+    animation: none;
+  }
+}
+
+:root[data-theme="light"] .tl-seg > .tl-seg-on {
+  background: var(--pan);
+  box-shadow: 0 0 0 1px var(--ln2);
+}

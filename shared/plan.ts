@@ -48,6 +48,17 @@ export interface PlanStep {
   reason: Reason | null;
   /** 0 to 1, how far the step is by the rule of section 8.4. */
   part: number;
+  /**
+   * The minutes the agent expects the step to take (docs/canvas-timeline.md section 4), null when it
+   * gave none. Absent from a host that does not say.
+   */
+  minutes?: number | null;
+  /**
+   * When an undo of the person set it back to `todo` (docs/inside.md section 6): the work it was
+   * done with is not in the folder any more. Null once an agent takes it up again. Absent from a host
+   * that does not say.
+   */
+  undone?: number | null;
 }
 
 export interface Feature {
@@ -97,7 +108,9 @@ export type PlanOp =
   | "drop"
   | "resize"
   | "rename"
-  | "move";
+  | "move"
+  /** An undo of the person set the step back (docs/inside.md section 6): `conversation` is null. */
+  | "undo";
 
 export interface PlanChange {
   id: number;
@@ -122,6 +135,8 @@ export interface PlanInput {
       id: string;
       name: string;
       size: StepSize;
+      /** More than 0 and at most 1440, kept to one decimal. */
+      minutes?: number;
       after?: string[];
       state?: "todo" | "doing" | "done";
       tasks?: (string | PlanTask)[];
@@ -143,6 +158,7 @@ export type PlanReport =
       step: string;
       name: string;
       size: StepSize;
+      minutes?: number;
       feature: string;
       after?: string[];
       before?: string[];
@@ -156,7 +172,8 @@ export type PlanReport =
       reason: string;
     }
   | { op: "drop"; step: string; reason: string }
-  | { op: "resize"; step: string; size: StepSize; reason: string }
+  /** Without `minutes` the step keeps the ones it has. */
+  | { op: "resize"; step: string; size: StepSize; minutes?: number; reason: string }
   | { op: "rename"; step: string; name: string }
   | { op: "move"; step: string; after: string[]; reason?: string };
 

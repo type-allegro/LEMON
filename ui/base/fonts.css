@@ -23,6 +23,25 @@
   font-weight: 700;
   font-display: block;
 }
+/* The canvas and the timeline are drawn with weights between the four files above. */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("./fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-display: block;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
 @font-face {
   font-family: "JetBrains Mono";
   src: url("./fonts/JetBrainsMono-latin.woff2") format("woff2");

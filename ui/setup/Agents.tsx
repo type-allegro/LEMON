@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { AgentState } from "../../shared/bridge.ts";
 import {
   AgentMark,
@@ -21,9 +21,12 @@ import {
   useConnecting,
   useLook,
 } from "../settings/agents/connecting.ts";
+import { leaveFor, useOpened } from "../settings/agents/opened.ts";
+import { OpenedFile } from "../settings/agents/OpenedFile.tsx";
 import { changeSettings, useView } from "../state/view.ts";
 import { chosenOf, filesThatChange, type ByHand } from "./chosen.ts";
 import { Page } from "./Page.tsx";
+import { Problems } from "./Problems.tsx";
 
 interface RowProps {
   agent: AgentState;
@@ -175,39 +178,6 @@ function Rows({ rows }: { rows: readonly RowProps[] }) {
   );
 }
 
-/** What the last press could not do: each file with its reason, the others stay connected. */
-function Problems({ connected }: { connected: boolean }) {
-  const failed = useConnecting((state) => state.failed);
-  const refused = useConnecting((state) => state.refused);
-  const box = useRef<HTMLDivElement>(null);
-  // A small window scrolls as a whole: what went wrong must not stand below its end.
-  useEffect(() => {
-    if (refused || failed.length > 0) box.current?.scrollIntoView({ block: "nearest" });
-  }, [failed, refused]);
-  return (
-    <div ref={box} role="alert" className="setup-problems">
-      {refused && <p>{refused.message}</p>}
-      {failed.length > 0 && (
-        <>
-          <p>
-            <b>{t("setup.agents.failed", { count: failed.length })}</b>{" "}
-            {connected && t("setup.agents.others")}
-          </p>
-          <ul>
-            {failed.map(({ agent, path, reason }) => (
-              <li key={`${agent} ${path}`}>
-                <AgentMark agent={agent} />
-                <code>{path}</code>
-                <span>{reason}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
-  );
-}
-
 const PageButton = (props: ButtonProps) => <Button size="page" {...props} />;
 const finish = () => changeSettings({ setup: true });
 
@@ -215,17 +185,48 @@ export function Agents({ onBack }: { onBack: () => void }) {
   const agents = useAgents();
   const [byHand, setByHand] = useState<ByHand>({});
   const busy = useConnecting((state) => state.doing !== null);
+  /** It was begun at one file, which says so at its own button. */
+  const repairing = useConnecting(({ doing }) => doing?.path !== undefined);
+  const connecting = busy && !repairing;
   const looking = useConnecting((state) => state.looking);
   const failed = useConnecting((state) => state.failed.length > 0);
   const refused = useConnecting((state) => state.refused !== null);
+  const file = useOpened((opened) => opened.file);
+  /** All are tried again, and the buttons stay what they are until the answer. */
+  const [again, setAgain] = useState(false);
   /** A file could not be written, so the person goes on without it or tries again. */
-  const [met, setMet] = useState(false);
+  const met = connecting ? again : failed;
+  const onward = useRef<HTMLButtonElement>(null);
   useLook();
   const chosen = agents ? chosenOf(agents, byHand) : [];
   const start = async () => {
-    if (await connect(chosen)) return finish();
-    setMet(useConnecting.getState().failed.length > 0);
+    setAgain(met);
+    if (await connect(chosen)) finish();
   };
+  if (file)
+    return (
+      <Page
+        title={t("setup.agents.title")}
+        arrived
+        left={
+          <PageButton
+            kind="quiet"
+            // The file has a button of this name.
+            aria-label={`${t("setup.back")}: ${t("setup.mode.title")}`}
+            onClick={() => leaveFor(onBack)}
+          >
+            {t("setup.back")}
+          </PageButton>
+        }
+        right={
+          <PageButton kind="quiet" onClick={() => leaveFor(finish)}>
+            {t("setup.step.open")}
+          </PageButton>
+        }
+      >
+        <OpenedFile file={file} returns />
+      </Page>
+    );
   return (
     <Page
       title={t("setup.agents.title")}
@@ -237,7 +238,7 @@ export function Agents({ onBack }: { onBack: () => void }) {
           </Button>
         )
       }
-      below={<Problems connected={agents?.some(({ connected }) => connected !== "no") ?? false} />}
+      below={<Problems agents={agents ?? []} onward={onward} />}
       left={
         <PageButton kind="quiet" off={busy} onClick={onBack}>
           {t("setup.back")}
@@ -248,13 +249,13 @@ export function Agents({ onBack }: { onBack: () => void }) {
           <>
             <PageButton
               kind="quiet"
-              busy={busy}
-              off={chosen.length === 0}
+              busy={connecting}
+              off={chosen.length === 0 || repairing}
               onClick={() => void start()}
             >
-              {t(busy ? "setup.agents.connecting" : "parts.again")}
+              {t(connecting ? "setup.agents.connecting" : "parts.again")}
             </PageButton>
-            <PageButton kind="main" off={busy} onClick={finish}>
+            <PageButton ref={onward} kind="main" off={busy} onClick={finish}>
               {t("setup.step.open")}
             </PageButton>
           </>
@@ -264,12 +265,13 @@ export function Agents({ onBack }: { onBack: () => void }) {
               {t("setup.later")}
             </PageButton>
             <PageButton
+              ref={onward}
               kind="main"
-              busy={busy}
-              off={chosen.length === 0}
+              busy={connecting}
+              off={chosen.length === 0 || repairing}
               onClick={() => void start()}
             >
-              {t(busy ? "setup.agents.connecting" : "setup.agents.connect")}
+              {t(connecting ? "setup.agents.connecting" : "setup.agents.connect")}
             </PageButton>
           </>
         )

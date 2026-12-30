@@ -17,6 +17,7 @@ mod record;
 mod staged;
 mod target;
 
+pub(crate) use apply::{Leaf, leaves};
 pub(crate) use plan::text_if_text;
 pub use target::Target;
 pub(crate) use target::valid_relative;

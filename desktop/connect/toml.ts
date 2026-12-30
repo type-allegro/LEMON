@@ -2,7 +2,7 @@
 // makes with it (docs/extension.md section 4.14): LEMON appends or replaces its own table and
 // leaves every other byte as it was.
 import { SpliceError } from "./jsonc.ts";
-import { deepEqual, isObject, newlineOf, withoutBom } from "./text.ts";
+import { deepEqual, isObject, lineAt, newlineOf, withoutBom } from "./text.ts";
 
 export interface TomlTable {
   path: string[];
@@ -278,8 +278,8 @@ function assign(into: Record<string, unknown>, key: string[], value: unknown): v
   at[last] = value;
 }
 
-/** The tables of a TOML text, or null when it is not valid TOML. */
-export function parseToml(source: string): TomlDoc | null {
+/** The tables of a TOML text, or where the reader stopped because it is not valid TOML. */
+function read(source: string): TomlDoc | { stop: number } {
   const text = withoutBom(source);
   const offset = source.length - text.length;
   const r = new Reader(text);
@@ -289,11 +289,17 @@ export function parseToml(source: string): TomlDoc | null {
   const keys: string[][] = [];
   const headers = new Set<string>();
   const defined = new Set<string>();
+  let lineStart = 0;
+  /** A table or a key that is there already is seen when its line was read. */
+  const twice = (): never => {
+    r.pos = lineStart;
+    return r.fail();
+  };
   try {
     for (;;) {
       r.gap();
       if (r.pos >= text.length) break;
-      const lineStart = r.pos;
+      lineStart = r.pos;
       const current = tables[tables.length - 1] as TomlTable;
       if (r.peek() === "[") {
         const array = r.peek(1) === "[";
@@ -310,8 +316,8 @@ export function parseToml(source: string): TomlDoc | null {
           const scope = id.slice(0, -1);
           for (const key of [...defined]) if (key.startsWith(scope + ",")) defined.delete(key);
         }
-        if (!array && headers.has(id)) r.fail();
-        if (array && headers.has("!" + id)) r.fail();
+        if (!array && headers.has(id)) twice();
+        if (array && headers.has("!" + id)) twice();
         headers.add(array ? id + "[]" : id);
         if (!array) headers.add("!" + id);
         const table: TomlTable = {
@@ -333,19 +339,34 @@ export function parseToml(source: string): TomlDoc | null {
         const value = r.value();
         r.endOfLine();
         const full = JSON.stringify([...current.path, ...key]);
-        if (defined.has(full)) r.fail();
+        if (defined.has(full)) twice();
         defined.add(full);
+        const end = r.pos;
+        r.pos = lineStart;
         assign(current.values, key, value);
+        r.pos = end;
         keys.push([...current.path, ...key]);
         current.contentEnd = r.pos + offset;
       }
     }
   } catch (error) {
-    if (error instanceof Fail) return null;
+    if (error instanceof Fail) return { stop: r.pos + offset };
     throw error;
   }
   (tables[tables.length - 1] as TomlTable).limit = source.length;
   return { tables, keys };
+}
+
+/** The tables of a TOML text, or null when it is not valid TOML. */
+export function parseToml(source: string): TomlDoc | null {
+  const doc = read(source);
+  return "stop" in doc ? null : doc;
+}
+
+/** The line, counted from 1, in which `source` stops being TOML. Undefined when all of it is. */
+export function tomlStop(source: string): number | undefined {
+  const doc = read(source);
+  return "stop" in doc ? lineAt(source, doc.stop) : undefined;
 }
 
 export function findTable(doc: TomlDoc, path: string[]): TomlTable | undefined {

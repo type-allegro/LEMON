@@ -1,0 +1,65 @@
+/* The toast of the frame (SPEC.md chapter 5). In the canvas it stands left of the panel of the
+   requests, in a narrow window below the title bar so that the buttons of the sheet stay free; in the
+   timeline it stands in the middle above the bars. */
+.kit-toast-place {
+  position: absolute;
+  z-index: 80;
+  right: 0;
+  bottom: 74px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.kit-toast {
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 24px);
+  padding: 11px 15px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--sh);
+  animation: kit-toast 0.2s ease-out;
+}
+.kit-toast > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit-lite > .kit-toast-place {
+  right: 354px;
+  bottom: 18px;
+  left: 16px;
+  justify-content: flex-end;
+}
+.kit-lite .kit-toast {
+  max-width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+@media (max-width: 1179px) {
+  .kit-lite > .kit-toast-place {
+    right: 16px;
+  }
+}
+@media (max-width: 719px) {
+  .kit-lite > .kit-toast-place {
+    top: 10px;
+    bottom: auto;
+    justify-content: center;
+  }
+}
+@keyframes kit-toast {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-toast {
+    animation: none;
+  }
+}

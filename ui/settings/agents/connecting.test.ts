@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Action, AgentState, Reply } from "../../../shared/bridge.ts";
 import { useShell } from "../../state/shell.ts";
 import { settle } from "../../state/testing.ts";
-import { connect, disconnect, lookAgain, signIn, useConnecting } from "./connecting.ts";
+import {
+  connect,
+  disconnect,
+  lookAgain,
+  makeWritable,
+  signIn,
+  useConnecting,
+} from "./connecting.ts";
 
 const agent = (change: Partial<AgentState> = {}): AgentState => ({
   agent: "codex",
@@ -86,6 +93,28 @@ describe("connecting", () => {
       agents: ["codex"],
       message: "No terminal.",
     });
+  });
+
+  it("keeps the line of a file that is repaired until the answer", async () => {
+    const path = "~/.codex/config.toml";
+    const failed = [{ agent: "codex" as const, path, reason: "Read-only.", repair: "writable" }];
+    void connect(["codex"]);
+    await open[0]?.answer(ok({ agents: [agent()], failed }));
+    const writing = makeWritable("codex", path);
+    expect(open[1]?.action).toEqual({ do: "writable", agent: "codex", path });
+    expect(useConnecting.getState()).toMatchObject({ doing: { what: "connect", path }, failed });
+    await open[1]?.answer(no("It belongs to somebody else."));
+    expect(await writing).toBe(false);
+    expect(useConnecting.getState()).toMatchObject({
+      ...{ doing: null, failed },
+      refused: { agents: ["codex"], message: "It belongs to somebody else." },
+    });
+    const again = connect(["codex"], path);
+    expect(open[2]?.action).toEqual({ do: "connect", agents: ["codex"] });
+    expect(useConnecting.getState()).toMatchObject({ failed, refused: null });
+    await open[2]?.answer(ok({ agents: [agent({ connected: "yes" })], failed: [] }));
+    expect(await again).toBe(true);
+    expect(useConnecting.getState().failed).toEqual([]);
   });
 
   it("does nothing for nobody", async () => {

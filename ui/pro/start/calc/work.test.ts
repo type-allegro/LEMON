@@ -13,6 +13,7 @@ import {
 } from "../../timeline/calc/madeEvents.ts";
 import { request } from "../../../state/testing.ts";
 import {
+  appliedIn,
   changesAt,
   eventsOf,
   failureOf,
@@ -23,6 +24,8 @@ import {
   partFor,
   partsOf,
   recordedAs,
+  restAt,
+  restOf,
   runOf,
   saidIn,
   stateOf,
@@ -334,6 +337,107 @@ describe("how work in the folder stands", () => {
       null,
     ]);
     expect(of(asks(at(4)), interrupted, told(5, "event.session.end"))).toEqual([true, false, null]);
+  });
+});
+
+describe("work whose result was applied in part", () => {
+  const taken = (at: number, ...files: string[]) => ({ files, at, change: "c", episode: 1 });
+  const first = run({
+    ...{ id: "a", state: "approved", successor: "b" },
+    applied: { ...taken(at(1), "one.ts"), rest: ["two.ts", "three.ts"] },
+  });
+  const rest = (more: Partial<CodeRun> = {}) =>
+    run({
+      ...{ id: "b", state: "verified", updatedAt: at(9) },
+      rest: { of: "a", applied: ["one.ts"], files: ["two.ts", "three.ts"] },
+      ...more,
+    });
+  const after = (...runs: CodeRun[]) => {
+    const found = restOf([...runs, first], "a");
+    return found && [found.run.id, found.state, found.count, found.at];
+  };
+
+  it("stays in the Run whose result was applied", () => {
+    expect(newestOf([rest(), first], "a")?.id).toBe("a");
+    expect(newestOf([rest(), first], "b")?.id).toBe("b");
+    // One that was checked again before it was applied is found from the first of its Runs.
+    const older = run({ id: "z", state: "superseded", successor: "a" });
+    expect(newestOf([rest(), first, older], "z")?.id).toBe("a");
+  });
+
+  it("has a rest that waits, whatever the host still does with it", () => {
+    expect(after(rest())).toEqual(["b", "waits", 2, null]);
+    for (const state of ["preparing", "verifying", "blocked", "interrupted"])
+      expect(after(rest({ state }))).toEqual(["b", "waits", 2, null]);
+    // It is checked again, and the host has not told of the newer Run yet.
+    const gone = rest({ state: "superseded", successor: "c" });
+    expect(after(gone)).toEqual(["b", "waits", 2, null]);
+    expect(after(gone, rest({ id: "c", state: "verifying" }))).toEqual(["c", "waits", 2, null]);
+  });
+
+  it("says when its rest was applied or discarded", () => {
+    const applied = taken(at(5), "two.ts", "three.ts");
+    expect(after(rest({ state: "approved", applied }))).toEqual(["b", "applied", 2, at(5)]);
+    for (const state of ["rejected", "cancelled"])
+      expect(after(rest({ state }))).toEqual(["b", "discarded", 2, at(9)]);
+  });
+
+  it("has the rest of a rest that was applied in part", () => {
+    const part = rest({
+      ...{ state: "approved", successor: "c" },
+      applied: { ...taken(at(5), "two.ts"), rest: ["three.ts"] },
+    });
+    const files = { of: "b", applied: ["one.ts", "two.ts"], files: ["three.ts"] };
+    const last = rest({ id: "c", rest: files });
+    expect(after(part, last)).toEqual(["c", "waits", 1, null]);
+    expect(restOf([part, last], "b")?.run.id).toBe("c");
+    expect(after(part, { ...last, state: "rejected" })).toEqual(["c", "discarded", 1, at(9)]);
+  });
+
+  it("has none when all was applied, and none that the host does not tell of", () => {
+    expect(restOf([run({ id: "a", state: "approved", applied: taken(1, "one.ts") })], "a")).toBe(
+      null,
+    );
+    expect(after()).toBe(null);
+    // Nothing is left of a rest that was applied whole.
+    const done = rest({ state: "approved", applied: taken(at(5), "two.ts", "three.ts") });
+    expect(restOf([done, first], "b")).toBe(null);
+    expect(restAt(done)?.state).toBe("applied");
+    expect(restAt(first)).toBe(null);
+    expect(restOf([], "a")).toBe(null);
+  });
+
+  it("reads as applied, whatever becomes of its rest", () => {
+    // The host names the Run of the rest with the conversation.
+    const call = madeCall("codex/a", { origin: "app", run: "b" });
+    const of = (more: Partial<CodeRun>, asked = false) =>
+      stateOf({ run: rest(more), letter: "a", call, asked });
+    for (const state of ["preparing", "verifying", "verified", "interrupted", "applying"])
+      expect(of({ state })).toBe("applied");
+    expect(of({ state: "approved", applied: taken(1, "two.ts") })).toBe("applied");
+    expect(of({ state: "rejected" })).toBe("applied");
+    expect(of({ state: "cancelled" })).toBe("applied");
+    const agents = [agent("a", { state: "failed" })];
+    expect(of({ state: "blocked", block: "verifyFailed", agents })).toBe("applied");
+    expect(of({ state: "blocked", block: "mergeConflict" }, true)).toBe("applied");
+  });
+
+  it("tells how the rest itself stands where no conversation is asked about", () => {
+    const of = (more: Partial<CodeRun>) =>
+      stateOf({ run: rest(more), letter: null, call: null, asked: false, isPast: true });
+    expect(of({ state: "verifying" })).toBe("checking");
+    expect(of({ state: "verified" })).toBe("ready");
+    expect(of({ state: "blocked", block: "verifyFailed" })).toBe("failed");
+    expect(of({ state: "rejected" })).toBe("discarded");
+  });
+
+  it("was applied in the Run before that of the rest", () => {
+    expect(appliedIn([rest(), first], rest()).id).toBe("a");
+    expect(appliedIn([first], first).id).toBe("a");
+    const done = rest({ state: "approved", applied: taken(at(5), "two.ts", "three.ts") });
+    expect(appliedIn([done, first], done).id).toBe("b");
+    // The host did not tell of the older one.
+    expect(appliedIn([rest()], rest()).id).toBe("b");
   });
 });
 

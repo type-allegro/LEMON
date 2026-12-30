@@ -237,7 +237,7 @@ const codeOf = (error: unknown): string => (error as NodeJS.ErrnoException).code
 export const isGone = (error: unknown): boolean => ["ENOENT", "ENOTDIR"].includes(codeOf(error));
 
 /** The text of a file; one that is not UTF-8 would lose bytes on its way back. */
-function decode(bytes: Buffer): string {
+export function decode(bytes: Buffer): string {
   const text = bytes.toString("utf8");
   if (!Buffer.from(text, "utf8").equals(bytes)) throw new SpliceError("The file is not UTF-8.");
   return text;
@@ -275,17 +275,26 @@ export async function locate(file: string): Promise<Place | { why: Trouble }> {
   return stats.isFile() ? { path, stats, linked } : { why: "unreadable" };
 }
 
-/** Why `place` cannot be replaced, or null: the file is read-only, or its folder is. */
-export async function locked({ path, stats }: Place): Promise<Trouble | null> {
+/** What keeps `place` from being replaced: the file is read-only, or its folder is. */
+export async function lockOf({
+  path,
+  stats,
+}: Place): Promise<{ why: "readOnly" | "folder"; path: string } | null> {
   const writable = (at: string) =>
     access(at, constants.W_OK).then(
       () => true,
       () => false,
     );
-  if (stats && ((stats.mode & 0o222) === 0 || !(await writable(path)))) return "readOnly";
+  if (stats && ((stats.mode & 0o222) === 0 || !(await writable(path))))
+    return { why: "readOnly", path };
   const missing = await missingFolders(path);
-  return (await writable(dirname(missing[0] ?? path))) ? null : "folder";
+  const folder = dirname(missing[0] ?? path);
+  return (await writable(folder)) ? null : { why: "folder", path: folder };
 }
+
+/** Why `place` cannot be replaced, or null. */
+export const locked = async (place: Place): Promise<Trouble | null> =>
+  (await lockOf(place))?.why ?? null;
 
 /** What only its owner may read. */
 const PRIVATE = 0o600;

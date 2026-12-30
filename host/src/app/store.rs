@@ -28,6 +28,19 @@ CREATE TABLE IF NOT EXISTS app_projects(
   workspace TEXT PRIMARY KEY, called INTEGER NOT NULL, opened INTEGER,
   listed INTEGER NOT NULL DEFAULT 1, seq INTEGER NOT NULL) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS app_projects_seq ON app_projects(seq);
+-- The check command the person set for a project (section 12.2). Without a row it is the one LEMON finds.
+CREATE TABLE IF NOT EXISTS app_checks(
+  workspace TEXT PRIMARY KEY, command TEXT NOT NULL) WITHOUT ROWID;
+-- Whether the later conversations of a project join by themselves (section 5.2), from its first call on.
+-- The row stays when the project leaves the menu, and the last line is for a store from before.
+CREATE TABLE IF NOT EXISTS app_joins(
+  workspace TEXT PRIMARY KEY, joins INTEGER NOT NULL) WITHOUT ROWID;
+INSERT OR IGNORE INTO app_joins SELECT DISTINCT workspace, 1 FROM called WHERE times>0;
+-- The conversations that the person removed from the window: they do not join again.
+CREATE TABLE IF NOT EXISTS app_left(
+  agent TEXT NOT NULL, conversation TEXT NOT NULL, workspace TEXT NOT NULL,
+  PRIMARY KEY(agent, conversation)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS app_left_workspace ON app_left(workspace);
 CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 -- The conversations that were started in the app (section 12.10) and forgotten again. Their sessions
 -- are the engine's rows, so no other row says that the window does not show them.
@@ -44,6 +57,7 @@ CREATE TABLE IF NOT EXISTS app_told(
 CREATE TABLE IF NOT EXISTS app_heads(
   workspace TEXT PRIMARY KEY, move TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS sessions_app ON sessions(workspace, started) WHERE origin='driven';
+CREATE INDEX IF NOT EXISTS sessions_led ON sessions(workspace) WHERE control='driven';
 CREATE INDEX IF NOT EXISTS sessions_run ON sessions(run) WHERE run IS NOT NULL;
 CREATE INDEX IF NOT EXISTS coderuns_successor ON coderuns(successor) WHERE successor IS NOT NULL;
 ";
@@ -124,7 +138,7 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<Called> {
     })
 }
 
-/// Stores a call of a conversation of `workspace`. A conversation that ended goes on.
+/// Stores a call of a conversation of `workspace`, or that it joined. A conversation that ended goes on.
 pub fn put(db: &Connection, workspace: &str, call: &CallFile, seq: i64) -> Result<()> {
     db.prepare_cached(
         "INSERT INTO called(agent, conversation, workspace, cwd, transcript, config, pid, start,
@@ -150,11 +164,19 @@ pub fn put(db: &Connection, workspace: &str, call: &CallFile, seq: i64) -> Resul
         call.times,
         seq
     ])?;
+    if call.joined.is_some() {
+        // Nobody called, so the project keeps its place in the menu.
+        return touch_project(db, workspace, seq);
+    }
     db.prepare_cached(
         "DELETE FROM app_forgotten WHERE session IN
            (SELECT id FROM sessions WHERE actor=?1 AND agent_session=?2)",
     )?
     .execute([&call.agent, &call.conversation])?;
+    db.prepare_cached("DELETE FROM app_left WHERE agent=?1 AND conversation=?2")?
+        .execute([&call.agent, &call.conversation])?;
+    db.prepare_cached("INSERT OR IGNORE INTO app_joins(workspace, joins) VALUES (?1, 1)")?
+        .execute([workspace])?;
     begun(db, workspace, call.called, seq)
 }
 
@@ -176,6 +198,18 @@ pub fn all_called(db: &Connection, workspace: Option<&str>) -> Result<Vec<Called
              ORDER BY called DESC, agent, conversation"
         ))?
         .query_map([workspace], from_row)?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
+/// The called conversations in which LEMON runs an agent, or ran one until a moment ago.
+pub fn led(db: &Connection) -> Result<Vec<(String, String)>> {
+    Ok(db
+        .prepare_cached(
+            "SELECT c.agent, c.conversation FROM called c
+             JOIN sessions s ON s.actor=c.agent AND s.agent_session=c.conversation
+             WHERE s.control='driven'",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?)
 }
 
@@ -250,6 +284,33 @@ pub fn conversation_of(db: &Connection, session: i64) -> Result<Option<Conversat
         .optional()?)
 }
 
+/// The checkout a session works in, as a path from the root of its project: empty for that root. `None`
+/// for one that LEMON leads and whose agent has no turn: the result of a Run waits for the person while
+/// nobody works in its copy.
+pub fn tree_of(db: &Connection, session: i64) -> Result<Option<String>> {
+    Ok(db
+        .prepare_cached(
+            "SELECT tree FROM sessions WHERE id=?1 AND (control IS NOT 'driven'
+               OR json_extract(process, '$.state')
+                 IN ('starting', 'running', 'waiting', 'pausing', 'stopping'))",
+        )?
+        .query_row([session], |row| row.get(0))
+        .optional()?)
+}
+
+/// The copies of the Runs of a project that are neither applied nor discarded: the folder of each, and
+/// its Run.
+pub fn copies(db: &Connection, workspace: &str) -> Result<Vec<(String, String)>> {
+    Ok(db
+        .prepare_cached(
+            "SELECT a.worktree, r.id FROM coderuns r JOIN coderun_agents a ON a.run=r.id
+             WHERE r.workspace=?1
+               AND r.state NOT IN ('approved', 'rejected', 'cancelled', 'superseded')",
+        )?
+        .query_map([workspace], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
 /// The end of a called conversation. False when it was not called or has ended already. That its
 /// process is gone is a guess at what happened: what the agent says of the end takes its place.
 pub fn end(
@@ -288,6 +349,31 @@ pub fn go_on(
         conversation,
         process.map(|p| p.pid),
         process.map(|p| p.start),
+        seq
+    ])?;
+    Ok(())
+}
+
+/// The conversation is open while LEMON runs its agent, and has ended with that one where no program of
+/// its own has it (section 5.9).
+pub fn follow(
+    db: &Connection,
+    agent: &str,
+    conversation: &str,
+    ended: Option<(i64, EndedHow)>,
+    seq: i64,
+) -> Result<()> {
+    let how = ended
+        .map(|(_, how)| serde_json::to_value(how))
+        .transpose()?;
+    db.prepare_cached(
+        "UPDATE called SET ended=?3, how=?4, seq=?5 WHERE agent=?1 AND conversation=?2",
+    )?
+    .execute(params![
+        agent,
+        conversation,
+        ended.map(|(at, _)| at),
+        how.as_ref().and_then(Value::as_str),
         seq
     ])?;
     Ok(())
@@ -352,6 +438,35 @@ pub fn touch_project(db: &Connection, workspace: &str, seq: i64) -> Result<()> {
     db.prepare_cached("UPDATE app_projects SET seq=?2 WHERE workspace=?1")?
         .execute(params![workspace, seq])?;
     Ok(())
+}
+
+/// The check command the person set for a project.
+pub fn check_command(db: &Connection, workspace: &str) -> Result<Option<String>> {
+    Ok(db
+        .prepare_cached("SELECT command FROM app_checks WHERE workspace=?1")?
+        .query_row([workspace], |row| row.get(0))
+        .optional()?)
+}
+
+/// Sets it, or takes it away.
+pub fn set_check_command(
+    db: &Connection,
+    workspace: &str,
+    command: Option<&str>,
+    seq: i64,
+) -> Result<()> {
+    match command {
+        Some(command) => db
+            .prepare_cached(
+                "INSERT INTO app_checks(workspace, command) VALUES (?1, ?2)
+                 ON CONFLICT(workspace) DO UPDATE SET command=excluded.command",
+            )?
+            .execute([workspace, command])?,
+        None => db
+            .prepare_cached("DELETE FROM app_checks WHERE workspace=?1")?
+            .execute([workspace])?,
+    };
+    touch_project(db, workspace, seq)
 }
 
 /// The project was on screen at `at`.
@@ -440,6 +555,7 @@ mod tests {
             called,
             times,
             by: crate::app::callfile::By::Hook,
+            joined: None,
         }
     }
 

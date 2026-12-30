@@ -3,6 +3,7 @@ use super::{
     ANSWER, FIRST_SIGN, agent_process,
     call::additional,
     event::{self, Event},
+    join,
     link::{Link, Opening},
     report, skill,
     text::{self, To, Tools, Why},
@@ -82,8 +83,14 @@ pub fn start(root: &Path, event: &Event, started: Instant) -> Option<String> {
         only_tell(host, &told);
         return report(root, event, "post");
     }
-    let Some(answer) = tell(host.as_mut(), &told) else {
+    let answer = tell(host.as_mut(), &told);
+    if answer.is_none() {
         report(root, event, "post");
+    }
+    if let Some(text) = join::tell(root, event, process, started, answer.as_ref(), skills) {
+        return Some(text);
+    }
+    let Some(answer) = answer else {
         return reload(event, skills);
     };
     // The agent lost the text with its history, and keeps it in every other case.
@@ -193,7 +200,7 @@ fn only_tell(host: Option<Link>, told: &Value) {
 
 /// Whether the tools are on. A server that starts together with its conversation can come later
 /// than this hook may wait, so a server that said nothing is not known to be missing.
-fn tools(root: &Path, agent: &str, process: Option<Proc>, started: Instant) -> Tools {
+pub(super) fn tools(root: &Path, agent: &str, process: Option<Proc>, started: Instant) -> Tools {
     if agent == event::CODEX {
         return Tools::Configured;
     }

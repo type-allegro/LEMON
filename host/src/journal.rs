@@ -58,7 +58,7 @@ pub(crate) use checks::{
     place_of_change, replaces, tests_in, tests_in_all, tests_of,
 };
 pub(crate) use claude::{AGENT_TOOLS, excused, may_be_excused};
-pub(crate) use control::held;
+pub(crate) use control::{answer, held};
 pub(crate) use covers::{STORED as COMMAND_STORED, uncovered};
 pub(crate) use cursor::named_call as cursor_call;
 pub use cursor::{Instruction, Replied, Turn};

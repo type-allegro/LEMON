@@ -1,0 +1,13 @@
+/* A board with a block for each step, large enough for the card of a step to stand at either side. */
+.page-world {
+  position: absolute;
+  inset: 0;
+}
+.page-world > button {
+  position: absolute;
+  width: 170px;
+  height: 60px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+}

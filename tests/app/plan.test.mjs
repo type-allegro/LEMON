@@ -204,6 +204,34 @@ test("lemonade plan says what the tools say, and refuses with exit code 1", asyn
   assert.deepEqual(await client.rpc("plan.show", { workspace }), shown, "a refusal stores nothing");
 });
 
+test("the minutes an agent expects stand in every plan, also in the one of the next host", async (t) => {
+  const { root, clean, process: host, client, workspace, plan } = await app(t, [["codex", "x"]]);
+  const of = ["--conversation", "x"];
+  const timed = (minutes) => {
+    const [first, second] = steps(2);
+    return { ...PLAN, features: [{ name: "Dates", steps: [{ ...first, minutes }, second] }] };
+  };
+  assert.deepEqual(await plan(["set", ...of], timed(0)), {
+    code: 1,
+    out: "",
+    err: "Step 1 of feature 1 (s0): minutes is 0. Send a number greater than 0 and at most 1440, such as 15.",
+  });
+  assert.equal((await plan(["set", ...of], timed(12.34))).code, 0);
+  const shown = await client.rpc("plan.show", { workspace });
+  assert.deepEqual(
+    shown.steps.map(({ minutes }) => minutes),
+    [12.3, null],
+  );
+  assert.deepEqual(JSON.parse((await plan(["get", ...of, "--json"])).out).plan, shown);
+  const gone = once(host, "exit");
+  host.kill("SIGKILL");
+  await gone;
+
+  const next = (await appHost(t, { root, clean })).client;
+  assert.deepEqual((await next.rpc("plan.list", { workspace })).plans, [shown]);
+  assert.deepEqual((await next.rpc("app.state", { project: workspace })).plan, shown);
+});
+
 test("a write of an agent wakes the window, which reads the plan and its changes", async (t) => {
   const { root, client, workspace, plan } = await app(t, [["codex", "x"]]);
   const window = await attachWindow(t, root);

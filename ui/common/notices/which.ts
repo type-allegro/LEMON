@@ -21,8 +21,15 @@ export interface Told {
   project: string | null;
   /** The plan of that project. */
   plan: Plan | null | undefined;
+  /** Its new conversations connect by themselves: none of them has to be called. */
+  joins?: boolean;
   /** The IDs of the lines the person closed. */
   closed: ReadonlySet<string>;
+  /**
+   * The screen has a card for a conversation that left a step open, as the canvas and the timeline
+   * do (docs/canvas-timeline.md section 9): the line does not say the same above it.
+   */
+  cards?: boolean;
 }
 
 type Ended = Call & { ended: NonNullable<Call["ended"]> };
@@ -44,6 +51,20 @@ const isOver = (call: Ended, calls: readonly Call[]): boolean =>
         // `/resume` to one that was called before: it goes on by itself (5.9).
         (call.ended.how === "switched" && other.agent === call.agent && !isEnded(other))),
   );
+
+/**
+ * Whether the conversation left a step open (5.9): everyone who worked on the step has ended, and this
+ * one was the last of them.
+ */
+function leftOpen(call: Call, { plan, calls }: Told): boolean {
+  const gone = new Set(calls.filter(({ state }) => state === "ended").map(({ id }) => id));
+  return (
+    plan?.steps.some(
+      ({ state, owners }) =>
+        state === "doing" && owners.at(-1) === call.id && owners.every((owner) => gone.has(owner)),
+    ) ?? false
+  );
+}
 
 /** Whether Codex is connected and does not run the hook yet. */
 export function needsTrust(agents: Told["agents"]): boolean {
@@ -86,6 +107,7 @@ export function lineOf(told: Told): Line | null {
       .filter((one) => KIND[one.ended.how] === kind && !isOver(one, here))
       .reduce<Ended | null>((a, b) => (a && a.ended.at >= b.ended.at ? a : b), null);
     if (!call) return null;
+    if (kind === "ended" && told.cards && leftOpen(call, told)) return null;
     // An end that comes later is another line, whatever was closed before.
     const id = `${kind} ${call.id} ${call.ended.at}`;
     return closed.has(id) ? null : { kind, id, call };
@@ -95,5 +117,5 @@ export function lineOf(told: Told): Line | null {
     const id = `proposed ${plan?.id} ${plan?.seq}`;
     return call && !closed.has(id) ? { kind: "proposed", id, call } : null;
   };
-  return last("cleared") ?? proposed() ?? last("ended");
+  return (told.joins ? null : last("cleared")) ?? proposed() ?? last("ended");
 }

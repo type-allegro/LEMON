@@ -1,7 +1,8 @@
-//! Messages to a Codex session LEMON does not lead (docs/extension.md section 4.13). While its turn
+//! Messages to a session LEMON does not lead (docs/extension.md section 4.13). While a turn of Codex
 //! runs, a message waits in the control file for the next tool call. The turn may end without one,
 //! so what waits then goes on in LEMON, or says that nobody got it: it never waits for a call that
-//! may never come.
+//! may never come. In the host of a window no tool call takes one, of Codex and of Claude Code: it
+//! waits for the end of the turn alone (docs/inside.md section 3).
 use super::{
     ApiResult, Attached, Fate, Internal, REGISTRY, SessionBrief, Sessions, Shared, Tool,
     control::BETWEEN, delivery, driver::now_ms, read_control, refusal,
@@ -98,9 +99,9 @@ impl Sessions {
         journal: &Shared,
         brief: &SessionBrief,
     ) -> ApiResult<Option<String>> {
-        // No other agent takes one there (EX8).
+        // Cursor takes none (EX8).
         let agent = brief.agent_session.as_deref();
-        let Some(agent) = agent.filter(|_| brief.actor == "codex") else {
+        let Some(agent) = agent.filter(|_| Tool::parse(&brief.actor).is_some()) else {
             return Ok(None);
         };
         let file = read_control(journal.root(), &brief.actor, agent);
@@ -169,10 +170,12 @@ impl Sessions {
             }
         }
         // It did not come as far as a turn, whose prompt says so by itself.
-        if let Some(text) = self.take_waiting(journal, &brief)? {
+        if let Some(text) = self.take_waiting(journal, &brief)?
+            && let Some(tool) = Tool::parse(&brief.actor)
+        {
             journal.with(|j| {
                 let event = j.undelivered_prompt(session, &text, now_ms())?;
-                delivery::mark(j, Tool::Codex, event, Fate::NotTaken)
+                delivery::mark(j, tool, event, Fate::NotTaken)
             })?;
         }
         Ok(())

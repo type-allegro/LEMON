@@ -145,6 +145,7 @@ impl Desk {
             called: now_ms() - 60_000,
             times: 1,
             by: callfile::By::Hook,
+            joined: None,
         };
         callfile::write(self.host.path(), &call).unwrap();
         self.shared

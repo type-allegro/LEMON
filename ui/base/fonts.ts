@@ -8,6 +8,9 @@ const FACES = [
   '600 12px "Pretendard"',
   '700 12px "Pretendard"',
   '450 12px "JetBrains Mono"',
+  '400 12px "Pretendard Variable"',
+  '400 12px "Geist"',
+  '400 12px "Geist Mono"',
 ];
 
 /** Resolves when the letters can be drawn. A font that is missing holds nothing up. */
@@ -19,4 +22,5 @@ export async function loadFonts(): Promise<void> {
 export const FONT_LICENSES = [
   { name: "Pretendard", file: new URL("./fonts/Pretendard-OFL.txt", import.meta.url).href },
   { name: "JetBrains Mono", file: new URL("./fonts/JetBrainsMono-OFL.txt", import.meta.url).href },
+  { name: "Geist", file: new URL("./fonts/Geist-OFL.txt", import.meta.url).href },
 ] as const;

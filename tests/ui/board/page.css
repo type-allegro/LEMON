@@ -1,0 +1,53 @@
+/* The places of SPEC.md chapter 17 in a window of 1440 × 900. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+.page {
+  position: fixed;
+  inset: 0;
+}
+/* The red of what failed, until ui/kit/tokens.css of this base has it. The one there counts more. */
+:where(.page) {
+  --bad: #d32a1c;
+}
+.page-bar,
+.page-foot {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 18px;
+}
+.page-bar {
+  height: 46px;
+  background: var(--pan2);
+}
+.page-foot {
+  bottom: 0;
+  height: 52px;
+  background: var(--pan);
+}
+.page-bench {
+  position: absolute;
+  inset: auto 0 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.page-wide {
+  position: absolute;
+  inset: 252px 0 52px;
+  display: flex;
+  flex-direction: column;
+}
+.page-over {
+  position: absolute;
+  top: 62px;
+  left: 262px;
+  width: 466px;
+}

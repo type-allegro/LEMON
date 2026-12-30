@@ -1,0 +1,390 @@
+/* The timeline of Pro in a window narrower than 720 (docs/design/canvas-timeline/SPEC.md chapter 12). The
+   places of the columns and of the pieces come from lay.ts. */
+
+.tl-n {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* The view keeps the line in its place itself. */
+  overflow-anchor: none;
+  scrollbar-width: none;
+  /* What the keys go to stands beside the scale and below the heads. */
+  scroll-padding: 56px 12px 12px 76px;
+  outline: none;
+  font-variant-numeric: normal;
+}
+
+/* ---- the heads of the columns ---- */
+
+.tl-n-heads {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  box-sizing: border-box;
+  height: 46px;
+  border-bottom: 1px solid var(--ln);
+  background: var(--bg);
+}
+.tl-n-heads > b {
+  position: absolute;
+  top: 5px;
+  display: flex;
+  flex-direction: column;
+  /* The host has the whole name of a feature and no short one: a size smaller than the reference. */
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+}
+.tl-n-heads .tl-n-under {
+  color: var(--ink2);
+  font:
+    500 13px/17px "Geist Mono",
+    "Pretendard Variable",
+    Pretendard;
+}
+.tl-n-heads .tl-n-words {
+  font-family: Geist, "Pretendard Variable", Pretendard;
+}
+/* The paired computers beside it have the rest of the line. It begins with a number or an agent, so it may
+   come a little nearer to the next column than a name above it, but not to the edge of the window. */
+.tl-n-on {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: -2px;
+  color: var(--ink2);
+}
+.tl-n-on > .tl-n-under {
+  flex: none;
+}
+/* As small as the type goes, so that a short name is whole in the least window. */
+.tl-n-on > .where {
+  font-size: 12.5px;
+}
+/* What is scrolled sideways goes below the scale. */
+.tl-n-corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: 68px;
+  height: 100%;
+  background: var(--bg);
+}
+
+/* ---- the ground: what was, the line, the cards, what is expected ---- */
+
+.tl-n-body {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 100%;
+  padding-top: 10px;
+}
+.tl-n-was,
+.tl-n-next,
+.tl-n-marks {
+  position: relative;
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+.tl-n-next,
+.tl-n-marks {
+  grid-row: 4;
+}
+.tl-n-column {
+  display: contents;
+}
+.tl-n-ground {
+  background: var(--fut);
+}
+.tl-n-tick {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--ln);
+}
+.tl-n-tick > span {
+  position: sticky;
+  left: 14px;
+  display: block;
+  width: fit-content;
+  margin-top: -10px;
+  padding-right: 5px;
+  background: var(--bg);
+  color: var(--ink2);
+  font: 500 13px/18px "Geist Mono";
+}
+
+/* Where the columns do not fit they go below the scale, which stays. A press on it is none on the piece
+   that is hidden there. */
+.tl-n-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: block;
+  width: 68px;
+  height: 100%;
+  background: var(--bg);
+  pointer-events: auto;
+}
+.tl-n-ground > .tl-n-gutter {
+  background: linear-gradient(var(--fut) 0 100%), var(--bg);
+}
+.tl-n-gutter ~ .tl-n-tick > span {
+  z-index: 3;
+  pointer-events: auto;
+}
+
+/* ---- the pieces ---- */
+
+.tl-n-piece {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: auto;
+  user-select: none;
+}
+.tl-n-piece[data-step] {
+  cursor: pointer;
+}
+.tl-n-name {
+  position: absolute;
+  inset: 3px 3px 2px 5px;
+  overflow: hidden;
+  font:
+    600 13px/16px Geist,
+    "Pretendard Variable",
+    Pretendard;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+}
+.tl-n-name > span {
+  display: block;
+}
+.tl-n-work {
+  background: var(--f);
+  color: var(--ct);
+}
+.tl-n-asks {
+  background: var(--yw);
+}
+.tl-n-asked,
+.tl-n-away {
+  border: 1.4px solid var(--ln2);
+  background: repeating-linear-gradient(135deg, var(--pan2) 0 6px, transparent 6px 12px);
+}
+.tl-n-ahead {
+  border: 1.4px dashed var(--est);
+}
+/* To do again after an undo: a ground, as what was done has one, and its mark above the name. */
+.tl-n-undone {
+  background: var(--ln);
+}
+.tl-n-back {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink2);
+  font:
+    500 13px/16px Geist,
+    "Pretendard Variable",
+    Pretendard;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tl-n-back > .kit-sti {
+  color: var(--ink);
+}
+.tl-n-back + .tl-n-name {
+  top: 19px;
+}
+.tl-n-held {
+  border-color: var(--yl);
+}
+/* Its paired computer is away: what was read of it stays, without colour (section 15.2). */
+.tl-n-mute.tl-n-work {
+  background: var(--ln2);
+  color: var(--ink);
+}
+.tl-n-mute.tl-n-asks {
+  border: 1.4px solid var(--ln2);
+  background: repeating-linear-gradient(135deg, var(--pan2) 0 6px, transparent 6px 12px);
+}
+.tl-n-mute.tl-n-held {
+  border-color: var(--est);
+}
+.tl-n-new {
+  border: 2px solid var(--ink);
+}
+.tl-n-open {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.tl-n-rest {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.tl-n-faint {
+  opacity: 0.5;
+}
+.tl-n-pale {
+  opacity: 0.34;
+}
+.tl-n-piece:focus-visible {
+  z-index: 4;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-n-end {
+  position: absolute;
+  z-index: 2;
+  background: var(--ink);
+  pointer-events: auto;
+}
+.tl-n-end > em {
+  position: absolute;
+  left: 0;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 13px/18px "Geist Mono";
+}
+.tl-n-end-below {
+  top: 5px;
+}
+.tl-n-end-above {
+  bottom: 5px;
+}
+
+/* ---- the moments ---- */
+
+.tl-n-line {
+  position: relative;
+  z-index: 4;
+  grid-area: 2 / 1;
+  background: var(--ink);
+}
+.tl-n-line > span {
+  position: sticky;
+  left: 10px;
+  display: block;
+  width: fit-content;
+  margin-top: -12px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 14px/24px "Geist Mono";
+}
+.tl-n-silent {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 68px;
+  background: repeating-linear-gradient(135deg, transparent 0 9px, var(--ln2) 9px 10px);
+}
+.tl-n-silent > em {
+  position: sticky;
+  left: 78px;
+  display: block;
+  width: fit-content;
+  padding: 0 6px;
+  background: var(--bg);
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-style: normal;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tl-n-done,
+.tl-n-now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--ink2);
+}
+.tl-n-done > span,
+.tl-n-now > span {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tl-n-done > span {
+  display: flex;
+  gap: 0.3em;
+  max-width: calc(100% - 90px);
+}
+.tl-n-now {
+  height: 28px;
+  padding: 0;
+  border-top-style: dashed;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---- the requests, or the earlier moment ---- */
+
+.tl-n-strip {
+  position: sticky;
+  left: 0;
+  grid-area: 3 / 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 12px 14px;
+}
+.tl-n-strip:empty {
+  padding: 0 0 12px;
+}
+.tl-n-empty {
+  padding: 0 2px;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.tl-n-then {
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  background: var(--pan);
+}
+.tl-n-other {
+  padding: 4px 2px;
+  font-size: 14px;
+}
+.tl-n-other > h4 {
+  margin: 0 0 8px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.tl-n-other > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 28px;
+  border-radius: 4px;
+}
+.tl-n-other em {
+  flex: none;
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  font-style: normal;
+  white-space: nowrap;
+}

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { callId, calledOf, readArguments, wordOf, wordsForNext } from "./arguments.ts";
+import {
+  REACHABLE,
+  UPDATED,
+  callId,
+  calledOf,
+  messageOf,
+  readArguments,
+  wishOf,
+  wordOf,
+  wordsForNext,
+} from "./arguments.ts";
 
 describe("the words the program is started with", () => {
   it("name the conversation that called and when", () => {
@@ -37,7 +47,10 @@ describe("the words the program is started with", () => {
     expect(readArguments(["--version"]).to).toBe("version");
     expect(readArguments(["--no-sandbox", "/app", "--disconnect"]).to).toBe("disconnect");
     expect(readArguments(["--quit"]).to).toBe("quit");
+    expect(readArguments(["--no-sandbox", REACHABLE]).to).toBe("reachable");
+    expect(readArguments([REACHABLE, "--quit"]).to).toBe("quit");
     expect(readArguments(["quit"]).to).toBe("open");
+    expect(readArguments([UPDATED])).toEqual({ to: "open", call: null });
   });
 
   it("go to the next program without the call of this one", () => {
@@ -51,6 +64,10 @@ describe("the words the program is started with", () => {
         ["--no-sandbox", "/app", "--lang=ko"],
       ],
       [["--call"], []],
+      // The next program was not started by an update.
+      [["--no-sandbox", UPDATED], ["--no-sandbox"]],
+      // Nor by the system: the person started it, and wants to see it.
+      [["--no-sandbox", REACHABLE], ["--no-sandbox"]],
       [[], []],
     ] as const) {
       expect(wordsForNext(own, null)).toEqual(kept);
@@ -65,5 +82,28 @@ describe("the words the program is started with", () => {
       expect(calledOf(value)).toBeNull();
     }
     expect(calledOf(wordOf({ id: "codex/1", at: 1700 }))).toEqual({ id: "codex/1", at: 1700 });
+  });
+});
+
+describe("what a program says to the LEMON that runs already", () => {
+  const call = { id: "codex/2", at: 1700 };
+
+  it("is the conversation to show, or the wish for the window alone", () => {
+    expect(wishOf(messageOf({ to: "open", call }))).toEqual({ do: "show", call });
+    expect(wishOf(messageOf({ to: "open", call: null }))).toEqual({ do: "show", call: null });
+  });
+
+  it("changes nothing there at sign-in", () => {
+    expect(wishOf(messageOf({ to: "reachable", call: null }))).toEqual({ do: "nothing" });
+  });
+
+  it("ends it for a --quit, which is asked again until the window is gone", () => {
+    expect(wishOf({ quit: true })).toEqual({ do: "quit" });
+    expect(wishOf({ quit: true, again: true })).toEqual({ do: "nothing" });
+  });
+
+  it("shows the window for what an older LEMON says", () => {
+    for (const sent of [null, undefined, {}, { call: 7 }, { reachable: "yes" }])
+      expect(wishOf(sent)).toEqual({ do: "show", call: null });
   });
 });

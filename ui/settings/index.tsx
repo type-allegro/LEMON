@@ -5,6 +5,7 @@ import { Icon, List, ListRow, type IconName } from "../base/index.ts";
 import { t } from "../l10n/index.ts";
 import { AboutPage } from "./about/index.tsx";
 import { AgentsPage } from "./agents/index.tsx";
+import { ComputersPage } from "./computers/index.tsx";
 import { GeneralPage } from "./general/index.tsx";
 import { usePage, type PageName } from "./page.ts";
 import { RecordsPage } from "./records/index.tsx";
@@ -14,6 +15,7 @@ import "./settings.css";
 const PAGES = [
   { id: "general", icon: "tune", Page: GeneralPage },
   { id: "agents", icon: "plug", Page: AgentsPage },
+  { id: "computers", icon: "laptop", Page: ComputersPage },
   { id: "rules", icon: "check", Page: RulesPage },
   { id: "data", icon: "disk", Page: RecordsPage },
   { id: "about", icon: "info", Page: AboutPage },

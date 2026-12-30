@@ -1,0 +1,39 @@
+/* The words in the bar below a view. In a narrow window they end with dots before the bar does. */
+.tl-following {
+  display: flex;
+  min-width: 0;
+}
+.tl-foot > :is(.kit-btn, .kit-ico, .kit-ag) {
+  flex: none;
+}
+
+/* A view that has nothing to draw. */
+.tl-gone {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+.tl-gone h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.tl-gone p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 15px;
+}
+/* A narrow window has no room for it beside the way back. The head of the page and the line of the
+   conversation say it there. */
+@media (max-width: 719px) {
+  .tl-following ~ .say-mark {
+    display: none;
+  }
+}

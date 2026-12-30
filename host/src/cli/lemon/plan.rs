@@ -40,12 +40,13 @@ needs none.
 
 Example: lemonade plan get --conversation 01234567-89ab-cdef-0123-456789abcdef
 
-set takes a plan. after, state and tasks can be left out:
+set takes a plan. minutes, after, state and tasks can be left out:
 {\"title\": \"Dates in exports\", \"features\": [
   {\"name\": \"Dates\", \"steps\": [
-    {\"id\": \"read-dates\", \"name\": \"Read dates\", \"size\": 2, \"state\": \"doing\",
+    {\"id\": \"read-dates\", \"name\": \"Read dates\", \"size\": 2, \"minutes\": 10, \"state\": \"doing\",
      \"tasks\": [\"From a file\", \"From the clipboard\"]},
-    {\"id\": \"export-dates\", \"name\": \"Export dates\", \"size\": 3, \"after\": [\"read-dates\"]}
+    {\"id\": \"export-dates\", \"name\": \"Export dates\", \"size\": 3, \"minutes\": 15,
+     \"after\": [\"read-dates\"]}
   ]}
 ]}
 
@@ -53,12 +54,13 @@ report takes the changes of a plan:
 {\"changes\": [
   {\"op\": \"start\", \"step\": \"read-dates\", \"now\": \"Reading dates with a time zone\"},
   {\"op\": \"task_done\", \"step\": \"read-dates\", \"task\": \"From a file\"},
-  {\"op\": \"add\", \"step\": \"check-dates\", \"name\": \"Check wrong dates\", \"size\": 1,
+  {\"op\": \"add\", \"step\": \"check-dates\", \"name\": \"Check wrong dates\", \"size\": 1, \"minutes\": 5,
    \"feature\": \"Dates\", \"after\": [\"read-dates\"], \"reason\": \"Some files have no year\"}
 ]}
 The ops and their fields beside step: start (now), now (text, share), task_done (task), done,
-reopen (reason), add (name, size, feature, after, before, tasks, reason), split (into, reason),
-drop (reason), resize (size, reason), rename (name), move (after, reason).";
+reopen (reason), add (name, size, minutes, feature, after, before, tasks, reason),
+split (into, reason), drop (reason), resize (size, minutes, reason), rename (name),
+move (after, reason).";
 
 /// More than the largest plan takes.
 const LONGEST_INPUT: u64 = 4 * 1024 * 1024;
@@ -347,6 +349,7 @@ mod tests {
                 called,
                 times: 1,
                 by: callfile::By::Hook,
+                joined: None,
             };
             callfile::write(&root, &call).unwrap();
         };

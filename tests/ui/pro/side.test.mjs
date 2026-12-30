@@ -157,7 +157,7 @@ describe("what was finished today", { concurrency: 4 }, () => {
   test("is not there on a day without any", () =>
     inPro("first", { language: "ko" }, async (_view, side) => {
       await side.getByText("답할 요청이 없습니다").waitFor();
-      assert.equal(await side.getByText("오늘 끝남").count(), 0);
+      assert.equal(await side.getByText("오늘 완료").count(), 0);
     }));
 
   test("a row selects its task, and the focus goes to the tab of the properties", () =>
@@ -347,7 +347,7 @@ describe("measured", { concurrency: 4 }, () => {
           await view.page.getByText(/store\.test\.mjs|totals\.test\.mjs/).waitFor();
         } else
           await view.page
-            .getByText(/Finished today|오늘 끝남/)
+            .getByText(/Finished today|오늘 완료/)
             .first()
             .waitFor();
         const within = size ? undefined : { within: ".pro-panel-side" };

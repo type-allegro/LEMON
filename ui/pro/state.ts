@@ -27,8 +27,11 @@ export type Selected =
 
 /** The window over the workbench. */
 export type Dialog =
-  /** A new task, begun from the menu of a file or from the project's. `both`: a copy for each. */
-  | { kind: "task"; file?: string; agent?: Tool | "both" }
+  /**
+   * A new task, begun from the menu of a file or from the project's. `both`: a copy for each.
+   * `words`: what its field begins with. `base`: the branch its copy begins at (docs/inside.md 8).
+   */
+  | { kind: "task"; file?: string; agent?: Tool | "both"; words?: string; base?: string }
   | { kind: "apply"; run: string }
   | { kind: "undo"; target: RevertTarget }
   /** The plans that were replaced or finished. */

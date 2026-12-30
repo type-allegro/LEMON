@@ -35,6 +35,26 @@ pub struct Base {
     /// The branch of the main checkout at start, for the header (`base main at 9c41e2a`).
     #[serde(default)]
     pub branch: Option<String>,
+    /// The branch the copies began at (section 14.3), of a Run that did not begin at the folder.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// Of a Run that goes on with what an approval left out (section 14.5): whose rest it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rest: Option<Rest>,
+    /// The merged result such a Run takes in the place of a merge (`Run::stands_in`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub whole: Option<Pick>,
+}
+
+/// Whose rest a Run is, as a client reads it (`CodeRun.rest`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Rest {
+    /// The Run whose result was applied in part.
+    pub of: String,
+    /// The files of the result that were applied, in every part so far.
+    pub applied: Vec<String>,
+    /// The files that are left.
+    pub files: Vec<String>,
 }
 
 /// One changed file of an agent's result.
@@ -201,13 +221,16 @@ pub struct Gave {
     pub whole: Option<String>,
 }
 
-/// An agent's result in the Run a recheck replaced.
+/// An agent's result in the Run a recheck replaced, or a result of the Run that was applied in part.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Pick {
     /// The number of that Run, its base commit and the commit of the result.
     pub run: i64,
     pub base: String,
     pub commit: String,
+    /// The files of the result that are left of it, `None` for all of them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<Vec<String>>,
 }
 
 /// One attempt of an agent (`docs/runtime.md` section 4, Attempt).
@@ -696,9 +719,41 @@ impl Run {
         self.window && self.verify.is_none()
     }
 
+    /// Whether the copy of `agent` only has its part of what an approval left out. That is no whole
+    /// project, so it is not checked by itself (section 14.5).
+    pub fn has_part(&self, agent: &Agent) -> bool {
+        let last = agent.own_attempts().next_back();
+        self.base.whole.is_some() && last.is_some_and(Attempt::is_pick)
+    }
+
+    /// The merged result that a rest takes in the place of a merge, as long as no agent has worked at the
+    /// task again: what the person chose and what was repaired in it stays.
+    pub fn stands_in(&self) -> Option<&Pick> {
+        let whole = self.base.whole.as_ref();
+        whole.filter(|_| self.agents.iter().all(|a| self.has_part(a)))
+    }
+
+    /// Whose rest the Run is, with the files its result has by now.
+    pub fn rest(&self) -> Option<Rest> {
+        let mut rest = self.base.rest.clone()?;
+        if self.merge.commit.is_some() {
+            let files = self.merge.changes.iter().map(|c| c.path.clone());
+            rest.files = files.collect();
+        }
+        Some(rest)
+    }
+
+    /// Whether the Run still takes something from the copies of the Runs it goes on for.
+    pub fn takes(&self) -> bool {
+        let picks = |a: &Agent| a.attempt.reason.prepare && a.attempt.is_pick();
+        let whole = self.base.whole.is_some() && self.merge.commit.is_none();
+        !is_final(&self.state) && (whole || self.agents.iter().any(picks))
+    }
+
     /// Whether the work of `agent` can be merged.
     pub fn passed(&self, agent: &Agent) -> bool {
-        agent.passed() || (self.unchecked() && agent.state == "done")
+        let unchecked = self.unchecked() || self.has_part(agent);
+        agent.passed() || (unchecked && agent.state == "done")
     }
 
     /// Whether every agent's work can be merged.
@@ -1344,7 +1399,7 @@ pub fn view(run: &Run) -> Value {
             })
         })
         .collect();
-    json!({
+    let mut view = json!({
         "id": run.id,
         "number": run.number,
         "workspace": run.workspace,
@@ -1382,7 +1437,14 @@ pub fn view(run: &Run) -> Value {
         "updatedAt": run.updated_at,
         "seq": run.seq,
         "lastEvent": run.last_event,
-    })
+    });
+    if let Some(from) = &run.base.from {
+        view["base"]["from"] = json!(from);
+    }
+    if let Some(rest) = run.rest() {
+        view["rest"] = json!(rest);
+    }
+    view
 }
 
 /// What a failed attempt's card says (section 14.4), or null.

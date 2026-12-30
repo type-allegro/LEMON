@@ -3,7 +3,7 @@
 import type { AgentFile, AgentState, ConnectResult } from "../../../shared/bridge.ts";
 import type { Tool } from "../../../shared/journal.ts";
 import { AGENTS } from "../../base/product.ts";
-import { t, type Key } from "../../l10n/index.ts";
+import { t, tc, type Key } from "../../l10n/index.ts";
 
 /** An agent that does not answer may well be signed in, so only a clear no counts (4.7). */
 export const canConnect = ({ version, signedIn }: AgentState): boolean =>
@@ -57,16 +57,38 @@ export function addsOf(agent: Tool, { adds, path }: Pick<AgentFile, "adds" | "pa
 export const filesOf = ({ folders }: AgentState): AgentFile[] =>
   folders.flatMap(({ files }) => files);
 
-export interface FileProblem {
-  path: string;
-  reason: string;
+/** With what repairs it, where something does (docs/inside.md section 10). */
+export type FileProblem = Omit<ConnectResult["failed"][number], "agent">;
+
+/**
+ * The reason in the language of the window, also when that changed since the press, with the line
+ * where the reader stopped when it is known.
+ */
+export function problemText(
+  problem: Pick<FileProblem, "reason" | "code" | "args" | "line">,
+): string {
+  const { reason, code, args, line } = problem;
+  const said = code !== undefined && args ? tc({ code, args, text: reason }) : reason;
+  return line === undefined ? said : `${said} ${t("repair.line", { line: String(line) })}`;
+}
+
+const REPAIR = {
+  again: "parts.again",
+  writable: "repair.writable",
+  open: "repair.open",
+} as const satisfies Record<Repair, Key>;
+export type Repair = NonNullable<FileProblem["repair"]>;
+/** The text of its button, and its name for a screen reader: every file has the same ones. */
+export function repairText(repair: Repair, path: string): { text: string; label: string } {
+  const text = t(REPAIR[repair]);
+  return { text, label: `${text}: ${path}` };
 }
 
 /** Why files could not be read or written: what the last try met, then what is known of the others. */
 export function problemsOf(agent: AgentState, failed: ConnectResult["failed"]): FileProblem[] {
   const met = failed
     .filter((one) => one.agent === agent.agent)
-    .map(({ path, reason }) => ({ path, reason }));
+    .map(({ agent: _own, ...problem }) => problem);
   const known = filesOf(agent).flatMap(({ path, problem }) =>
     problem === null || met.some((one) => one.path === path) ? [] : [{ path, reason: problem }],
   );

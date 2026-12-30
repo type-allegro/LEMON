@@ -2,7 +2,7 @@
 //! and 7). What agents send and get is in tests/app; here the real handshake, the frames and the
 //! host of a window answer. Synthetic data only.
 use lemonade_host::{
-    app::callfile::{self, By},
+    app::callfile::{self, By, Joined, Joining},
     hook::{Caller, call},
     transport::{Peer, Service, serve},
 };
@@ -192,6 +192,7 @@ fn a_call_and_its_requests_pass_the_engines_transport() {
         called: 1,
         times: 1,
         by: By::Hook,
+        joined: None,
     };
     callfile::write(&desk.root, &file).unwrap();
     let (output, _) = desk.run("claude-code", &request);
@@ -298,6 +299,102 @@ fn a_call_answers_what_the_host_said_of_the_project() {
     assert_eq!((file.times, file.by, file.process), (2, By::Command, None));
     let heard = host.heard.lock().unwrap();
     assert_eq!(heard[1].2, json!({ "call": file }));
+}
+
+/// The ID of the project of a folder without git.
+fn project_of(folder: &Path) -> String {
+    let text = folder.to_str().unwrap();
+    #[cfg(windows)]
+    let text = &text
+        .trim_start_matches(r"\\?\")
+        .replace('\\', "/")
+        .to_lowercase();
+    lemonade_host::domain::digest(text.as_bytes())[..16].to_owned()
+}
+
+/// The files of the host decide it (docs/desktop.md section 5.2): there is no host here, and none is
+/// started.
+#[test]
+fn the_first_hook_of_a_project_that_joins_leaves_a_call_file_for_the_next_host() {
+    let desk = Desk::new();
+    let (shop, blog) = (desk.home.join("shop"), desk.home.join("blog"));
+    let own = |agent: &str, event: &str, conversation: &str, folder: &Path| {
+        let mut own = payload(agent, event);
+        own["session_id"] = conversation.into();
+        own["transcript_path"] = Value::Null;
+        if agent == "cursor" {
+            own["conversation_id"] = conversation.into();
+            own["workspace_roots"] = json!([folder]);
+        } else {
+            own["cwd"] = json!(folder);
+        }
+        own
+    };
+    for folder in [&shop, &blog] {
+        std::fs::create_dir(folder).unwrap();
+    }
+    let joins = Joining {
+        project: project_of(&shop),
+        left: vec!["codex/removed".to_owned()],
+    };
+    let file = |agent: &str, conversation: &str| callfile::read(&desk.root, agent, conversation);
+    desk.run("codex", &own("codex", "SessionStart", "early", &shop));
+    assert_eq!(file("codex", "early"), None, "no project joins");
+
+    callfile::set_joins(&desk.root, vec![joins]).unwrap();
+    for (agent, event) in [
+        ("claude-code", "SessionStart"),
+        ("claude-code", "PermissionRequest"),
+        ("claude-code", "SessionEnd"),
+        ("codex", "SessionStart"),
+        ("codex", "UserPromptSubmit"),
+        ("codex", "PostToolUse"),
+        ("cursor", "sessionStart"),
+        ("cursor", "beforeSubmitPrompt"),
+        ("cursor", "afterShellExecution"),
+    ] {
+        let conversation = format!("by-{event}");
+        let mut event_of = own(agent, event, &conversation, &shop);
+        if event_of["prompt"].is_string() {
+            event_of["prompt"] = "Add a test".into();
+        }
+        let (output, _) = desk.run(agent, &event_of);
+        let call = file(agent, &conversation).unwrap_or_else(|| panic!("{agent} {event}"));
+        let gives_text = agent != "cursor" && matches!(event, "SessionStart" | "UserPromptSubmit");
+        let told = if gives_text {
+            Joined::Told
+        } else {
+            Joined::Untold
+        };
+        assert_eq!(call.joined, Some(told), "{agent} {event}");
+        assert_eq!((call.times, call.by), (0, By::Hook));
+        assert_eq!(Path::new(&call.cwd), shop);
+        let text = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(
+            text.contains("This conversation joined LEMON by itself"),
+            gives_text,
+            "{agent} {event}: {text}"
+        );
+    }
+
+    desk.run("codex", &own("codex", "SessionStart", "elsewhere", &blog));
+    assert_eq!(file("codex", "elsewhere"), None);
+    desk.run("codex", &own("codex", "SessionStart", "removed", &shop));
+    assert_eq!(file("codex", "removed"), None);
+    let mut started_by_lemon = desk.command(&["hook", "codex"]);
+    let mut child = started_by_lemon
+        .env("LEMONADE_SESSION", "7")
+        .spawn()
+        .unwrap();
+    let start = own("codex", "SessionStart", "work", &shop).to_string();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(start.as_bytes())
+        .unwrap();
+    assert!(child.wait_with_output().unwrap().stdout.is_empty());
+    assert_eq!(file("codex", "work"), None);
 }
 
 #[test]

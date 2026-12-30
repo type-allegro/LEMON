@@ -1,9 +1,0 @@
-.ui-button.copy-command {
-  font-weight: var(--weight-code);
-}
-.copy-command > code {
-  font-size: 12px;
-}
-.copy-command > svg {
-  margin: 0 -2px 0 2px;
-}

@@ -3,6 +3,6 @@ description: How a conversation that called LEMON reports its work
 alwaysApply: true
 ---
 
-This is for a conversation in which the person typed `/lemon app`. In every other conversation LEMON's tools answer that it is not open, and nothing below applies.
+This is for a conversation that LEMON follows: the person typed `/lemon app` in it, or its project connects its conversations by itself. In every other conversation LEMON's tools answer that it is not open, and nothing below applies.
 
 {guide}

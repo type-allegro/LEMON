@@ -3,12 +3,12 @@
 //! Each answer is read whole from the store and compared with the last one, part by part. So a part
 //! that changed is never left out, whichever row, folder or file changed it, and one that did not is.
 use super::{
-    App, calls,
+    App, callfile, calls,
     model::{
-        AppRequest, AppState, Call, CallEnd, CallState, EndedHow, Origin, Project, RequestState,
-        agent_name, call_id,
+        AppRequest, AppState, Call, CallEnd, CallState, EndedHow, Origin, Project, ReachBy,
+        RequestState, agent_name, call_id,
     },
-    projects, requests,
+    projects, reach, requests,
     store::{self, Called},
     work,
 };
@@ -18,8 +18,9 @@ use crate::{
     coded::Coded,
     coderun,
     hook::words,
-    journal::{ENDED_AFTER, Shared, internal, is_title_of, title_line},
+    journal::{ENDED_AFTER, Journal, Shared, internal, is_title_of, title_line},
     plan::{self, Plan},
+    session::{self, SessionBrief},
 };
 use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension, Row};
@@ -28,6 +29,7 @@ use std::{
     collections::{BTreeSet, HashMap},
     path::{Path, PathBuf},
     sync::PoisonError,
+    time::Duration,
 };
 
 // ------------------------------------------------------------------------------ the calls
@@ -92,6 +94,7 @@ struct Transcript {
 struct Found {
     call: Call,
     transcript: Option<Transcript>,
+    session: Option<SessionBrief>,
 }
 
 /// The engine's session of a conversation, as far as a call shows it.
@@ -137,8 +140,8 @@ impl Engine {
     /// How the work of an agent that LEMON started ended, `None` while it goes on.
     fn over(&self) -> Option<CallEnd> {
         let how = match (self.led.as_deref(), self.state.as_str()) {
-            (Some("failed" | "interrupted"), _) => EndedHow::Gone,
-            (Some("ended"), _) | (None, "ended") => EndedHow::Closed,
+            (Some(process), _) => EndedHow::of_process(process)?,
+            (None, "ended") => EndedHow::Closed,
             _ => return None,
         };
         Some(CallEnd {
@@ -210,12 +213,14 @@ fn known(db: &Connection, project: Option<&str>) -> Result<Vec<Known>> {
 /// The calls of a project, or all, the last call first. `requests` says which of them wait, and
 /// `reading` whose transcript is still of interest.
 fn find_calls(
-    db: &Connection,
+    j: &Journal,
+    called_only: bool,
     project: Option<&str>,
     requests: &[AppRequest],
     reading: &Reading,
     now: i64,
 ) -> Result<Vec<Found>> {
+    let db = j.db();
     let home = calls::home();
     known(db, project)?
         .into_iter()
@@ -230,6 +235,8 @@ fn find_calls(
                             && request.session == engine.map(|engine| engine.id))
             });
             let ended = match &known.called {
+                // LEMON went on with it, and its agent runs.
+                Some(_) if engine.is_some_and(|e| e.led.is_some() && e.over().is_none()) => None,
                 Some(row) => row.ended.map(|(at, how)| CallEnd { at, how }),
                 None => engine.and_then(Engine::over),
             };
@@ -260,26 +267,44 @@ fn find_calls(
                     known.called.as_ref().and_then(|row| row.config.as_deref()),
                 )
             };
+            let origin = if engine.is_some_and(|engine| engine.started) {
+                Origin::App
+            } else {
+                Origin::Called
+            };
+            let session = engine
+                .map(|engine| session::brief(j, engine.id, called_only))
+                .transpose()
+                .map_err(|error| anyhow::anyhow!(error.message))?;
+            let is_over = match engine {
+                Some(engine) if engine.run.is_some() => coderun::is_over(db, engine.id)?,
+                _ => false,
+            };
             let call = Call {
                 title: title(db, &known.agent, engine, run.as_deref())?,
                 session: engine.map(|engine| engine.id),
                 state,
                 called: known.at,
                 ended,
+                limit: engine
+                    .map(|engine| calls::limit(db, engine.id))
+                    .transpose()?
+                    .flatten(),
                 resume,
                 reading: None,
-                origin: if engine.is_some_and(|engine| engine.started) {
-                    Origin::App
-                } else {
-                    Origin::Called
-                },
+                reach: reach::reach(session.as_ref(), is_over, now),
+                origin,
                 run,
                 project: known.project,
                 agent: known.agent,
                 conversation: known.conversation,
                 id,
             };
-            Ok(Found { call, transcript })
+            Ok(Found {
+                call,
+                transcript,
+                session,
+            })
         })
         .collect()
 }
@@ -297,17 +322,7 @@ fn works(db: &Connection, session: &Engine, now: i64) -> Result<bool> {
     if session.state != "running" || now.saturating_sub(session.updated) >= ENDED_AFTER {
         return Ok(false);
     }
-    let last: Option<Option<String>> = db
-        .prepare_cached(
-            "SELECT CASE WHEN kind='session' THEN detail END FROM events WHERE session=?1
-             ORDER BY at DESC, id DESC LIMIT 1",
-        )?
-        .query_row([session.id], |row| row.get(0))
-        .optional()?;
-    Ok(!last.flatten().is_some_and(|detail| {
-        serde_json::from_str::<Value>(&detail)
-            .is_ok_and(|detail| detail["phase"] == "start" && detail["reason"] == "resume")
-    }))
+    Ok(!session::only_opened(db, session.id)?)
 }
 
 /// How many prompts are looked at for a title: a person can call more than once before they ask.
@@ -397,14 +412,16 @@ fn transcript(
     }))
 }
 
-fn finish_calls(found: Vec<Found>, reading: &mut Reading) -> Vec<Call> {
-    found
-        .into_iter()
-        .map(|Found { call, transcript }| Call {
-            reading: reading.share(&call.id, transcript.as_ref()),
-            ..call
-        })
-        .collect()
+fn finish_calls(journal: &Shared, found: Vec<Found>, reading: &mut Reading) -> Vec<Call> {
+    let finish = |found: Found| Call {
+        reading: reading.share(&found.call.id, found.transcript.as_ref()),
+        reach: match &found.session {
+            Some(brief) => reach::beside(found.call.reach, brief, session::holds(journal, brief)),
+            None => found.call.reach,
+        },
+        ..found.call
+    };
+    found.into_iter().map(finish).collect()
 }
 
 /// `call.list`.
@@ -412,10 +429,13 @@ pub fn list(app: &App, journal: &Shared, project: Option<&str>, now: i64) -> Api
     let mut memo = app.memo.lock().unwrap_or_else(PoisonError::into_inner);
     let found = journal.with(|j| {
         requests::list(j.db(), now)
-            .and_then(|requests| find_calls(j.db(), project, &requests, &memo.reading, now))
+            .and_then(|requests| {
+                let called_only = journal.called_only();
+                find_calls(j, called_only, project, &requests, &memo.reading, now)
+            })
             .map_err(internal)
     })?;
-    Ok(finish_calls(found, &mut memo.reading))
+    Ok(finish_calls(journal, found, &mut memo.reading))
 }
 
 /// One project as the window shows it.
@@ -516,6 +536,7 @@ pub fn state(
         return Err(fail(ErrorKind::Invalid, "after must not be negative."));
     }
     work::take_in(app, journal);
+    calls::follow_lemon(journal, now);
     // Held to the end, so that two answers are not compared in the wrong order.
     let mut memo = app.memo.lock().unwrap_or_else(PoisonError::into_inner);
     let memo = &mut *memo;
@@ -540,7 +561,14 @@ pub fn state(
             Ok((
                 seq,
                 projects::listed(db, &requests)?,
-                find_calls(db, None, &requests, &memo.reading, now)?,
+                find_calls(
+                    j,
+                    journal.called_only(),
+                    None,
+                    &requests,
+                    &memo.reading,
+                    now,
+                )?,
                 requests,
                 plan,
                 (work::running(db)?, work::newest_change(db)?),
@@ -549,7 +577,7 @@ pub fn state(
         .map_err(internal)
     })?;
     projects::look_at_folders(&mut projects);
-    let calls = finish_calls(found, &mut memo.reading);
+    let calls = finish_calls(journal, found, &mut memo.reading);
     memo.reading.retain(&calls);
     let last = std::mem::replace(&mut memo.seq, seq);
     memo.told = false;
@@ -592,8 +620,9 @@ pub fn state(
 }
 
 /// Wakes the window for what changes without a row that says so: a request that ended leaves the
-/// list after a while (section 7.8), the first lines of a transcript were read, a folder has another
-/// branch. `all` looks at the folder of each project, else only at the one on screen.
+/// list after a while (section 7.8), the first lines of a transcript were read, a pause holds from now
+/// on (docs/inside.md section 3), a folder has another branch or git said which repository it is of.
+/// `all` looks at the folder of each project, else only at the one on screen.
 pub fn watch(app: &App, journal: &Shared, shown: Option<&str>, all: bool, now: i64) {
     let mut memo = app.memo.lock().unwrap_or_else(PoisonError::into_inner);
     let memo = &mut *memo;
@@ -615,7 +644,10 @@ pub fn watch(app: &App, journal: &Shared, shown: Option<&str>, all: bool, now: i
         .value
         .iter()
         .filter(|project| all || shown == Some(&project.id))
-        .filter(|project| projects::folder(&project.root) != (project.git, project.branch.clone()))
+        .filter(|project| {
+            projects::folder(&project.root) != (project.git, project.branch.clone())
+                || projects::repo(&project.root, Duration::ZERO) != project.repo
+        })
         .chain(first)
         .map(|project| project.id.clone())
         .collect();
@@ -638,17 +670,29 @@ pub fn watch(app: &App, journal: &Shared, shown: Option<&str>, all: bool, now: i
     }
     if calls.value.iter().any(|call| call.reading.is_some()) {
         let Ok(found) = journal.with(|j| {
-            find_calls(j.db(), None, &requests.value, &memo.reading, now).map_err(internal)
+            let called_only = journal.called_only();
+            find_calls(j, called_only, None, &requests.value, &memo.reading, now).map_err(internal)
         }) else {
             return;
         };
-        for call in finish_calls(found, &mut memo.reading) {
+        for call in finish_calls(journal, found, &mut memo.reading) {
             let before = calls.value.iter().find(|before| before.id == call.id);
             if before.is_some_and(|before| before.reading != call.reading) {
                 moved.insert(call.project);
             }
         }
     }
+    // The hook before the first tool call of a conversation says only in a file that it ran.
+    moved.extend(
+        calls
+            .value
+            .iter()
+            .filter(|call| {
+                call.reach.by == ReachBy::None
+                    && callfile::holds(journal.root(), &call.agent, &call.conversation)
+            })
+            .map(|call| call.project.clone()),
+    );
     if moved.is_empty() {
         return;
     }

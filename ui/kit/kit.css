@@ -1,0 +1,332 @@
+/* The parts that the canvas and the timeline share, as the reference draws them
+   (docs/design/canvas-timeline/demo/css). A part stands inside an element of one of the two looks
+   (look.ts), whose tokens.css gives the colours. */
+
+/* ---- the mark of a state ---- */
+
+.kit-lite {
+  --kit-wait: var(--yellow);
+  --kit-wait-ink: var(--yink);
+}
+.kit-pro {
+  --kit-wait: var(--yw);
+  --kit-wait-ink: var(--yt);
+}
+
+.kit-sti {
+  display: block;
+  flex: none;
+}
+.kit-sti-wait {
+  fill: var(--kit-wait);
+}
+.kit-sti-bang {
+  fill: none;
+  stroke: var(--kit-wait-ink);
+}
+.kit-sti-dot {
+  fill: var(--kit-wait-ink);
+}
+
+/* ---- the marks of the agents ---- */
+
+.kit-ag,
+.kit-ico {
+  display: block;
+  flex: none;
+}
+.kit-ag-claude-code:not(.kit-ag-mono) {
+  color: var(--mark-claude-code);
+}
+.kit-ags {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ---- where a number comes from ---- */
+
+.kit-src {
+  display: inline-block;
+  color: var(--ink);
+  font-style: normal;
+  white-space: nowrap;
+}
+.kit-lite .kit-src {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 22px;
+}
+.kit-lite .kit-src-estimate {
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--blk) 4px 6px);
+  box-shadow: inset 0 0 0 1.3px var(--line);
+}
+.kit-lite .kit-src-said {
+  box-shadow: inset 0 0 0 1.3px var(--line);
+}
+.kit-pro .kit-src {
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+.kit-pro .kit-src-estimate {
+  outline: 1.3px dashed var(--est);
+  outline-offset: -1.3px;
+}
+.kit-pro .kit-src-said {
+  box-shadow: inset 0 0 0 1.3px var(--ink2);
+}
+.kit-lite .kit-src-confirmed,
+.kit-pro .kit-src-confirmed {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---- the counts of lines ---- */
+
+.kit-pm {
+  display: inline-flex;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kit-pa {
+  color: var(--pa);
+}
+.kit-pd {
+  color: var(--pd);
+}
+
+/* ---- buttons ---- */
+
+.kit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kit-btn kbd {
+  color: inherit;
+  letter-spacing: inherit;
+}
+.kit-btn:disabled {
+  cursor: default;
+}
+.kit-lite .kit-btn {
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.3px var(--line);
+  font-weight: 650;
+}
+.kit-lite .kit-btn kbd {
+  font:
+    600 12.5px "Pretendard Variable",
+    Pretendard;
+  opacity: 0.72;
+}
+.kit-lite :is(.kit-btn-main, .kit-btn-yellow) {
+  background: var(--yellow);
+  box-shadow: none;
+  color: var(--yink);
+}
+.kit-lite .kit-btn-dark {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--bg);
+}
+.kit-lite .kit-btn-small {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.kit-lite .kit-btn:disabled {
+  opacity: 0.55;
+}
+.kit-pro .kit-btn {
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.2px var(--ln2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.kit-pro .kit-btn kbd {
+  font:
+    500 12.5px "Geist Mono",
+    monospace;
+  opacity: 0.8;
+}
+.kit-pro :is(.kit-btn-main, .kit-btn-dark) {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--bg);
+}
+.kit-pro .kit-btn-yellow {
+  background: var(--yw);
+  box-shadow: none;
+  color: var(--yt);
+}
+.kit-pro .kit-btn-small {
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.kit-pro .kit-btn:disabled {
+  opacity: 0.5;
+}
+
+/* ---- the switch ---- */
+
+.kit-toggle {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.kit-toggle::after {
+  content: "";
+  position: absolute;
+}
+.kit-toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.kit-lite .kit-toggle {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.kit-lite .kit-toggle::after {
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--line);
+  transition: left 0.16s;
+}
+.kit-lite .kit-toggle[aria-checked="true"] {
+  background: var(--ink);
+  box-shadow: none;
+}
+.kit-lite .kit-toggle[aria-checked="true"]::after {
+  left: 22px;
+  background: var(--bg);
+}
+.kit-pro .kit-toggle {
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--line);
+}
+.kit-pro .kit-toggle::after {
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--ct);
+  transition: left 0.14s;
+}
+.kit-pro .kit-toggle[aria-checked="true"] {
+  background: var(--cu);
+}
+.kit-pro .kit-toggle[aria-checked="true"]::after {
+  left: 21px;
+}
+
+:is(.kit-btn, .kit-toggle):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  :is(.kit-btn, .kit-toggle):not(:disabled):hover {
+    filter: brightness(var(--hov));
+  }
+}
+
+/* ---- lines of code ---- */
+
+.kit-code {
+  font-family: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  font-size: 12.6px;
+  line-height: 21px;
+  font-variant-ligatures: none;
+}
+.kit-pro .kit-code {
+  font-size: 13px;
+}
+.kit-code i {
+  font-style: normal;
+}
+.kit-cl {
+  display: flex;
+  height: 21px;
+  white-space: pre;
+}
+.kit-cl-n {
+  flex: none;
+  width: 34px;
+  color: var(--ink2);
+  text-align: right;
+}
+.kit-cl-m {
+  flex: none;
+  width: 22px;
+  text-align: center;
+}
+.kit-cl-tx {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit-cl-add {
+  background: var(--add);
+}
+.kit-cl-del {
+  background: var(--del);
+}
+.kit-cl-gap {
+  height: 11px;
+  margin: 3px 0;
+  background: repeating-linear-gradient(90deg, var(--gapc) 0 4px, transparent 4px 8px) 0 5px / 100%
+    1.5px no-repeat;
+}
+.kit-cl-more {
+  padding-left: 56px;
+  color: var(--ink2);
+}
+.kit-hkeyword {
+  color: var(--hk);
+}
+.kit-hstring {
+  color: var(--hs);
+}
+.kit-hcall {
+  color: var(--hf);
+}
+.kit-hnumber {
+  color: var(--hn);
+}
+.kit-hcomment {
+  color: var(--hc);
+}

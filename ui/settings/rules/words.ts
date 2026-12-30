@@ -40,9 +40,13 @@ function matched({ match, toolName }: ApprovalRule): RuleWords {
         about: t("settings.rules.edits"),
       };
     const folder = /^([^*?]+\/)\*\*$/.exec(glob)?.[1];
-    return folder
-      ? { what: folder, code: true, about: t("settings.rules.editsFolder") }
-      : { what: glob, code: true, about: t("settings.rules.editsFiles") };
+    if (folder) return { what: folder, code: true, about: t("settings.rules.editsFolder") };
+    const isOne = !/[*?]/.test(glob);
+    return {
+      what: glob,
+      code: true,
+      about: t(isOne ? "settings.rules.editsFile" : "settings.rules.editsFiles"),
+    };
   }
   const [, server, tool] = /^mcp__(.+?)__(.+)$/.exec(toolName) ?? [];
   return server && tool

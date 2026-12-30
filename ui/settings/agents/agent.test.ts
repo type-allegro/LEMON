@@ -1,6 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { AgentFile, AgentState } from "../../../shared/bridge.ts";
-import { addsOf, buttonsOf, canConnect, newFolders, problemsOf, stateOf } from "./agent.ts";
+import { setLanguage, t } from "../../l10n/index.ts";
+import {
+  addsOf,
+  buttonsOf,
+  canConnect,
+  newFolders,
+  problemsOf,
+  problemText,
+  repairText,
+  stateOf,
+} from "./agent.ts";
 
 const file = (path: string, change: Partial<AgentFile> = {}): AgentFile => ({
   path,
@@ -18,6 +28,8 @@ const agent = (change: Partial<AgentState> = {}): AgentState => ({
   trust: "ok",
   ...change,
 });
+
+afterEach(() => setLanguage("en"));
 
 describe("an agent that can be connected", () => {
   it("is installed and not signed out", () => {
@@ -84,6 +96,39 @@ describe("a file of an agent", () => {
       { path: "~/.codex/hooks.json", reason: "Busy." },
     ]);
     expect(problemsOf(one, [])).toEqual([{ path: "~/.codex/config.toml", reason: "Read-only." }]);
+  });
+
+  it("says what repairs a file, and the line where the reader stopped", () => {
+    const met = {
+      ...{ path: "~/.codex/config.toml", reason: "Fix it." },
+      ...{ repair: "open" as const, line: 1200 },
+    };
+    const [problem] = problemsOf(agent({ folders: [] }), [{ agent: "codex", ...met }]);
+    expect(problem).toEqual(met);
+    expect(problemText(met)).toBe("Fix it. Line 1200.");
+    expect(problemText({ reason: "Busy." })).toBe("Busy.");
+  });
+
+  it("says the reason in the language of the window, also when that changed since the press", () => {
+    const busy = {
+      ...{ reason: "The system did not let LEMON change this file (EBUSY). Try again later." },
+      ...{ code: "connect.problem.notWritten", args: { code: "EBUSY" } },
+    };
+    expect(problemText(busy)).toBe(busy.reason);
+    setLanguage("ko");
+    expect(problemText(busy)).toBe(t("connect.problem.notWritten", { code: "EBUSY" }));
+    expect(problemText(busy)).not.toBe(busy.reason);
+    // A sentence without a code stays as the main process said it.
+    expect(problemText({ reason: busy.reason })).toBe(busy.reason);
+  });
+
+  it("names what repairs a file", () => {
+    const met = { path: "~/.codex/config.toml" };
+    expect(repairText("open", met.path)).toEqual({
+      ...{ text: "Open it", label: "Open it: ~/.codex/config.toml" },
+    });
+    expect(repairText("again", "a").text).toBe("Try again");
+    expect(repairText("writable", "a").text).toBe("Make it writable");
   });
 });
 

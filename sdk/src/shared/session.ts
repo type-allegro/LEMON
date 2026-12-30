@@ -183,6 +183,7 @@ export type RuleMatch =
 /** A LEMON rule that answers matching requests (section 8.4). */
 export interface ApprovalRule {
   id: string;
+  /** The project it counts in. `*`: in all projects (docs/inside.md section 6). */
   workspace: string;
   agent: "claude-code" | "codex" | "*";
   toolName: string;
@@ -191,6 +192,9 @@ export interface ApprovalRule {
   risk: RiskSignal["kind"][];
   created: number;
   seq: number;
+  /** How many requests it answered, and when it answered the last one. Absent from an older host. */
+  used?: number;
+  last?: number | null;
 }
 
 /** The rule part of `approval.decide` with `allowAlways` (section 8.7). */
@@ -199,6 +203,11 @@ export interface RuleRequest {
   agent: ApprovalRule["agent"];
   session: number | null;
   risk: RiskSignal["kind"][];
+  /**
+   * `In all projects` (docs/inside.md section 6). Without it the rule counts in the project of the
+   * request.
+   */
+  everywhere?: boolean;
 }
 
 /** An `ask_decision` question of an agent (section 10.3). */
@@ -373,6 +382,8 @@ export interface SessionMethods {
       rule?: RuleRequest;
       /** All questions of the request, the text of each to its label, its labels or own words (7.4). */
       answers?: Record<string, string | string[]>;
+      /** With `allow` alone: one of the permission modes Claude Code suggested with the request (7.3). */
+      mode?: string;
       change: string;
     };
     result: Approval;

@@ -41,9 +41,10 @@ use log::Log;
 /// A channel that is silent this long is closed by the host.
 const IDLE: Duration = Duration::from_secs(45);
 const RPC_TIMEOUT: Duration = Duration::from_secs(30);
-/// How long the client on this computer waits for the answer to a request. The extension gives
-/// each call a limit of its own, 75 s for the longest (`revert.apply` first pauses the agent that
-/// works on the files), so this one only ends the connection to a host that hangs.
+/// How long a client waits for the answer to a request, whether its host is on this computer or a
+/// paired one: either can be asked for a push (docs/desktop.md section 9.1). The window gives each call
+/// a limit of its own, 75 s for the longest (`revert.apply` first pauses the agent that works on the
+/// files), so this one only ends the connection to a host that hangs.
 const LOCAL_ANSWER: Duration = Duration::from_secs(90);
 /// A client pings when its input has been idle this long.
 const KEEPALIVE: Duration = Duration::from_secs(10);
@@ -76,6 +77,8 @@ pub struct Peer {
     /// for a request that came on none.
     pub conn: u64,
     pub remote: bool,
+    /// The key of the paired computer that asks. `None` on a local connection.
+    pub key: Option<[u8; 32]>,
 }
 
 /// The number of the next connection.
@@ -346,7 +349,7 @@ impl<S: Service> Local<S> {
             let _permit = permit;
             if let Ok(channel) = Channel::open(stream, &keys.host, &keys.client.public, false).await
             {
-                exchange(channel, service, false).await;
+                exchange(channel, service, None).await;
             }
         });
     }
@@ -381,12 +384,14 @@ pub(crate) fn pipe_name(root: &Path) -> Result<String> {
 async fn exchange<T: AsyncRead + AsyncWrite + Unpin, S: Service>(
     mut channel: Channel<T>,
     service: Arc<S>,
-    remote: bool,
+    key: Option<[u8; 32]>,
 ) -> End {
+    let remote = key.is_some();
     let mut bucket = remote.then(|| Bucket::remote(Instant::now()));
     let from = Peer {
         conn: NEXT_CONNECTION.fetch_add(1, Ordering::Relaxed),
         remote,
+        key,
     };
     let _ended = Ended {
         service: service.clone(),
@@ -480,7 +485,7 @@ where
     if let Some(link) = profile {
         let keys = Identities::load(root)?;
         let channel = link.listen(&keys.host).await?;
-        return forward(channel, input, output, keepalive, RPC_TIMEOUT).await;
+        return forward(channel, input, output, keepalive, LOCAL_ANSWER).await;
     }
     let stream = connect_local(root).await?;
     let keys = Identities::load(root)?;
@@ -757,7 +762,11 @@ mod tests {
         }
     }
     fn peer(remote: bool) -> Peer {
-        Peer { conn: 1, remote }
+        Peer {
+            conn: 1,
+            remote,
+            key: None,
+        }
     }
     fn request(n: usize) -> Vec<u8> {
         format!(r#"{{"jsonrpc":"2.0","protocol":1,"id":"r-{n}","method":"hello"}}"#).into_bytes()

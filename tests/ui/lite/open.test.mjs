@@ -343,7 +343,7 @@ describe("what a block says", { concurrency: 4 }, () => {
       await alter(view, (plan) => void (plan.title = "출시 2.0"));
       await goal.getByText("2.0 ready", { exact: true }).waitFor();
       await view.send({ type: "look", language: "ko", dark: false });
-      await goal.getByText("2.0 완성", { exact: true }).waitFor();
+      await goal.getByText("2.0 완료", { exact: true }).waitFor();
     }));
 
   test("the request on top is the strongest: the oldest, or the one the person opened", () =>

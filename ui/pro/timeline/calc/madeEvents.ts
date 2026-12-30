@@ -46,6 +46,7 @@ export function madeCall(id: string, more: Partial<Call> = {}): Call {
     ended: null,
     resume: null,
     reading: null,
+    reach: { by: "hooks", send: "takes", why: null, hold: null },
     ...more,
   };
 }

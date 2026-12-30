@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { test } from "node:test";
 import { TOOLS, USED, assertConnected, forward, place, writeUsed } from "./support.mjs";
+import { trustTables } from "./trust.mjs";
 
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 const byAgent = (agents) => Object.fromEntries(agents.map((state) => [state.agent, state]));
@@ -73,6 +74,16 @@ test("files that are empty, blank, or have a byte order mark, tabs and CRLF", as
   assert.deepEqual(s.snapshot(), then);
 });
 
+/** The reason of a failure, and the code by which the window says it again in another language. */
+const UNREADABLE = {
+  reason: "LEMON cannot read this file. Fix it, then try again.",
+  ...{ code: "connect.problem.unreadable", args: { code: "" } },
+};
+const READ_ONLY = {
+  reason: "This file is read-only. Make it writable, then try again.",
+  ...{ code: "connect.problem.readOnly", args: { code: "" } },
+};
+
 test("a file that fails is named with its reason, and all others are done", async (t) => {
   const s = place(t).install();
   s.write(s.at(".claude", "settings.json"), "{ this is no JSON");
@@ -87,18 +98,12 @@ test("a file that fails is named with its reason, and all others are done", asyn
     {
       agent: "claude-code",
       path: at(".claude", "settings.json"),
-      reason: "LEMON cannot read this file. Fix it, then try again.",
+      ...UNREADABLE,
+      repair: "open",
+      line: 1,
     },
-    {
-      agent: "codex",
-      path: at(".codex", "config.toml"),
-      reason: "This file is read-only. Make it writable, then try again.",
-    },
-    {
-      agent: "cursor",
-      path: at(".cursor", "mcp.json"),
-      reason: "LEMON cannot read this file. Fix it, then try again.",
-    },
+    { agent: "codex", path: at(".codex", "config.toml"), ...READ_ONLY, repair: "writable" },
+    { agent: "cursor", path: at(".cursor", "mcp.json"), ...UNREADABLE, repair: "open", line: 1 },
   ]);
   assert.deepEqual(
     agents.map(({ connected }) => connected),
@@ -297,11 +302,7 @@ test("disconnectAll names what it could not change", async (t) => {
   const file = s.at(".cursor", "mcp.json");
   chmodSync(file, 0o444);
   assert.deepEqual(await s.face().disconnectAll(), [
-    {
-      agent: "cursor",
-      path: join("~", ".cursor", "mcp.json"),
-      reason: "This file is read-only. Make it writable, then try again.",
-    },
+    { agent: "cursor", path: join("~", ".cursor", "mcp.json"), ...READ_ONLY },
   ]);
   chmodSync(file, 0o644);
   assert.deepEqual(await s.face().disconnectAll(), []);
@@ -390,6 +391,70 @@ test("keep writes a missing skill again and renews what an older version wrote",
   assert.deepEqual(s.snapshot(), now);
   await s.face().disconnect(TOOLS);
   assert.deepEqual(s.snapshot(), then);
+});
+
+test("the hook of Codex gets a longer limit only while Until I answer is chosen", async (t) => {
+  const s = place(t).install();
+  const hooks = s.at(".codex", "hooks.json");
+  const config = s.at(".codex", "config.toml");
+  // What the host writes when the person chooses a time (docs/desktop.md section 4.5).
+  const choose = (waitMs) =>
+    s.write(join(s.root, "settings.json"), JSON.stringify({ v: 1, codex: { waitMs } }));
+  const limits = () =>
+    Object.entries(s.json(hooks).hooks).map(([event, [group]]) => [event, group.hooks[0].timeout]);
+  const trust = async () => byAgent(await s.face().agents()).codex.trust;
+  await s.face().connect(TOOLS);
+  const usual = s.snapshot();
+  assert.deepEqual(limits(), [
+    ["UserPromptSubmit", 10],
+    ["PermissionRequest", 600],
+    ["SessionStart", 10],
+    ["SessionEnd", 3],
+  ]);
+  for (const waitMs of [30_000, 60_000, 120_000, 300_000, 540_000]) {
+    choose(waitMs);
+    assert.deepEqual((await s.face().connect(["codex"])).failed, []);
+    assert.deepEqual(await s.face().keep(), []);
+    assert.deepEqual(s.snapshot(), usual, `${waitMs}: nothing that Codex would ask about`);
+  }
+  s.write(config, s.read(config) + "\n" + trustTables(hooks).join("\n"));
+  assert.equal(await trust(), "ok");
+
+  // Choosing alone writes nothing. Connect of Codex renews the one entry, and Codex asks about it.
+  choose(86_400_000);
+  const files = Object.keys(s.snapshot());
+  const before = s.snapshot();
+  assert.equal(byAgent(await s.face().agents()).codex.connected, "part");
+  const { agents, failed } = await s.face().connect(["codex"]);
+  assert.deepEqual([failed, byAgent(agents).codex.connected], [[], "yes"]);
+  assert.deepEqual(limits()[1], ["PermissionRequest", 86_400]);
+  const after = s.snapshot();
+  assert.deepEqual(
+    files.filter((name) => after[name] !== before[name]),
+    [".codex/hooks.json"],
+  );
+  assert.equal(byAgent(agents).codex.trust, "needed");
+  // Another hook of the app that ran since says nothing of this one.
+  const calls = join(s.root, "calls", "codex");
+  const call = { v: 1, agent: "codex", conversation: "c", cwd: "/w", config: null, by: "hook" };
+  s.write(join(calls, "c.json"), JSON.stringify({ ...call, called: Date.now() + 1000, times: 1 }));
+  assert.equal(await trust(), "needed");
+
+  // A start of the window renews it as well, back to the usual one that is trusted already.
+  choose(60_000);
+  assert.deepEqual(await s.face().keep(), []);
+  assert.deepEqual(limits()[1], ["PermissionRequest", 600]);
+  assert.equal(await trust(), "ok");
+
+  // Disconnect takes out what Codex noted of the longer one also when it is not chosen any more.
+  const [, short] = trustTables(hooks);
+  choose(86_400_000);
+  await s.face().connect(["codex"]);
+  s.write(config, s.read(config).replace(short, trustTables(hooks)[1]));
+  assert.equal(await trust(), "ok");
+  choose(60_000);
+  await s.face().disconnect(TOOLS);
+  assert.deepEqual(s.snapshot(), {});
 });
 
 test("keep does not write again what the person changed or removed", async (t) => {

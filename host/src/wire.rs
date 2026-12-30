@@ -21,6 +21,15 @@ use tokio::{
 
 const PATTERN: &str = "Noise_KK_25519_ChaChaPoly_BLAKE2s";
 const PROLOGUE: &[u8] = b"LEMON RPC / v1";
+/// Two computers that pair know no key of each other yet, only the code that one of them shows
+/// (docs/remote.md section 11).
+const CODE_PATTERN: &str = "Noise_NNpsk0_25519_ChaChaPoly_BLAKE2s";
+const CODE_PROLOGUE: &[u8] = b"LEMON pairing / v1";
+/// How this LEMON pairs. It is the first byte of the first message, and stays there in every version, so
+/// that one that pairs in another way can say so instead of calling the code wrong.
+const CODE_WAY: u8 = 1;
+/// A Noise message of that pattern without a payload: a public key and the proof.
+const CODE_MESSAGE: usize = 48;
 const CHUNK: usize = 60_000;
 const HANDSHAKE: Duration = Duration::from_secs(6);
 pub const PEER_WAIT: Duration = Duration::from_secs(18);
@@ -938,6 +947,143 @@ impl<T: AsyncRead + AsyncWrite + Unpin> Channel<T> {
     }
 }
 
+/// Why a computer that shows a code turned another one away: the one byte it answers instead of its
+/// part of the handshake.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Turned {
+    /// The code is not the one that is shown.
+    Code,
+    /// The code counts no more.
+    Ended,
+    /// The two pair in different ways.
+    Way,
+}
+
+impl Turned {
+    fn byte(self) -> u8 {
+        match self {
+            Self::Code => 1,
+            Self::Ended => 2,
+            Self::Way => 3,
+        }
+    }
+    /// A byte this version does not know comes from another one.
+    fn of(byte: u8) -> Self {
+        match byte {
+            1 => Self::Code,
+            2 => Self::Ended,
+            _ => Self::Way,
+        }
+    }
+}
+
+fn by_code(key: &[u8; 32]) -> Result<Builder<'_>> {
+    Ok(Builder::new(CODE_PATTERN.parse()?)
+        .prologue(CODE_PROLOGUE)?
+        .psk(0, key)?)
+}
+
+impl<T: AsyncRead + AsyncWrite + Unpin> Channel<T> {
+    /// The side that typed a code, which speaks first: its message carries nothing but the proof that it
+    /// has the key made of the code. `Err(None)` when what answers there is no LEMON that shows a
+    /// code, or nothing answers in time.
+    pub async fn with_code(mut stream: T, key: &[u8; 32]) -> Result<Self, Option<Turned>> {
+        let shaken = async {
+            let mut state = by_code(key)?.build_initiator()?;
+            let mut buffer = vec![0u8; u16::MAX as usize];
+            buffer[0] = CODE_WAY;
+            let n = 1 + state.write_message(&[], &mut buffer[1..])?;
+            stream.write_u16(n.try_into()?).await?;
+            stream.write_all(&buffer[..n]).await?;
+            stream.flush().await?;
+            match stream.read_u16().await? as usize {
+                1 => return Ok(Err(Turned::of(stream.read_u8().await?))),
+                n => ensure!(n == CODE_MESSAGE, "Not the answer to a code"),
+            }
+            stream.read_exact(&mut buffer[..CODE_MESSAGE]).await?;
+            state.read_message(&buffer[..CODE_MESSAGE], &mut [0; CODE_MESSAGE])?;
+            let cipher = state.into_transport_mode()?;
+            anyhow::Ok(Ok(Self {
+                stream,
+                cipher,
+                buffer,
+            }))
+        };
+        match timeout(HANDSHAKE, shaken).await {
+            Ok(Ok(answer)) => answer.map_err(Some),
+            _ => Err(None),
+        }
+    }
+}
+
+/// A connection to a computer that shows a code: the first message of the other side, read and not
+/// judged yet.
+pub struct Knock<T> {
+    stream: T,
+    first: Vec<u8>,
+}
+
+/// The state of the handshake after a message that was made with the right code.
+pub struct Proven(snow::HandshakeState);
+
+impl<T: AsyncRead + AsyncWrite + Unpin> Knock<T> {
+    /// Fails for what ends, stops or is no such message. It proved nothing, so it is no try of a code.
+    pub async fn read(mut stream: T) -> Result<Self> {
+        timeout(HANDSHAKE, async {
+            let n = stream.read_u16().await? as usize;
+            ensure!((1..=256).contains(&n), "Not the first message of a pairing");
+            let mut first = vec![0; n];
+            stream.read_exact(&mut first).await?;
+            let knock = Self { stream, first };
+            ensure!(
+                !knock.is_known_way() || n == 1 + CODE_MESSAGE,
+                "Not the first message of a pairing"
+            );
+            Ok(knock)
+        })
+        .await?
+    }
+
+    /// Whether the other side pairs as this LEMON does.
+    pub fn is_known_way(&self) -> bool {
+        self.first[0] == CODE_WAY
+    }
+
+    /// Whether the message was made with this key. It waits for nobody, so that whoever counts the wrong
+    /// codes can do it under a lock.
+    pub fn proves(&self, key: &[u8; 32]) -> Option<Proven> {
+        let mut state = by_code(key).ok()?.build_responder().ok()?;
+        let read = state.read_message(&self.first[1..], &mut [0; CODE_MESSAGE]);
+        matches!(read, Ok(0)).then_some(Proven(state))
+    }
+
+    pub async fn welcome(self, Proven(mut state): Proven) -> Result<Channel<T>> {
+        let mut stream = self.stream;
+        let mut buffer = vec![0u8; u16::MAX as usize];
+        let n = state.write_message(&[], &mut buffer)?;
+        timeout(HANDSHAKE, async {
+            stream.write_u16(n.try_into()?).await?;
+            stream.write_all(&buffer[..n]).await?;
+            stream.flush().await?;
+            anyhow::Ok(())
+        })
+        .await??;
+        Ok(Channel {
+            stream,
+            cipher: state.into_transport_mode()?,
+            buffer,
+        })
+    }
+
+    pub async fn turn_away(mut self, why: Turned) {
+        let _ = timeout(HANDSHAKE, async {
+            self.stream.write_all(&[0, 1, why.byte()]).await?;
+            self.stream.flush().await
+        })
+        .await;
+    }
+}
+
 /// One input line of the bridge.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Line {
@@ -1211,6 +1357,98 @@ mod tests {
             .listen_within(&me, Duration::from_millis(150))
             .await;
         assert_eq!(cause(listened), Some(LinkError::Address));
+    }
+
+    /// What the side that shows a code does with one connection.
+    async fn shows(
+        stream: tokio::io::DuplexStream,
+        key: &[u8; 32],
+    ) -> Result<Channel<tokio::io::DuplexStream>> {
+        let knock = Knock::read(stream).await?;
+        match knock.proves(key) {
+            Some(proven) => knock.welcome(proven).await,
+            None => {
+                knock.turn_away(Turned::Code).await;
+                bail!("a wrong code")
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_code_opens_a_channel_and_its_first_message_carries_only_the_proof() {
+        let (key, wrong) = ([7u8; 32], [8u8; 32]);
+        let (s, t) = tokio::io::duplex(512);
+        let (joins, shows_it) = tokio::join!(Channel::with_code(s, &key), shows(t, &key));
+        let (mut joins, mut shows_it) = (joins.ok().unwrap(), shows_it.unwrap());
+        joins.write(b"who I am").await.unwrap();
+        assert_eq!(shows_it.read().await.unwrap(), b"who I am");
+        shows_it.write(b"who I am too").await.unwrap();
+        assert_eq!(joins.read().await.unwrap(), b"who I am too");
+
+        let (s, t) = tokio::io::duplex(512);
+        let (joins, shows_it) = tokio::join!(Channel::with_code(s, &wrong), shows(t, &key));
+        assert_eq!(joins.err(), Some(Some(Turned::Code)));
+        assert!(shows_it.is_err());
+
+        // The way, a public key and a tag of 16 bytes: there is no room for anything else.
+        let (s, mut t) = tokio::io::duplex(512);
+        let (joins, first) = tokio::join!(Channel::with_code(s, &key), async {
+            let n = t.read_u16().await.unwrap() as usize;
+            let mut first = vec![0; n];
+            t.read_exact(&mut first).await.unwrap();
+            drop(t);
+            first
+        });
+        assert_eq!((first.len(), first[0]), (1 + 32 + 16, CODE_WAY));
+        assert_eq!(joins.err(), Some(None), "it ended without an answer");
+    }
+
+    #[tokio::test]
+    async fn who_joins_tells_a_refusal_from_something_that_is_no_lemon() {
+        let key = [7u8; 32];
+        let answers: [(&[u8], Option<Turned>); 7] = [
+            (b"\0\x01\x01", Some(Turned::Code)),
+            (b"\0\x01\x02", Some(Turned::Ended)),
+            (b"\0\x01\x03", Some(Turned::Way)),
+            (b"\0\x01\x63", Some(Turned::Way)),
+            (b"HTTP/1.1 400 Bad Request", None),
+            (b"\0\x04oops", None),
+            (&[&[0u8, 48][..], &[9u8; 48][..]].concat(), None),
+        ];
+        for (answer, expected) in answers {
+            let (s, mut t) = tokio::io::duplex(512);
+            let (joins, sent) = tokio::join!(Channel::with_code(s, &key), async {
+                t.write_all(answer).await
+            });
+            sent.unwrap();
+            assert_eq!(joins.err(), Some(expected), "after {answer:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn only_a_whole_first_message_is_a_try_of_a_code() {
+        let read = async |sent: &[u8]| {
+            let (mut s, t) = tokio::io::duplex(512);
+            s.write_all(sent).await.unwrap();
+            drop(s);
+            Knock::read(t).await
+        };
+        for sent in [
+            &b""[..],
+            b"\0",
+            b"\0\0",
+            b"GET / HTTP/1.1",
+            b"\0\x31\x01half",
+            b"\0\x02\x01x",
+        ] {
+            assert!(read(sent).await.is_err(), "{sent:?}");
+        }
+        // Another version is heard whatever its message holds.
+        let other = read(b"\0\x05\x02more").await.unwrap();
+        assert!(!other.is_known_way());
+        let whole = [&[0u8, 49, CODE_WAY][..], &[9u8; 48][..]].concat();
+        let knock = read(&whole).await.unwrap();
+        assert!(knock.is_known_way() && knock.proves(&[7; 32]).is_none());
     }
 
     #[test]

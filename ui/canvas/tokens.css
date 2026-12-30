@@ -1,0 +1,11 @@
+/* The colours the canvas has besides those of the kit: the shadows of what lies over the board, as
+   the reference has them in both kinds of brightness (demo/css/lite.css). */
+.kit-lite {
+  --cv-sh-panel: -8px 14px 44px rgba(28, 36, 52, 0.16);
+  /* The panel while it is wide and lies over the map. */
+  --cv-sh-over: -18px 24px 60px rgba(28, 36, 52, 0.24);
+  /* The card of a step. */
+  --cv-sh-pop: 0 24px 60px rgba(28, 36, 52, 0.26);
+  /* The sheet of a narrow window. */
+  --cv-sh-sheet: 0 -14px 44px rgba(28, 36, 52, 0.24);
+}

@@ -12,10 +12,18 @@ import { INSTALL_PAGES } from "../agents/signin.ts";
 import { patiently } from "../files.ts";
 import type { Platform } from "../host/paths.ts";
 import { readCalls } from "./calls.ts";
-import { earlierHooks } from "./codex.ts";
+import { earlierHooks, waitsUntilAnswered } from "./codex.ts";
 import { hostOf } from "./command.ts";
 import { candidates, existing, folderOfFile, standardFolder, type Folder } from "./folders.ts";
 import { SpliceError } from "./jsonc.ts";
+import {
+  makeWritable,
+  readFileOf,
+  repairOf,
+  saveFileOf,
+  unknownFile,
+  type Rights,
+} from "./repair.ts";
 import {
   connectFiles,
   disconnectFiles,
@@ -39,7 +47,7 @@ import {
   worstTrust,
 } from "./state.ts";
 import { codexHooksFile, specsOf } from "./tools.ts";
-import { problemWords } from "./words.ts";
+import { problemSaid } from "./words.ts";
 
 export interface ConnectOptions {
   /** The data folder (section 2.2). */
@@ -84,7 +92,20 @@ export interface Connect {
   installPage(tool: Tool): string;
 }
 
-export function createConnect(options: ConnectOptions): Connect {
+/**
+ * The repairs of a file that Connect could not write (docs/inside.md section 10). `path` is one that
+ * `failed` named. It is only compared: a file that is not found for the agent at this moment is refused.
+ */
+export interface Repairs {
+  /** Gives the person the right to write the file. Connecting again is the next step. */
+  writable(tool: Tool, path: string): Promise<void>;
+  /** The text of the file and the SHA-256 of its bytes. */
+  read(tool: Tool, path: string): Promise<{ text: string; hash: string }>;
+  /** Writes the file while it still has the hash `was`. */
+  save(tool: Tool, path: string, text: string, was: string): Promise<{ hash: string }>;
+}
+
+export function createConnect(options: ConnectOptions): Connect & Repairs {
   const { root, home = homedir(), env = process.env, platform = process.platform } = options;
   const { proc = platform === "linux" ? "/proc" : null } = options;
   const host = hostOf(root, platform, options.program);
@@ -104,7 +125,8 @@ export function createConnect(options: ConnectOptions): Connect {
     earlier: readonly string[] = [],
   ): Promise<FileSpec[]> => {
     texts ??= readTexts(options.texts);
-    return specsOf(tool, folder, { host, texts: await texts, home, earlier });
+    const untilAnswered = tool === "codex" && (await waitsUntilAnswered(root));
+    return specsOf(tool, folder, { host, texts: await texts, home, earlier, untilAnswered });
   };
 
   const contextOf = (tool: Tool): Context => ({
@@ -124,12 +146,13 @@ export function createConnect(options: ConnectOptions): Connect {
     return next;
   };
 
+  const rights: Rights = { platform, uid: process.getuid?.() ?? null };
+
   const failures = (tool: Tool, refusals: readonly (Refusal | RuleRefusal)[]): Failed =>
-    refusals.map((refusal) => ({
-      agent: tool,
-      path: shown(refusal.path, home),
-      reason: problemWords(refusal),
-    }));
+    refusals.map((refusal) => {
+      const { code, args, text } = problemSaid(refusal);
+      return { agent: tool, path: shown(refusal.path, home), reason: text, code, args };
+    });
 
   /** The settings folders there are, in the order of section 4.2. */
   async function foldersOf(tool: Tool): Promise<Folder[]> {
@@ -207,10 +230,26 @@ export function createConnect(options: ConnectOptions): Connect {
     const folders = await foldersToConnect(tool);
     if (folders.length === 0) {
       const path = shown(standardFolder(tool, home).path, home);
-      return [{ agent: tool, path, reason: t("connect.notInstalled") }];
+      const said = { reason: t("connect.notInstalled"), code: "connect.notInstalled", args: {} };
+      return [{ agent: tool, path, ...said }];
     }
     const all = (await Promise.all(folders.map((folder) => specs(tool, folder)))).flat();
-    return failures(tool, (await connectFiles(contextOf(tool), all)).failed);
+    const { failed } = await connectFiles(contextOf(tool), all);
+    const repairs = await Promise.all(
+      failed.map((refusal) => {
+        const spec = all.find(({ path }) => path === refusal.path);
+        return spec ? repairOf(spec, refusal, rights) : null;
+      }),
+    );
+    return failures(tool, failed).map((one, i) => ({ ...one, ...repairs[i] }));
+  }
+
+  /** The file of the agent that is shown as `path`, of those that are found now. */
+  async function fileAt(tool: Tool, path: string): Promise<FileSpec> {
+    for (const folder of await foldersToConnect(tool))
+      for (const spec of await specs(tool, folder))
+        if (shown(spec.path, home) === path) return spec;
+    throw unknownFile();
   }
 
   async function disconnectTool(tool: Tool): Promise<Failed> {
@@ -302,5 +341,9 @@ export function createConnect(options: ConnectOptions): Connect {
       );
     },
     installPage: (tool) => INSTALL_PAGES[tool],
+    writable: (tool, path) => inTurn(async () => makeWritable(await fileAt(tool, path), rights)),
+    read: async (tool, path) => readFileOf(await fileAt(tool, path)),
+    save: (tool, path, text, was) =>
+      inTurn(async () => ({ hash: await saveFileOf(await fileAt(tool, path), text, was) })),
   };
 }

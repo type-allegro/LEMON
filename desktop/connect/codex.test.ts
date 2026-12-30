@@ -10,6 +10,7 @@ import {
   hookTrust,
   trustHash,
   trustOf,
+  waitsUntilAnswered,
 } from "./codex.ts";
 import { hostOf } from "./command.ts";
 import { SpliceError } from "./jsonc.ts";
@@ -49,6 +50,35 @@ describe("Codex handlers", () => {
         SessionEnd: [{ hooks: [handler(3)] }],
       },
     });
+  });
+
+  it("gives the hook of a request a day while Until I answer is chosen, and no other one", () => {
+    const usual = parse(connected());
+    const long = parse(
+      codexHooksSpec("/x/hooks.json", hostOf(ROOT, "linux"), true).connect(null, null).text,
+    );
+    expect(long.hooks.PermissionRequest).toEqual([{ hooks: [handler(86_400, waiting)] }]);
+    expect({ ...long.hooks, PermissionRequest: null }).toEqual({
+      ...usual.hooks,
+      PermissionRequest: null,
+    });
+  });
+
+  it("reads from the settings of the host whether Until I answer is chosen", async () => {
+    const sb = new Sandbox();
+    const settings = join(sb.home, "settings.json");
+    const of = (text: string) => (sb.write(settings, text), waitsUntilAnswered(sb.home));
+    expect(await waitsUntilAnswered(sb.home), "no file").toBe(false);
+    expect(await of('{ "v": 1, "codex": { "waitMs": 86400000 } }')).toBe(true);
+    for (const text of [
+      '{ "v": 1, "codex": { "waitMs": 540000 } }',
+      '{ "v": 1, "risk": { "alwaysAsk": true } }',
+      '{ "v": 1, "codex": 86400000 }',
+      "not json",
+      "null",
+      "",
+    ])
+      expect(await of(text), text).toBe(false);
   });
 
   it("uses forward slashes, the .exe and a PowerShell line on Windows, spaces untouched", () => {

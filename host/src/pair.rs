@@ -3,6 +3,15 @@
 //! Library only: functions return data and typed errors whose `Display` is the
 //! documented English sentence. Nothing here prints or exits. Files are named
 //! by ref, never by label, so a label is data and never part of a path.
+//!
+//! Section 11, two computers that pair with a short code over one connection:
+//! `code` is the code and the key made of it, `offer` the computer that shows it, `talk` what the two
+//! say to each other, and `room` the name, the port and the two files the other computer gets here.
+pub mod code;
+pub mod offer;
+pub mod room;
+pub mod talk;
+
 use crate::wire::{self, Identity, Link, Role, allowed, fingerprint, ref_of};
 use sha2::{Digest, Sha256};
 use std::{
@@ -531,6 +540,11 @@ pub fn add(root: &Path, me: &[u8; 32], request: &AddRequest) -> Result<Added, Pa
 /// Writes `<reference>.json` through a temporary file in the same folder and a
 /// rename. The file is 0600 on Unix and has a protected access list on Windows.
 fn write_profile(dir: &Path, reference: &str, link: &Link) -> Result<(), PairError> {
+    settle(stage(dir, link)?, &profile_path(dir, reference))
+}
+
+/// The temporary file with everything that will be in the profile.
+fn stage(dir: &Path, link: &Link) -> Result<tempfile::NamedTempFile, PairError> {
     let mut bytes = serde_json::to_vec(link).map_err(files)?;
     bytes.push(b'\n');
     let mut temp = tempfile::Builder::new()
@@ -550,10 +564,14 @@ fn write_profile(dir: &Path, reference: &str, link: &Link) -> Result<(), PairErr
     }
     temp.write_all(&bytes).map_err(files)?;
     temp.as_file().sync_all().map_err(files)?;
-    let target = profile_path(dir, reference);
+    Ok(temp)
+}
+
+/// Gives a staged profile its name.
+fn settle(mut temp: tempfile::NamedTempFile, target: &Path) -> Result<(), PairError> {
     let mut attempt = 0;
     loop {
-        match temp.persist(&target) {
+        match temp.persist(target) {
             Ok(_) => return Ok(()),
             // Windows refuses a rename while a reader holds the target open.
             Err(e) if e.error.kind() == io::ErrorKind::PermissionDenied && attempt < 5 => {

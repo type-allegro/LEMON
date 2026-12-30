@@ -28,12 +28,25 @@
   align-items: center;
   gap: 6px 10px;
 }
+/* A long name of a branch gives way to the button beside it. */
+.start-task .ui-facts dd:has(> .start-task-base) {
+  flex-wrap: nowrap;
+}
+.start-task-base + .ui-button {
+  flex: none;
+}
 /* The mark of an agent stands where the text would begin, not as far out as an icon. */
 .start-task .ui-button > .ui-mark {
   margin-left: 0;
 }
 .start-task .ui-segment:has(:disabled) {
   color: var(--text-third);
+}
+/* The repository a copy needs, below the place it is about. */
+.start-task-git {
+  margin: 4px 16px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
 }
 .start-task-why {
   color: var(--text-second);
@@ -52,5 +65,9 @@
     translate: none;
     border-width: 1px 0 0;
     border-radius: 0;
+  }
+  /* There the name has a line of its own. */
+  .start-task .ui-facts dd:has(> .start-task-base) {
+    flex-wrap: wrap;
   }
 }

@@ -1,6 +1,6 @@
 //! What the window shows, as it goes over the wire (docs/desktop.md section 9.1). The TypeScript
 //! side is `shared/app.ts`; the names are the same.
-use crate::{coded::Coded, plan::Plan, risk::RiskSignal};
+use crate::{coded::Coded, coderun::Rest, plan::Plan, risk::RiskSignal};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -20,6 +20,21 @@ pub struct Project {
     pub opened: Option<i64>,
     /// Requests that wait.
     pub waiting: u32,
+    pub checks: CheckCommand,
+    /// Whether its new conversations join by themselves (section 5.2).
+    pub joins: bool,
+    /// The repository it is a folder of, the same on every computer: the commit its history begins with
+    /// (docs/inside.md section 9.3). `None` without a repository or a commit.
+    pub repo: Option<String>,
+}
+
+/// The check command of a project (section 12.2).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct CheckCommand {
+    /// The one the person set, which runs then.
+    pub set: Option<String>,
+    /// The one LEMON finds in the folder.
+    pub found: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,6 +60,17 @@ pub enum EndedHow {
     Gone,
 }
 
+impl EndedHow {
+    /// How the agent ended that LEMON ran, by the state of its process. `None` while it goes on.
+    pub fn of_process(state: &str) -> Option<EndedHow> {
+        match state {
+            "ended" => Some(EndedHow::Closed),
+            "failed" | "interrupted" => Some(EndedHow::Gone),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct CallEnd {
     pub at: i64,
@@ -57,6 +83,66 @@ pub struct CallEnd {
 pub enum Origin {
     Called,
     App,
+}
+
+/// What runs a conversation, as LEMON reaches it (docs/inside.md section 3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ReachBy {
+    /// LEMON runs its agent: work started in the app, and a called conversation LEMON went on with.
+    Lemon,
+    /// Codex's shared daemon takes LEMON's messages.
+    Daemon,
+    /// Its own program runs it, and a hook of LEMON runs before each of its tool calls: a pause and a
+    /// stop hold there.
+    Hooks,
+    /// Its own program runs it, and nothing of LEMON reaches it while it works: no pause and no stop.
+    None,
+}
+
+/// What a message to a conversation does now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ReachSend {
+    /// It is taken at once.
+    Now,
+    /// At the agent's next tool call.
+    Tool,
+    /// When the turn that runs has ended, and LEMON goes on with the conversation then.
+    Turn,
+    /// LEMON goes on with the conversation now, and the message is its next turn.
+    Takes,
+    /// Nothing takes it.
+    Never,
+}
+
+/// What the person holds a conversation with, whatever runs it: a pause from the press until `Continue`
+/// or a message, a stop until the turn has ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Hold {
+    Pause,
+    Stop,
+}
+
+/// How LEMON reaches a conversation.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Reach {
+    pub by: ReachBy,
+    pub send: ReachSend,
+    /// The sentence for `Never`.
+    pub why: Option<Coded>,
+    pub hold: Option<Hold>,
+}
+
+/// A usage limit of an agent, as the record of the conversation tells it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Limit {
+    pub at: i64,
+    /// The agent's own sentence.
+    pub text: String,
+    /// When the agent is free again, where the record says it without a doubt.
+    pub until: Option<i64>,
 }
 
 /// A conversation of the window.
@@ -76,10 +162,13 @@ pub struct Call {
     pub state: CallState,
     pub called: i64,
     pub ended: Option<CallEnd>,
+    /// Its last turn ended at a usage limit of its agent. `None` once a later turn began.
+    pub limit: Option<Limit>,
     /// The command that goes on with it.
     pub resume: Option<String>,
     /// 0 to 1 while its first lines are read, `None` when all is read.
     pub reading: Option<f64>,
+    pub reach: Reach,
 }
 
 /// The name of an agent as the window shows it.
@@ -211,6 +300,8 @@ pub struct AppRequest {
     pub goes_on: bool,
     pub can: Vec<Answer>,
     pub offers: Vec<Offer>,
+    /// The permission modes Claude Code suggests with it, in its order (docs/inside.md section 10).
+    pub modes: Vec<String>,
     pub detail: Detail,
     pub state: RequestState,
     pub ended: Option<RequestEnd>,
@@ -282,6 +373,9 @@ pub struct PlanDetail {
     /// The proposed plan, `None` when the agent wrote a text and reported no steps.
     pub plan: Option<String>,
     pub text: Option<String>,
+    /// The last message of its agent in that turn, for a request with neither a plan nor a text.
+    #[serde(rename = "lastMessage")]
+    pub last_message: Option<String>,
     pub steps: u32,
     /// The sum of the sizes.
     pub size: u32,
@@ -310,6 +404,10 @@ pub struct ApplyDetail {
     pub shared: Option<Vec<String>>,
     /// Why it cannot be applied now.
     pub blocked: Option<Coded>,
+    /// Of what a partial approval left out (docs/inside.md section 5): the Run it is the rest of, the files
+    /// that were applied before and those that are left. Absent for every other result.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rest: Option<Box<Rest>>,
 }
 
 /// A file that two agents changed at the same lines, each in a copy of its own (section 7.14).
@@ -455,6 +553,7 @@ mod tests {
             goes_on: false,
             can: vec![Answer::Answer, Answer::Later],
             offers: Vec::new(),
+            modes: Vec::new(),
             detail: Detail::Question(QuestionDetail {
                 questions: vec![Asked {
                     text: "Which one?".to_owned(),
