@@ -160,11 +160,12 @@ test("closing the window ends everything, and the next window opens where this o
     await closeWindow(second);
     assert.equal(JSON.parse(readFileSync(file, "utf8")).maximized, maximized);
 
-    // A damaged file is as good as none. The window of none is not maximized, except on a Mac whose
-    // screen its first size fills: that one is called so by its system.
+    // A damaged file is as good as none: the window stands where the one of none does. That one is
+    // not maximized, except on a Mac whose screen its first size fills: its system calls it so, and
+    // keeps the place to restore it to by itself.
     const opens = async () => {
       const run = await launch(box);
-      const state = (win) => ({ ...win.getNormalBounds(), maximized: win.isMaximized() });
+      const state = (win) => ({ ...win.getBounds(), maximized: win.isMaximized() });
       const how = await inMain(run.app, state);
       await closeWindow(run);
       await nothingRuns(box);

@@ -8,6 +8,9 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 /// What a line of a transcript says of the time a call ran.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Ran {
+    /// It is told of in a transcript that says when its calls start: until its own line it waits for an
+    /// answer.
+    Asked,
     /// It runs from here on, whatever a line before said of its start.
     Began,
     /// It has a result, and its command goes on without it: the end comes when that has ended.
@@ -31,7 +34,20 @@ pub(super) const OWN_ENDS: std::ops::Range<i64> = 0..128;
 
 /// Keeps what a line of `at` says of the call `call`.
 pub(crate) fn note(c: &Connection, session: i64, call: &str, at: i64, ran: Ran) -> Result<()> {
+    // Whatever else a line says of a call, it waits no more.
+    if ran != Ran::Asked {
+        c.run(
+            "DELETE FROM call_waits WHERE session=?1 AND call=?2",
+            params![session, call],
+        )?;
+    }
     match ran {
+        Ran::Asked => {
+            c.run(
+                "INSERT OR IGNORE INTO call_waits(session, call) VALUES (?1, ?2)",
+                params![session, call],
+            )?;
+        }
         Ran::Began => {
             c.run(
                 "DELETE FROM call_times WHERE session=?1 AND ended<?2",

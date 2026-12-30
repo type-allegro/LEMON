@@ -1708,6 +1708,15 @@ fn asked(c: &Connection, session: i64) -> Result<HashMap<i64, Asked>> {
     for event in stmt.query_map([session], |r| r.get(0))? {
         asked.insert(event?, Asked::Waiting);
     }
+    // The agent asks where it runs too, and of some requests LEMON never hears: no window was open, or
+    // the hook found no host. A call whose transcript has not said that it started waits like the others.
+    let mut stmt = c.prepare_cached(
+        "SELECT k.event FROM call_waits w JOIN calls k ON k.session=w.session AND k.call=w.call
+         WHERE w.session=?1",
+    )?;
+    for event in stmt.query_map([session], |r| r.get(0))? {
+        asked.entry(event?).or_insert(Asked::Waiting);
+    }
     Ok(asked)
 }
 

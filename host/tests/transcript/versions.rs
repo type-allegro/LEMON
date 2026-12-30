@@ -721,6 +721,50 @@ fn a_command_that_waited_for_an_answer_changed_nothing_meanwhile() {
     assert_eq!(of_command, Vec::<String>::new());
 }
 
+/// Two agents work in one folder, and Claude Code asks in its terminal whether a command may run. Its
+/// transcript says of every call when it started: the one that waits has not, and what a command of
+/// Codex writes meanwhile is not its work.
+#[test]
+fn a_command_that_waits_for_an_answer_takes_no_change_from_the_other_agent() {
+    let live = Live::new();
+    let mut claude = live.talk(CLAUDE, 1, 0);
+    let mut codex = live.talk(CODEX, 2, 0);
+    live.command(&mut claude, 2_000, 300, "npm run check");
+    let id = claude.lines[claude.lines.len() - 2]["message"]["content"][0]["id"].clone();
+    let result = claude.lines.pop().unwrap();
+    claude.lines.push(
+        json!({"type": "call-started", "uuid": "started", "sessionId": claude.id,
+        "timestamp": iso(live.base + 2_050), "toolUseId": id, "name": "Bash", "input": {}}),
+    );
+    claude.lines.push(result);
+    // The next one is asked about, and nobody has answered.
+    live.command(&mut claude, 5_000, 4_000, "npm run build");
+    claude.lines.pop().unwrap();
+    live.read(&claude);
+    live.calls(
+        &mut codex,
+        5_600,
+        "text(await tools.exec_command({\"cmd\": \"npm run format\"}));",
+    );
+    live.put(&live.disk().replace(ROUND, FLOOR), 6_000);
+    live.read(&codex);
+    assert_eq!(live.look(), 0);
+    assert_eq!(live.edits(), []);
+    live.command(&mut codex, 5_700, 900, "npm run format");
+    live.answers(
+        &mut codex,
+        6_700,
+        "Script completed\nWall time 1.0 seconds\nOutput:\n",
+    );
+    live.end(&mut codex, 7_000);
+    live.read(&codex);
+    live.look();
+    assert_eq!(
+        live.told(),
+        ["Changed src/money.js (+1 \u{2212}1) by npm run format"]
+    );
+}
+
 /// Two agents work in one folder. The transcript of Codex tells of a command only once that has ended,
 /// and before it only that a call runs: what the command writes meanwhile is not the other agent's,
 /// whose last command had ended by then.

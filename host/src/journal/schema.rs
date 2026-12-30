@@ -186,6 +186,10 @@ CREATE TABLE IF NOT EXISTS command_starts(
 CREATE TABLE IF NOT EXISTS call_times(
   session INTEGER NOT NULL, call TEXT NOT NULL, began INTEGER NOT NULL, ended INTEGER,
   behind INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(session, call)) WITHOUT ROWID;
+-- The calls a transcript told of and has not said to have started, where it says so of each (Claude
+-- Code's `call-started`): the agent asks about them where it runs, with or without a request in LEMON.
+CREATE TABLE IF NOT EXISTS call_waits(
+  session INTEGER NOT NULL, call TEXT NOT NULL, PRIMARY KEY(session, call)) WITHOUT ROWID;
 
 -- Interpretation steps (section 9.1).
 CREATE TABLE IF NOT EXISTS steps(
