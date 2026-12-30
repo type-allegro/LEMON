@@ -1,6 +1,6 @@
 // Runs once.e2e.mjs, the tests with the real window, on a screen of its own: under `xvfb-run`, so that no
-// window comes to the person who works on this computer. Windows has no such screen: there they come up
-// for the moments of their tests. The window is built before
+// window comes to the person who works on this computer. Windows and macOS have no such screen: there
+// they come up for the moments of their tests. The window is built before
 // (`node scripts/verify.mjs` does it): `npx vite build` and `npx tsc -p desktop`.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";

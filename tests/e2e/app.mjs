@@ -446,6 +446,20 @@ export async function withApp(body, options) {
 }
 
 /** One bridge call from the page. Resolves the reply envelope the preload returns. */
+/**
+ * A place for the window inside the screen, as large as the screen of this computer lets it be: a Mac
+ * moves a window that opens with a part of it beyond the screen.
+ */
+export async function placeOnScreen(app) {
+  const area = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea);
+  return {
+    x: area.x + 20,
+    y: area.y + 10,
+    width: Math.min(1000, area.width - 40),
+    height: Math.min(700, area.height - 20),
+  };
+}
+
 export function call(page, method, params = {}) {
   return page.evaluate(([m, p]) => window.lemonade.call(m, p), [method, params]);
 }

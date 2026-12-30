@@ -133,6 +133,8 @@ Everything LEMON keeps is in this folder: records, settings, the background prog
 
 The libraries of a Linux desktop keep things of their own in your home folder, for every program: `~/.cache/fontconfig`, `~/.cache/mesa_shader_cache`, `~/.cache/dconf` and `~/.config/ibus`.
 
+macOS keeps a settings file of its own for every app that ran: `~/Library/Preferences/com.type-allegro.lemonade.plist`. None of your records is in it, and `defaults delete com.type-allegro.lemonade` removes it.
+
 ## Chromium's sandbox on Linux
 
 Some systems, Ubuntu 24.04 and later among them, refuse the user namespaces that Chromium's sandbox needs. `lemonade-app` tests for that and then starts without this sandbox. The page still reaches nothing but the fixed list of requests that the window program checks. To have the sandbox there, an administrator can allow user namespaces for `~/.local/opt/lemonade/lemonade-bin` in an AppArmor profile, or give `chrome-sandbox` in the same folder to root with mode 4755. The second has to be done again after each new version.

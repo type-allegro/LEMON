@@ -17,6 +17,7 @@ import {
   listAll,
   mainPid,
   makeBox,
+  placeOnScreen,
   result,
   waitFor,
   withApp,
@@ -132,15 +133,7 @@ test("closing the window ends everything, and the next window opens where this o
   const box = makeBox({ dataName: "dätä folder" });
   try {
     const first = await launch(box);
-    // A place inside the screen, as large as the screen of this computer lets it be: a Mac moves a
-    // window that opens with a part of it beyond the screen.
-    const area = await first.app.evaluate(({ screen }) => screen.getPrimaryDisplay().workArea);
-    const target = {
-      x: area.x + 20,
-      y: area.y + 10,
-      width: Math.min(1000, area.width - 40),
-      height: Math.min(700, area.height - 20),
-    };
+    const target = await placeOnScreen(first.app);
     await inMain(first.app, (win, bounds) => win.setBounds(bounds), target);
     const placed = await inMain(first.app, (win) => win.getNormalBounds());
     assert.equal(placed.width, target.width);
@@ -152,8 +145,10 @@ test("closing the window ends everything, and the next window opens where this o
     const second = await launch(box);
     assert.deepEqual(await inMain(second.app, (win) => win.getNormalBounds()), placed);
     await second.page.getByRole("button", { name: "Maximize" }).click();
-    // Under xvfb there is no window manager that could do it.
-    if (windows) await second.page.getByRole("button", { name: "Restore" }).waitFor();
+    // Under xvfb there is no window manager that could do it. Where there is one, the window takes
+    // a moment to grow, and the page says when it has.
+    if (process.platform !== "linux")
+      await second.page.getByRole("button", { name: "Restore" }).waitFor();
     const maximized = await inMain(second.app, (win) => win.isMaximized());
     await closeWindow(second);
     assert.equal(JSON.parse(readFileSync(file, "utf8")).maximized, maximized);

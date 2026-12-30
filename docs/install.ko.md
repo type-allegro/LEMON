@@ -133,6 +133,8 @@ LEMON이 설치된 두 컴퓨터를 페어링할 수 있습니다. 두 컴퓨터
 
 Linux 데스크톱의 라이브러리는 프로그램마다 홈 폴더에 따로 파일을 둡니다: `~/.cache/fontconfig`, `~/.cache/mesa_shader_cache`, `~/.cache/dconf`, `~/.config/ibus`.
 
+macOS는 실행한 앱마다 설정 파일을 따로 둡니다: `~/Library/Preferences/com.type-allegro.lemonade.plist`. 기록은 들어 있지 않으며 `defaults delete com.type-allegro.lemonade`로 지웁니다.
+
 ## Linux에서 Chromium의 샌드박스
 
 Ubuntu 24.04 이상을 비롯한 일부 시스템은 Chromium의 샌드박스에 필요한 사용자 네임스페이스를 막습니다. `lemonade-app`은 이를 확인하고, 막혀 있으면 이 샌드박스 없이 시작합니다. 그래도 화면은 창 프로그램이 확인하는 정해진 요청만 보낼 수 있습니다. 샌드박스를 쓰려면 관리자가 AppArmor 프로필에서 `~/.local/opt/lemonade/lemonade-bin`에 사용자 네임스페이스를 허용하거나, 같은 폴더의 `chrome-sandbox`를 root 소유로 바꾸고 권한을 4755로 정합니다. 두 번째 방법은 새 버전을 설치할 때마다 다시 해야 합니다.

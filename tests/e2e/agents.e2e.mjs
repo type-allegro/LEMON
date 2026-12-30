@@ -321,7 +321,8 @@ writeFileSync(${JSON.stringify(out)}, process.argv.slice(2).join("\\n") + "\\n")
     const cwd = join(realpathSync(box.dir), "project 가");
     const outside = join(cwd, "..", "outside");
     for (const folder of [join(cwd, "src"), outside]) mkdirSync(folder, { recursive: true });
-    const program = windows ? "run.cmd" : "run.desktop";
+    // A file that this system would run when it is asked to open it.
+    const program = { win32: "run.cmd", darwin: "run.command" }[process.platform] ?? "run.desktop";
     for (const name of ["src/a b.ts", program, "../secret.txt", "../outside/secret.txt"])
       writeFileSync(join(cwd, name), "1\n");
     // Everybody may make a junction, a link to a file only who may do that on Windows.
