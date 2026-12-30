@@ -367,13 +367,13 @@ function talker(at, agent, { name, conversation, path }) {
       one.called += 1;
     } while ((await one.hook(payload))?.killed);
   };
-  /** Writes lines of the transcript, in pieces. */
-  one.lines = async (list, file = path) => {
+  /** Writes lines of the transcript, in pieces: after the file `first`, when the one line tells of it. */
+  one.lines = async (list, file = path, first = null) => {
     const text = list.map((line) => JSON.stringify(line) + "\n").join("");
     const size = Buffer.byteLength(text);
     const places = [cuts.between(1, size), cuts.between(1, size)].sort((a, b) => a - b);
     const from = files.get(file) ?? 0;
-    await agent.ask("writes", { path: file, text, at: from, cuts: places });
+    await agent.ask("writes", { path: file, text, at: from, cuts: places, first });
     files.set(file, from + size);
     await beat();
   };
@@ -830,20 +830,21 @@ export function codex(at, conversation) {
   one.writes = async (file, text) => {
     const full = join(at.repo, file);
     const before = existsSync(full) ? readFileSync(full, "utf8") : null;
-    const began = Date.now();
-    // Codex writes the file itself, and the line of it at once after that: what it has not told within a
-    // second is taken for the person's (docs/desktop.md section 6.7).
-    await at.codex.ask("saves", { path: full, text });
     const change =
       before === null
         ? { type: "add", content: text }
         : { type: "update", unified_diff: patch(before, text), move_path: null };
-    await lines([
-      item(
-        { type: "FileChange", id: id("patch"), status: "completed", changes: { [full]: change } },
-        began,
-      ),
-    ]);
+    const told = {
+      type: "FileChange",
+      id: id("patch"),
+      status: "completed",
+      changes: { [full]: change },
+    };
+    // Codex writes the file itself, and the line of it at once after that: what it has not told within a
+    // second is taken for the person's (docs/desktop.md section 6.7). Its program does both in one go and
+    // puts its own times in the line: on a busy computer the word that the file is written comes here
+    // more than a second late.
+    await lines([item(told)], path, { path: full, text });
   };
   /** As for Claude Code. */
   one.wants = async (command, script) => {

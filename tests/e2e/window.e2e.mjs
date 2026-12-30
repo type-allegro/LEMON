@@ -13,6 +13,7 @@ import {
 import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
+import { FIRST } from "../../desktop/window/bounds.ts";
 import {
   call,
   dispose,
@@ -160,23 +161,25 @@ test("closing the window ends everything, and the next window opens where this o
     await closeWindow(second);
     assert.equal(JSON.parse(readFileSync(file, "utf8")).maximized, maximized);
 
-    // A damaged file is as good as none: the window stands where the one of none does. That one is
-    // not maximized, except on a Mac whose screen its first size fills: its system calls it so, and
-    // keeps the place to restore it to by itself.
+    // A damaged file is as good as none: the window stands where the one of none does, and is not
+    // maximized. Where the first size fills the room of the screen the system lays the window out, and
+    // a Mac calls it maximized: there the two have that in common, whatever pixels it gave them.
     const opens = async () => {
       const run = await launch(box);
+      const room = await run.app.evaluate(({ screen }) => screen.getPrimaryDisplay().workAreaSize);
       const state = (win) => ({ ...win.getBounds(), maximized: win.isMaximized() });
       const how = await inMain(run.app, state);
       await closeWindow(run);
       await nothingRuns(box);
-      return how;
+      const fills = FIRST.width >= room.width && FIRST.height >= room.height && how.maximized;
+      return fills ? { fills } : how;
     };
     writeFileSync(file, "{");
     const damaged = await opens();
     rmSync(file);
     const none = await opens();
     assert.deepEqual(damaged, none);
-    if (process.platform !== "darwin") assert.equal(none.maximized, false);
+    if (!none.fills) assert.equal(none.maximized, false);
   } finally {
     await dispose(box);
   }
