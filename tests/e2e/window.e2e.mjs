@@ -164,11 +164,20 @@ test("closing the window ends everything, and the next window opens where this o
     // A damaged file is as good as none: the window stands where the one of none does, and is not
     // maximized. Where the first size fills the room of the screen the system lays the window out, and
     // a Mac calls it maximized: there the two have that in common, whatever pixels it gave them.
+    // The system chooses the place of such a window, and a Mac moves it below its menu bar when it
+    // shows it: the place is read once the window is on the screen and stands still.
     const opens = async () => {
       const run = await launch(box);
       const room = await run.app.evaluate(({ screen }) => screen.getPrimaryDisplay().workAreaSize);
       const state = (win) => ({ ...win.getBounds(), maximized: win.isMaximized() });
-      const how = await inMain(run.app, state);
+      await waitFor(() => inMain(run.app, (win) => win.isVisible()), "the window on the screen");
+      let how = await inMain(run.app, state);
+      await waitFor(async () => {
+        const before = how;
+        await delay(250);
+        how = await inMain(run.app, state);
+        return JSON.stringify(how) === JSON.stringify(before);
+      }, "the window to stand still");
       await closeWindow(run);
       await nothingRuns(box);
       const fills = FIRST.width >= room.width && FIRST.height >= room.height && how.maximized;

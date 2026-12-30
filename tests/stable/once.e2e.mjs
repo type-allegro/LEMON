@@ -180,7 +180,11 @@ async function box(body, options) {
   }
 }
 
-/** The conversation `n` calls while `act` closes the window. Answers whether its hook started a program. */
+/**
+ * The conversation `n` calls while `act` closes the window. Answers whether its hook was seen to start
+ * a program, and the windows there were before: a slow computer looks seldom, and can miss a program
+ * that hands its call over and ends.
+ */
 async function callsInto(box, n, act) {
   const known = new Set((await processes(box)).windows);
   let isOver = false;
@@ -194,7 +198,7 @@ async function callsInto(box, n, act) {
   const [call] = await Promise.all([calls(box, n), act()]);
   isOver = true;
   await looks;
-  return { call, isStarted };
+  return { call, isStarted, known };
 }
 
 /** Calls that come at moments within a second. */
@@ -348,15 +352,23 @@ test("a call while the window closes", async (t) => {
       const about = `STABLE_SEED=${SEED}, round ${round}, ${wait} ms after the window was told to close`;
       const closes = launchSecond(one, ["--quit"]);
       await delay(wait);
-      const { call, isStarted } = await callsInto(one, round, () => closes);
+      const { call, isStarted, known } = await callsInto(one, round, () => closes);
       called.push(call);
-      seen[isStarted ? "its hook opened the next" : "the window had it"] += 1;
-      // A window that had the call closes as it was told, and its conversation is in the next one.
-      if (!isStarted) {
-        await noWindow(one, `${about}: the end of the window`);
-        starts(one);
-      }
-      await isOne(one, called, `${about}, ${isStarted ? "opened by its hook" : "opened again"}`);
+      // The window closes as it was told, whoever had the call.
+      const windows = async () => (await processes(one)).windows;
+      await waitFor(
+        async () => !(await windows()).some((window) => known.has(window)),
+        `${about}: the end of the window`,
+      ).catch(async (error) => {
+        error.message += `, there are ${JSON.stringify(await windows())} and it was ${JSON.stringify([...known])}`;
+        throw error;
+      });
+      // Its hook opened the next one, or the window had the call: then the conversation is in the one
+      // that is opened after it.
+      const isOpened = isStarted || (await windows()).length > 0;
+      seen[isOpened ? "its hook opened the next" : "the window had it"] += 1;
+      if (!isOpened) starts(one);
+      await isOne(one, called, `${about}, ${isOpened ? "opened by its hook" : "opened again"}`);
       await wereSeen(one, round + 2, about);
     }
     t.diagnostic(JSON.stringify(seen));
