@@ -127,10 +127,12 @@ fn rn40_a_result_that_conflicts_with_the_folder_is_not_applied() {
     let id = id_of(&start(&mut client, &workspace, "earlier", "start-base").unwrap());
     client.wait_state(&id, "verified");
     let next = recheck(&mut client, &id);
-    let run = client.wait_run(&next, "the end of the picks", |r| r["state"] == "blocked");
+    // The Run is blocked as soon as the result of a does not apply, and b is checked after that.
+    let run = client.wait_run(&next, "the end of the picks", |r| {
+        r["state"] == "blocked" && r["agents"][1]["state"] == "done"
+    });
     let failure = run["agents"][0]["failure"].to_string();
     assert!(failure.contains("run.attempt.pickFailed"), "{run:#}");
-    assert_eq!(run["agents"][1]["state"], "done", "{run:#}");
     assert_eq!(tree(&rig.repo), before);
 }
 

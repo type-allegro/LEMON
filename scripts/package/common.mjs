@@ -47,12 +47,22 @@ export function text(command) {
   return done.status === 0 ? done.stdout.trim() : "";
 }
 export const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
-/** Every file below a folder, by name. */
-export const listFiles = (dir) =>
-  readdirSync(dir, { withFileTypes: true, recursive: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
-    .sort();
+/**
+ * Every file below a folder, by name. A link is no file and is not followed: the image for macOS has
+ * one to the folder of the apps of the Mac, and what lies there is not of the package.
+ */
+export function listFiles(dir) {
+  const found = [];
+  const look = (folder) => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) look(path);
+      else if (entry.isFile()) found.push(path);
+    }
+  };
+  look(dir);
+  return found.sort();
+}
 
 /** Puts the app into `app`, which is `app.getAppPath()` of the packaged window. */
 export function writeApp(app) {

@@ -18,7 +18,8 @@ export const program = packaged ? resolve(packaged) : electronPath;
 export const hostBinary = binary;
 /** The files whose processes a run must not leave behind. */
 export const programs = [
-  packaged && process.platform !== "win32" ? join(dirname(program), "lemonade-bin") : program,
+  // The package for Linux starts its program through a script.
+  packaged && process.platform === "linux" ? join(dirname(program), "lemonade-bin") : program,
   hostBinary,
 ];
 
@@ -122,7 +123,14 @@ export function processTable() {
       throw new Error("The process list could not be read: " + (run.stderr || run.error));
     }
   }
-  const run = spawnSync("ps", ["-eo", "pid=,ppid=,args="], { encoding: "utf8" });
+  // A Mac writes the letters of other languages in a notation of its own, unless it is told that they
+  // are UTF-8. The name it has for that means nothing on Linux.
+  const env = { ...process.env };
+  if (process.platform === "darwin") {
+    env.LC_CTYPE = "UTF-8";
+    delete env.LC_ALL;
+  }
+  const run = spawnSync("ps", ["-eo", "pid=,ppid=,args="], { encoding: "utf8", env });
   return (run.stdout || "")
     .split("\n")
     .map((line) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line))

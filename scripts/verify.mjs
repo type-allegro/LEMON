@@ -41,7 +41,8 @@ const quick = [
   ["lint", "cargo clippy --locked --all-targets -- -D warnings"],
   // The SDK carries a copy of the wire types: a change of one without the other fails here.
   ["lint", "node scripts/package-sdk.mjs --check"],
-  ["unit", "cargo test --locked"],
+  // Every test program runs, also after one of them failed: one run names all that fails.
+  ["unit", "cargo test --locked --no-fail-fast"],
   ["unit", "npx vitest run"],
 ];
 const slow = [

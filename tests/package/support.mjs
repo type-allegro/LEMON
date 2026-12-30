@@ -39,11 +39,22 @@ export const LINUX = "node scripts/package.mjs";
 export const WINDOWS = "node scripts/package.mjs --target windows-x64";
 /** On a Mac, for its own processor. */
 export const MACOS = "node scripts/package.mjs";
+export const ONLY_A_MAC = { skip: process.platform !== "darwin" && "this is the package of a Mac" };
+/** The package of this Mac: its folder and its disk image. */
+export const MAC = { folder: "macos-" + process.arch, image: "macos-" + process.arch + ".dmg" };
 
 export function run(command, args, options = {}) {
   const done = spawnSync(command, args, { encoding: "utf8", maxBuffer: 1 << 28, ...options });
   if (done.error) throw done.error;
   return { code: done.status, out: done.stdout, err: done.stderr, all: done.stdout + done.stderr };
+}
+
+/** Opens a disk image at a new folder `at`. `t.after` closes it. */
+export function attach(t, image, at) {
+  mkdirSync(at);
+  const attached = run("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", at, image]);
+  assert.equal(attached.code, 0, attached.all);
+  t.after(() => run("hdiutil", ["detach", "-force", at]));
 }
 
 /** The crates that a program for a system is made of, as cargo says it. */

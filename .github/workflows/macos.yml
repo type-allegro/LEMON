@@ -1,5 +1,6 @@
 # Builds LEMON on GitHub's Macs and runs the checks there, on Apple's processors and on Intel's.
 # Each job is one group of scripts/verify.mjs. The job of the group `package` keeps the disk image.
+# The last job opens the app for Intel on Apple's processor, where Rosetta runs it.
 name: macOS
 
 on:
@@ -9,10 +10,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: macos-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   NODE_VERSION: "24.21.0"
@@ -25,15 +22,19 @@ jobs:
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
+      # GitHub has few Macs with Apple's processors: two jobs get one at a time, and a job that waits
+      # half an hour for one is dropped. Three jobs at a time, in this order, keep the wait short: the
+      # two for Intel are long, so the others follow each other.
+      max-parallel: 3
       matrix:
         include:
           - { group: package, arch: arm64, runner: macos-26, minutes: 120 }
+          - { group: package, arch: x64, runner: macos-26-intel, minutes: 120 }
+          - { group: fast, arch: x64, runner: macos-26-intel, minutes: 180 }
           - { group: fast, arch: arm64, runner: macos-26, minutes: 120 }
           - { group: integration, arch: arm64, runner: macos-26, minutes: 240 }
           - { group: ui, arch: arm64, runner: macos-26, minutes: 240 }
           - { group: e2e, arch: arm64, runner: macos-26, minutes: 340 }
-          - { group: package, arch: x64, runner: macos-26-intel, minutes: 120 }
-          - { group: fast, arch: x64, runner: macos-26-intel, minutes: 120 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,17 +62,6 @@ jobs:
       - name: Chromium for the tests of the screens
         if: matrix.group == 'ui'
         run: npx playwright install chromium
-      - name: What ps says of a name in Korean
-        if: matrix.group == 'fast'
-        continue-on-error: true
-        run: |
-          node -e 'setInterval(() => {}, 1000)' "자료 data" &
-          sleep 1
-          for locale in "LC_ALL=C" "LC_ALL=en_US.UTF-8" "LC_TIME=C LC_CTYPE=UTF-8"; do
-            echo "== $locale"
-            env -u LC_ALL $locale /bin/ps -ww -o pid=,lstart=,command= -p $!
-          done
-          kill $!
       - name: Checks
         run: node scripts/verify.mjs ${{ matrix.group == 'fast' && '--fast' || format('--only={0}', matrix.group) }}
       - name: A look at the app from the disk image
@@ -128,6 +118,46 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: left-${{ matrix.group }}-${{ matrix.arch }}
+          path: |
+            test-results/
+            artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  rosetta:
+    name: the package for Intel on Apple's processor
+    needs: verify
+    if: ${{ !cancelled() }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rosetta
+        run: softwareupdate --install-rosetta --agree-to-license
+      # Node for Intel too, so that the test looks for the package of Intel and all of it is translated.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          architecture: x64
+          cache: npm
+      - name: Dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-x64
+      - name: The app is copied from its image, opened, connected and removed
+        run: |
+          uname -m
+          node -p 'process.arch + " under Rosetta: " + require("child_process").execSync("sysctl -n sysctl.proc_translated")'
+          (cd out && shasum -a 256 -c *.dmg.sha256)
+          node --test tests/package/macos.window.test.mjs
+      - name: Keep what the failed test left
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: left-rosetta
           path: |
             test-results/
             artifacts/

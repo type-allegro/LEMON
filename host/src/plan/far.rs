@@ -959,7 +959,10 @@ mod tests {
 
     #[test]
     fn a_call_nobody_takes_ends_early_and_one_nobody_answers_ends_late() {
-        let calls = Calls::new(QUICK);
+        // The answer may take longer than giving the call out again by what a busy computer is late:
+        // else the agent could give up before the call is given out the second time.
+        let answer = QUICK.again + SLACK;
+        let calls = Calls::new(Times { answer, ..QUICK });
         let began = Instant::now();
         assert_eq!(
             code(calls.wait(report("a", "one"), DESK)),
@@ -982,10 +985,7 @@ mod tests {
             assert!(took >= QUICK.again, "{took:?}");
             assert_eq!(code(agent.join().unwrap()), "plan.refused.farSilent");
             let took = began.elapsed();
-            assert!(
-                took >= QUICK.answer && took < QUICK.answer + SLACK,
-                "{took:?}"
-            );
+            assert!(took >= answer && took < answer + SLACK, "{took:?}");
         });
         assert!(lock(&calls.kept).waiting.is_empty());
         calls.answer("b", told("late"));

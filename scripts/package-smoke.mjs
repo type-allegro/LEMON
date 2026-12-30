@@ -2,9 +2,10 @@
 // Builds the package of this system with the debug host, looks at what is in it, and runs the tests
 // of the window against the packaged program.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { listFiles } from "./package/common.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const windows = process.platform === "win32";
@@ -26,9 +27,7 @@ function run(command, args, env = {}) {
 }
 
 const every = (folder) =>
-  readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(stage, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
+  listFiles(folder).map((file) => relative(stage, file).replaceAll("\\", "/"));
 
 rmSync(stage, { recursive: true, force: true });
 if (run(process.execPath, ["scripts/package.mjs", "--debug"])) {
