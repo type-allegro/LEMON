@@ -2573,7 +2573,8 @@ fn start_stale_check(state: &Arc<State>, run: &Run) {
 
 /// Compares the folder with the base. A folder that git says is as it was at the last comparison
 /// gives the answer of that one: a Run that goes on for hours over a folder nobody touches costs two
-/// small processes a look, `git status` and `git ls-files -v`.
+/// small processes a look, `git status` and `git ls-files -v`. An answer is kept for a look only when
+/// the folder looks the same after the comparison as before it.
 fn check_stale(state: &State, journal: &Shared, run_id: &str) -> ApiResult<()> {
     let run = load(journal, run_id)?;
     let repo = repo_of(journal, &run)?;
@@ -2581,7 +2582,8 @@ fn check_stale(state: &State, journal: &Shared, run_id: &str) -> ApiResult<()> {
     let files = merged_files(state, &repo, &run);
     let written = files.iter().flat_map(|files| files.iter());
     let names = folder::names_of(&repo, written.map(|file| file.path.as_str()));
-    // Before the comparison: what is saved while that is made differs at the next look.
+    // Before the comparison, and once more after it: what is saved while that is made is in the
+    // answer and in no look before it.
     let look = files
         .as_ref()
         .ok()
@@ -2597,7 +2599,10 @@ fn check_stale(state: &State, journal: &Shared, run_id: &str) -> ApiResult<()> {
         let now = folder::now_at(&names, &files);
         let there = folder::in_the_way(&repo, &files, &now)?;
         let moved = folder::moved(&repo, &run, &there)?;
-        let lasts = folder::lasts(&now, moved.as_ref());
+        // A folder that was changed meanwhile and looks as before again later would have this answer
+        // for ever.
+        let stood = folder::seen(&names, &files).ok() == look;
+        let lasts = stood && folder::lasts(&now, moved.as_ref());
         Ok((moved, lasts))
     });
     // After a failure the next pass compares again.

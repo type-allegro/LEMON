@@ -183,16 +183,17 @@ fn imported(rig: &Rig) -> i64 {
 
 /// An import stores a long transcript in slices. What the host acknowledged before it ended is there
 /// afterwards; the next host reads the rest, and the same import asked again is whole. The transcript
-/// is so long that no host is through with it when it stops, and the session beside the import is
-/// idle, so that the host ends at once. The next one has to read all it finds, which would take a
-/// minute, so it finds only a part of the rest.
+/// is so long that no host is through with it when it stops (a fast computer stores some thousand
+/// turns in the second that a stop takes), and the session beside the import is idle, so that the
+/// host ends at once. The next one has to read all it finds, so it finds only a part of the rest.
 #[test]
 fn the_host_ends_while_a_transcript_is_imported() {
+    const TURNS: i64 = 40_000;
     let mut rig = Rig::new();
     let folder = rig.home.join(".claude/projects/synthetic");
     fs::create_dir_all(&folder).unwrap();
     let mut lines = String::new();
-    for n in 0..4_000 {
+    for n in 0..TURNS {
         let (at, cwd) = (
             format!(
                 "2026-01-02T{:02}:{:02}:{:02}.000Z",
@@ -229,7 +230,10 @@ fn the_host_ends_while_a_transcript_is_imported() {
     let _ = asked.join().unwrap();
     let stored = imported(&rig);
     let whole = stored + 200;
-    assert!(whole < 4_000, "the host ended in the middle");
+    assert!(
+        whole < TURNS,
+        "the host ended in the middle: it had stored {stored} of {TURNS} turns"
+    );
     let part = lines.lines().take(usize::try_from(whole).unwrap());
     fs::write(
         &path,
