@@ -26,9 +26,10 @@ permissions:
   contents: read
 
 # A newer request for the same jobs takes the place of the one that still runs. Jobs that were asked
-# for by other names run beside it.
+# for by other names run beside it, and so does a command in the place of a group. The command itself
+# is too long for the name of a group.
 concurrency:
-  group: macos-${{ github.ref }}-${{ inputs.only }}-${{ inputs.run }}
+  group: macos-${{ github.ref }}-${{ inputs.only }}-${{ inputs.run != '' }}
   cancel-in-progress: true
 
 env:
