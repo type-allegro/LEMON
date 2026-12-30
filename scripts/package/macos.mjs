@@ -151,8 +151,12 @@ export function signParts(stage) {
   sign(join(contents, "Resources", "bin", "lemonade-host"));
 }
 
-/** Files that signing the bundle itself changes: the list in the bundle cannot name them. */
-export const signedLast = (file) => file === `${BUNDLE}/Contents/MacOS/${PROGRAM}`;
+/** Files that signing the bundle itself writes: the list in the bundle cannot name them. */
+const SIGNED_LAST = [
+  `${BUNDLE}/Contents/MacOS/${PROGRAM}`,
+  `${BUNDLE}/Contents/_CodeSignature/CodeResources`,
+];
+export const signedLast = (file) => SIGNED_LAST.includes(file);
 
 /** Signs the bundle and writes the image, with a link to the folder of the apps beside LEMON. */
 export function writeImage(file, stage, time) {

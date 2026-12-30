@@ -6,23 +6,7 @@ import { basename, join, relative } from "node:path";
 import { test } from "node:test";
 import { installGuides, listFiles } from "../../scripts/package/common.mjs";
 import { TYPE, readResources, readVersion } from "../../scripts/package/pe.mjs";
-import { LINUX, WINDOWS, built, manifest, root, run, sha256 } from "./support.mjs";
-
-/** The crates that a program of this system is made of, as cargo says it. */
-function crates(name, triple) {
-  const args = ["tree", "--locked", "--offline", "-p", name, "--target", triple, "-e", "normal"];
-  const PATH = join(homedir(), ".cargo", "bin") + ":" + process.env.PATH;
-  const done = run("cargo", [...args, "--prefix", "none", "-f", "{p}"], {
-    cwd: root,
-    env: { ...process.env, PATH },
-  });
-  assert.equal(done.code, 0, done.all);
-  const lines = done.out.split("\n").map((line) => /^(\S+) v(\S+)(.*)$/.exec(line));
-  // Those with a path are of this repository.
-  return lines
-    .filter((line) => line && !line[3].includes(root))
-    .map((line) => `${line[1]} ${line[2]}`);
-}
+import { LINUX, WINDOWS, built, crates, manifest, root, run, sha256 } from "./support.mjs";
 
 const SYSTEMS = [
   {

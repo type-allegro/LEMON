@@ -61,6 +61,17 @@ jobs:
       - name: Chromium for the tests of the screens
         if: matrix.group == 'ui'
         run: npx playwright install chromium
+      - name: What ps says of a name in Korean
+        if: matrix.group == 'fast'
+        continue-on-error: true
+        run: |
+          node -e 'setInterval(() => {}, 1000)' "자료 data" &
+          sleep 1
+          for locale in "LC_ALL=C" "LC_ALL=en_US.UTF-8" "LC_TIME=C LC_CTYPE=UTF-8"; do
+            echo "== $locale"
+            env -u LC_ALL $locale /bin/ps -ww -o pid=,lstart=,command= -p $!
+          done
+          kill $!
       - name: Checks
         run: node scripts/verify.mjs ${{ matrix.group == 'fast' && '--fast' || format('--only={0}', matrix.group) }}
       - name: A look at the app from the disk image
@@ -71,6 +82,7 @@ jobs:
           mkdir -p look
           image=$(ls out/*.dmg | head -1)
           (cd out && shasum -a 256 -c "$(basename "$image").sha256")
+          mkdir -p "$RUNNER_TEMP/image"
           hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" "$image"
           ls -la "$RUNNER_TEMP/image"
           mkdir -p "$RUNNER_TEMP/Applications"
@@ -84,6 +96,7 @@ jobs:
           "$app/Contents/MacOS/lemonade-app" --version
           spctl --assess --type execute -vv "$app" || true
           export LEMONADE_ROOT="$RUNNER_TEMP/root"
+          touch "$RUNNER_TEMP/before"
           "$app/Contents/MacOS/lemonade-app" > look/app.log 2>&1 &
           sleep 30
           screencapture -x look/screen.png || true
@@ -93,6 +106,12 @@ jobs:
           "$app/Contents/Resources/bin/lemonade-host" stop || true
           ps -axo pid,comm | grep -i -E 'lemon|electron' | grep -v grep || true
           tail -40 look/app.log
+          # What macOS itself keeps in the home folder for an app that ran.
+          sleep 5
+          find "$HOME/Library" -newer "$RUNNER_TEMP/before" 2>/dev/null > look/home.txt || true
+          grep -i -E 'lemon|type-allegro' look/home.txt || true
+          wc -l look/home.txt
+          head -60 look/home.txt
       - name: Keep the disk image and the look
         if: always() && matrix.group == 'package'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

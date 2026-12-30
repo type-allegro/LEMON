@@ -1413,7 +1413,7 @@ The index of a project is refreshed from the files that changed: those of the ag
 
 ### 18.1 What is built
 
-`node scripts/package.mjs` builds for the system it runs on, and on Linux with `--target windows-x64` also for Windows, from the lock files. Electron for the other system comes from the cache of `@electron/get`, checked against the checksums of the package `electron`; nothing else is downloaded:
+`node scripts/package.mjs` builds for the system it runs on, and on Linux with `--target windows-x64` also for Windows, from the lock files. Electron for the other system comes from the cache of `@electron/get`, checked against the checksums of the package `electron`. The crates of `Cargo.lock` that the computer does not have yet are fetched first, also those that only the setup program for Windows is made of, because the notices read what cargo knows of each. Nothing else is downloaded:
 
 | System                       | File                                                        | Installed to                                     |
 | ---------------------------- | ----------------------------------------------------------- | ------------------------------------------------ |

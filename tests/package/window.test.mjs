@@ -3,15 +3,7 @@
 // removed. Everything lies in a home folder of its own; the agents are stand-ins.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -19,11 +11,13 @@ import { _electron } from "playwright";
 import { createConnect } from "../../desktop/connect/index.ts";
 import { agentScript, standIn } from "../connect/standin.ts";
 import {
+  AGENTS,
   ending,
   built,
   LINUX,
   makeBox,
   manifest,
+  person,
   root,
   run,
   runBeside,
@@ -45,34 +39,6 @@ if (!process.env.LEMONADE_TEST_XVFB) {
   );
   process.exit(again.status ?? 1);
 }
-
-/** The home folder before LEMON: the settings that the agents of this person have. */
-function person(home) {
-  const files = {
-    ".claude/settings.json": '{\n  "theme": "dark",\n  "hooks": {}\n}\n',
-    ".claude.json": '{ "numStartups": 3 }\n',
-    ".codex/config.toml": 'model = "synthetic"\n',
-    ".cursor/mcp.json": '{ "mcpServers": {} }\n',
-  };
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(join(home, name, ".."), { recursive: true });
-    writeFileSync(join(home, name), text);
-  }
-}
-const AGENTS = {
-  claude: {
-    "--version": { out: "2.1.210 (Claude Code)\n" },
-    "auth status": { out: '{ "loggedIn": true }\n' },
-  },
-  codex: {
-    "--version": { out: "codex-cli 0.180.0\n" },
-    "login status": { err: "Logged in using ChatGPT\n" },
-  },
-  "cursor-agent": {
-    "--version": { out: "2026.12.04-a1b2c3d\n" },
-    status: { out: "Logged in as a@example.invalid\n" },
-  },
-};
 
 test("the package is installed, opened, replaced, connected and removed", async (t) => {
   const archive = built("linux-x64.tar.gz", LINUX);

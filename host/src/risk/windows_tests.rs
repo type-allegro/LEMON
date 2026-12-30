@@ -333,9 +333,15 @@ fn a_path_below_a_link_the_command_makes_is_one_below_its_target() {
             "python3 -c \"import os; os.symlink('/etc', 'link')\" && echo x > link/hosts",
         ],
     );
+    // The signal names where the write lands, and macOS reaches /etc through a link of its own.
+    let etc = if cfg!(unix) {
+        std::fs::canonicalize("/etc").unwrap()
+    } else {
+        PathBuf::from("/etc")
+    };
     assert_eq!(
         named(&both, "ln -s /etc link && echo x > link/hosts"),
-        "/etc/hosts"
+        format!("{}/hosts", etc.display())
     );
     table(
         &both,

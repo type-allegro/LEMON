@@ -2,7 +2,8 @@
 // Builds the packages that this computer can build and tries them (docs/desktop.md chapter 18).
 //   node scripts/package/check.mjs
 // On Linux that is the package for Linux, and the one for Windows where the tools for it are
-// installed. A line says which are not.
+// installed. A line says which are not. On a Mac it is the package of that Mac, and its window
+// appears on the screen.
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, readdirSync } from "node:fs";
 import { delimiter, join } from "node:path";
@@ -47,11 +48,14 @@ if (process.platform === "linux") {
     // These look into both packages, or need a program for Windows.
     files = files.filter((name) => /^(linux|window)\./.test(name));
   } else run("node scripts/package.mjs --target windows-x64");
+} else if (process.platform === "darwin") {
+  // The others look into the packages for Linux and for Windows.
+  files = files.filter((name) => name.startsWith("macos."));
 } else {
   console.log(
-    "package check: the tests of the packages run on Linux. docs/install.md has the steps",
+    "package check: the tests of the packages run on Linux and on a Mac. docs/install.md has",
   );
-  console.log("to try this one by hand.");
+  console.log("the steps to try this one by hand.");
   files = [];
 }
 if (files.length) {

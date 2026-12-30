@@ -220,13 +220,13 @@ export function windows(run: Run, env: NodeJS.ProcessEnv): System {
 
 // ---- the system this runs on ----------------------------------------------------------------
 
-const runs: Run = (program, args) =>
-  outputOf(program, args, {
-    timeout: LOOK_MS,
-    maxBuffer: 16 * 1024 * 1024,
-    // The month of a date in English.
-    env: { ...process.env, LC_ALL: "C" },
-  });
+const runs: Run = (program, args) => {
+  // `ps` writes the month of a date in English, and the letters of every language as they are: with
+  // "C" for all of it, a data folder with a Korean name comes back in a notation of its own.
+  const env: NodeJS.ProcessEnv = { ...process.env, LC_TIME: "C", LC_CTYPE: "UTF-8" };
+  delete env.LC_ALL;
+  return outputOf(program, args, { timeout: LOOK_MS, maxBuffer: 16 * 1024 * 1024, env });
+};
 
 export function systemOf(platform: Platform): System {
   const uid = process.getuid?.() ?? 0;

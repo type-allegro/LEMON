@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const windows = process.platform === "win32";
-const system = windows ? "windows" : process.platform;
+const mac = process.platform === "darwin";
+const system = windows ? "windows" : mac ? "macos" : process.platform;
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const name = `lemonade-${version}-${system}-${process.arch}`;
 const stage = join(root, "out", name);
@@ -32,29 +33,35 @@ const every = (folder) =>
 rmSync(stage, { recursive: true, force: true });
 if (run(process.execPath, ["scripts/package.mjs", "--debug"])) {
   const suffix = windows ? ".exe" : "";
+  // On macOS the program and what belongs to it lie in the bundle, and the guides beside it.
+  const bundle = mac ? "LEMON.app/Contents/" : "";
+  const program = bundle + (mac ? "MacOS/" : "") + "lemonade-app" + suffix;
+  const resources = mac ? bundle + "Resources/" : "resources/";
+  const texts = mac ? resources : "";
   const files = new Set(every(stage));
   for (const needed of [
-    "lemonade-app" + suffix,
-    "resources/bin/lemonade-host" + suffix,
-    "resources/app/package.json",
-    "resources/app/dist/app/desktop/main.js",
-    "resources/app/dist/app/desktop/preload.cjs",
-    "resources/app/dist/ui/index.html",
+    program,
+    resources + "bin/lemonade-host" + suffix,
+    resources + "app/package.json",
+    resources + "app/dist/app/desktop/main.js",
+    resources + "app/dist/app/desktop/preload.cjs",
+    resources + "app/dist/ui/index.html",
     "INSTALL.md",
     "INSTALL.ko.md",
-    "LICENSE",
-    "LICENSES.chromium.html",
-    "THIRD-PARTY-NOTICES.txt",
-    "lemonade-build.json",
+    texts + "LICENSE",
+    texts + "LICENSES.chromium.html",
+    texts + "THIRD-PARTY-NOTICES.txt",
+    texts + "lemonade-build.json",
   ])
     if (!files.has(needed)) problems.push("the package has no " + needed);
   for (const file of files)
     if (/\.(test|e2e)\.|\.tsx?$|\.map$|node_modules|default_app/.test(file))
       problems.push("the package should not have " + file);
-  if (!existsSync(join(root, "out", name + (windows ? "-setup.exe" : ".tar.gz") + ".sha256")))
+  const archive = name + (windows ? "-setup.exe" : mac ? ".dmg" : ".tar.gz");
+  if (!existsSync(join(root, "out", archive + ".sha256")))
     problems.push("the archive has no .sha256");
   run(process.execPath, ["tests/e2e/run.mjs", "window"], {
-    LEMONADE_TEST_APP: join(stage, "lemonade-app" + suffix),
+    LEMONADE_TEST_APP: join(stage, program),
   });
 }
 for (const problem of problems) console.error("package-smoke: " + problem);
