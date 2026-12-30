@@ -182,6 +182,17 @@ function fixDate(now: number): void {
 /** The mode of a page with parts: that of the address, so Lite and Pro sizes can both be seen. */
 const DEFAULT_ADDRESS = "lite:ask";
 
+/**
+ * Runs in the page before anything else. The tests press Ctrl and read Ctrl, the keys of Linux and
+ * Windows. The browser of a Mac says that it is on one, and the page would wait for Cmd there
+ * (ui/state/keys.ts): it is told the system of the tests. What the page does on a Mac is tried in
+ * access/system.test.mjs on every computer, and the browser's own keys for a text are in keys.ts.
+ */
+function keysOfTheTests(): void {
+  if (navigator.platform.startsWith("Mac"))
+    Object.defineProperty(Navigator.prototype, "platform", { get: () => "Linux x86_64" });
+}
+
 /** `bars`: with the scroll bars of the theme, which the browser of the tests does not draw by itself. */
 export async function openHarness({ bars = false } = {}): Promise<Harness> {
   const { server, origin } = await serve(await builtPages());
@@ -236,6 +247,7 @@ export async function openHarness({ bars = false } = {}): Promise<Harness> {
       if (!request.url().startsWith(origin) && !request.url().startsWith("data:"))
         problems.push(`outside: ${request.url()}`);
     });
+    await page.addInitScript(keysOfTheTests);
     if (frames) await page.addInitScript(fixDate, sample.now);
     else await page.clock.setFixedTime(sample.now);
     if (made) await page.exposeFunction("madeHost", made.answer);

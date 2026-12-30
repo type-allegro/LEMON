@@ -1,6 +1,7 @@
 // The commit of the files of a set (ui/git/CommitBox.tsx, docs/inside.md section 7), alone on a page.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { TEXT_END } from "../keys.ts";
 import { FILES, pause, REFUSED, STATES } from "./states.ts";
 import {
   buttonsOf,
@@ -101,7 +102,7 @@ describe("the commit", { concurrency: 4 }, () => {
       open(["commit"], { look }, async (view, page) => {
         const box = part(page, "commit");
         await field(page, "commit").focus();
-        await page.keyboard.press("Control+End");
+        await page.keyboard.press(TEXT_END);
         await page.keyboard.press("Enter");
         await page.keyboard.type("The three commands share it");
         assert.deepEqual(await sent(view, "git.commit"), []);

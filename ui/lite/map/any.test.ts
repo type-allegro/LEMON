@@ -9,16 +9,23 @@ import { layout } from "./layout.ts";
 const parts = (count: number, size: number): [number, number][] =>
   Array.from({ length: count }, (_, i) => [i * size + 1, (i + 1) * size]);
 
+/** 400 plans are checked in one test, which a slow computer beside other tests does in some seconds. */
+const LONG = 60_000;
+
 describe("made-up plans of 1 to 400 steps", () => {
-  it.each(parts(8, 400))("nothing touches and all of it is there, %i to %i", (first, last) => {
-    for (let seed = first; seed <= last; seed++) {
-      const roll = dice(seed);
-      const plan = invented(roll);
-      const seen = inventedView(roll, plan);
-      const map = layout(plan, seen);
-      expect([...touching(map), ...untrue(map, plan, seen)], "seed " + seed).toEqual([]);
-    }
-  });
+  it.each(parts(8, 400))(
+    "nothing touches and all of it is there, %i to %i",
+    (first, last) => {
+      for (let seed = first; seed <= last; seed++) {
+        const roll = dice(seed);
+        const plan = invented(roll);
+        const seen = inventedView(roll, plan);
+        const map = layout(plan, seen);
+        expect([...touching(map), ...untrue(map, plan, seen)], "seed " + seed).toEqual([]);
+      }
+    },
+    LONG,
+  );
 });
 
 describe("speed", () => {

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { TEXT_END } from "../keys.ts";
 import {
   AFTER,
   ahead,
@@ -55,7 +56,7 @@ for (const [name, screen] of Object.entries(SCREENS)) {
         assert.equal(await field(page).inputValue(), TITLE);
         assert.equal(await push(page).count(), 0);
         await tabTo(page, `${place} textarea`);
-        await page.keyboard.press("Control+End");
+        await page.keyboard.press(TEXT_END);
         await page.keyboard.type(" of the reports");
         await page.keyboard.press("Control+Enter");
         await told(page, `Committed as ${MADE}`);

@@ -5,7 +5,7 @@
       {
         "actor": "claude-code",
         "confirmed": null,
-        "created": 1797602520120,
+        "created": 1797602520132,
         "episode": 1,
         "event": 20,
         "id": 1,
@@ -19,16 +19,16 @@
         "status": "assumption",
         "supersedes": null,
         "value": "On the 1st, local time",
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "editing": {
       "added": 2,
-      "at": 1797602522820,
+      "at": 1797602522765,
       "deleted": false,
       "diff": "@@ -1,1 +1,2 @@\n+const { over } = require(\"./limits.js\");\n const { cents } = require(\"./money.js\");\n@@ -4,2 +5,3 @@\n   ledger.push(amount);\n+  if (over(amount, 10000)) console.warn(\"Over the monthly limit.\");\n   return cents(amount);\n",
       "episode": 1,
-      "event": 83,
+      "event": 84,
       "more": 0,
       "path": "src/add.js",
       "removed": 0,
@@ -48,7 +48,7 @@
         "id": 1,
         "instruction": 5,
         "number": 1,
-        "seq": 83,
+        "seq": 84,
         "session": 1,
         "started": 1797602520000,
         "state": "running",
@@ -56,9 +56,9 @@
         "verification": {
           "checks": [
             {
-              "at": 1797602522075,
+              "at": 1797602522015,
               "command": "npm test",
-              "event": 67,
+              "event": 68,
               "exitCode": 0,
               "failed": false
             }
@@ -66,7 +66,7 @@
           "state": "stale"
         },
         "via": "lemon",
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "events": [
@@ -89,7 +89,7 @@
         "step": null,
         "summary": "Session started",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
@@ -110,11 +110,11 @@
         "step": null,
         "summary": "Prompt: Warn me when a category goes over its monthly limit",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520120,
+        "at": 1797602520132,
         "call": null,
         "confidence": null,
         "detail": {
@@ -131,11 +131,11 @@
         "step": 2,
         "summary": "Assumed: Monthly reset",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520009,
+        "at": 1797602520015,
         "call": null,
         "confidence": null,
         "detail": {
@@ -159,11 +159,11 @@
         "step": null,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520057,
+        "at": 1797602520068,
         "call": null,
         "confidence": null,
         "detail": {
@@ -187,11 +187,11 @@
         "step": 1,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520097,
+        "at": 1797602520109,
         "call": "toolu_read",
         "confidence": null,
         "detail": {
@@ -207,11 +207,11 @@
         "step": 2,
         "summary": "Read src/add.js",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520098,
+        "at": 1797602520109,
         "call": null,
         "confidence": null,
         "detail": {
@@ -235,11 +235,11 @@
         "step": 2,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520138,
+        "at": 1797602520150,
         "call": null,
         "confidence": null,
         "detail": {
@@ -256,18 +256,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 34,
+        "id": 38,
         "kind": "usage",
-        "seq": 34,
+        "seq": 38,
         "session": 1,
         "step": 2,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520885,
+        "at": 1797602520898,
         "call": null,
         "confidence": null,
         "detail": {
@@ -284,18 +284,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 40,
+        "id": 44,
         "kind": "usage",
-        "seq": 40,
+        "seq": 44,
         "session": 1,
         "step": 3,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
+        "at": 1797602520939,
         "call": null,
         "confidence": null,
         "detail": {
@@ -319,12 +319,12 @@
         "step": 4,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
-        "call": "toolu_01d060e9a8d7604053943b0b",
+        "at": 1797602520939,
+        "call": "toolu_019081b06851c845feacacf5",
         "confidence": {
           "level": "exact",
           "percent": null,
@@ -351,12 +351,12 @@
         "step": 4,
         "summary": "Edited src/limits.js (+1 -0)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
-        "call": "toolu_013b369e3bc572483d81d137",
+        "at": 1797602520939,
+        "call": "toolu_0104212fa20f0a4b0785ca15",
         "confidence": null,
         "detail": {
           "check": true,
@@ -386,11 +386,11 @@
           "code": "summary.command.ran",
           "text": "Ran npm test (exit 1)"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
+        "at": 1797602520939,
         "call": null,
         "confidence": null,
         "detail": {
@@ -414,11 +414,11 @@
         "step": 4,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521933,
+        "at": 1797602521870,
         "call": null,
         "confidence": null,
         "detail": {
@@ -435,18 +435,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 61,
+        "id": 58,
         "kind": "usage",
-        "seq": 61,
+        "seq": 58,
         "session": 1,
         "step": 5,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521973,
+        "at": 1797602521912,
         "call": null,
         "confidence": null,
         "detail": {
@@ -463,19 +463,19 @@
         },
         "episode": 1,
         "files": [],
-        "id": 63,
+        "id": 64,
         "kind": "usage",
-        "seq": 63,
+        "seq": 64,
         "session": 1,
         "step": 6,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521974,
-        "call": "toolu_011f261a031ad84e3a939898",
+        "at": 1797602521912,
+        "call": "toolu_0192ba33db7bdc4e649ef502",
         "confidence": {
           "level": "exact",
           "percent": null,
@@ -494,19 +494,19 @@
         },
         "episode": 1,
         "files": ["src/limits.js"],
-        "id": 64,
+        "id": 65,
         "kind": "edit",
-        "seq": 64,
+        "seq": 65,
         "session": 1,
         "step": 6,
         "summary": "Edited src/limits.js (+1 -1)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521974,
-        "call": "toolu_0121d40861b3fd43f6ad5ab8",
+        "at": 1797602521913,
+        "call": "toolu_01c83931969af84c6babd464",
         "confidence": null,
         "detail": {
           "check": true,
@@ -521,9 +521,9 @@
         },
         "episode": 1,
         "files": [],
-        "id": 67,
+        "id": 68,
         "kind": "command",
-        "seq": 70,
+        "seq": 71,
         "session": 1,
         "step": 7,
         "summary": "Ran npm test (passed)",
@@ -535,11 +535,11 @@
           "code": "summary.command.ran",
           "text": "Ran npm test (passed)"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521974,
+        "at": 1797602521913,
         "call": null,
         "confidence": null,
         "detail": {
@@ -556,18 +556,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 69,
+        "id": 70,
         "kind": "usage",
-        "seq": 69,
+        "seq": 70,
         "session": 1,
         "step": 7,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522779,
+        "at": 1797602522724,
         "call": null,
         "confidence": null,
         "detail": {
@@ -584,18 +584,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 79,
+        "id": 80,
         "kind": "usage",
-        "seq": 79,
+        "seq": 80,
         "session": 1,
         "step": 9,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522820,
+        "at": 1797602522765,
         "call": null,
         "confidence": null,
         "detail": {
@@ -612,19 +612,19 @@
         },
         "episode": 1,
         "files": [],
-        "id": 81,
+        "id": 82,
         "kind": "usage",
-        "seq": 81,
+        "seq": 82,
         "session": 1,
         "step": 10,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522820,
-        "call": "toolu_018d3f0019d92742d991d2f2",
+        "at": 1797602522765,
+        "call": "toolu_01324c32f5a3b04f55bc830b",
         "confidence": {
           "level": "exact",
           "percent": null,
@@ -643,20 +643,20 @@
         },
         "episode": 1,
         "files": ["src/add.js"],
-        "id": 83,
+        "id": 84,
         "kind": "edit",
-        "seq": 83,
+        "seq": 84,
         "session": 1,
         "step": 10,
         "summary": "Edited src/add.js (+2 -0)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "questions": [],
     "session": {
       "actor": "claude-code",
-      "agentSession": "969db0c7-8620-476e-a11b-6f6d9011db72",
+      "agentSession": "14ae3b9b-8cbd-46e3-8b65-cde959e41fca",
       "branch": "main",
       "control": "driven",
       "counts": {
@@ -680,7 +680,7 @@
         "path": "src/add.js",
         "provenance": "claim",
         "runs": [],
-        "since": 1797602522820,
+        "since": 1797602522765,
         "text": {
           "args": {
             "step": 3,
@@ -732,7 +732,7 @@
         "mode": "direct",
         "model": "claude-haiku-5-5",
         "paused": false,
-        "pid": 2774939,
+        "pid": 1291544,
         "started": 1797602520000,
         "state": "running",
         "tools": {
@@ -745,13 +745,13 @@
       "risk": 0,
       "risks": [],
       "run": null,
-      "seq": 86,
+      "seq": 87,
       "started": 1797602520000,
       "state": "running",
       "title": "Warn me when a category goes over its monthly limit",
       "tool": "claude-code",
       "tree": "",
-      "updated": 1797602522820,
+      "updated": 1797602522765,
       "usage": {
         "billing": "subscription",
         "cacheRead": 328668,
@@ -783,21 +783,21 @@
       "verification": {
         "checks": [
           {
-            "at": 1797602522075,
+            "at": 1797602522015,
             "command": "npm test",
-            "event": 67,
+            "event": 68,
             "exitCode": 0,
             "failed": false
           }
         ],
         "state": "stale"
       },
-      "workspace": "06735adebaaa464f"
+      "workspace": "a00c7891ee247fdc"
     },
     "signals": [],
     "steps": [
       {
-        "at": 1797602520039,
+        "at": 1797602520059,
         "episode": 1,
         "events": [],
         "id": 1,
@@ -830,7 +830,7 @@
         "textCode": null
       },
       {
-        "at": 1797602520080,
+        "at": 1797602520091,
         "episode": 1,
         "events": [],
         "id": 2,
@@ -847,7 +847,7 @@
         "textCode": null
       },
       {
-        "at": 1797602520163,
+        "at": 1797602520174,
         "episode": 1,
         "events": [],
         "id": 3,
@@ -855,7 +855,7 @@
         "kind": "decision",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 37,
+        "seq": 35,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -864,7 +864,7 @@
         "textCode": null
       },
       {
-        "at": 1797602520909,
+        "at": 1797602520933,
         "episode": 1,
         "events": [],
         "id": 4,
@@ -888,7 +888,7 @@
         "kind": "plan",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 43,
+        "seq": 41,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -897,7 +897,7 @@
         "textCode": null
       },
       {
-        "at": 1797602521228,
+        "at": 1797602521161,
         "episode": 1,
         "events": [50],
         "id": 5,
@@ -921,7 +921,7 @@
         }
       },
       {
-        "at": 1797602521953,
+        "at": 1797602521895,
         "episode": 1,
         "events": [],
         "id": 6,
@@ -929,7 +929,7 @@
         "kind": "cause",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 58,
+        "seq": 61,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -938,15 +938,15 @@
         "textCode": null
       },
       {
-        "at": 1797602522075,
+        "at": 1797602522015,
         "episode": 1,
-        "events": [67],
+        "events": [68],
         "id": 9,
         "items": [],
         "kind": "verify",
         "kindBy": "lemon",
         "provenance": "fact",
-        "seq": 73,
+        "seq": 74,
         "session": 1,
         "source": "event",
         "status": null,
@@ -961,15 +961,15 @@
         }
       },
       {
-        "at": 1797602522075,
+        "at": 1797602522015,
         "episode": 1,
-        "events": [50, 64, 67],
+        "events": [50, 65, 68],
         "id": 8,
         "items": [],
         "kind": "fixed",
         "kindBy": "lemon",
         "provenance": "inference",
-        "seq": 72,
+        "seq": 73,
         "session": 1,
         "source": "rule:fixed",
         "status": null,
@@ -980,14 +980,14 @@
             "check": "npm test",
             "count": 1,
             "paths": "src/limits.js",
-            "slot": "check:67"
+            "slot": "check:68"
           },
           "code": "steps.fixed",
           "text": "Fixed: npm test passes after editing 1 file (src/limits.js)"
         }
       },
       {
-        "at": 1797602522808,
+        "at": 1797602522752,
         "episode": 1,
         "events": [],
         "id": 10,
@@ -1011,7 +1011,7 @@
         "kind": "plan",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 76,
+        "seq": 77,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -1020,15 +1020,15 @@
         "textCode": null
       },
       {
-        "at": 1797602522820,
+        "at": 1797602522765,
         "episode": 1,
-        "events": [48, 64, 83],
+        "events": [48, 65, 84],
         "id": 7,
         "items": [],
         "kind": "progress",
         "kindBy": "lemon",
         "provenance": "inference",
-        "seq": 85,
+        "seq": 86,
         "session": 1,
         "source": "rule:editing-module",
         "status": null,
@@ -1064,17 +1064,17 @@
         },
         "episode": 2,
         "host": "local",
-        "id": "a-277468799d5640cc",
+        "id": "a-e6f9f63c8fab419e",
         "kind": "command",
         "reason": null,
-        "requested": 1797602523012,
+        "requested": 1797602523015,
         "risk": [
           {
-            "approval": "a-277468799d5640cc",
-            "at": 1797602523012,
+            "approval": "a-e6f9f63c8fab419e",
+            "at": 1797602523015,
             "command": "npm install date-fns@4",
             "event": null,
-            "id": "r-6a9963499c1cb65e",
+            "id": "r-155bff7ff79efb7f",
             "kind": "network",
             "path": null,
             "severity": "warn",
@@ -1087,11 +1087,11 @@
             }
           },
           {
-            "approval": "a-277468799d5640cc",
-            "at": 1797602523012,
+            "approval": "a-e6f9f63c8fab419e",
+            "at": 1797602523015,
             "command": "npm install date-fns@4",
             "event": null,
-            "id": "r-efc074cdba8491d9",
+            "id": "r-e41295ae061aa8d0",
             "kind": "dependencies",
             "path": null,
             "severity": "warn",
@@ -1106,7 +1106,7 @@
           }
         ],
         "rule": null,
-        "seq": 98,
+        "seq": 99,
         "session": 1,
         "state": "pending",
         "title": {
@@ -1118,14 +1118,14 @@
         },
         "tool": "claude-code",
         "toolName": "Bash",
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "decisions": [
       {
         "actor": "claude-code",
         "confirmed": null,
-        "created": 1797602520120,
+        "created": 1797602520132,
         "episode": 1,
         "event": 20,
         "id": 1,
@@ -1139,16 +1139,16 @@
         "status": "assumption",
         "supersedes": null,
         "value": "On the 1st, local time",
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "editing": {
       "added": 2,
-      "at": 1797602522820,
+      "at": 1797602522765,
       "deleted": false,
       "diff": "@@ -1,1 +1,2 @@\n+const { over } = require(\"./limits.js\");\n const { cents } = require(\"./money.js\");\n@@ -4,2 +5,3 @@\n   ledger.push(amount);\n+  if (over(amount, 10000)) console.warn(\"Over the monthly limit.\");\n   return cents(amount);\n",
       "episode": 1,
-      "event": 83,
+      "event": 84,
       "more": 0,
       "path": "src/add.js",
       "removed": 0,
@@ -1164,11 +1164,11 @@
           "edits": 3,
           "failures": 1
         },
-        "ended": 1797602522949,
+        "ended": 1797602522951,
         "id": 1,
         "instruction": 5,
         "number": 1,
-        "seq": 87,
+        "seq": 88,
         "session": 1,
         "started": 1797602520000,
         "state": "done",
@@ -1176,9 +1176,9 @@
         "verification": {
           "checks": [
             {
-              "at": 1797602522075,
+              "at": 1797602522015,
               "command": "npm test",
-              "event": 67,
+              "event": 68,
               "exitCode": 0,
               "failed": false
             }
@@ -1186,7 +1186,7 @@
           "state": "stale"
         },
         "via": "lemon",
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
@@ -1197,11 +1197,11 @@
         },
         "ended": null,
         "id": 2,
-        "instruction": 87,
+        "instruction": 88,
         "number": 2,
-        "seq": 103,
+        "seq": 104,
         "session": 1,
-        "started": 1797602522949,
+        "started": 1797602522951,
         "state": "running",
         "title": "Only the month functions, please",
         "verification": {
@@ -1209,7 +1209,7 @@
           "state": "none"
         },
         "via": "steer",
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "events": [
@@ -1232,7 +1232,7 @@
         "step": null,
         "summary": "Session started",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
@@ -1253,11 +1253,11 @@
         "step": null,
         "summary": "Prompt: Warn me when a category goes over its monthly limit",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520120,
+        "at": 1797602520132,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1274,11 +1274,11 @@
         "step": 2,
         "summary": "Assumed: Monthly reset",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520009,
+        "at": 1797602520015,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1302,11 +1302,11 @@
         "step": null,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520057,
+        "at": 1797602520068,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1330,11 +1330,11 @@
         "step": 1,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520097,
+        "at": 1797602520109,
         "call": "toolu_read",
         "confidence": null,
         "detail": {
@@ -1350,11 +1350,11 @@
         "step": 2,
         "summary": "Read src/add.js",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520098,
+        "at": 1797602520109,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1378,11 +1378,11 @@
         "step": 2,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520138,
+        "at": 1797602520150,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1399,18 +1399,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 34,
+        "id": 38,
         "kind": "usage",
-        "seq": 34,
+        "seq": 38,
         "session": 1,
         "step": 2,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520885,
+        "at": 1797602520898,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1427,18 +1427,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 40,
+        "id": 44,
         "kind": "usage",
-        "seq": 40,
+        "seq": 44,
         "session": 1,
         "step": 3,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
+        "at": 1797602520939,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1462,12 +1462,12 @@
         "step": 4,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
-        "call": "toolu_01d060e9a8d7604053943b0b",
+        "at": 1797602520939,
+        "call": "toolu_019081b06851c845feacacf5",
         "confidence": {
           "level": "exact",
           "percent": null,
@@ -1494,12 +1494,12 @@
         "step": 4,
         "summary": "Edited src/limits.js (+1 -0)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
-        "call": "toolu_013b369e3bc572483d81d137",
+        "at": 1797602520939,
+        "call": "toolu_0104212fa20f0a4b0785ca15",
         "confidence": null,
         "detail": {
           "check": true,
@@ -1529,11 +1529,11 @@
           "code": "summary.command.ran",
           "text": "Ran npm test (exit 1)"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602520926,
+        "at": 1797602520939,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1557,11 +1557,11 @@
         "step": 4,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521933,
+        "at": 1797602521870,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1578,18 +1578,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 61,
+        "id": 58,
         "kind": "usage",
-        "seq": 61,
+        "seq": 58,
         "session": 1,
         "step": 5,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521973,
+        "at": 1797602521912,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1606,19 +1606,19 @@
         },
         "episode": 1,
         "files": [],
-        "id": 63,
+        "id": 64,
         "kind": "usage",
-        "seq": 63,
+        "seq": 64,
         "session": 1,
         "step": 6,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521974,
-        "call": "toolu_011f261a031ad84e3a939898",
+        "at": 1797602521912,
+        "call": "toolu_0192ba33db7bdc4e649ef502",
         "confidence": {
           "level": "exact",
           "percent": null,
@@ -1637,19 +1637,19 @@
         },
         "episode": 1,
         "files": ["src/limits.js"],
-        "id": 64,
+        "id": 65,
         "kind": "edit",
-        "seq": 64,
+        "seq": 65,
         "session": 1,
         "step": 6,
         "summary": "Edited src/limits.js (+1 -1)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521974,
-        "call": "toolu_0121d40861b3fd43f6ad5ab8",
+        "at": 1797602521913,
+        "call": "toolu_01c83931969af84c6babd464",
         "confidence": null,
         "detail": {
           "check": true,
@@ -1664,9 +1664,9 @@
         },
         "episode": 1,
         "files": [],
-        "id": 67,
+        "id": 68,
         "kind": "command",
-        "seq": 70,
+        "seq": 71,
         "session": 1,
         "step": 7,
         "summary": "Ran npm test (passed)",
@@ -1678,11 +1678,11 @@
           "code": "summary.command.ran",
           "text": "Ran npm test (passed)"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602521974,
+        "at": 1797602521913,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1699,18 +1699,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 69,
+        "id": 70,
         "kind": "usage",
-        "seq": 69,
+        "seq": 70,
         "session": 1,
         "step": 7,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522779,
+        "at": 1797602522724,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1727,18 +1727,18 @@
         },
         "episode": 1,
         "files": [],
-        "id": 79,
+        "id": 80,
         "kind": "usage",
-        "seq": 79,
+        "seq": 80,
         "session": 1,
         "step": 9,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522820,
+        "at": 1797602522765,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1755,19 +1755,19 @@
         },
         "episode": 1,
         "files": [],
-        "id": 81,
+        "id": 82,
         "kind": "usage",
-        "seq": 81,
+        "seq": 82,
         "session": 1,
         "step": 10,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522820,
-        "call": "toolu_018d3f0019d92742d991d2f2",
+        "at": 1797602522765,
+        "call": "toolu_01324c32f5a3b04f55bc830b",
         "confidence": {
           "level": "exact",
           "percent": null,
@@ -1786,18 +1786,18 @@
         },
         "episode": 1,
         "files": ["src/add.js"],
-        "id": 83,
+        "id": 84,
         "kind": "edit",
-        "seq": 83,
+        "seq": 84,
         "session": 1,
         "step": 10,
         "summary": "Edited src/add.js (+2 -0)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522949,
+        "at": 1797602522951,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1807,31 +1807,31 @@
         },
         "episode": 2,
         "files": [],
-        "id": 87,
+        "id": 88,
         "kind": "prompt",
-        "seq": 87,
+        "seq": 88,
         "session": 1,
         "step": null,
         "summary": "Prompt: Only the month functions, please",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602523012,
-        "call": "toolu_01ddf5da3a4d5c4ea889033a",
+        "at": 1797602523015,
+        "call": "toolu_01d58d660664c642ba9d40c5",
         "confidence": null,
         "detail": {
-          "approval": "a-277468799d5640cc",
+          "approval": "a-e6f9f63c8fab419e",
           "decision": null,
           "kind": "approval",
           "phase": "requested"
         },
         "episode": 2,
         "files": [],
-        "id": 100,
+        "id": 101,
         "kind": "approval",
-        "seq": 100,
+        "seq": 101,
         "session": 1,
         "step": 12,
         "summary": "Run npm install date-fns@4",
@@ -1842,11 +1842,11 @@
           "code": "approval.title.run",
           "text": "Run npm install date-fns@4"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522950,
+        "at": 1797602522952,
         "call": null,
         "confidence": null,
         "detail": {
@@ -1863,19 +1863,19 @@
         },
         "episode": 2,
         "files": [],
-        "id": 102,
+        "id": 103,
         "kind": "usage",
-        "seq": 102,
+        "seq": 103,
         "session": 1,
         "step": 11,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522991,
-        "call": "toolu_01ddf5da3a4d5c4ea889033a",
+        "at": 1797602522993,
+        "call": "toolu_01d58d660664c642ba9d40c5",
         "confidence": null,
         "detail": {
           "check": false,
@@ -1890,9 +1890,9 @@
         },
         "episode": 2,
         "files": [],
-        "id": 103,
+        "id": 104,
         "kind": "command",
-        "seq": 103,
+        "seq": 104,
         "session": 1,
         "step": 12,
         "summary": "Waiting for approval to run npm install date-fns@4",
@@ -1903,21 +1903,21 @@
           "code": "summary.command.asked",
           "text": "Waiting for approval to run npm install date-fns@4"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522991,
-        "call": "toolu_01ddf5da3a4d5c4ea889033a",
+        "at": 1797602522993,
+        "call": "toolu_01d58d660664c642ba9d40c5",
         "confidence": null,
         "detail": {
           "kind": "risk",
           "signal": {
-            "approval": null,
-            "at": 1797602522991,
+            "approval": "a-e6f9f63c8fab419e",
+            "at": 1797602522993,
             "command": "npm install date-fns@4",
-            "event": 103,
-            "id": "r-6a9963499c1cb65e",
+            "event": 104,
+            "id": "r-155bff7ff79efb7f",
             "kind": "network",
             "path": null,
             "severity": "warn",
@@ -1932,9 +1932,9 @@
         },
         "episode": 2,
         "files": [],
-        "id": 105,
+        "id": 106,
         "kind": "risk",
-        "seq": 105,
+        "seq": 106,
         "session": 1,
         "step": 12,
         "summary": "Network command: npm install",
@@ -1945,21 +1945,21 @@
           "code": "risk.network.command",
           "text": "Network command: npm install"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522991,
-        "call": "toolu_01ddf5da3a4d5c4ea889033a",
+        "at": 1797602522993,
+        "call": "toolu_01d58d660664c642ba9d40c5",
         "confidence": null,
         "detail": {
           "kind": "risk",
           "signal": {
-            "approval": null,
-            "at": 1797602522991,
+            "approval": "a-e6f9f63c8fab419e",
+            "at": 1797602522993,
             "command": "npm install date-fns@4",
-            "event": 103,
-            "id": "r-efc074cdba8491d9",
+            "event": 104,
+            "id": "r-e41295ae061aa8d0",
             "kind": "dependencies",
             "path": null,
             "severity": "warn",
@@ -1975,9 +1975,9 @@
         },
         "episode": 2,
         "files": [],
-        "id": 107,
+        "id": 108,
         "kind": "risk",
-        "seq": 107,
+        "seq": 108,
         "session": 1,
         "step": 12,
         "summary": "Changes package.json and package-lock.json",
@@ -1989,11 +1989,11 @@
           "code": "risk.dependencies.two",
           "text": "Changes package.json and package-lock.json"
         },
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       },
       {
         "actor": "claude-code",
-        "at": 1797602522991,
+        "at": 1797602522993,
         "call": null,
         "confidence": null,
         "detail": {
@@ -2010,20 +2010,20 @@
         },
         "episode": 2,
         "files": [],
-        "id": 109,
+        "id": 110,
         "kind": "usage",
-        "seq": 109,
+        "seq": 110,
         "session": 1,
         "step": 12,
         "summary": "Used 27616 tokens (claude-haiku-5-5)",
         "summaryCode": null,
-        "workspace": "06735adebaaa464f"
+        "workspace": "a00c7891ee247fdc"
       }
     ],
     "questions": [],
     "session": {
       "actor": "claude-code",
-      "agentSession": "969db0c7-8620-476e-a11b-6f6d9011db72",
+      "agentSession": "14ae3b9b-8cbd-46e3-8b65-cde959e41fca",
       "branch": "main",
       "control": "driven",
       "counts": {
@@ -2042,12 +2042,12 @@
       "model": "claude-haiku-5-5",
       "now": {
         "activity": "approval",
-        "approval": "a-277468799d5640cc",
+        "approval": "a-e6f9f63c8fab419e",
         "command": null,
         "path": "src/add.js",
         "provenance": "fact",
-        "runs": [103],
-        "since": 1797602523012,
+        "runs": [104],
+        "since": 1797602523015,
         "text": {
           "args": {
             "command": "npm install date-fns@4"
@@ -2097,7 +2097,7 @@
         "mode": "direct",
         "model": "claude-haiku-5-5",
         "paused": false,
-        "pid": 2774939,
+        "pid": 1291544,
         "started": 1797602520000,
         "state": "waiting",
         "tools": {
@@ -2136,13 +2136,13 @@
         }
       ],
       "run": null,
-      "seq": 111,
+      "seq": 112,
       "started": 1797602520000,
       "state": "running",
       "title": "Warn me when a category goes over its monthly limit",
       "tool": "claude-code",
       "tree": "",
-      "updated": 1797602523015,
+      "updated": 1797602523018,
       "usage": {
         "billing": "subscription",
         "cacheRead": 383446,
@@ -2174,24 +2174,24 @@
       "verification": {
         "checks": [
           {
-            "at": 1797602522075,
+            "at": 1797602522015,
             "command": "npm test",
-            "event": 67,
+            "event": 68,
             "exitCode": 0,
             "failed": false
           }
         ],
         "state": "stale"
       },
-      "workspace": "06735adebaaa464f"
+      "workspace": "a00c7891ee247fdc"
     },
     "signals": [
       {
-        "approval": "a-277468799d5640cc",
-        "at": 1797602522991,
+        "approval": "a-e6f9f63c8fab419e",
+        "at": 1797602522993,
         "command": "npm install date-fns@4",
-        "event": 103,
-        "id": "r-6a9963499c1cb65e",
+        "event": 104,
+        "id": "r-155bff7ff79efb7f",
         "kind": "network",
         "path": null,
         "severity": "warn",
@@ -2204,11 +2204,11 @@
         }
       },
       {
-        "approval": "a-277468799d5640cc",
-        "at": 1797602522991,
+        "approval": "a-e6f9f63c8fab419e",
+        "at": 1797602522993,
         "command": "npm install date-fns@4",
-        "event": 103,
-        "id": "r-efc074cdba8491d9",
+        "event": 104,
+        "id": "r-e41295ae061aa8d0",
         "kind": "dependencies",
         "path": null,
         "severity": "warn",
@@ -2224,7 +2224,7 @@
     ],
     "steps": [
       {
-        "at": 1797602520039,
+        "at": 1797602520059,
         "episode": 1,
         "events": [],
         "id": 1,
@@ -2257,7 +2257,7 @@
         "textCode": null
       },
       {
-        "at": 1797602520080,
+        "at": 1797602520091,
         "episode": 1,
         "events": [],
         "id": 2,
@@ -2274,7 +2274,7 @@
         "textCode": null
       },
       {
-        "at": 1797602520163,
+        "at": 1797602520174,
         "episode": 1,
         "events": [],
         "id": 3,
@@ -2282,7 +2282,7 @@
         "kind": "decision",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 37,
+        "seq": 35,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -2291,7 +2291,7 @@
         "textCode": null
       },
       {
-        "at": 1797602520909,
+        "at": 1797602520933,
         "episode": 1,
         "events": [],
         "id": 4,
@@ -2315,7 +2315,7 @@
         "kind": "plan",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 43,
+        "seq": 41,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -2324,7 +2324,7 @@
         "textCode": null
       },
       {
-        "at": 1797602521228,
+        "at": 1797602521161,
         "episode": 1,
         "events": [50],
         "id": 5,
@@ -2348,7 +2348,7 @@
         }
       },
       {
-        "at": 1797602521953,
+        "at": 1797602521895,
         "episode": 1,
         "events": [],
         "id": 6,
@@ -2356,7 +2356,7 @@
         "kind": "cause",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 58,
+        "seq": 61,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -2365,15 +2365,15 @@
         "textCode": null
       },
       {
-        "at": 1797602522075,
+        "at": 1797602522015,
         "episode": 1,
-        "events": [67],
+        "events": [68],
         "id": 9,
         "items": [],
         "kind": "verify",
         "kindBy": "lemon",
         "provenance": "fact",
-        "seq": 73,
+        "seq": 74,
         "session": 1,
         "source": "event",
         "status": null,
@@ -2388,15 +2388,15 @@
         }
       },
       {
-        "at": 1797602522075,
+        "at": 1797602522015,
         "episode": 1,
-        "events": [50, 64, 67],
+        "events": [50, 65, 68],
         "id": 8,
         "items": [],
         "kind": "fixed",
         "kindBy": "lemon",
         "provenance": "inference",
-        "seq": 72,
+        "seq": 73,
         "session": 1,
         "source": "rule:fixed",
         "status": null,
@@ -2407,14 +2407,14 @@
             "check": "npm test",
             "count": 1,
             "paths": "src/limits.js",
-            "slot": "check:67"
+            "slot": "check:68"
           },
           "code": "steps.fixed",
           "text": "Fixed: npm test passes after editing 1 file (src/limits.js)"
         }
       },
       {
-        "at": 1797602522808,
+        "at": 1797602522752,
         "episode": 1,
         "events": [],
         "id": 10,
@@ -2438,7 +2438,7 @@
         "kind": "plan",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 76,
+        "seq": 77,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -2447,15 +2447,15 @@
         "textCode": null
       },
       {
-        "at": 1797602522820,
+        "at": 1797602522765,
         "episode": 1,
-        "events": [48, 64, 83],
+        "events": [48, 65, 84],
         "id": 7,
         "items": [],
         "kind": "progress",
         "kindBy": "lemon",
         "provenance": "inference",
-        "seq": 85,
+        "seq": 86,
         "session": 1,
         "source": "rule:editing-module",
         "status": null,
@@ -2472,15 +2472,15 @@
         }
       },
       {
-        "at": 1797602522949,
+        "at": 1797602522951,
         "episode": 2,
-        "events": [87],
+        "events": [88],
         "id": 11,
         "items": [],
         "kind": "progress",
         "kindBy": "lemon",
         "provenance": "fact",
-        "seq": 89,
+        "seq": 90,
         "session": 1,
         "source": "event",
         "status": null,
@@ -2495,7 +2495,7 @@
         }
       },
       {
-        "at": 1797602522974,
+        "at": 1797602522976,
         "episode": 2,
         "events": [],
         "id": 12,
@@ -2503,7 +2503,7 @@
         "kind": "next",
         "kindBy": "agent",
         "provenance": "claim",
-        "seq": 91,
+        "seq": 92,
         "session": 1,
         "source": "report_step",
         "status": null,
@@ -2516,7 +2516,7 @@
   "ended": {
     "session": {
       "actor": "claude-code",
-      "agentSession": "969db0c7-8620-476e-a11b-6f6d9011db72",
+      "agentSession": "14ae3b9b-8cbd-46e3-8b65-cde959e41fca",
       "branch": "main",
       "control": "driven",
       "counts": {
@@ -2526,7 +2526,7 @@
         "failures": 1,
         "prompts": 2
       },
-      "ended": 1797602524746,
+      "ended": 1797602524743,
       "episodes": [1, 2],
       "hooked": false,
       "hooksMissing": false,
@@ -2540,7 +2540,7 @@
         "path": "src/add.js",
         "provenance": "fact",
         "runs": [],
-        "since": 1797602524746,
+        "since": 1797602524743,
         "text": {
           "args": {},
           "code": "now.ended",
@@ -2582,7 +2582,7 @@
       ],
       "process": {
         "cwd": "/expense-cli",
-        "ended": 1797602524746,
+        "ended": 1797602524743,
         "error": null,
         "exit": 0,
         "mode": "direct",
@@ -2627,13 +2627,13 @@
         }
       ],
       "run": null,
-      "seq": 145,
+      "seq": 142,
       "started": 1797602520000,
       "state": "ended",
       "title": "Warn me when a category goes over its monthly limit",
       "tool": "claude-code",
       "tree": "",
-      "updated": 1797602524746,
+      "updated": 1797602524743,
       "usage": {
         "billing": "subscription",
         "cacheRead": 410835,
@@ -2665,16 +2665,16 @@
       "verification": {
         "checks": [
           {
-            "at": 1797602522075,
+            "at": 1797602522015,
             "command": "npm test",
-            "event": 67,
+            "event": 68,
             "exitCode": 0,
             "failed": false
           }
         ],
         "state": "stale"
       },
-      "workspace": "06735adebaaa464f"
+      "workspace": "a00c7891ee247fdc"
     }
   }
 }

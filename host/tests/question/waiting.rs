@@ -524,7 +524,8 @@ fn a_hook_asks_only_while_no_daemon_has_its_conversation() {
 }
 
 /// The card says for 4 s what became of its request (section 7.8), from when that is known: the
-/// answer waits here until the daemon has asked the next host again.
+/// answer waits here until the daemon has asked the next host again. The daemon does that a little
+/// after those 4 s, and well within the 5 s that an answer waits for it: a busy computer is late.
 #[test]
 fn an_answer_that_waited_for_the_daemon_is_on_screen_as_long_as_every_other_one() {
     let mut scene = Scene::new();
@@ -541,7 +542,7 @@ fn an_answer_that_waited_for_the_daemon_is_on_screen_as_long_as_every_other_one(
     scene.window = None;
     scene.window = Some(Window::open(&scene.rig));
     scene.client = scene.rig.client();
-    scene.daemon.lists_after(4 * SECOND + SECOND / 2);
+    scene.daemon.lists_after(4 * SECOND + SECOND / 10);
     let allow = json!({"approval": id, "decision": "allow", "change": "slow-1"});
     scene.client.ok("approval.decide", allow);
     let shown = scene.shown();

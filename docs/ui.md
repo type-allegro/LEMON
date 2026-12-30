@@ -38,7 +38,7 @@ Single keys do nothing while a text field has the focus or an input method compo
 | arrow keys                 | map, lists, timeline, menus | move along                                             |
 | Shift ↑, Shift ↓           | a list of code              | select lines, Ctrl C copies them                       |
 | Shift arrow keys           | map                         | move the picture                                       |
-| Shift F10                  | map of the code             | menu of the file                                       |
+| Shift F10                  | map of the code, file tree  | menu of the file                                       |
 | Escape                     | map of the code             | select nothing                                         |
 | Shift ←, Shift →           | timeline                    | one minute back, one on                                |
 | Home, End, Space           | timeline                    | the beginning, now, play or stop                       |

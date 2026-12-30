@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness, sizeOf } from "../harness.ts";
+import { TEXT_START, UNDO } from "../keys.ts";
 import { measure, measureControls } from "../measure.ts";
 import {
   BROKEN,
@@ -232,7 +233,7 @@ describe("the view of a file", AT_ONCE, () => {
       await page.keyboard.press("Backspace");
       await page.keyboard.press("Backspace");
       assert.equal(await file(page).getByRole("button", { name: "Save" }).isDisabled(), true);
-      await page.keyboard.press("Control+Home");
+      await page.keyboard.press(TEXT_START);
       await page.keyboard.type("# mine\n");
       await page.keyboard.press("Control+s");
       await field(page).waitFor({ state: "detached" });
@@ -269,7 +270,7 @@ describe("the view of a file", AT_ONCE, () => {
       await startEditing(page);
       await page.keyboard.press("Tab");
       assert.notEqual(await field(page).inputValue(), BROKEN.text);
-      await page.keyboard.press("Control+z");
+      await page.keyboard.press(UNDO);
       assert.equal(await field(page).inputValue(), BROKEN.text);
       await page.keyboard.type("x");
       await page.keyboard.press("Escape");
@@ -481,7 +482,7 @@ describe("the first setup", AT_ONCE, () => {
   test("a text that is still wrong is saved, and its line is there with the button", () =>
     inOpened(async (_view, page) => {
       await startEditing(page);
-      await page.keyboard.press("Control+Home");
+      await page.keyboard.press(TEXT_START);
       await page.keyboard.type("# mine\n");
       await page.keyboard.press("Control+s");
       await problems(page).getByText("LEMON cannot read this file.").waitFor();

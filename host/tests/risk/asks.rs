@@ -157,6 +157,30 @@ fn hook(local: &Local, command: &str, id: &str) {
         .unwrap();
 }
 
+/// A Bash call that ran, as the spool holds it: the event of the call.
+fn ran(local: &Local, command: &str, id: &str) {
+    let doc = SpoolDoc {
+        v: 1,
+        source: "claude-code".to_owned(),
+        phase: "post".to_owned(),
+        at: now(),
+        cwd: local.repo.to_string_lossy().into_owned(),
+        pid: 1,
+        payload: json!({"session_id": SESSION, "hook_event_name": "PostToolUse",
+            "cwd": local.repo, "tool_name": "Bash", "tool_use_id": id,
+            "tool_input": {"command": command},
+            "tool_response": {"stdout": "", "stderr": "", "interrupted": false}}),
+        files: vec![],
+    };
+    local
+        .journal
+        .with(|j| {
+            j.ingest_document(&doc, None).unwrap();
+            Ok(())
+        })
+        .unwrap();
+}
+
 fn risk_events(local: &Local) -> Vec<Value> {
     let events = local.events().into_iter();
     events.filter(|e| e["kind"] == "risk").collect()
@@ -209,6 +233,35 @@ fn a_hook_that_is_read_after_the_request_names_it_from_the_start() {
     let events = risk_events(&local);
     assert_eq!(events.len(), 1, "{events:?}");
     assert_eq!(events[0]["detail"]["signal"]["approval"], asked["id"]);
+}
+
+/// The request and the event of its call come on two ways, and either may be read first.
+#[test]
+fn an_event_that_is_read_after_the_request_names_it_from_the_start() {
+    let (local, session) = hooked();
+    let asked = bash(&local, session, "rm -r src", "toolu_1");
+    assert_eq!(asked["state"], "pending");
+    ran(&local, "rm -r src", "toolu_1");
+    let events = risk_events(&local);
+    assert_eq!(events.len(), 1, "{events:?}");
+    let signal = &events[0]["detail"]["signal"];
+    assert!(signal["event"].is_number(), "{signal}");
+    assert_eq!(signal["approval"], asked["id"]);
+}
+
+/// A request names what it listed: a risk that only the event of its call shows is one of its own.
+#[test]
+fn an_event_names_no_request_that_did_not_list_its_risk() {
+    let (local, session) = hooked();
+    let asked = bash(&local, session, "ls src", "toolu_1");
+    assert!(kinds(&asked).is_empty(), "{asked}");
+    ran(&local, "rm -r src", "toolu_1");
+    let events = risk_events(&local);
+    assert_eq!(events.len(), 1, "{events:?}");
+    assert!(
+        events[0]["detail"]["signal"]["approval"].is_null(),
+        "{events:?}"
+    );
 }
 
 #[test]

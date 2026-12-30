@@ -19,6 +19,7 @@ import { work } from "../../../ui/l10n/work.ts";
 import type { Problem } from "../../../ui/bridge.ts";
 import { computer, newer, pairOffer, plan, project } from "../../../ui/state/testing.ts";
 import type { OpenOptions, View } from "../harness.ts";
+import { LINE_END } from "../keys.ts";
 import type { Sample } from "../sample.ts";
 import type { Shot } from "../table.ts";
 
@@ -387,7 +388,7 @@ const repairsOf = (begin: typeof connectCodex, find: typeof button) => {
     await file(view);
     await find(view, /^(Edit|편집)$/).click();
     await view.page.locator("textarea").waitFor();
-    await view.page.keyboard.press("End");
+    await view.page.keyboard.press(LINE_END);
     await view.page.keyboard.type("]");
   };
   const stale = async (view: View) => {

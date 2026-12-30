@@ -5,6 +5,9 @@
 # A push to the branch runs all of them. GitHub has few Macs with Apple's processors and drops a job
 # that waited long for one, so a job can be started again by itself:
 #   gh workflow run macos.yml --ref macos -f only="package-arm64 e2e-arm64"
+# A job of a group can run one command in the place of its group, to try a few tests on a Mac:
+#   gh workflow run macos.yml --ref macos -f only=ui-x64 \
+#     -f run="npx vite build && node --test --test-concurrency=1 tests/ui/shell.test.mjs"
 name: macOS
 
 on:
@@ -14,6 +17,9 @@ on:
     inputs:
       only:
         description: "Jobs to run, with spaces between them: package-arm64, package-x64, rosetta, and fast, integration, e2e or ui with -arm64 or -x64. All of them when empty."
+        default: ""
+      run:
+        description: "A command that the jobs of the groups run in the place of their group."
         default: ""
 
 permissions:
@@ -253,6 +259,7 @@ jobs:
           group: ${{ matrix.group }}
           node: ${{ env.NODE_VERSION }}
           rust: ${{ env.RUST_VERSION }}
+          run: ${{ inputs.run }}
       - name: Keep what failed tests left
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -286,6 +293,7 @@ jobs:
           group: ${{ matrix.group }}
           node: ${{ env.NODE_VERSION }}
           rust: ${{ env.RUST_VERSION }}
+          run: ${{ inputs.run }}
       - name: Keep what failed tests left
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
