@@ -477,7 +477,8 @@ export function fromPs(text) {
   });
 }
 
-function table() {
+/** Every process that runs now, as `processes` gives them: Linux and macOS say it without a wait. */
+export function table() {
   if (existsSync("/proc/uptime")) return fromProc();
   const args = ["-axo", "pid=,ppid=,state=,lstart=,command="];
   // The month of a date in English, and the letters of every language as they are: with "C" for all

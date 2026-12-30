@@ -368,6 +368,7 @@ export async function listeners(pid) {
     }
     return found.sort();
   }
+  if (process.platform === "darwin") return listenersOfMac(pid);
   const inodes = new Set();
   for (const fd of readdirSync(`/proc/${pid}/fd`)) {
     try {
@@ -396,6 +397,32 @@ export async function listeners(pid) {
     }
   }
   return found.sort();
+}
+
+/**
+ * The same on a Mac, which has no /proc. `lsof` names the sockets of a process: for each one a line
+ * with `f`, then its protocol (P), its name (n) and the state of TCP (TST). It ends with 1 when the
+ * process has none of the kind that was asked for.
+ */
+async function listenersOfMac(pid) {
+  const sockets = async (kind, letters) => {
+    const args = ["-nP", "-a", "-p", String(pid), kind, "-F", letters];
+    const { stdout } = await run("lsof", args).catch((failed) => failed);
+    const files = (stdout ?? "").split(/^f/m).slice(1);
+    return files.map((file) => file.split("\n"));
+  };
+  const found = new Set();
+  for (const lines of await sockets("-i", "fPnT")) {
+    const said = (letter) => lines.find((line) => line.startsWith(letter))?.slice(1);
+    const protocol = said("P")?.toLowerCase();
+    if (protocol === "udp" || lines.includes("TST=LISTEN")) found.add(`${protocol} ${said("n")}`);
+  }
+  // A connection that was accepted has the name of the socket that listens: each name counts once.
+  for (const lines of await sockets("-U", "fn")) {
+    const name = lines.find((line) => line.startsWith("n"))?.slice(1);
+    if (name && !name.startsWith("->")) found.add(`unix ${name}`);
+  }
+  return [...found].sort();
 }
 
 /** Collects the children of a process until stop() is called. */

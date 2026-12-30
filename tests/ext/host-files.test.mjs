@@ -417,7 +417,9 @@ test("the app starts a detached host from a root with a space and a non-ASCII le
   });
   const hello = await link.rpc("hello");
   assert.ok(hello.methods.includes("journal.record"));
-  assert.equal(hello.os, process.platform === "win32" ? "windows" : process.platform);
+  // As Rust calls the system, which is not how Node calls two of them.
+  const os = { win32: "windows", darwin: "macos" }[process.platform] ?? process.platform;
+  assert.equal(hello.os, os);
 });
 
 test("a first save in a checkout with core.autocrlf is one changed line, not a changed file", async (t) => {

@@ -23,18 +23,19 @@ jobs:
     strategy:
       fail-fast: false
       # GitHub has few Macs with Apple's processors: two jobs get one at a time, and a job that waits
-      # half an hour for one is dropped. Three jobs at a time, in this order, keep the wait short: the
-      # two for Intel are long, so the others follow each other.
+      # a quarter of an hour for one is dropped. Three jobs at a time, in this order, keep the wait
+      # short: the two for Intel are long, so the others follow each other. Those with macOS 26 were
+      # dropped every second time, so Apple's processors run macOS 15 here and Intel's run macOS 26.
       max-parallel: 3
       matrix:
         include:
-          - { group: package, arch: arm64, runner: macos-26, minutes: 120 }
+          - { group: package, arch: arm64, runner: macos-15, minutes: 120 }
           - { group: package, arch: x64, runner: macos-26-intel, minutes: 120 }
           - { group: fast, arch: x64, runner: macos-26-intel, minutes: 180 }
-          - { group: fast, arch: arm64, runner: macos-26, minutes: 120 }
-          - { group: integration, arch: arm64, runner: macos-26, minutes: 240 }
-          - { group: ui, arch: arm64, runner: macos-26, minutes: 240 }
-          - { group: e2e, arch: arm64, runner: macos-26, minutes: 340 }
+          - { group: fast, arch: arm64, runner: macos-15, minutes: 120 }
+          - { group: integration, arch: arm64, runner: macos-15, minutes: 240 }
+          - { group: ui, arch: arm64, runner: macos-15, minutes: 240 }
+          - { group: e2e, arch: arm64, runner: macos-15, minutes: 340 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,10 +56,12 @@ jobs:
           node --version
           rustc --version
           git --version
+      # The crates of both programs: a test asks cargo about them without the network.
       - name: Dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm exec -- install-electron
+          cargo fetch --locked
       - name: Chromium for the tests of the screens
         if: matrix.group == 'ui'
         run: npx playwright install chromium
@@ -128,7 +131,7 @@ jobs:
     name: the package for Intel on Apple's processor
     needs: verify
     if: ${{ !cancelled() }}
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -16,7 +16,7 @@ use std::{
     sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel},
     task::{Context, Poll, Waker},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
@@ -137,13 +137,22 @@ impl Link {
     }
 
     /// The next answer, waited for in slices: a hook that stood still with its host, because the
-    /// computer slept, has lost one of them when it goes on, and not all of `limit`.
+    /// computer slept, has lost two of them at most when it goes on, and not all of `limit`. A slice
+    /// counts for as long as it took: a Mac lets the short waits of a quiet program take nearly twice
+    /// their time, and `limit` is what the person waits.
     fn answer(&self, limit: Duration) -> Result<Vec<u8>, RecvTimeoutError> {
         let mut left = limit;
         loop {
             let slice = left.min(SLICE);
+            let begun = Instant::now();
             match self.answers.recv_timeout(slice) {
-                Err(RecvTimeoutError::Timeout) if left > slice => left -= slice,
+                Err(RecvTimeoutError::Timeout) => {
+                    let took = begun.elapsed().clamp(slice, 2 * SLICE);
+                    if left <= took {
+                        return Err(RecvTimeoutError::Timeout);
+                    }
+                    left -= took;
+                }
                 heard => return heard,
             }
         }

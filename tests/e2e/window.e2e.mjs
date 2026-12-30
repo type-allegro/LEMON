@@ -63,7 +63,11 @@ test("the window installs its host, starts it apart from itself and reaches it",
     assert.deepEqual(more, []);
     assert.ok(serve.line.includes(join(box.root, "bin")), serve.line);
     if (windows) assert.notEqual(serve.ppid, mainPid(app), "the host is no child of the window");
-    else {
+    else if (process.platform === "darwin") {
+      // The ps of a Mac has no column for the session. It marks the one that leads a session with an s.
+      const ps = spawnSync("ps", ["-o", "stat=", "-p", String(serve.pid)], { encoding: "utf8" });
+      assert.match(ps.stdout, /s/, "the host has a session of its own");
+    } else {
       const ps = spawnSync("ps", ["-o", "sid=", "-p", String(serve.pid)], { encoding: "utf8" });
       assert.equal(Number(ps.stdout), serve.pid, "the host has a session of its own");
     }

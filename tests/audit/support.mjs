@@ -3,7 +3,7 @@
 // Every host starts through tests/host.mjs, which sets LEMON_EXTERNAL_PROVIDERS=off for the host
 // process. Nothing here passes that variable, so no script can turn external providers on.
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import {
@@ -21,9 +21,11 @@ import { join, relative, sep } from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { binary, serve, scratch } from "../host.mjs";
-import { end, processes as running, ready } from "../win/processes.mjs";
+import { end, processes as running, ready, table } from "../win/processes.mjs";
 
 const WINDOWS = process.platform === "win32";
+/** A Mac has no /proc: `ps` lists its processes, and `lsof` says where one works. */
+const MAC = process.platform === "darwin";
 export { delay, randomUUID };
 export const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 export const BUDGET = 256 * 1024;
@@ -500,9 +502,24 @@ export async function killNow(pid) {
   return found !== undefined && end(found.process);
 }
 
+/** The folder each of these processes works in, as `lsof` says it: lines `p<ID>` and `n<folder>`. */
+function foldersOf(pids) {
+  const found = new Map();
+  if (pids.length === 0) return found;
+  const args = ["-a", "-d", "cwd", "-p", pids.join(","), "-F", "pn"];
+  let pid;
+  // One that has ended meanwhile makes `lsof` fail, and it still names the others.
+  for (const line of (spawnSync("lsof", args, { encoding: "utf8" }).stdout ?? "").split("\n"))
+    if (line.startsWith("p")) pid = Number(line.slice(1));
+    else if (line.startsWith("n")) found.set(pid, line.slice(1));
+  return found;
+}
+
 /**
  * The processes of this computer that `filter` finds, a condition of Win32_Process that only Windows
- * needs: elsewhere all of them. `folder` is the one a process works in, which Windows does not say.
+ * needs: elsewhere all of them. `folder` is the one a process works in, which Windows does not say. A
+ * Mac says it of the host programs of this repository, the only ones it is asked about: `lsof` reads
+ * every process that it is to tell of.
  */
 export function processes(filter) {
   if (WINDOWS) {
@@ -517,6 +534,14 @@ export function processes(filter) {
       .filter(Boolean)
       .map((line) => line.split("|"))
       .map(([pid, parent, command]) => ({ pid: Number(pid), parent: Number(parent), command }));
+  }
+  if (MAC) {
+    const all = table();
+    const hosts = all.filter(({ command }) => command.includes(binary)).map(({ pid }) => pid);
+    const folders = foldersOf(hosts);
+    return all.map(({ pid, parent, command }) => {
+      return { pid, parent, command, folder: folders.get(pid) ?? "" };
+    });
   }
   return readdirSync("/proc")
     .filter((name) => /^\d+$/.test(name))
@@ -591,8 +616,12 @@ export function leaks(text, secrets) {
   return secrets.filter((s) => text.includes(s));
 }
 
-/** What Linux says of the processes that the threads of `pid` started, each as "ID name". */
+/** The processes that the threads of `pid` started, each as "ID name": Linux says it in /proc. */
 function childrenOf(pid) {
+  if (MAC)
+    return table()
+      .filter(({ parent }) => parent === pid)
+      .map((child) => `${child.pid} ${child.name}`);
   // A thread or a process that has just ended has none of these files.
   const said = (read) => {
     try {
@@ -633,11 +662,15 @@ export function watchChildren(t, pid) {
     stop = () => watcher.kill();
   } else {
     // A system that does not say which processes one started would have none to show.
-    readFileSync(`/proc/${pid}/task/${pid}/children`);
-    const timer = setInterval(() => {
-      for (const child of childrenOf(pid)) seen.push(child);
-      looks++;
-    }, 5);
+    if (!MAC) readFileSync(`/proc/${pid}/task/${pid}/children`);
+    // A look on a Mac is a run of `ps`, which takes longer than the time between two looks on Linux.
+    const timer = setInterval(
+      () => {
+        for (const child of childrenOf(pid)) seen.push(child);
+        looks++;
+      },
+      MAC ? 50 : 5,
+    );
     stop = () => clearInterval(timer);
   }
   t.after(stop);

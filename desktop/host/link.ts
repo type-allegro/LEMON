@@ -90,6 +90,11 @@ export interface LinkOptions {
 }
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+/**
+ * The time for the waits of the link, which nobody sets: a wait of 5 s is 5 s also when the clock of
+ * the computer is corrected meanwhile.
+ */
+const now = () => performance.now();
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const askOn =
@@ -317,7 +322,7 @@ export class HostLink {
    * window looks at it anew when it answers again or is gone (section 3.3).
    */
   private async outwait(turn: number): Promise<void> {
-    for (const end = Date.now() + SILENT_MS; Date.now() < end;) {
+    for (const end = now() + SILENT_MS; now() < end;) {
       await wait(LOOK_AGAIN_MS);
       if (turn !== this.turn) return;
       const heard = await this.withRunning((ask) => ask("hello", {}));
@@ -360,7 +365,7 @@ export class HostLink {
   private async stop(started: number): Promise<boolean> {
     await this.withRunning((ask) => ask("shutdown", {}));
     const { stopMs = STOP_MS } = this.options;
-    for (const end = Date.now() + stopMs; Date.now() < end; await wait(50)) {
+    for (const end = now() + stopMs; now() < end; await wait(50)) {
       const heard = await this.withRunning((ask) => ask("hello", {}));
       const hello = saidOf(heard);
       if (heard === "nobody" || (hello && hello.started !== started)) return true;
@@ -486,7 +491,7 @@ export class HostLink {
       void this.asks?.close();
       this.asks = new Connections((askAgain) => this.connect({ askAgain }));
     }
-    const next = this.starts.look(Date.now(), this.served?.runs() ?? false);
+    const next = this.starts.look(now(), this.served?.runs() ?? false);
     const { root, log } = this.options;
     if (next === "wait") return;
     // One that ended without a word can say why, and it can be something that no other start changes.

@@ -248,8 +248,11 @@ const frame = (bytes) => {
   return Buffer.concat([length, bytes]);
 };
 
-/** `socket_path` and `pipe_name` of host/src/transport.rs. */
-function placeOf(root) {
+/**
+ * Where the host of a data folder listens: `socket_path` and `pipe_name` of host/src/transport.rs. A
+ * folder with a long path, as the temporary folder of a Mac has one, has its socket elsewhere.
+ */
+export function placeOf(root) {
   const key = (path) => createHash("sha256").update(path).digest("hex").slice(0, 32);
   if (process.platform === "win32") {
     const real = "\\\\?\\" + realpathSync.native(root);

@@ -16,6 +16,7 @@ import {
   readdirSync,
   renameSync,
   rmSync,
+  rmdirSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -49,12 +50,21 @@ export function run(command, args, options = {}) {
   return { code: done.status, out: done.stdout, err: done.stderr, all: done.stdout + done.stderr };
 }
 
-/** Opens a disk image at a new folder `at`. `t.after` closes it. */
-export function attach(t, image, at) {
-  mkdirSync(at);
+/**
+ * Opens a disk image at a folder of its own, and gives that folder. `t.after` closes the image. The
+ * folder is in no box: a box is removed first, and an image that is open in it cannot be removed.
+ */
+export function attach(t, image) {
+  mkdirSync(work, { recursive: true });
+  const at = mkdtempSync(join(work, "image "));
+  t.after(() => {
+    run("hdiutil", ["detach", "-force", at]);
+    // Only an empty folder goes: nothing of an image that is still open is touched.
+    rmdirSync(at);
+  });
   const attached = run("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", at, image]);
   assert.equal(attached.code, 0, attached.all);
-  t.after(() => run("hdiutil", ["detach", "-force", at]));
+  return at;
 }
 
 /** The crates that a program for a system is made of, as cargo says it. */

@@ -2,6 +2,7 @@
 // Hosts of another contract number are played by a script, because there is only one real one.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { once } from "node:events";
 import {
   appendFileSync,
   chmodSync,
@@ -12,6 +13,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
+import { connect } from "node:net";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
@@ -21,6 +23,7 @@ import { installedBinary } from "../../desktop/host/paths.ts";
 import { playHost } from "../e2e/played.mjs";
 import { standInAgents } from "../ext/support/standin.mjs";
 import { hostProcesses } from "../win/processes.mjs";
+import { placeOf } from "./stand-in-host.mjs";
 import {
   Client,
   binary,
@@ -281,6 +284,25 @@ test("another build of the window's version replaces the host that runs", async 
   const same = linkOn(t, { root: first.root, bundled: again });
   await same.link.start();
   assert.equal((await same.link.call("hello", {})).started, running);
+});
+
+test("a peer that left before the host took it in ends no host", unix, async (t) => {
+  const { root, link } = linkOn(t);
+  await link.start();
+  const { started } = await link.call("hello", {});
+  const [pid] = await hostPids(root);
+  process.kill(pid, "SIGSTOP");
+  // The system takes the peer in for a host that stands still, and a Mac tells that host nothing of a
+  // peer that has left when it looks.
+  const peer = connect(placeOf(root));
+  await once(peer, "connect");
+  peer.destroy();
+  await delay(100);
+  process.kill(pid, "SIGCONT");
+  assert.equal((await link.call("hello", {})).started, started);
+  const next = new Client(root);
+  t.after(() => next.close());
+  assert.equal((await next.rpc("hello")).started, started, "the next peer is taken in");
 });
 
 test(

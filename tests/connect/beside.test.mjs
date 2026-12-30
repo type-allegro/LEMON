@@ -6,13 +6,16 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { loadExtension } from "./extension.mjs";
+import { hasExtension, loadExtension } from "./extension.mjs";
 import { TEXTS, TOOLS, USED, place, writeUsed } from "./support.mjs";
 
+const skip =
+  !hasExtension() &&
+  "the code of the published extension is in the history of the repository, which this copy does not have";
 let extension;
 const code = mkdtempSync(join(tmpdir(), "lemon-extension-"));
 before(async () => {
-  extension = await loadExtension(code);
+  if (!skip) extension = await loadExtension(code);
 });
 after(() => rmSync(code, { recursive: true, force: true }));
 
@@ -87,7 +90,7 @@ function assertBack(now, then, { loose, skillStays }, tool) {
 for (const tool of TOOLS)
   for (const home of ["fresh", "used"])
     for (const order of ORDERS)
-      test(`${tool}, ${home} home: ${order.name}`, async (t) => {
+      test(`${tool}, ${home} home: ${order.name}`, { skip }, async (t) => {
         const s = place(t).install();
         mkdirSync(s.at(FOLDER[tool]), { recursive: true });
         if (home === "used") writeUsed(s);

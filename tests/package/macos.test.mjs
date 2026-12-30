@@ -14,7 +14,6 @@ import {
   attach,
   built,
   crates,
-  makeBox,
   manifest,
   root,
   run,
@@ -129,9 +128,7 @@ test(
   ONLY_A_MAC,
   (t) => {
     const stage = built(MAC.folder, MACOS);
-    const box = makeBox(t);
-    const at = join(box.folder, "image");
-    attach(t, built(MAC.image, MACOS), at);
+    const at = attach(t, built(MAC.image, MACOS));
     const shown = readdirSync(at).filter((name) => !name.startsWith("."));
     assert.deepEqual(shown.sort(), ["Applications", ...GUIDES, BUNDLE].sort());
     assert.ok(lstatSync(join(at, "Applications")).isSymbolicLink());

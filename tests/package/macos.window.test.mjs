@@ -49,8 +49,7 @@ test("the app is copied from the image, opened, connected and removed", ONLY_A_M
   // As dragging LEMON to a folder of apps in the home folder does: the links in it stay links.
   const apps = join(box.home, "Applications");
   mkdirSync(apps);
-  const at = join(box.folder, "image");
-  attach(t, built(MAC.image, MACOS), at);
+  const at = attach(t, built(MAC.image, MACOS));
   const copied = run("ditto", [join(at, BUNDLE), join(apps, BUNDLE)]);
   assert.equal(copied.code, 0, copied.all);
   const contents = join(apps, BUNDLE, "Contents");

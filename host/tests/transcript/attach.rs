@@ -1080,7 +1080,11 @@ fn on_unix(rig: &Rig, socket: &Path) -> (Transcripts, Daemon) {
 #[cfg(unix)]
 #[test]
 fn c9_unix_the_host_connects_to_the_unix_socket_of_the_daemon() {
-    let rig = Rig::new();
+    let mut rig = Rig::new();
+    // The path of a Unix socket has a limit, 104 bytes on a Mac, and the temporary folder of a Mac
+    // takes half of it: the folder of Codex is one with a short path.
+    let short = tempfile::tempdir_in(fs::canonicalize("/tmp").unwrap()).unwrap();
+    rig.env.codex_home = short.path().join(".codex");
     let dir = rig.env.codex_home.join("app-server-control");
     fs::create_dir_all(&dir).unwrap();
     let (t, daemon) = on_unix(&rig, &dir.join("app-server-control.sock"));
