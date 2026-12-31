@@ -3,7 +3,7 @@
 import type { Harness, OpenOptions, Size, Theme, View } from "../harness.ts";
 import type { Language } from "../sample.ts";
 import { answersOf } from "../bench/open.ts";
-import { STILL } from "../cards/open.ts";
+import { standStill } from "../cards/open.ts";
 import { chosen } from "../talk/scenes.ts";
 import {
   ASKED,
@@ -238,7 +238,7 @@ export async function openFar(
     await act?.(view, view.page);
     await read(view);
     // A card answers nothing in its first moment, and its buttons are pale meanwhile.
-    await view.page.waitForTimeout(STILL);
+    await standStill(view.page);
   } catch (error) {
     await view.close();
     throw error;

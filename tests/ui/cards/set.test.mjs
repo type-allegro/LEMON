@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openAsks } from "../asks/page.ts";
 import { openHarness } from "../harness.ts";
-import { ALL, button, card, sent, STILL, withCards } from "./open.ts";
+import { ALL, button, card, sent, standStill, withCards } from "./open.ts";
 import { CHOICES, manyQuestions, oneOfMany, QUESTIONS, setOf } from "./rare.ts";
 import { openOf } from "./table.ts";
 
@@ -223,7 +223,7 @@ describe("in the screens", { concurrency: 4 }, () => {
         try {
           const { page } = view;
           await page.locator(".cd-card").waitFor();
-          await page.waitForTimeout(STILL);
+          await standStill(page);
           for (let i = 0; i < 3; i++) {
             assert.deepEqual(await wrongWith(page), [], `question ${i + 1}`);
             await page.locator(".cd-end .ui-button-answer").click();
@@ -243,7 +243,7 @@ describe("in the screens", { concurrency: 4 }, () => {
         try {
           const { page } = view;
           await page.locator(".cd-card").waitFor();
-          await page.waitForTimeout(STILL);
+          await standStill(page);
           assert.deepEqual(await wrongWith(page), []);
           const [card, clock] = await Promise.all(
             [".cd-card", ".tl-wide-board .tl-clock"].map((one) =>

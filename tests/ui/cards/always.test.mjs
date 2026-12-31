@@ -5,7 +5,7 @@ import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
 import { LONG_WORDS, offerLong } from "../sample.ts";
-import { button, card, isFocused, PLACES, sent, STILL, withCards } from "./open.ts";
+import { button, card, isFocused, PLACES, sent, standStill, withCards } from "./open.ts";
 
 let harness;
 before(async () => (harness = await openHarness()));
@@ -130,7 +130,7 @@ describe("the menu", { concurrency: 4 }, () => {
     const view = await harness.open({ scene: "lite-now", change });
     const { page } = view;
     try {
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       await button(page, "Always").click();
       const rule = card(page).locator(".cd-rule").first();
       const cut = rule.locator("[data-tip-cut]");
@@ -177,7 +177,7 @@ for (const [language, theme] of [
           const words = { en: ["Always", "In all projects"], ko: ["항상", "모든 프로젝트에서"] };
           await button(page, words[language][0]).click();
           await button(page, words[language][1]).click();
-          await page.waitForTimeout(STILL);
+          await standStill(page);
           const within = ".page-side";
           assert.deepEqual(await measure(page, { within }), []);
           assert.deepEqual(await measureControls(page, { within }), []);

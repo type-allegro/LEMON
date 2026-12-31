@@ -13,7 +13,7 @@ import {
   previewsOf,
   request,
   SCREENS,
-  STILL,
+  standStill,
   until,
   withApply,
 } from "./open.ts";
@@ -226,7 +226,7 @@ for (const [name, screen] of Object.entries(SCREENS))
       inRest({}, async (view, page) => {
         await until(page, screen, true);
         await button(page, "Discard the rest").click();
-        await page.waitForTimeout(STILL);
+        await standStill(page);
         await page.keyboard.press("Alt+a");
         await page.waitForTimeout(100);
         assert.deepEqual(await view.calls(APPROVE), []);
@@ -257,12 +257,12 @@ for (const [name, screen] of Object.entries(SCREENS))
         assert.equal(await focused(page), "Discard the rest");
         assert.equal(await page.locator(screen.view).count(), 1);
         await page.keyboard.press("Enter");
-        await page.waitForTimeout(STILL);
+        await standStill(page);
         await page.keyboard.press("Enter");
         assert.equal(await focused(page), "Discard the rest");
         assert.deepEqual(await view.calls(REJECT), []);
         await page.keyboard.press("Enter");
-        await page.waitForTimeout(STILL);
+        await standStill(page);
         await page.keyboard.press("Shift+Tab");
         assert.equal(await focused(page), "Discard the rest");
         await page.keyboard.press("Enter");
@@ -283,7 +283,7 @@ for (const [name, screen] of Object.entries(SCREENS))
       inRest({}, async (view, page, card) => {
         await button(page, "Discard the rest").focus();
         await page.keyboard.press("Enter");
-        await page.waitForTimeout(STILL);
+        await standStill(page);
         await button(page, "Discard the rest").focus();
         await page.keyboard.press("Enter");
         await page.waitForTimeout(100);

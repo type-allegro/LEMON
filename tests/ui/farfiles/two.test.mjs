@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { standStill } from "../still.ts";
 import { settled } from "../tabs/open.ts";
 import { LONG_NAME, REQUEST_KEY, RUN, THERE } from "./far.ts";
 import { askedHere, askedThere, setAway, withFar } from "./open.ts";
@@ -12,8 +13,6 @@ before(async () => (harness = await openHarness()));
 after(() => harness.close());
 
 const AT_ONCE = { concurrency: 4 };
-/** Longer than the time in which a view that just came takes no press. */
-const STILL = 480;
 const VIEWS = {
   "lite-two": { root: ".cv-two", held: ".cv-two-held", use: /^Use April 3/ },
   "pro-two": { root: ".tl-two", held: ".tl-two-held", use: /^Choose April 3/ },
@@ -28,7 +27,7 @@ const inView = (scene, { name, ...options }, run) =>
       (await timeline()).useTimeline.getState().set({ page: "two", request });
     }, REQUEST_KEY);
     await page.locator(`${VIEWS[scene].root} [data-example]`).first().waitFor();
-    await page.waitForTimeout(STILL);
+    await standStill(page);
     await settled(view);
     await run(view, page);
   });

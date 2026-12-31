@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { standStill } from "../still.ts";
 import { HERE, pass, settled, withBench } from "./open.ts";
 import { backTo, button, clock, tab, toNow, word } from "./words.ts";
 
@@ -10,8 +11,6 @@ let harness;
 before(async () => (harness = await openHarness()));
 after(() => harness.close());
 
-/** The cards can be answered when they stood still for a moment (ui/cards). */
-const STILL = 500;
 const open = (options, run) =>
   withBench(harness, { language: "en", theme: "dark", ...options }, run);
 const texts = (page, selector) => page.locator(selector).allInnerTexts();
@@ -118,7 +117,7 @@ describe("the right column", { concurrency: 3 }, () => {
     open(
       { scene: "pro-now", answers: { "approval.decide": { result: {} } } },
       async (view, page) => {
-        await pass(page, STILL);
+        await standStill(page);
         await page
           .locator(".tl-right .cd-card")
           .getByRole("button", { name: /^Allow once/ })
@@ -269,7 +268,7 @@ describe("an earlier moment", { concurrency: 3 }, () => {
       assert.equal(await page.locator(".tl-right .cd-card").count(), 2);
 
       await backTo(page, "en", "14:19");
-      await pass(page, STILL);
+      await standStill(page);
       await settled(view);
       assert.match(await page.locator(".tl-vsub").innerText(), /Codex at 14:19/);
       const then = await page.locator(".tl-vcode").innerText();
@@ -297,7 +296,7 @@ describe("an earlier moment", { concurrency: 3 }, () => {
   test("goes back in the files only when asked, with what the host said it would undo", () =>
     open({ scene: "pro-rewind" }, async (view, page) => {
       await backTo(page, "en", "14:19");
-      await pass(page, STILL);
+      await standStill(page);
       await settled(view);
       // The preview of the moment on screen: the one of a moment on the way may have been asked for before.
       const { target } = (await view.calls("revert.preview")).at(-1);
@@ -315,7 +314,7 @@ describe("an earlier moment", { concurrency: 3 }, () => {
 
 test("while the host is away everything stays as it was and nothing can be answered", () =>
   open({ scene: "pro-offline" }, async (view, page) => {
-    await pass(page, STILL);
+    await standStill(page);
     assert.match(await page.locator(".tl-sbar").innerText(), /No updates[^]*54%, received at/);
     const card = page.locator(".tl-right .cd-card").first();
     for (const one of await card.locator(".cd-end").getByRole("button").all())

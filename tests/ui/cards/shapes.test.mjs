@@ -6,7 +6,7 @@ import { after, before, describe, test } from "node:test";
 import { dangerous } from "../asks/states.ts";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
-import { ALL, button, card, change, ended, openCard, sent, STILL, withCards } from "./open.ts";
+import { ALL, button, card, change, ended, openCard, sent, standStill, withCards } from "./open.ts";
 import { openCards } from "./page.ts";
 import { FORMS, openOf, STATES } from "./table.ts";
 
@@ -49,7 +49,7 @@ describe("one", { concurrency: 4 }, () => {
       assert.deepEqual(await ids(page), [WHICH]);
       assert.equal(await page.locator(".cd-card .cd-pin > [aria-hidden]").innerText(), "2");
       await openCard(view, "r-install");
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       await page.keyboard.press("Alt+a");
       assert.equal((await sent(view, "approval.decide")).approval, "r-install");
     }));
@@ -237,7 +237,7 @@ for (const [language, theme] of [
           const view = await openCards(harness, { ...openOf(state, screen), language, theme });
           try {
             await state.before?.(view);
-            await view.page.waitForTimeout(STILL);
+            await standStill(view.page);
             const within = ".page-side";
             assert.deepEqual(await measure(view.page, { within, quiet: ":disabled" }), []);
             assert.deepEqual(await measureControls(view.page, { within }), []);

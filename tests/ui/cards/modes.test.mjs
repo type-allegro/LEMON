@@ -7,7 +7,7 @@ import { openAsks } from "../asks/page.ts";
 import { dangerous } from "../asks/states.ts";
 import { inCursor } from "../asks/table.ts";
 import { openHarness } from "../harness.ts";
-import { ALL, button, card, PAUSE, PLACES, sent, STILL, withCards } from "./open.ts";
+import { ALL, button, card, PAUSE, PLACES, sent, standStill, withCards } from "./open.ts";
 import { all, EDITS, OTHER, withModes } from "./rare.ts";
 import { FORMS, openOf } from "./table.ts";
 
@@ -222,7 +222,7 @@ describe("the map and the workbench", { concurrency: 4 }, () => {
   const sentBy = async (options, name) => {
     const view = await openAsks(harness, { answers: ALL, ...options });
     try {
-      await view.page.waitForTimeout(STILL);
+      await standStill(view.page);
       await view.page.locator(".asks").getByRole("button", { name, exact: true }).click();
       const params = await sent(view, "approval.decide");
       assert.deepEqual(view.problems, []);

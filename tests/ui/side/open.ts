@@ -1,17 +1,17 @@
 // What the tests of the panel, of the card of a step and of the narrow window share.
 import assert from "node:assert/strict";
-import { ALL, STILL } from "../cards/open.ts";
+import { ALL, standStill } from "../cards/open.ts";
 import type { Harness, OpenOptions, View } from "../harness.ts";
 import { openSide } from "./page.ts";
 
-export { isFocused, PAUSE, sent, STILL } from "../cards/open.ts";
+export { isFocused, PAUSE, sent, standStill } from "../cards/open.ts";
 
 type Page = View["page"];
 type Run = (view: View, page: Page) => Promise<unknown>;
 
 async function run(view: View, what: Run): Promise<void> {
   try {
-    await view.page.waitForTimeout(STILL);
+    await standStill(view.page);
     await what(view, view.page);
     assert.deepEqual(view.problems, []);
   } finally {

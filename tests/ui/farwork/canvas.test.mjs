@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { withBench } from "../bench/open.ts";
-import { STILL } from "../cards/open.ts";
+import { standStill } from "../cards/open.ts";
 import { openHarness } from "../harness.ts";
 import { measure } from "../measure.ts";
 import { holdCursors } from "../canvas/window.mjs";
@@ -75,7 +75,7 @@ describe("a step of a conversation there", { concurrency: 2 }, () => {
       assert.match(await block(page, "b3").innerText(), /Waiting 2 min/);
       await holdCursors(page);
       // The request there has a card beside the canvas, which is pale in its first moment.
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       assert.deepEqual(await measure(page, { within: ".cv" }), []);
       // The canvas needs no more of it than what the person was asked.
       const asked = (await askedOf(view, "app.events")).filter(([computer]) => computer !== null);

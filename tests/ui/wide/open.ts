@@ -1,7 +1,8 @@
 // The large timeline at a scene of the reference, and where its parts stand on the page.
 import assert from "node:assert/strict";
 import type { Harness, View } from "../harness.ts";
-import { pass, settled, withBench, type BenchOptions, type Page } from "../bench/open.ts";
+import { settled, withBench, type BenchOptions, type Page } from "../bench/open.ts";
+import { standStill } from "../still.ts";
 import type { useTimeline } from "../../../ui/timeline/state.ts";
 
 export interface Box {
@@ -11,9 +12,6 @@ export interface Box {
   height: number;
 }
 export type Spot = readonly [number, number];
-
-/** The cards can be answered when they stood still for a moment (ui/cards). */
-const STILL = 500;
 
 type Chosen = ReturnType<(typeof useTimeline)["getState"]>;
 
@@ -41,7 +39,7 @@ export const withWide = (
     await choose(page, { wide: true });
     await page.locator(".tl-wide-board .tl-line").waitFor();
     await settled(view);
-    await pass(page, STILL);
+    await standStill(page);
     await run(view, page);
   });
 

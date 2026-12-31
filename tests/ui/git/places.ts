@@ -11,7 +11,7 @@ import {
   applied,
   detailOf,
   SCREENS,
-  STILL,
+  standStill,
   until,
   type Screen,
 } from "../apply/open.ts";
@@ -66,7 +66,7 @@ export async function approve(
   const { page } = view;
   await page.locator(screen.view).waitFor();
   await until(page, screen, true);
-  await page.waitForTimeout(STILL);
+  await standStill(page);
   const all = (await detailOf(page)).files.map(({ path }) => path);
   const taken = files?.(all) ?? all;
   const now = await page.evaluate(() => Date.now());

@@ -16,7 +16,7 @@ import {
   openCard,
   PAUSE,
   sent,
-  STILL,
+  standStill,
   withCards,
 } from "./open.ts";
 
@@ -178,7 +178,7 @@ describe("Alt A and Alt D", { concurrency: 4 }, () => {
   test("answer the wide card, whichever it is", () =>
     open({ hash: "#wide", change: alike("r-1", "r-2", "r-3") }, async (view, page) => {
       await openCard(view, "r-2");
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       assert.deepEqual(await keyed(page), ["r-2"]);
       await page.keyboard.press("Alt+a");
       assert.equal((await sent(view, "approval.decide")).approval, "r-2");
@@ -255,7 +255,7 @@ describe("for 0.42 s after it came to its place", { concurrency: 4 }, () => {
             }, 20);
           });
           await appear(view);
-          await page.waitForTimeout(STILL);
+          await standStill(page);
           const presses = await page.evaluate(() => {
             clearInterval(window.beat);
             return window.presses;
@@ -302,7 +302,7 @@ describe("for 0.42 s after it came to its place", { concurrency: 4 }, () => {
       // The way back is no answer.
       assert.ok(await button(page, "Back").isEnabled());
       assert.equal((await view.calls("approval.decide")).length, 0);
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       await page.keyboard.press("Enter");
       assert.equal((await sent(view, "approval.decide")).reason, "Use Node");
     }));
@@ -361,7 +361,7 @@ describe("a request of another project", { concurrency: 4 }, () => {
           await change(view, (all) => all.map(ofShop));
           await page.locator(".cd-card").first().waitFor({ state: "detached" });
           assert.equal(await page.locator(".cd-rows").count(), 0);
-          await page.waitForTimeout(STILL);
+          await standStill(page);
           await page.keyboard.press("Alt+a");
           await page.waitForTimeout(100);
           assert.equal((await view.calls("approval.decide")).length, 0);

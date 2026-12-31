@@ -5,7 +5,7 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openHarness } from "../harness.ts";
-import { APPROVE, SCREENS, STILL } from "./open.ts";
+import { APPROVE, SCREENS, standStill } from "./open.ts";
 import { ASIDE, BEFORE, DISCARD, inTheme } from "./rest.states.ts";
 import { inPlace, openRest, REST, WHOLE } from "./rest.ts";
 import {
@@ -22,7 +22,7 @@ import { openWork } from "./work.ts";
 
 const press = async (view, request, name) => {
   await askOf(view.page, request).getByRole("button", { name }).click();
-  await view.page.waitForTimeout(STILL);
+  await standStill(view.page);
 };
 const refuse = async (view) => {
   await view.answer(APPROVE, inPlace("build", "dist/reports"));
@@ -42,7 +42,7 @@ const onMap = (act) => async (options) => {
   await view.openRequest(REST);
   const card = view.page.locator(`.cd-card[data-request="${REST}"]`);
   await card.waitFor();
-  await view.page.waitForTimeout(STILL);
+  await standStill(view.page);
   await act?.(card);
   return view;
 };
@@ -78,7 +78,7 @@ const STATES = {
   "turn-8-rest-asks": async (options) => {
     const view = await openRest(harness, SCREENS.timeline, { left: 3, ...options });
     await toBench(view);
-    await view.page.waitForTimeout(STILL);
+    await standStill(view.page);
     await press(view, REST, BEFORE);
     await press(view, REST, DISCARD);
     return view;
