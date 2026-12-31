@@ -44,7 +44,7 @@ An agent writes its plan into the terminal, and a minute later the plan has scro
 
 LEMON keeps the plan in a window of its own and marks where each agent is. Requests from every conversation arrive in the same place. You send the next message, stop a conversation, commit and push from there too, so the work does not go back to a terminal. The window opens when you call it, and the agents carry on when you close it.
 
-https://github.com/user-attachments/assets/02103a09-e56c-40fd-ab43-19829ee40ced
+https://github.com/user-attachments/assets/3d722592-806a-4c6f-8577-a064c78125fb
 
 ## Install
 
