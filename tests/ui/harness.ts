@@ -238,6 +238,11 @@ export async function openHarness({ bars = false } = {}): Promise<Harness> {
     // The page is on this computer: what is not there after this will not come.
     context.setDefaultTimeout(8_000);
     const page = await context.newPage();
+    // A pause of a test runs by the clock of the page. What it waits for is timed there, such as the
+    // moment in which a card takes no answer or the one after which the focus goes on, and a page
+    // that was held up is behind the clock of the test.
+    page.waitForTimeout = (ms) =>
+      page.evaluate((ms) => new Promise<void>((done) => setTimeout(done, ms)), ms);
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(`error: ${error.message}`));
     page.on("console", (message) => {
