@@ -44,7 +44,7 @@ VS Code에서 쓰는 확장은 [LEMON for VS Code](https://github.com/type-alleg
 
 LEMON은 계획을 별도의 창에 띄우고 에이전트마다 어느 단계에 있는지 표시합니다. 여러 대화의 요청도 한곳에 모입니다. 다음 메시지 보내기, 대화 중지, 커밋과 푸시도 이 창에서 하므로 터미널로 돌아가지 않아도 됩니다. 창은 호출할 때만 열리며 닫아도 에이전트는 중지되지 않습니다.
 
-https://github.com/user-attachments/assets/bae8193f-81b7-4284-be9e-f119229e8a82
+https://github.com/user-attachments/assets/5a1b7b69-bc06-441d-aac2-aaeba9a09dc0
 
 ## 설치
 
