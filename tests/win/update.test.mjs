@@ -3,12 +3,13 @@
 // one, and the old file goes at a later start.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { appendFileSync, copyFileSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { installBinary, installedCli } from "../../desktop/host/install.ts";
 import { installedBinary } from "../../desktop/host/paths.ts";
+import { sent } from "../app/stand-in-host.mjs";
 import { desk, runs } from "./desk.mjs";
 import {
   ONLY_WINDOWS,
@@ -97,9 +98,11 @@ test(
     // The next hook is the new program, with the old host.
     const second = await at.asks("two");
     second.child.kill();
-    const uncalled = startHook(at.root, "claude-code", at.payload("three"), {
-      program: at.program,
-    });
+    // In a folder that nobody called from: a conversation of this project would join by itself.
+    const apart = join(at.base, "apart");
+    mkdirSync(apart);
+    const elsewhere = sent("claude-code", "PermissionRequest", { session_id: "three", cwd: apart });
+    const uncalled = startHook(at.root, "claude-code", elsewhere, { program: at.program });
     const { stdout, stderr, code: ended } = await uncalled.done;
     assert.deepEqual([ended, stdout, stderr], [0, "", ""]);
 

@@ -639,6 +639,9 @@ test("the lease says what the person sees", async () => {
     await waitFor(() => host.beat()?.visible === true, "the first beats");
     await done(page, { do: "settings", change: { project: "p-1" } });
     await waitFor(() => host.beat()?.project === "p-1", "the project");
+    // The window appears once its page is drawn. A slow computer is still before that here, and a
+    // window that is hidden before it appears is shown afterwards.
+    await waitFor(() => inWindow(app, (win) => win.isVisible()), "the shown window");
     await inWindow(app, (win) => win.hide());
     await waitFor(() => host.beat()?.visible === false, "the hidden window");
     await inWindow(app, (win) => win.show());

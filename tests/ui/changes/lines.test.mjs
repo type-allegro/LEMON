@@ -112,6 +112,11 @@ describe("the lines", { concurrency: 4 }, () => {
         await lines(page)
           .locator(".ui-virtual")
           .evaluate((box) => box.scrollTo(0, 60));
+        // The view hears of the scrolling with the next picture, and holds the place it knows.
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
         const before = (await line.boundingBox()).y;
         await folds.first().evaluate((one) => one.click());
         await page.waitForFunction(() => document.querySelector(".ui-virtual").scrollTop > 500);
