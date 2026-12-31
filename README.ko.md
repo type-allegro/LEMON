@@ -22,7 +22,7 @@
 <p align="center">
   <img alt="버전 0.1.0 베타" src="https://img.shields.io/badge/version-0.1.0--beta-F6D53F?labelColor=24221a" />
   <img alt="Claude Code, Codex, Cursor 지원" src="https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_Cursor-F6D53F?labelColor=24221a" />
-  <img alt="Linux와 Windows, x64" src="https://img.shields.io/badge/platform-Linux_%7C_Windows-F6D53F?labelColor=24221a" />
+  <img alt="Linux, Windows, macOS" src="https://img.shields.io/badge/platform-Linux_%7C_Windows_%7C_macOS-F6D53F?labelColor=24221a" />
   <img alt="MIT 라이선스" src="https://img.shields.io/badge/license-MIT-F6D53F?labelColor=24221a" />
 </p>
 
@@ -34,7 +34,7 @@
   <sub>예제 프로젝트에서 Claude Code와 Codex를 실제로 실행해 녹화한 화면입니다. 기다리는 시간은 잘라 냈고 일부 구간은 빠르게 재생합니다.</sub>
 </p>
 
-LEMON은 Linux와 Windows에서 쓰는 데스크톱 앱입니다. Claude Code, Codex, Cursor를 지원합니다. 에이전트의 기존 로그인을 그대로 쓰기 때문에 API 키나 별도의 계정이 필요 없습니다.
+LEMON은 Linux, Windows, macOS에서 쓰는 데스크톱 앱입니다. Claude Code, Codex, Cursor를 지원합니다. 에이전트의 기존 로그인을 그대로 쓰기 때문에 API 키나 별도의 계정이 필요 없습니다.
 
 VS Code에서 쓰는 확장은 [LEMON for VS Code](https://github.com/type-allegro/LEMON-VSCode)입니다. 앱과 확장은 별개의 프로그램이며 기록도 따로 보관합니다.
 
@@ -46,14 +46,16 @@ LEMON은 계획을 별도의 창에 띄우고 에이전트마다 어느 단계�
 
 ## 설치
 
-Linux x64(glibc 2.34 이상)나 Windows 10 또는 11 x64가 필요합니다. Claude Code, Codex, Cursor 가운데 하나 이상이 설치되어 있고 로그인된 상태여야 합니다.
+Linux x64(glibc 2.34 이상), Windows 10 또는 11 x64, macOS 13 이상 가운데 하나가 필요합니다. Claude Code, Codex, Cursor 가운데 하나 이상이 설치되어 있고 로그인된 상태여야 합니다.
 
 1. [릴리스](../../releases)에서 운영 체제에 맞는 파일을 다운로드합니다.
 
-   | 운영 체제   | 파일                                          |
-   | ----------- | --------------------------------------------- |
-   | Linux x64   | `lemonade-0.1.0-beta.1-linux-x64.tar.gz`      |
-   | Windows x64 | `lemonade-0.1.0-beta.1-windows-x64-setup.exe` |
+   | 운영 체제             | 파일                                          |
+   | --------------------- | --------------------------------------------- |
+   | Linux x64             | `lemonade-0.1.0-beta.1-linux-x64.tar.gz`      |
+   | Windows x64           | `lemonade-0.1.0-beta.1-windows-x64-setup.exe` |
+   | macOS, Apple 프로세서 | `lemonade-0.1.0-beta.1-macos-arm64.dmg`       |
+   | macOS, Intel 프로세서 | `lemonade-0.1.0-beta.1-macos-x64.dmg`         |
 
    `lemonade`는 LEMON의 개발 이름이며 파일과 폴더 이름에 그대로 쓰입니다.
 
@@ -70,11 +72,13 @@ Linux x64(glibc 2.34 이상)나 Windows 10 또는 11 x64가 필요합니다. Cla
    sh lemonade-0.1.0-beta.1-linux-x64/install.sh
    ```
 
+   macOS에서는 디스크 이미지를 열고 LEMON을 `Applications` 폴더로 끌어다 놓습니다. 앱에 Apple 인증서로 한 서명이 없어서 처음에는 열리지 않습니다. 알림을 닫고 시스템 설정의 **개인정보 보호 및 보안**에서 LEMON 옆의 **그래도 열기**를 누릅니다.
+
 3. 앱 목록에서 LEMON을 열고 **Lite**와 **Pro** 가운데 하나를 고른 뒤 **연결하고 열기**를 누릅니다. 어떤 설정 파일이 변경되는지는 변경 전에 모두 보여 줍니다([변경되는 파일](#연결할-때-변경되는-파일)).
 
 Codex는 사용자가 신뢰한 훅만 실행합니다. Codex를 한 번 시작해 **Trust all**을 고르거나, `/hooks`를 입력해 LEMON 훅 네 개를 신뢰하도록 설정합니다.
 
-새 버전이 나오면 창이 알려 주며, **업데이트하고 다시 시작**을 누르면 새 버전이 설치됩니다.
+새 버전이 나오면 창이 알려 주며, **업데이트하고 다시 시작**을 누르면 새 버전이 설치됩니다. macOS에서는 **다운로드**를 누르면 릴리스 페이지가 열리고, 새 LEMON을 쓰던 LEMON 위로 끌어다 놓아 바꿉니다.
 
 ## 사용법
 
@@ -215,7 +219,7 @@ LEMON은 여기에 훅과 MCP 서버, `/lemon`에 쓰는 스킬을 추가합니�
 
 ## 데이터
 
-- LEMON이 보관하는 것은 모두 사용자 컴퓨터의 한 폴더에 있습니다. Linux는 `~/.local/share/lemonade`, Windows는 `%LOCALAPPDATA%\lemonade`입니다.
+- LEMON이 보관하는 것은 모두 사용자 컴퓨터의 한 폴더에 있습니다. Linux는 `~/.local/share/lemonade`, Windows는 `%LOCALAPPDATA%\lemonade`, macOS는 `~/Library/Application Support/lemonade`입니다.
 - LEMON은 기록과 코드를 외부로 보내지 않습니다. 스스로 하는 통신은 시작할 때와 하루에 한 번 공개 저장소에 새 버전이 있는지 묻는 요청뿐입니다. 이 요청에는 LEMON이라는 이름과 버전만 담기며, 설정의 **일반**에서 끌 수 있습니다. 페어링한 컴퓨터끼리는 직접 연결합니다. 에이전트는 원래대로 각자의 서비스와 통신합니다.
 - LEMON은 로그인 정보가 담긴 파일을 읽지 않으며 API 키를 저장하지 않습니다.
 - 프로젝트를 여는 것만으로 코드를 실행하거나 모델을 호출하지 않습니다.
@@ -223,7 +227,7 @@ LEMON은 여기에 훅과 MCP 서버, `/lemon`에 쓰는 스킬을 추가합니�
 ## 알려진 제한
 
 - 베타 버전입니다. Windows 프로그램에는 서명이 없어서 처음 실행할 때 Windows가 경고합니다. 스마트 앱 컨트롤이 켜진 PC에서는 실행되지 않습니다.
-- 릴리스에는 아직 macOS용 패키지가 없습니다. Mac에서 `node scripts/package.mjs`로 직접 만들 수 있습니다([docs/install.md](docs/install.md)의 "Building the packages"). GitHub의 Mac에서 Apple 프로세서용과 Intel 프로세서용을 빌드해 설치와 실행까지 확인했습니다. Apple 인증서로 한 서명은 없습니다.
+- macOS용 패키지는 이번에 처음 나왔습니다. GitHub의 Mac에서 Apple 프로세서용과 Intel 프로세서용을 빌드해 설치와 실행까지 확인했고, 이때 에이전트는 테스트용 프로그램으로 대신했습니다. Apple 인증서로 한 서명이 없어서 처음 열 때 **그래도 열기**를 눌러야 하며, 새 버전을 스스로 설치하지 않습니다.
 - Cursor는 승인을 직접 받습니다. LEMON에서는 Cursor의 명령을 거부하거나 Cursor로 넘기는 것만 할 수 있습니다.
 - 에이전트가 `npm test; echo done`처럼 테스트 뒤에 다른 명령을 붙여 실행하면 테스트 결과를 알 수 없다고 표시합니다.
 - 두 에이전트의 명령이 거의 동시에 실행되면 한쪽이 쓴 파일이 다른 쪽의 변경으로 기록될 수 있습니다.
@@ -234,6 +238,7 @@ LEMON은 여기에 훅과 MCP 서버, `/lemon`에 쓰는 스킬을 추가합니�
 - **창에서:** 설정의 **정보**에서 **LEMON 제거…**를 누릅니다. 지워질 것을 보여 주고, 기록도 지울지 고르게 한 뒤 한 번 묻습니다.
 - **Linux 터미널에서:** `sh ~/.local/opt/lemonade/uninstall.sh`를 실행합니다. 기록까지 지우려면 `--with-data`를 붙입니다.
 - **Windows:** 설정의 앱, 설치된 앱에서 LEMON을 찾아 **제거**를 누릅니다.
+- **macOS 터미널에서:** [가이드](docs/install.ko.md#제거)의 "제거"에 있는 명령을 실행한 뒤 LEMON을 휴지통으로 옮깁니다.
 
 어느 방법이든 에이전트의 설정에서 LEMON이 추가한 항목을 지웁니다. 자세한 내용과 문제가 생겼을 때 할 일은 [가이드](docs/install.ko.md)에 있습니다.
 

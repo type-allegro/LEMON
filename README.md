@@ -22,7 +22,7 @@
 <p align="center">
   <img alt="Version 0.1.0 beta" src="https://img.shields.io/badge/version-0.1.0--beta-F6D53F?labelColor=24221a" />
   <img alt="Works with Claude Code, Codex and Cursor" src="https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_Cursor-F6D53F?labelColor=24221a" />
-  <img alt="Linux and Windows, x64" src="https://img.shields.io/badge/platform-Linux_%7C_Windows-F6D53F?labelColor=24221a" />
+  <img alt="Linux, Windows and macOS" src="https://img.shields.io/badge/platform-Linux_%7C_Windows_%7C_macOS-F6D53F?labelColor=24221a" />
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-F6D53F?labelColor=24221a" />
 </p>
 
@@ -34,7 +34,7 @@
   <sub>Real Claude Code and Codex sessions on a small example project. Waiting time is cut, and some parts are sped up.</sub>
 </p>
 
-LEMON is a desktop app for Linux and Windows. It works with Claude Code, Codex and Cursor. The agents keep using the logins they already have, so LEMON asks for no API key and no account.
+LEMON is a desktop app for Linux, Windows and macOS. It works with Claude Code, Codex and Cursor. The agents keep using the logins they already have, so LEMON asks for no API key and no account.
 
 There is also an extension, [LEMON for VS Code](https://github.com/type-allegro/LEMON-VSCode). The app and the extension are separate programs, and each keeps its own records.
 
@@ -46,14 +46,16 @@ LEMON keeps the plan in a window of its own and marks where each agent is. Reque
 
 ## Install
 
-You need Linux x64 with glibc 2.34 or later, or Windows 10 or 11 x64, and at least one of Claude Code, Codex and Cursor, installed and signed in.
+You need Linux x64 with glibc 2.34 or later, Windows 10 or 11 x64, or macOS 13 or later, and at least one of Claude Code, Codex and Cursor, installed and signed in.
 
 1. Download the package for your system from [Releases](../../releases).
 
-   | System      | Package                                       |
-   | ----------- | --------------------------------------------- |
-   | Linux x64   | `lemonade-0.1.0-beta.1-linux-x64.tar.gz`      |
-   | Windows x64 | `lemonade-0.1.0-beta.1-windows-x64-setup.exe` |
+   | System                    | Package                                       |
+   | ------------------------- | --------------------------------------------- |
+   | Linux x64                 | `lemonade-0.1.0-beta.1-linux-x64.tar.gz`      |
+   | Windows x64               | `lemonade-0.1.0-beta.1-windows-x64-setup.exe` |
+   | macOS, Apple's processors | `lemonade-0.1.0-beta.1-macos-arm64.dmg`       |
+   | macOS, Intel's processors | `lemonade-0.1.0-beta.1-macos-x64.dmg`         |
 
    `lemonade` is the development name of LEMON, and its files and folders keep it.
 
@@ -70,11 +72,13 @@ You need Linux x64 with glibc 2.34 or later, or Windows 10 or 11 x64, and at lea
    sh lemonade-0.1.0-beta.1-linux-x64/install.sh
    ```
 
+   On macOS, open the disk image and drag LEMON to `Applications`. The app is not signed with a certificate of Apple, so macOS refuses its first start. Close the message, open System Settings, **Privacy & Security**, and choose **Open Anyway** beside the name LEMON.
+
 3. Open LEMON from your list of apps, choose **Lite** or **Pro**, and press **Connect and open**. LEMON names every settings file it is going to change before it changes one ([which files](#what-connect-changes)).
 
 Codex runs new hooks only after you trust them. Start Codex once and choose **Trust all**, or type `/hooks` and trust the four LEMON hooks.
 
-When a newer version is out, the window says so, and **Update and restart** installs it.
+When a newer version is out, the window says so, and **Update and restart** installs it. On macOS, **Download** opens the page of the release, and you drag the new LEMON over the old one.
 
 ## Using LEMON
 
@@ -215,7 +219,7 @@ LEMON adds its hooks, its MCP server and the skill behind `/lemon`. It keeps a c
 
 ## Your data
 
-- Everything LEMON keeps is in one folder on your computer: `~/.local/share/lemonade` on Linux and `%LOCALAPPDATA%\lemonade` on Windows.
+- Everything LEMON keeps is in one folder on your computer: `~/.local/share/lemonade` on Linux, `%LOCALAPPDATA%\lemonade` on Windows and `~/Library/Application Support/lemonade` on macOS.
 - LEMON sends your records and your code nowhere. By itself it only asks the public repository, at its start and once a day, whether there is a newer version. The request carries the name LEMON and its version, and **Settings**, **General** turns it off. Paired computers talk to each other directly. The agents talk to their providers as they did before.
 - LEMON reads no credential file and stores no API key.
 - Opening a project runs no code and calls no model.
@@ -223,7 +227,7 @@ LEMON adds its hooks, its MCP server and the skill behind `/lemon`. It keeps a c
 ## Known limits
 
 - LEMON is in beta. The Windows program is not signed, so Windows warns before it starts, and it does not run where Smart App Control is on.
-- The releases have no package for macOS yet. On a Mac, `node scripts/package.mjs` builds one ([docs/install.md](docs/install.md), "Building the packages"). GitHub's Macs build it, install it and open it, on Apple's processors and on Intel's. It is not signed with a certificate of Apple.
+- The packages for macOS are new. GitHub's Macs build them, install them and open them, on Apple's processors and on Intel's, with stand-ins for the agents. The app is not signed with a certificate of Apple, so macOS refuses its first start until you choose **Open Anyway**, and it does not install a newer version by itself.
 - Cursor asks for permission itself. In LEMON you can deny one of its commands or pass it on.
 - When an agent runs another command behind its tests, as in `npm test; echo done`, LEMON shows the result of the tests as unknown.
 - When commands of two agents run at almost the same moment, a file that one of them wrote can be recorded for the other.
@@ -234,6 +238,7 @@ LEMON adds its hooks, its MCP server and the skill behind `/lemon`. It keeps a c
 - **In the window:** **Settings**, **About**, **Remove LEMON…**. It shows what goes, lets you choose whether your records go too, and asks once.
 - **Linux, in a terminal:** `sh ~/.local/opt/lemonade/uninstall.sh`, with `--with-data` to remove your records too.
 - **Windows:** Settings, Apps, Installed apps, LEMON, **Uninstall**.
+- **macOS, in a terminal:** the lines under "Removing" in [docs/install.md](docs/install.md#removing), then move LEMON to the bin.
 
 Each takes LEMON's entries out of the settings of your agents. [docs/install.md](docs/install.md) has the details, and what to do when something does not work.
 
