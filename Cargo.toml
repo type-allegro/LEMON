@@ -5,6 +5,19 @@ resolver = "3"
 [profile.dev]
 debug = 1
 
+# The cipher of the link seals every message (docs/remote.md 1). Built without optimization it takes
+# about a second for a request of 6 MB, of the 2.5 s in which a hook waits for its answer, and three
+# times that on a slow computer. The tests use this build. The release build is optimized as a whole.
+[profile.dev.package]
+snow = { opt-level = 3 }
+chacha20poly1305 = { opt-level = 3 }
+chacha20 = { opt-level = 3 }
+poly1305 = { opt-level = 3 }
+aead = { opt-level = 3 }
+cipher = { opt-level = 3 }
+universal-hash = { opt-level = 3 }
+inout = { opt-level = 3 }
+
 [profile.release]
 strip = true
 lto = "thin"

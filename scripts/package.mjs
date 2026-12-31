@@ -7,8 +7,9 @@
 //   linux    .tar.gz with install.sh
 //   windows  -setup.exe
 //   macos    .dmg
-// Nothing is downloaded: the lock files fix npm packages, crates and Electron. Two builds of one
-// commit are the same: files have the time of the commit, and no path of this computer is in them.
+// The lock files fix npm packages, crates and Electron. Crates that this computer does not have yet
+// are fetched as Cargo.lock names them, and nothing else is downloaded. Two builds of one commit
+// are the same: files have the time of the commit, and no path of this computer is in them.
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, relative } from "node:path";
@@ -82,6 +83,9 @@ function build(crate) {
   return join(folder, crate + suffix);
 }
 
+// The notices read what cargo knows of every crate in the lock file, also of those that the setup
+// program for Windows alone is made of. Building the host fetches only its own.
+run("cargo fetch --locked");
 const host = build("lemonade-host");
 rmSync(join(root, "dist"), { recursive: true, force: true });
 run("npx vite build");

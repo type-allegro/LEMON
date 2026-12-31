@@ -5,7 +5,7 @@ import { after, before, describe, test } from "node:test";
 import { inPlace } from "../apply/rest.ts";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
-import { button, card, isFocused, PAUSE, PLACES, STILL, withCards } from "./open.ts";
+import { button, card, isFocused, PAUSE, PLACES, standStill, withCards } from "./open.ts";
 
 let harness;
 before(async () => (harness = await openHarness()));
@@ -93,7 +93,7 @@ describe("the card of a rest", { concurrency: 3 }, () => {
     await button(page, /^Apply the rest/).waitFor();
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "Discard the rest");
     await page.keyboard.press("Enter");
-    await page.waitForTimeout(STILL);
+    await standStill(page);
     assert.deepEqual(await view.calls(REJECT), []);
     await button(page, "Discard the rest").focus();
     await page.keyboard.press("Enter");
@@ -187,7 +187,7 @@ describe("nothing of the card is cut", { concurrency: 3 }, () => {
               ).waitFor();
               await look();
               await button(page, /^(Discard the rest|나머지 버리기)$/).click();
-              await page.waitForTimeout(STILL);
+              await standStill(page);
               await look();
             },
           ));

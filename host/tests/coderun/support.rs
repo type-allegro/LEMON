@@ -458,7 +458,11 @@ impl Drop for Rig {
 
 /// Whether a process with this pid still runs.
 pub fn alive(pid: u32) -> bool {
-    #[cfg(unix)]
+    #[cfg(target_os = "macos")]
+    {
+        standins::told(pid).is_some_and(|(_, _, runs)| runs)
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
     {
         let Ok(pid) = i32::try_from(pid) else {
             return false;

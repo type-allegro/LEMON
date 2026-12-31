@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { Canned } from "../bridge.ts";
 import type { Harness, OpenOptions, View } from "../harness.ts";
 import { settled } from "../bench/open.ts";
-import { applied, APPROVE, detailOf, PAUSE, PREVIEW, SCREENS, STILL } from "./open.ts";
+import { applied, APPROVE, detailOf, PAUSE, PREVIEW, SCREENS, standStill } from "./open.ts";
 import { answersAfter, approvedWith, goesOn, REST, WHOLE } from "./rest.ts";
 
 type Page = View["page"];
@@ -21,7 +21,7 @@ export async function openTurn(harness: Harness, options: OpenOptions = {}): Pro
   const view = await harness.open({ ...{ scene, language: "en" }, ...options });
   await toBench(view);
   await askOf(view.page, WHOLE).waitFor();
-  await view.page.waitForTimeout(STILL);
+  await standStill(view.page);
   return view;
 }
 export async function toBench(view: View): Promise<void> {
@@ -80,7 +80,7 @@ export async function approvePart(view: View, left = 3): Promise<string[]> {
     useTimeline.getState().set({ page: "apply", request });
   }, WHOLE);
   await page.locator(SCREENS.timeline.view).waitFor();
-  await page.waitForTimeout(STILL);
+  await standStill(page);
   const now = await nowOf(page);
   const told = approvedWith({ scene, stage: "checking", now, left });
   await view.answer(APPROVE, told as Canned);
@@ -100,7 +100,7 @@ export async function approvePart(view: View, left = 3): Promise<string[]> {
 export async function restComes(view: View, left = 3): Promise<void> {
   await goesOn(view, { scene, stage: "asked", left });
   await askOf(view.page, REST).waitFor();
-  await view.page.waitForTimeout(STILL);
+  await standStill(view.page);
 }
 
 /** The rest is approved on its card. */

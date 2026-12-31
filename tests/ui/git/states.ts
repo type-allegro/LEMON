@@ -234,6 +234,12 @@ const push = async (part: Locator) => {
 };
 /** Until the line of a push stands so. */
 const stands = (part: Locator, form: string) => part.locator(`[data-form="${form}"]`).waitFor();
+/** How many pushes the page has sent. */
+const pushes = (page: Page) =>
+  page.evaluate(
+    () =>
+      window.harness.log.filter((one) => one.kind === "call" && one.method === "git.push").length,
+  );
 const choose = (part: Locator) => press(part, ".git-ask .kit-btn:last-child");
 /** Opens the preview of the first branch. */
 const openRow = async (part: Locator) => {
@@ -382,11 +388,19 @@ export const STATES: Record<string, State> = {
     pull: { commits: 3 },
     next: { "git.push": ["wait"] },
     act: async (part) => {
+      const page = part.page();
+      const before = await pushes(page);
       await press(part, ".kit-btn");
       await part.locator(".git-said").waitFor();
-      // The push goes out once it can be no second press of a double click.
-      await pause(part.page());
-      await part.page().waitForTimeout(150);
+      // The push goes out once it can be no second press of a double click. Until it went, the next
+      // press would be the second one itself.
+      await pause(page);
+      await page.waitForFunction(
+        (sent) =>
+          window.harness.log.filter((one) => one.kind === "call" && one.method === "git.push")
+            .length > sent,
+        before,
+      );
     },
   },
   "pull-done": {

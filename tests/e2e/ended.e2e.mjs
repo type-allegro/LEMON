@@ -16,6 +16,7 @@ import {
   launch,
   mainPid,
   makeBox,
+  placeOnScreen,
   repoRoot,
   tellsWhatRuns,
   waitFor,
@@ -26,8 +27,6 @@ import { playHost } from "./played.mjs";
 const windows = process.platform === "win32";
 const ONLY_WINDOWS = !windows && "it is about the messages Windows sends to a window";
 const VERSION = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).version;
-const PLACE = { x: 70, y: 40, width: 1000, height: 700 };
-
 const inWindow = (app, body, arg) =>
   app.evaluate(
     ({ BrowserWindow }, [source, value]) =>
@@ -49,7 +48,7 @@ async function done(page, action) {
 
 /** Moves the window and waits until its place is stored. Resolves that place. */
 async function moved(app, box) {
-  await inWindow(app, (win, bounds) => win.setBounds(bounds), PLACE);
+  await inWindow(app, (win, bounds) => win.setBounds(bounds), await placeOnScreen(app));
   const placed = await inWindow(app, (win) => win.getNormalBounds());
   const file = join(box.root, "app", "window.json");
   const stored = () => existsSync(file) && JSON.parse(readFileSync(file, "utf8")).x === placed.x;

@@ -17,7 +17,7 @@ import {
   root,
   row,
   sent,
-  STILL,
+  standStill,
   withAsk,
 } from "./open.ts";
 
@@ -146,7 +146,7 @@ describe("an answer", { concurrency: 6 }, () => {
       await choose(page, { page: "ask" });
       await page.waitForFunction(() => window.wasPressed !== undefined);
       assert.equal(await page.evaluate(() => window.wasPressed), "true");
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       assert.equal((await view.calls("approval.decide")).length, 0);
       await button(page, "Allow once").click();
       await isGone(page);

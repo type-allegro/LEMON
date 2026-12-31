@@ -8,7 +8,7 @@ import { COMMIT, HERE, holdsFocus, PAUSE, SCREENS, tabTo } from "../git/places.t
 import { focused, sent, told } from "../git/window.mjs";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
-import { answer, applied, APPROVE, detailOf, STILL, until, withApply } from "./open.ts";
+import { answer, applied, APPROVE, detailOf, standStill, until, withApply } from "./open.ts";
 import { inPlace, REST, textOf, WHOLE } from "./rest.ts";
 import {
   approveAll,
@@ -259,6 +259,6 @@ test("the canvas has no such card: its page says what was applied", () =>
     await answer(page, SCREENS.canvas).click();
     await applied(view, files, now);
     await page.getByRole("heading", { name: "Applied to main" }).waitFor();
-    await page.waitForTimeout(STILL);
+    await standStill(page);
     assert.equal(await doneOf(page).count(), 0);
   }));

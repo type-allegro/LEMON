@@ -1,0 +1,69 @@
+# One group of scripts/verify.mjs on one of GitHub's Macs, from the tools to the result. The job has
+# checked the repository out before.
+name: Checks
+description: Installs Node, Rust and what LEMON is built from, and runs one group of its checks.
+inputs:
+  group:
+    description: A group of scripts/verify.mjs, or fast for its fast check.
+    required: true
+  node:
+    description: The version of Node.
+    required: true
+  rust:
+    description: The version of Rust.
+    required: true
+  run:
+    description: A command to run in the place of the group, with everything of the group installed.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node }}
+        cache: npm
+    - name: Rust
+      shell: bash
+      env:
+        RUST_VERSION: ${{ inputs.rust }}
+      run: |
+        rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy --component rustfmt
+        rustup default "$RUST_VERSION"
+    - name: The machine
+      shell: bash
+      run: |
+        sw_vers
+        uname -m
+        sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+        system_profiler SPDisplaysDataType | grep -E 'Resolution|Display Type' || true
+        node --version
+        rustc --version
+        git --version
+    # The crates of both programs: a test asks cargo about them without the network. A download that
+    # failed is asked for twice more: the runners share their network.
+    - name: Dependencies
+      shell: bash
+      run: |
+        again() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }
+        again npm ci --ignore-scripts --no-audit --no-fund
+        again npm exec -- install-electron
+        again cargo fetch --locked
+    - name: Chromium for the tests of the screens
+      if: inputs.group == 'ui'
+      shell: bash
+      run: |
+        again() { "$@" || { sleep 20; "$@"; } || { sleep 60; "$@"; }; }
+        again npx playwright install chromium
+    - name: Checks
+      shell: bash
+      env:
+        GROUP: ${{ inputs.group }}
+        RUN: ${{ inputs.run }}
+      run: |
+        if [ -n "$RUN" ]; then
+          bash -c "$RUN"
+        elif [ "$GROUP" = fast ]; then
+          node scripts/verify.mjs --fast
+        else
+          node scripts/verify.mjs "--only=$GROUP"
+        fi

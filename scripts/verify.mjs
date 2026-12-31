@@ -5,8 +5,8 @@
 //   node scripts/verify.mjs --only=<group>
 // The first line printed is the commit checked (HEAD), so a saved log names what it verified.
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, realpathSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 
 const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" });
@@ -17,6 +17,10 @@ const env = { ...process.env };
 const pathKey = Object.keys(env).find((k) => k.toLowerCase() === "path") ?? "PATH";
 const cargoBin = join(homedir(), ".cargo", "bin");
 if (existsSync(cargoBin)) env[pathKey] = cargoBin + delimiter + (env[pathKey] ?? "");
+// LEMON keeps its records in no folder that a link leads to, and the tests put theirs into the
+// temporary folder. macOS names that one through its link /var, so the checks get the name behind it.
+const temporary = process.platform === "win32" ? tmpdir() : realpathSync(tmpdir());
+if (temporary !== tmpdir()) env.TMPDIR = temporary;
 
 const tests = (files) => "node --test --test-concurrency=1 " + files;
 /** Group or groups, command. A step of several groups runs once, under the first one selected. */
@@ -37,7 +41,8 @@ const quick = [
   ["lint", "cargo clippy --locked --all-targets -- -D warnings"],
   // The SDK carries a copy of the wire types: a change of one without the other fails here.
   ["lint", "node scripts/package-sdk.mjs --check"],
-  ["unit", "cargo test --locked"],
+  // Every test program runs, also after one of them failed: one run names all that fails.
+  ["unit", "cargo test --locked --no-fail-fast"],
   ["unit", "npx vitest run"],
 ];
 const slow = [

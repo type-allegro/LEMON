@@ -314,7 +314,9 @@ fn rn35_the_right_to_run_alone_is_enough_for_a_revert() {
 }
 
 /// Only the case of two names changes, one with its text. Each file is written, put back and reverted
-/// by the very name the folder has for it; `names` has the same on a disk that ignores case.
+/// by the very name the folder has for it; `names` has the same on a disk that ignores case. There
+/// (macOS) git sees no rename that `mv` made (`core.ignorecase`): the Run has the new text alone, and
+/// the folder keeps its names.
 #[test]
 fn rn35_a_rename_of_the_case_alone_is_put_back_applied_and_reverted() {
     let mut rig = Rig::new();
@@ -322,6 +324,7 @@ fn rn35_a_rename_of_the_case_alone_is_put_back_applied_and_reverted() {
     rig.file("docs/a.md", "a\n");
     rig.commit("files");
     let before = tree(&rig.repo);
+    let ignores_case = rig.repo.join("readme.md").exists();
     let rename = [
         "mv README.md Readme.md && echo two >> Readme.md",
         "mv docs Docs",
@@ -330,7 +333,11 @@ fn rn35_a_rename_of_the_case_alone_is_put_back_applied_and_reverted() {
     rig.scenario("codex", None, does(&[("b.txt", "from b\n")], &[]));
     let (client, workspace, id) = verified(&mut rig);
     drop(client);
-    for path in ["Readme.md", "b.txt"] {
+    // The names the folder has after the Run, and those it has no more.
+    let old = ["README.md", "docs", "docs/a.md"];
+    let new = ["Readme.md", "Docs", "Docs/a.md"];
+    let (now, gone) = if ignores_case { (old, new) } else { (new, old) };
+    for path in [now[0], "b.txt"] {
         let fail = |runs: &lemonade_host::coderun::CodeRuns| {
             runs.fail_write(path, ErrorKind::StorageFull, false);
         };
@@ -342,16 +349,16 @@ fn rn35_a_rename_of_the_case_alone_is_put_back_applied_and_reverted() {
     let applied = tree(&rig.repo);
     let named: Vec<(&str, &str)> = applied.iter().map(|(k, v)| (&k[..], &v[..])).collect();
     let expected = [
-        ("Docs", "folder"),
-        ("Docs/a.md", "file a\n"),
-        ("Readme.md", "file one\ntwo\n"),
+        (now[1], "folder"),
+        (now[2], "file a\n"),
+        (now[0], "file one\ntwo\n"),
         ("b.txt", "file from b\n"),
         ("src", "folder"),
     ];
     for pair in expected {
         assert!(named.contains(&pair) || pair.1 == "folder", "{named:#?}");
     }
-    assert!(!applied.contains_key("README.md") && !applied.contains_key("docs/a.md"));
+    assert!(!applied.contains_key(gone[0]) && !applied.contains_key(gone[2]));
     let run = json!({"kind": "run", "run": id});
     let done = revert(&mut client, &workspace, run, "revert-case");
     assert_eq!(tree(&rig.repo), before);

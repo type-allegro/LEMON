@@ -130,13 +130,11 @@ impl Calls {
             started: false,
         };
         self.open.insert(call.to_owned(), open);
-        if !self.starts {
-            items.push(Item::Ran {
-                at,
-                call: call.to_owned(),
-                how: Ran::Began,
-            });
-        }
+        items.push(Item::Ran {
+            at,
+            call: call.to_owned(),
+            how: if self.starts { Ran::Asked } else { Ran::Began },
+        });
     }
 
     /// The result of a call. A denial says who gave it: LEMON's own hook told its request already.

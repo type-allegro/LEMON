@@ -4,6 +4,7 @@
 import type { Canned } from "../bridge.ts";
 import { withOlder } from "../decisions/states.ts";
 import type { OpenOptions, View } from "../harness.ts";
+import { COPY } from "../keys.ts";
 import type { ApprovalRule } from "../../../shared/session.ts";
 import { ruleOf, type Sample } from "../sample.ts";
 import {
@@ -1311,7 +1312,7 @@ const THE_CHANGES: Line[] = [
   {
     ...{ name: "Copy a line", section: "12.7", where: "pro", start: "ask" },
     // The first line on screen, and with it the one below.
-    way: [...toBudget, tabTo(CODE), "Shift+ArrowDown", "Shift+ArrowDown", "Control+c"],
+    way: [...toBudget, tabTo(CODE), "Shift+ArrowDown", "Shift+ArrowDown", COPY],
     end: [{ copied: /^[^\n]+\n[^\n]+$/ }],
   },
   {

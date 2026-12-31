@@ -16,6 +16,7 @@ import {
   readdirSync,
   renameSync,
   rmSync,
+  rmdirSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -37,11 +38,48 @@ export function built(name, how) {
 }
 export const LINUX = "node scripts/package.mjs";
 export const WINDOWS = "node scripts/package.mjs --target windows-x64";
+/** On a Mac, for its own processor. */
+export const MACOS = "node scripts/package.mjs";
+export const ONLY_A_MAC = { skip: process.platform !== "darwin" && "this is the package of a Mac" };
+/** The package of this Mac: its folder and its disk image. */
+export const MAC = { folder: "macos-" + process.arch, image: "macos-" + process.arch + ".dmg" };
 
 export function run(command, args, options = {}) {
   const done = spawnSync(command, args, { encoding: "utf8", maxBuffer: 1 << 28, ...options });
   if (done.error) throw done.error;
   return { code: done.status, out: done.stdout, err: done.stderr, all: done.stdout + done.stderr };
+}
+
+/**
+ * Opens a disk image at a folder of its own, and gives that folder. `t.after` closes the image. The
+ * folder is in no box: a box is removed first, and an image that is open in it cannot be removed.
+ */
+export function attach(t, image) {
+  mkdirSync(work, { recursive: true });
+  const at = mkdtempSync(join(work, "image "));
+  t.after(() => {
+    run("hdiutil", ["detach", "-force", at]);
+    // Only an empty folder goes: nothing of an image that is still open is touched.
+    rmdirSync(at);
+  });
+  const attached = run("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", at, image]);
+  assert.equal(attached.code, 0, attached.all);
+  return at;
+}
+
+/** The crates that a program for a system is made of, as cargo says it. */
+export function crates(name, triple) {
+  const args = ["tree", "--locked", "--offline", "-p", name, "--target", triple, "-e", "normal"];
+  const done = run("cargo", [...args, "--prefix", "none", "-f", "{p}"], {
+    cwd: root,
+    env: { ...process.env, PATH },
+  });
+  assert.equal(done.code, 0, done.all);
+  const lines = done.out.split("\n").map((line) => /^(\S+) v(\S+)(.*)$/.exec(line));
+  // Those with a path are of this repository.
+  return lines
+    .filter((line) => line && !line[3].includes(root))
+    .map((line) => `${line[1]} ${line[2]}`);
 }
 
 /** The same while this test goes on: a window that ends waits for the test that looks into it. */
@@ -123,6 +161,35 @@ export function makeBox(t, { home: name = "홍 길동 (home)" } = {}) {
     },
   };
 }
+
+/** The home folder before LEMON: the settings that the agents of this person have. */
+export function person(home) {
+  const files = {
+    ".claude/settings.json": '{\n  "theme": "dark",\n  "hooks": {}\n}\n',
+    ".claude.json": '{ "numStartups": 3 }\n',
+    ".codex/config.toml": 'model = "synthetic"\n',
+    ".cursor/mcp.json": '{ "mcpServers": {} }\n',
+  };
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(join(home, name, ".."), { recursive: true });
+    writeFileSync(join(home, name), text);
+  }
+}
+/** What the stand-ins of the agents answer, for tests/connect/standin.ts. */
+export const AGENTS = {
+  claude: {
+    "--version": { out: "2.1.210 (Claude Code)\n" },
+    "auth status": { out: '{ "loggedIn": true }\n' },
+  },
+  codex: {
+    "--version": { out: "codex-cli 0.180.0\n" },
+    "login status": { err: "Logged in using ChatGPT\n" },
+  },
+  "cursor-agent": {
+    "--version": { out: "2026.12.04-a1b2c3d\n" },
+    status: { out: "Logged in as a@example.invalid\n" },
+  },
+};
 
 /** The stand-in for a system, compiled once. */
 export function standIn(triple) {

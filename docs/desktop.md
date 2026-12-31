@@ -522,6 +522,7 @@ The transcript names what the agent did, and the hooks say when it was and how i
 - While a window shows a project, the host looks at the files of the project at each refresh of its index (17.3). A file that changed while no called conversation had a tool call running is recorded as the person's own edit, with the text before from the newest version or `HEAD`. The inference is marked as one: a program the person ran can have changed the file.
 - Commits are read from git's own log of `HEAD` (`docs/extension.md` 4.3), by the host instead of the editor, once per second while the project is shown.
 - A change counts as the person's only when the project's transcripts are read to their ends, 1 s after it was made and 30 s at most. A file that is written again before that is looked at anew, because what it holds then can be of somebody else. One that something goes on writing is told once it rests. A command can outlive its call: in the background of Claude Code, or when a script of Codex waits for it no longer. It counts as running until the transcript tells its end or the conversation goes on after its own end, which ends what the agent had left running. One that was left running in the last half hour before the first call to LEMON counts too, and of its changes only those after that call are looked for. A change or a commit waits for that end 10 s at most, because such a command can be a server. When it is stopped, what was changed beside it is the person's (`docs/extension.md` 4.8, 4.10). Files that a checkout, a merge or a reset wrote, and those Connect wrote, are nobody's. In the middle of a rebase no commit is read. Of the commits made while no host ran, those of a called conversation are told when the project is shown again, and the others only when the host was away for less than a minute. The first look at a project goes back to the first call of the last day.
+- A command that is asked about has not started. Claude Code's transcript says when each call starts (`call-started`, E10): from the line that tells of a call to that one the call waits, whether its request stands in LEMON or only in the agent's terminal, and what changes meanwhile is not its work.
 - A save in LEMON's own file view (`docs/inside.md` 10) is no inference: it is recorded with the write itself, whoever else works in the project then, and the text before is what the file held right before it. The look at the files finds that version and tells nothing more.
 
 ### 6.8 Conversations that were not called
@@ -1397,6 +1398,8 @@ On Windows a start alone takes its time: an empty program took 40 ms at the medi
 
 `scripts/measure.mjs` runs what a script can run and writes machine, runs, median, p95 and maximum to a file. With less than the table asks for (fewer runs, an idle time below an hour, a debug host) it says so and passes nothing. What only a real conversation can give stands in the file as a list of its own.
 
+The tests in a browser (`tests/ui`) limit the time between two pictures and the time of a movement on a computer that draws at the pace of the screen. Where 95 of 100 pictures of an empty page come more than 25 ms apart, as on a virtual machine without a graphics card, these tests are skipped and say so (`tests/ui/pace.ts`). The owner of the project decided this on 2026-12-31.
+
 ### 17.1 How it stays quick
 
 The hook program does nothing before its `stat`, opens no database and loads no configuration. The host reads transcripts by offset, answers from memory where a view asks often, and never holds the journal's lock while it runs git or reads a project. The window's own program collects what it holds no more every ten minutes, when nothing came from the host or the person for a minute: its beats leave a little behind each second, which would otherwise stay until its heap is full, for many hours of rest.
@@ -1413,7 +1416,7 @@ The index of a project is refreshed from the files that changed: those of the ag
 
 ### 18.1 What is built
 
-`node scripts/package.mjs` builds for the system it runs on, and on Linux with `--target windows-x64` also for Windows, from the lock files. Electron for the other system comes from the cache of `@electron/get`, checked against the checksums of the package `electron`; nothing else is downloaded:
+`node scripts/package.mjs` builds for the system it runs on, and on Linux with `--target windows-x64` also for Windows, from the lock files. Electron for the other system comes from the cache of `@electron/get`, checked against the checksums of the package `electron`. The crates of `Cargo.lock` that the computer does not have yet are fetched first, also those that only the setup program for Windows is made of, because the notices read what cargo knows of each. Nothing else is downloaded:
 
 | System                       | File                                                        | Installed to                                     |
 | ---------------------------- | ----------------------------------------------------------- | ------------------------------------------------ |
@@ -1449,7 +1452,9 @@ The uninstaller lives on when the app has ended. One that fails then tells it to
 
 ### 18.5 macOS
 
-The same script makes the app bundle and the image on a Mac. `docs/install.md` has the commands to type there and what to check. It is not signed; the document says how to open it.
+The same script makes the app bundle and the image on a Mac, for the processor of that Mac. It signs the app without a certificate (`codesign --sign -`), because a Mac with Apple's processor starts no program that has no signature. Apple has not seen the app, so macOS still refuses the first start of a copy that was downloaded: `docs/install.md` says how to open it, and has the commands to type on a Mac and what to check.
+
+On a Mac, `node scripts/package/check.mjs` tries the package with `tests/package/macos.test.mjs` and `tests/package/macos.window.test.mjs`: what it holds, its signature and what it says about itself, the disk image, and the app copied from the image into a folder of apps, opened, connected to stand-in agents and removed with the lines of the guide. `.github/workflows/macos.yml` runs the groups of `scripts/verify.mjs` on GitHub's Macs, for Apple's processors and for Intel's, keeps the two images, and opens the one for Intel on Apple's processor.
 
 ### 18.6 A newer version
 

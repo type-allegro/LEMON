@@ -12,6 +12,14 @@ const [binary, root, client] = process.argv.slice(2);
 /** The programs that run now, by the name the play gave them. */
 const running = new Map();
 
+/** The line that tells of a change of Codex, with the times at which its file was written here. */
+function stamped(text, began) {
+  const line = JSON.parse(text);
+  Object.assign(line.payload, { started_at_ms: began, completed_at_ms: Date.now() });
+  line.timestamp = new Date().toISOString();
+  return JSON.stringify(line) + "\n";
+}
+
 /** Whether a program was not there, or could not be started: the agent goes on without it. */
 const isMissing = ({ code }) => ["ENOENT", "EACCES", "EBUSY", "EPERM", "UNKNOWN"].includes(code);
 
@@ -108,11 +116,14 @@ const hands = {
   },
   /**
    * Writes `text` to the end of a transcript in pieces, which end anywhere. `at` is the length the
-   * file has without it: who writes it once more after a kill writes only what is missing.
+   * file has without it: who writes it once more after a kill writes only what is missing. `first`
+   * is a file that the agent writes itself before its one line of it, which gets the times of that.
    */
-  async writes({ path, text, at, cuts }) {
+  async writes({ path, text, at, cuts, first }) {
     mkdirSync(dirname(path), { recursive: true });
-    const bytes = Buffer.from(text);
+    const began = Date.now();
+    if (first) hands.saves(first);
+    const bytes = Buffer.from(first ? stamped(text, began) : text);
     let from = (existsSync(path) ? statSync(path).size : 0) - at;
     for (const cut of [...cuts, bytes.length]) {
       if (cut <= from) continue;

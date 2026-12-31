@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
 import { measure } from "../measure.ts";
-import { STILL } from "./open.ts";
+import { standStill } from "./open.ts";
 import { openCards } from "./page.ts";
 import { openOf, SCREENS, STATES } from "./table.ts";
 
@@ -28,7 +28,7 @@ describe("with scroll bars", { concurrency: 3 }, () => {
             });
             try {
               await state.before?.(view);
-              await view.page.waitForTimeout(STILL);
+              await standStill(view.page);
               assert.deepEqual(await measure(view.page, { within: ".cd" }), []);
               assert.deepEqual(view.problems, []);
             } finally {

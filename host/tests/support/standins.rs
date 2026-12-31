@@ -90,7 +90,7 @@ mod process {
 
 /// When the process of `stat` (`/proc/<pid>/stat`) was made, in milliseconds since 1970, and whether
 /// it still runs. `uptime` is `/proc/uptime` as it was at `now`, and `ticks` make a second.
-#[cfg_attr(windows, allow(dead_code))]
+#[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
 pub fn made(stat: &str, uptime: &str, now: i64, ticks: i64) -> Option<(i64, bool)> {
     // The name before the last bracket may hold spaces and brackets of its own.
     let fields: Vec<&str> = stat.rsplit_once(')')?.1.split_whitespace().collect();
@@ -100,13 +100,47 @@ pub fn made(stat: &str, uptime: &str, now: i64, ticks: i64) -> Option<(i64, bool
     Some((now - up + after_boot, *fields.first()? != "Z"))
 }
 
+/// What macOS says of the process `pid`, where there is no `/proc`: when it was made, in milliseconds
+/// since 1970, its group, and whether it still runs. One that ended is known there until the one
+/// that started it has asked how it ended.
+#[cfg(target_os = "macos")]
+pub fn told(pid: u32) -> Option<(i64, u32, bool)> {
+    // SAFETY: `proc_bsdinfo` is plain data, and proc_pidinfo writes at most its size.
+    unsafe {
+        let mut bsd: libc::proc_bsdinfo = std::mem::zeroed();
+        let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
+        let got = libc::proc_pidinfo(
+            pid as libc::c_int,
+            libc::PROC_PIDTBSDINFO,
+            0,
+            (&mut bsd as *mut libc::proc_bsdinfo).cast(),
+            size,
+        );
+        if got != size {
+            return None;
+        }
+        let made = (bsd.pbi_start_tvsec as i64) * 1000 + (bsd.pbi_start_tvusec as i64) / 1000;
+        Some((made, bsd.pbi_pgid, bsd.pbi_status != libc::SZOMB))
+    }
+}
+
+/// Whether a process of the group `group` still runs, on macOS.
+#[cfg(target_os = "macos")]
+pub fn group_runs(group: u32) -> bool {
+    let mut pids: Vec<libc::pid_t> = vec![0; 4096];
+    let size = (pids.len() * std::mem::size_of::<libc::pid_t>()) as libc::c_int;
+    // SAFETY: the list has room for `size` bytes, and no more are written to it.
+    unsafe { libc::proc_listpgrppids(group as libc::pid_t, pids.as_mut_ptr().cast(), size) };
+    // No process has the number 0, which is what the rest of the list holds. Each one is asked about
+    // once more: it may have ended since, and its number may be that of another process by now.
+    pids.into_iter()
+        .filter_map(|pid| u32::try_from(pid).ok().filter(|pid| *pid > 0))
+        .any(|pid| told(pid).is_some_and(|(_, of, runs)| runs && of == group))
+}
+
 #[cfg(unix)]
 mod process {
-    use std::{
-        fs,
-        process::Command,
-        time::{SystemTime, UNIX_EPOCH},
-    };
+    use std::process::Command;
 
     /// Both clocks of `/proc` count in hundredths of a second.
     const ROUNDED: i64 = 20;
@@ -132,12 +166,23 @@ mod process {
         }
     }
 
+    #[cfg(not(target_os = "macos"))]
     fn look(pid: u32) -> Option<(i64, bool)> {
+        use std::{
+            fs,
+            time::{SystemTime, UNIX_EPOCH},
+        };
         let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
         let uptime = fs::read_to_string("/proc/uptime").ok()?;
         let now = SystemTime::now().duration_since(UNIX_EPOCH).ok()?;
         // SAFETY: it only reads a constant of the system.
         let ticks = unsafe { libc::sysconf(libc::_SC_CLK_TCK) };
         super::made(&stat, &uptime, i64::try_from(now.as_millis()).ok()?, ticks)
+    }
+
+    #[cfg(target_os = "macos")]
+    fn look(pid: u32) -> Option<(i64, bool)> {
+        let (made, _, runs) = super::told(pid)?;
+        Some((made, runs))
     }
 }

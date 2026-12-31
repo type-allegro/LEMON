@@ -2,10 +2,18 @@
 // sections 3 and 10).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
+import { FIRST } from "../../desktop/window/bounds.ts";
 import {
   call,
   dispose,
@@ -17,6 +25,7 @@ import {
   listAll,
   mainPid,
   makeBox,
+  placeOnScreen,
   result,
   waitFor,
   withApp,
@@ -63,7 +72,11 @@ test("the window installs its host, starts it apart from itself and reaches it",
     assert.deepEqual(more, []);
     assert.ok(serve.line.includes(join(box.root, "bin")), serve.line);
     if (windows) assert.notEqual(serve.ppid, mainPid(app), "the host is no child of the window");
-    else {
+    else if (process.platform === "darwin") {
+      // The ps of a Mac has no column for the session. It marks the one that leads a session with an s.
+      const ps = spawnSync("ps", ["-o", "stat=", "-p", String(serve.pid)], { encoding: "utf8" });
+      assert.match(ps.stdout, /s/, "the host has a session of its own");
+    } else {
       const ps = spawnSync("ps", ["-o", "sid=", "-p", String(serve.pid)], { encoding: "utf8" });
       assert.equal(Number(ps.stdout), serve.pid, "the host has a session of its own");
     }
@@ -128,7 +141,7 @@ test("closing the window ends everything, and the next window opens where this o
   const box = makeBox({ dataName: "dätä folder" });
   try {
     const first = await launch(box);
-    const target = { x: 60, y: 50, width: 1000, height: 700 };
+    const target = await placeOnScreen(first.app);
     await inMain(first.app, (win, bounds) => win.setBounds(bounds), target);
     const placed = await inMain(first.app, (win) => win.getNormalBounds());
     assert.equal(placed.width, target.width);
@@ -140,18 +153,42 @@ test("closing the window ends everything, and the next window opens where this o
     const second = await launch(box);
     assert.deepEqual(await inMain(second.app, (win) => win.getNormalBounds()), placed);
     await second.page.getByRole("button", { name: "Maximize" }).click();
-    // Under xvfb there is no window manager that could do it.
-    if (windows) await second.page.getByRole("button", { name: "Restore" }).waitFor();
+    // Under xvfb there is no window manager that could do it. Where there is one, the window takes
+    // a moment to grow, and the page says when it has.
+    if (process.platform !== "linux")
+      await second.page.getByRole("button", { name: "Restore" }).waitFor();
     const maximized = await inMain(second.app, (win) => win.isMaximized());
     await closeWindow(second);
     assert.equal(JSON.parse(readFileSync(file, "utf8")).maximized, maximized);
 
-    // A damaged file is as good as none.
+    // A damaged file is as good as none: the window stands where the one of none does, and is not
+    // maximized. Where the first size fills the room of the screen the system lays the window out, and
+    // a Mac calls it maximized: there the two have that in common, whatever pixels it gave them.
+    // The system chooses the place of such a window, and a Mac moves it below its menu bar when it
+    // shows it: the place is read once the window is on the screen and stands still.
+    const opens = async () => {
+      const run = await launch(box);
+      const room = await run.app.evaluate(({ screen }) => screen.getPrimaryDisplay().workAreaSize);
+      const state = (win) => ({ ...win.getBounds(), maximized: win.isMaximized() });
+      await waitFor(() => inMain(run.app, (win) => win.isVisible()), "the window on the screen");
+      let how = await inMain(run.app, state);
+      await waitFor(async () => {
+        const before = how;
+        await delay(250);
+        how = await inMain(run.app, state);
+        return JSON.stringify(how) === JSON.stringify(before);
+      }, "the window to stand still");
+      await closeWindow(run);
+      await nothingRuns(box);
+      const fills = FIRST.width >= room.width && FIRST.height >= room.height && how.maximized;
+      return fills ? { fills } : how;
+    };
     writeFileSync(file, "{");
-    const third = await launch(box);
-    assert.equal(await inMain(third.app, (win) => win.isMaximized()), false);
-    await closeWindow(third);
-    await nothingRuns(box);
+    const damaged = await opens();
+    rmSync(file);
+    const none = await opens();
+    assert.deepEqual(damaged, none);
+    if (!none.fills) assert.equal(none.maximized, false);
   } finally {
     await dispose(box);
   }

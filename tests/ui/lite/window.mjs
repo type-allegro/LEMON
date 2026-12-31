@@ -118,9 +118,10 @@ export function moving(pictures, valueOf) {
 /**
  * A test of the time between two frames goes by two of up to three rounds, each in a window of its
  * own: another program on this computer can spoil one, and one lucky round does not hide two bad ones.
+ * With a reason to skip it, it says that and runs no round.
  */
-export const timed = (name, round) =>
-  test(name, async () => {
+export const timed = (name, round, skip = false) =>
+  test(name, { skip }, async () => {
     const bad = [];
     for (let good = 0; good < 2;) {
       try {

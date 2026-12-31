@@ -15,6 +15,7 @@ import {
 import { join } from "node:path";
 import { test } from "node:test";
 import { SIZES, iconFolder } from "../../scripts/icons.mjs";
+import { BUILD_FILE, listFiles, writeBuildFile } from "../../scripts/package/common.mjs";
 import { windowsZip } from "../../scripts/package/electron.mjs";
 import {
   appKeys,
@@ -194,6 +195,25 @@ test("without Electron for Windows the script names the command that fetches it"
     windowsZip(box.folder).problem,
     /is not the file that Electron published\. Delete it\./,
   );
+});
+
+test("the list of a package names its own files and follows no link", (t) => {
+  const box = makeBox(t);
+  // Like the folder for macOS: a framework with links inside, and a link to the apps of the computer.
+  const stage = join(box.folder, "stage");
+  const apps = join(box.folder, "apps of the computer");
+  mkdirSync(join(stage, "framework", "Versions", "A"), { recursive: true });
+  mkdirSync(apps);
+  writeFileSync(join(stage, "framework", "Versions", "A", "library"), "library");
+  writeFileSync(join(apps, "another app"), "not of the package");
+  symlinkSync("A", join(stage, "framework", "Versions", "Current"));
+  symlinkSync("Versions/Current/library", join(stage, "framework", "library"));
+  symlinkSync(apps, join(stage, "Applications"));
+  assert.deepEqual(listFiles(stage), [join(stage, "framework", "Versions", "A", "library")]);
+  writeBuildFile(stage, stage, { name: "lemonade-test" });
+  const about = JSON.parse(readFileSync(join(stage, BUILD_FILE), "utf8"));
+  assert.deepEqual([about.files, about.bytes], [1, "library".length]);
+  assert.deepEqual(Object.keys(about.sha256), ["framework/Versions/A/library"]);
 });
 
 /** The plist of Electron.app in short, with containers that hold the same keys. */

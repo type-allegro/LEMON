@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
-import { button, choose, field, isGone, isThere, root, row, STILL, withAsk } from "./open.ts";
+import { button, choose, field, isGone, isThere, root, row, standStill, withAsk } from "./open.ts";
 
 let harness;
 before(async () => (harness = await openHarness()));
@@ -143,7 +143,7 @@ async function nothingAnswers(view, page) {
 /** What is to come is there again, and the answers count once they have stood still at their place. */
 async function answersAgain(page) {
   await page.locator('.tl-ask [data-look="ahead"]').first().waitFor();
-  await page.waitForTimeout(STILL);
+  await standStill(page);
   for (const name of ["Allow once", "Always allow", "Deny"])
     assert.ok(await button(page, name).isEnabled(), name);
   assert.ok(await field(page).isEnabled());

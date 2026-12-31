@@ -1,7 +1,8 @@
 // The published VS Code extension's own Connect, taken out of this repository's history at run time
 // (docs/desktop.md section 2.3). Its files go into a temporary folder and never into this tree.
+// A copy of the repository that was given out has no history, so it has nothing to take them from.
 import "./guard.ts";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -10,6 +11,10 @@ import { REPOSITORY } from "./support.mjs";
 
 /** The commit the extension 1.0 was published from. */
 const PUBLISHED = "7a077de4";
+
+/** Whether this repository has that commit. */
+export const hasExtension = () =>
+  spawnSync("git", ["cat-file", "-e", PUBLISHED + "^{commit}"], { cwd: REPOSITORY }).status === 0;
 
 /** The files of a tar archive as `git archive` writes it. */
 function* filesOf(tar) {

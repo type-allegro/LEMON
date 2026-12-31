@@ -16,6 +16,7 @@ import {
   statOf,
 } from "../scripts/measure/numbers.mjs";
 import { openPackage } from "../scripts/measure/package.mjs";
+import { BUNDLE, PROGRAM } from "../scripts/package/macos.mjs";
 import { listProcesses, withNeedle } from "../scripts/measure/processes.mjs";
 import { verdict, written } from "../scripts/measure/report.mjs";
 import { riseOf } from "../scripts/measure/row-idle.mjs";
@@ -272,22 +273,30 @@ test("the table says which limit was missed, and the script ends with 1", () => 
   assert.equal(verdict({ failed: [], missed, lines, warnings }).code, 1);
 });
 
-/** A folder that looks like an unpacked package, with the debug host and a window that does nothing. */
+/**
+ * A folder that looks like an unpacked package, with the debug host and a window that does nothing.
+ * On a Mac the program and what belongs to it lie in the bundle.
+ */
 function madeUp(dir, about = {}) {
   const os = { win32: "windows", linux: "linux", darwin: "macos" }[process.platform];
   const exe = process.platform === "win32" ? ".exe" : "";
-  mkdirSync(join(dir, "resources", "bin"), { recursive: true });
-  copyFileSync(ensureHost(), join(dir, "resources", "bin", "lemonade-host" + exe));
-  writeFileSync(join(dir, "lemonade" + exe), "");
+  const mac = process.platform === "darwin";
+  const contents = join(dir, BUNDLE, "Contents");
+  const resources = mac ? join(contents, "Resources") : join(dir, "resources");
+  const program = mac ? join(contents, "MacOS", PROGRAM) : join(dir, "lemonade" + exe);
+  mkdirSync(join(resources, "bin"), { recursive: true });
+  copyFileSync(ensureHost(), join(resources, "bin", "lemonade-host" + exe));
+  mkdirSync(join(program, ".."), { recursive: true });
+  writeFileSync(program, "");
   const build = {
     version: "0.0.1",
     commit: "0".repeat(40),
     os,
     hostBuild: "debug",
-    start: "lemonade" + exe,
+    start: mac ? BUNDLE : "lemonade" + exe,
     ...about,
   };
-  writeFileSync(join(dir, "lemonade-build.json"), JSON.stringify(build));
+  writeFileSync(join(mac ? resources : dir, "lemonade-build.json"), JSON.stringify(build));
   return dir;
 }
 

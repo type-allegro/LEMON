@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import type { AppRequest, ApplyDetail } from "../../../shared/app.ts";
 import type { CodeRun } from "../../../shared/coderun.ts";
 import type { Harness, OpenOptions, View } from "../harness.ts";
+import { standStill } from "../still.ts";
 import { storyOf } from "../story/host.ts";
 
 type Page = View["page"];
@@ -28,8 +29,7 @@ export const SCREENS = {
 } as const;
 export type Screen = (typeof SCREENS)[keyof typeof SCREENS];
 
-/** Longer than the 0.42 s in which nothing counts. */
-export const STILL = 480;
+export { standStill };
 /** The second press of a double click counts for nothing. */
 export const PAUSE = 750;
 
@@ -46,7 +46,7 @@ export async function withApply(
   });
   try {
     await view.page.locator(screen.view).waitFor();
-    if (still) await view.page.waitForTimeout(STILL);
+    if (still) await standStill(view.page);
     await run(view, view.page);
     assert.deepEqual(view.problems, []);
   } finally {

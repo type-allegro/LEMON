@@ -5,7 +5,7 @@ import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
 import { LONG } from "../asks/long.ts";
 import { PREVIEW } from "../asks/table.ts";
-import { STILL } from "./open.ts";
+import { standStill } from "./open.ts";
 import { openCards } from "./page.ts";
 import { MODES, openOf, SCREENS } from "./table.ts";
 
@@ -71,7 +71,7 @@ for (const [where, options] of Object.entries(WINDOWS))
           try {
             const card = page.locator(".cd-card").first();
             await card.waitFor();
-            await page.waitForTimeout(STILL);
+            await standStill(page);
             assert.deepEqual(await problemsOf(page), []);
             // Scrolled to the middle the buttons are there too.
             await page.evaluate(() => {

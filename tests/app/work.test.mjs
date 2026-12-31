@@ -307,12 +307,15 @@ test("a result that is checked again on a newer folder is still the same work", 
 
   const { digest } = await client.rpc("coderun.preview", { run });
   await client.rpc("coderun.approve", { run, digest, files: ["src/more.txt"], command: "apply" });
+  // The person's own change is told once the file has stood still for a second and the folder was
+  // looked at again, which can be after the result was applied.
   const { sets } = await waitFor(
     async () => {
       const changes = await client.rpc("app.changes", { project, since: 0 });
-      return changes.sets.some((set) => set.run === run) && changes;
+      const has = (is) => changes.sets.some(is);
+      return has((set) => set.run === run) && has((set) => set.task === "own") && changes;
     },
-    { label: "the applied result among the changes" },
+    { label: "the applied result and the person's change among the changes" },
   );
   assert.deepEqual(
     sets.map((set) => [set.task, set.run, set.files.map(({ path }) => path)]),

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { SELECT_ALL } from "../keys.ts";
 import { HERE, openChecks, refusing, settled, tabTo } from "./places.ts";
 import { REFUSED } from "./states.ts";
 import { sent } from "./window.mjs";
@@ -70,7 +71,7 @@ for (const mode of ["lite", "pro"])
         const row = part(page).locator(".setting", { hasText: "expense-cli" });
         await row.getByText("Saved").waitFor();
         await view.answer("app.checks", { result: { set: null, found: "npm test" } });
-        await page.keyboard.press("Control+a");
+        await page.keyboard.press(SELECT_ALL);
         await page.keyboard.press("Delete");
         await page.keyboard.press("Tab");
         await settled(view);

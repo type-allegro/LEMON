@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { LINE_END } from "../keys.ts";
 import { measure, measureControls } from "../measure.ts";
 import { NEWER, openSettings, REMOVAL, SETTINGS } from "../setup/table.ts";
 import { settled, withFiles } from "./open.ts";
@@ -85,7 +86,7 @@ const readOf = (page) =>
 async function write(page, text = " // mine") {
   await page.keyboard.press("Control+e");
   await field(page).waitFor();
-  await page.keyboard.press("End");
+  await page.keyboard.press(LINE_END);
   await page.keyboard.type(text);
 }
 

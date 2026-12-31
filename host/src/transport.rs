@@ -250,10 +250,18 @@ pub async fn serve_with<S: Service>(
     #[cfg(unix)]
     {
         let (listener, _unbind) = listen(root)?;
+        // SAFETY: the OS returns the calling process's effective UID.
+        let me = unsafe { libc::geteuid() };
         loop {
-            let (stream, _) = listener.accept().await?;
-            // SAFETY: the OS returns the calling process's effective UID.
-            if stream.peer_cred()?.uid() == unsafe { libc::geteuid() } {
+            let stream = match listener.accept().await {
+                Ok((stream, _)) => stream,
+                // A peer that gave up while it waited to be taken in: the host slept or was busy.
+                Err(error) if error.kind() == std::io::ErrorKind::ConnectionAborted => continue,
+                Err(error) => return Err(error.into()),
+            };
+            // A Mac does not say whose a connection was that its peer has left already. Nobody is
+            // served on it, and the host goes on for the others.
+            if stream.peer_cred().is_ok_and(|peer| peer.uid() == me) {
                 local.accept(stream);
             }
         }
@@ -488,7 +496,7 @@ where
         return forward(channel, input, output, keepalive, LOCAL_ANSWER).await;
     }
     let stream = connect_local(root).await?;
-    let keys = Identities::load(root)?;
+    let keys = keys_beside(root)?;
     // The local keys come from this root, so a failed handshake means the host
     // went away or turned the connection down: the caller may try again.
     let channel = Channel::open(stream, &keys.client, &keys.host.public, true)
@@ -504,6 +512,15 @@ fn unreached(error: &anyhow::Error) -> LinkError {
         Some(error) if error.kind() == std::io::ErrorKind::PermissionDenied => LinkError::Barred,
         _ => LinkError::NoHost,
     }
+}
+
+/// The keys of a root whose host was reached. They lie in its folder, and the socket of a folder with a
+/// long path does not: a process that may connect and may not look into the folder is barred as well.
+fn keys_beside(root: &Path) -> Result<Identities> {
+    Identities::load(root).map_err(|error| match unreached(&error) {
+        LinkError::Barred => LinkError::Barred.into(),
+        _ => error,
+    })
 }
 
 /// Connects to the local host of `root`. What fails here means that no host
@@ -627,7 +644,7 @@ pub async fn local_call(root: &Path, requests: &[impl AsRef<str>]) -> Result<Vec
         );
     }
     let stream = connect_local(root).await?;
-    let keys = Identities::load(root)?;
+    let keys = keys_beside(root)?;
     let mut channel = Channel::open(stream, &keys.client, &keys.host.public, true)
         .await
         .map_err(|_| LinkError::Dropped)?;

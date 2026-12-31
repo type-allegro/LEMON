@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import type { AppState } from "../../../shared/app.ts";
 import type { Harness, OpenOptions, View } from "../harness.ts";
 import { PREVIEW } from "../asks/table.ts";
+import { standStill } from "../still.ts";
 import { openCards } from "./page.ts";
 
 const TAKEN = { result: {} };
@@ -16,8 +17,7 @@ export const ALL = {
 };
 /** The second press of a double click counts for nothing: a person who means it is slower. */
 export const PAUSE = 750;
-/** The cards stand still for longer than the 0.42 s in which nothing counts. */
-export const STILL = 480;
+export { standStill };
 
 type Page = View["page"];
 
@@ -29,7 +29,7 @@ export async function withCards(
 ): Promise<void> {
   const view = await openCards(harness, { answers: ALL, ...options });
   try {
-    if (still) await view.page.waitForTimeout(STILL);
+    if (still) await standStill(view.page);
     await run(view, view.page);
     assert.deepEqual(view.problems, []);
   } finally {

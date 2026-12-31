@@ -3,7 +3,7 @@
 // first letters of a row, Escape, and the focus goes back where it was.
 import * as Context from "@radix-ui/react-context-menu";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { useRef, type ReactElement, type ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import type { Tool } from "../../shared/journal.ts";
 import { giveBack } from "../state/focus.ts";
 import { shownKeys, spokenKeys } from "../state/keys.ts";
@@ -165,6 +165,26 @@ export function Menu({
   );
 }
 
+/**
+ * Shift F10 asks for the menu of what has the focus. Linux and Windows make the event of a menu from
+ * these keys and a Mac makes none, so the window makes it on every system, where they put theirs: at
+ * the lower left corner of what has the focus. The menu key is the browser's on all three.
+ */
+function menuAtFocus(event: KeyboardEvent<HTMLElement>): void {
+  const { key, shiftKey, ctrlKey, altKey, metaKey, target } = event;
+  if (key !== "F10" || !shiftKey || ctrlKey || altKey || metaKey) return;
+  if (event.defaultPrevented || !(target instanceof HTMLElement)) return;
+  event.preventDefault();
+  const { left, bottom } = target.getBoundingClientRect();
+  target.dispatchEvent(
+    new window.MouseEvent("contextmenu", {
+      ...{ bubbles: true, cancelable: true },
+      clientX: left,
+      clientY: bottom - 1,
+    }),
+  );
+}
+
 /** The menu of the thing under the pointer. Shift F10 and the menu key open it at the focus. */
 export const ContextMenu = ({
   children,
@@ -172,7 +192,9 @@ export const ContextMenu = ({
   label,
 }: Pick<MenuProps, "children" | "rows" | "label">) => (
   <Context.Root>
-    <Context.Trigger asChild>{children}</Context.Trigger>
+    <Context.Trigger asChild onKeyDown={menuAtFocus}>
+      {children}
+    </Context.Trigger>
     <Context.Portal>
       <Context.Content className="ui-menu" collisionPadding={6} aria-label={label} loop>
         <Rows parts={Context} rows={rows} />

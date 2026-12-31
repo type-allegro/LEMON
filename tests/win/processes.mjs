@@ -477,10 +477,14 @@ export function fromPs(text) {
   });
 }
 
-function table() {
+/** Every process that runs now, as `processes` gives them: Linux and macOS say it without a wait. */
+export function table() {
   if (existsSync("/proc/uptime")) return fromProc();
   const args = ["-axo", "pid=,ppid=,state=,lstart=,command="];
-  const env = { ...process.env, LC_ALL: "C" };
+  // The month of a date in English, and the letters of every language as they are: with "C" for all
+  // of it, a Mac writes a folder with a Korean name in a notation of its own.
+  const env = { ...process.env, LC_TIME: "C", LC_CTYPE: "UTF-8" };
+  delete env.LC_ALL;
   return fromPs(spawnSync("ps", args, { encoding: "utf8", env, maxBuffer: 1 << 26 }).stdout);
 }
 

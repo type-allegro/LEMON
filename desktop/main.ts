@@ -645,6 +645,9 @@ function openProgram(): void {
     if (args) app.relaunch({ args });
   });
   if (problem === null) app.on("before-quit", onQuit);
+  // The signal is the word of the system. A Mac would take it for Cmd+Q, which asks while work runs.
+  // Electron sets its own handler after it has read this script: a listener from before is not heard.
+  if (process.platform === "darwin") void app.whenReady().then(() => process.on("SIGTERM", leave));
   void run();
 }
 

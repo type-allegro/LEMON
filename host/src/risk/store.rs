@@ -444,6 +444,18 @@ fn asked_for(c: &Connection, session: i64, call: &str) -> Result<Option<String>>
     .optional()?)
 }
 
+/// The request that waits and lists the signal `id`: the agent asked for the call before its event
+/// was read.
+fn waits_with(c: &Connection, session: i64, id: &str) -> Result<Option<String>> {
+    Ok(c.prepare_cached(
+        "SELECT a.id FROM approvals a, json_each(a.risk) listed
+         WHERE a.session=?1 AND a.state='pending' AND json_extract(listed.value, '$.id')=?2
+         ORDER BY a.requested DESC LIMIT 1",
+    )?
+    .query_row(params![session, id], |r| r.get(0))
+    .optional()?)
+}
+
 fn pre_identity(call: &Call<'_>) -> String {
     match call.id {
         Some(id) => id.to_owned(),
@@ -855,7 +867,11 @@ fn detect(c: &Connection) -> Result<usize> {
                 Why::Seen(seen) => seen.at,
                 _ => row.at,
             };
-            let s = signal(row.session, &identity, &f, Some(row.id), None, at);
+            let mut s = signal(row.session, &identity, &f, Some(row.id), None, at);
+            // The request of the call may have been read before its event: it names the risk.
+            if row.call.is_some() {
+                s.approval = waits_with(c, row.session, &s.id)?;
+            }
             let origin = Origin {
                 session: row.session,
                 episode: row.episode,

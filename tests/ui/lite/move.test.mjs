@@ -3,6 +3,7 @@
 // everything stands at once.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { slowScreen } from "../pace.ts";
 import {
   MINUTE,
   PROJECT,
@@ -24,6 +25,8 @@ const inWindow = windows();
 const MOVE = 240;
 const LATE = 60;
 const ease = (ms) => 1 - (1 - Math.min(1, Math.max(0, ms / MOVE))) ** 3;
+/** The pictures of a movement are counted and timed where the screen keeps its pace. */
+const moved = (name, round) => timed(name, round, slowScreen);
 const waiting = (page) => page.locator(".lite-waiting").first().waitFor();
 const xOf = (id) => (picture) => picture.blocks[id]?.x;
 
@@ -44,7 +47,7 @@ function assertSmooth(pictures, valueOf, what) {
 }
 
 describe("a change", { concurrency: 3 }, () => {
-  timed("a request: the panel slides in, the map makes room in the same movement", () =>
+  moved("a request: the panel slides in, the map makes room in the same movement", () =>
     inWindow({ address: "lite:run", motion: true, frames: true }, async (view, page) => {
       await rest(page);
       const before = await places(page);
@@ -78,7 +81,7 @@ describe("a change", { concurrency: 3 }, () => {
     }),
   );
 
-  timed("after the last answer the panel goes and the map takes its place", () =>
+  moved("after the last answer the panel goes and the map takes its place", () =>
     inWindow({ address: "lite:ask", motion: true, frames: true }, async (view, page) => {
       await rest(page);
       const before = (await places(page)).a4.x;
@@ -93,7 +96,7 @@ describe("a change", { concurrency: 3 }, () => {
     }),
   );
 
-  timed("a second change in the middle of the first goes on from there", () =>
+  moved("a second change in the middle of the first goes on from there", () =>
     inWindow({ address: "lite:run", motion: true, frames: true }, async (_view, page) => {
       await rest(page);
       const [first, second] = ["lite:ask", "lite:grow"].map(momentOf).map(({ state, plans }) => ({
@@ -143,7 +146,7 @@ describe("a change", { concurrency: 3 }, () => {
     }),
   );
 
-  timed("a step that went fades where it stood", () =>
+  moved("a step that went fades where it stood", () =>
     inWindow({ address: "lite:run", motion: true, frames: true }, async (view, page) => {
       await rest(page);
       const { c4 } = await places(page);

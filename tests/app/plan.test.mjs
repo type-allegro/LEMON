@@ -12,6 +12,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { atEnd } from "../ext/support/index.mjs";
 import { standInAgents } from "../ext/support/standin.mjs";
 import { end } from "../win/processes.mjs";
+import { placeOf } from "./stand-in-host.mjs";
 import {
   Client,
   appHost,
@@ -38,9 +39,9 @@ const steps = (count) =>
 const PLAN = { title: "Export dates", features: [{ name: "Dates", steps: steps(4) }] };
 
 /** A host of a window with a project, called conversations and the installed `lemonade`. */
-async function app(t, conversations, env = {}) {
+async function app(t, conversations, env = {}, folder = "data") {
   const clean = cleanup(t);
-  const root = join(clean.dir(scratch("plan")), "data");
+  const root = join(clean.dir(scratch("plan")), folder);
   const host = await appHost(t, { root, clean, env });
   const { repo, dir } = makeRepo();
   clean.dir(dir);
@@ -340,7 +341,7 @@ test(
       ["cursor", "c"],
     ];
     const { root, client, workspace, plan } = await app(t, agents);
-    const socket = join(root, "host.sock");
+    const socket = placeOf(root);
     const named =
       "mcp__lemonade__get_plan, mcp__lemonade__set_plan and mcp__lemonade__report_progress";
     const again = "Where they are missing, run this command again outside the sandbox";
@@ -367,31 +368,40 @@ test(
   },
 );
 
-test("a folder that may not be read is no host that does not run", NEEDS_UNIX, async (t) => {
-  const { root, run, plan, process: host, client } = await app(t, [["codex", "x"]]);
-  const says = (word) => run(binary, [word]);
-  const barred = { code: 1, out: "", err: `${BARRED}. Run it outside the sandbox.` };
-  assert.equal((await says("status")).code, 0);
-  for (const path of [join(root, "host.sock"), root]) {
-    chmodSync(path, 0);
-    const said = [await says("status"), await says("stop")];
-    chmodSync(path, 0o700);
-    assert.deepEqual(said, [barred, barred], path);
-  }
-  assert.equal((await says("status")).code, 0, "nobody stopped it");
+// A folder with a long path has its socket elsewhere (host/src/transport.rs), so what may not be read
+// there is its keys.
+const FOLDERS = { "": "data", " with a long path": "깊은 자리 ".repeat(8).trim() };
+for (const [what, folder] of Object.entries(FOLDERS))
+  test(
+    `a folder${what} that may not be read is no host that does not run`,
+    NEEDS_UNIX,
+    async (t) => {
+      const { root, run, plan, process: host, client } = await app(t, [["codex", "x"]], {}, folder);
+      assert.ok(!what || Buffer.byteLength(join(root, "host.sock")) >= 100);
+      const says = (word) => run(binary, [word]);
+      const barred = { code: 1, out: "", err: `${BARRED}. Run it outside the sandbox.` };
+      assert.equal((await says("status")).code, 0);
+      for (const path of [placeOf(root), root]) {
+        chmodSync(path, 0);
+        const said = [await says("status"), await says("stop")];
+        chmodSync(path, 0o700);
+        assert.deepEqual(said, [barred, barred], path);
+      }
+      assert.equal((await says("status")).code, 0, "nobody stopped it");
 
-  // Without a host, and without the folder, nobody is refused anything.
-  const gone = once(host, "exit");
-  await client.rpc("shutdown").catch(() => undefined);
-  await gone;
-  const none = await plan(["get", "--conversation", "x"]);
-  assert.deepEqual([none.code, none.out], [5, ""]);
-  assert.match(none.err, /^No LEMON window is open, so the plan cannot be read\./);
-  const { code, err } = await says("status");
-  rmSync(root, { recursive: true });
-  assert.deepEqual(await says("status"), { code, out: "", err });
-  assert.doesNotMatch(err, /not allowed/);
-});
+      // Without a host, and without the folder, nobody is refused anything.
+      const gone = once(host, "exit");
+      await client.rpc("shutdown").catch(() => undefined);
+      await gone;
+      const none = await plan(["get", "--conversation", "x"]);
+      assert.deepEqual([none.code, none.out], [5, ""]);
+      assert.match(none.err, /^No LEMON window is open, so the plan cannot be read\./);
+      const { code, err } = await says("status");
+      rmSync(root, { recursive: true });
+      assert.deepEqual(await says("status"), { code, out: "", err });
+      assert.doesNotMatch(err, /not allowed/);
+    },
+  );
 
 test(
   "a command that may not connect any more while it waits says that the plan is stored",
@@ -401,7 +411,7 @@ test(
     const window = (await attachWindow(t, root)).client;
     const waits = plan(["set", "--conversation", "x"], { ...PLAN, ask: true });
     await cardOf(window);
-    const socket = join(root, "host.sock");
+    const socket = placeOf(root);
     // It asks the host again after 10 s at the latest.
     chmodSync(socket, 0);
     const said = await waits;
@@ -421,7 +431,7 @@ test(
     const codex = await mcpServer(t, root, repo);
     const because =
       "The MCP server lemonade is not allowed to connect to LEMON, for example because it runs in a sandbox, so ";
-    const socket = join(root, "host.sock");
+    const socket = placeOf(root);
     chmodSync(socket, 0);
     const set = await codex.say("x", "set_plan", { ...PLAN, ask: true });
     const get = await codex.say("x", "get_plan", {});

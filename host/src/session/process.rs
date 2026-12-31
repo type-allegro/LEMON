@@ -583,12 +583,14 @@ mod tests {
     #[cfg(unix)]
     fn an_answer_that_names_no_login_says_nothing_of_one() {
         let base = tempfile::tempdir().unwrap();
-        for program in ["echo", "false"] {
-            let program = Path::new("/bin").join(program);
-            let found = login(&program, false, base.path(), &|| false);
+        // macOS keeps `false` in /usr/bin alone.
+        let no = ["/bin/false", "/usr/bin/false"].map(Path::new);
+        let no = no.into_iter().find(|program| program.exists()).unwrap();
+        for program in [Path::new("/bin/echo"), no] {
+            let found = login(program, false, base.path(), &|| false);
             assert_eq!(found, Login::Unknown, "{}", program.display());
         }
-        let codex = login(Path::new("/bin/false"), true, base.path(), &|| false);
+        let codex = login(no, true, base.path(), &|| false);
         assert_eq!(codex, Login::Out, "Codex says it with its exit code");
     }
 

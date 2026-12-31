@@ -355,6 +355,8 @@ test("with the keys alone: the branch, its task, and Escape one thing at a time"
     assert.equal(await page.evaluate(() => document.activeElement.localName), "textarea");
     await page.keyboard.press("Escape");
     await dialog(page).waitFor({ state: "detached" });
+    // The dialog gives the focus back in the moment after it is gone.
+    await page.waitForFunction(() => document.activeElement !== document.body);
     assert.equal(await focused(page), "Start a task here");
     assert.equal(await clock(page), THEN);
     await page.keyboard.press("Escape");

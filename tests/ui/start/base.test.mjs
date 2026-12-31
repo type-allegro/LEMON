@@ -3,6 +3,7 @@
 // branch at the work that began there.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { TEXT_END } from "../keys.ts";
 import { measure, measureControls } from "../measure.ts";
 import { listTask } from "./table.ts";
 import {
@@ -168,7 +169,7 @@ describe("a task that has its words", { concurrency: 3 }, () => {
       await open(view, { words: WORDS });
       assert.equal(await field(page).inputValue(), WORDS);
       assert.equal(await row(page).count(), 0);
-      await field(page).press("Control+End");
+      await field(page).press(TEXT_END);
       await page.keyboard.type(" Keep both.");
       await button(page, "Start").click();
       const [{ task }] = await sent(view, "coderun.start");

@@ -13,7 +13,7 @@ import {
   said,
   SCENES,
   sent,
-  STILL,
+  standStill,
   VIEWS,
   withTwo,
 } from "./open.ts";
@@ -51,7 +51,7 @@ describe("a version", { concurrency: 4 }, () => {
       assert.ok(await first.isDisabled());
       await first.dispatchEvent("click");
       await page.locator("[data-example]").first().waitFor();
-      await page.waitForTimeout(STILL);
+      await standStill(page);
       assert.equal((await view.calls("coderun.resolve")).length, 0);
       assert.ok(await first.isEnabled());
     },

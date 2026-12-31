@@ -468,15 +468,18 @@ function projectOf(program) {
 /** What the program would have said in the folder `repo` of this system. */
 function inFolder(program, output, repo) {
   const said = text(`${program}/${output}`);
-  if (!windows) return said.replaceAll("/home/user/notes", repo);
+  const here = said.replaceAll("/home/user/notes", repo);
+  // LEMON keeps the last 4,000 letters of an output, and a folder can have a long path: on Windows, and
+  // in the temporary folder of a Mac. Without the places in Node itself and the times the beginning is
+  // among them.
+  if (!windows && here.length <= 4000) return here;
+  const short = said.replace(/^(#? +at .*\(node:.*|\s+duration_ms: .*)\n/gm, "");
+  if (!windows) return short.replaceAll("/home/user/notes", repo);
   const own = (path) => {
     const real = path.replace("/home/user/notes", repo).replaceAll("/", "\\");
     // Node writes a path in TAP as a word of JavaScript.
     return output === "tap.txt" ? real.replaceAll("\\", "\\\\") : real;
   };
-  // LEMON keeps the last 4,000 letters of an output, and a folder has a longer path here. Without the
-  // places in Node itself and the times the beginning is among them.
-  const short = said.replace(/^(#? +at .*\(node:.*|\s+duration_ms: .*)\n/gm, "");
   const urls = short.replaceAll("file:///home/user/notes", pathToFileURL(repo).href);
   const rooted = urls.replace(/\/home\/user\/notes[\w./-]*/g, own);
   // Node says the path of a test file from the project as the system writes it.

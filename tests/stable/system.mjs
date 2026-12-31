@@ -1,6 +1,7 @@
-// What the plays of this folder ask the computer, and do to it, each in one function that Linux and
-// Windows answer: which process is the host, who runs below whom, how a process is ended or stands still,
-// what it takes, and what may be written.
+// What the plays of this folder ask the computer, and do to it, each in one function that Linux,
+// Windows and macOS answer: which process is the host, who runs below whom, how a process is ended or
+// stands still, what it takes, and what may be written. Linux says it in /proc. A Mac has none: `ps`
+// lists its processes, and `lsof` says what one has open.
 //
 // A process has a name here that nothing else gets: its number on Linux, and on Windows the number with
 // the time it began, because the number of one that ended is given out again within seconds. What ends or
@@ -28,6 +29,26 @@ import * as windows from "../win/processes.mjs";
 import { scratch } from "../host.mjs";
 
 const WINDOWS = process.platform === "win32";
+const MAC = process.platform === "darwin";
+
+/** What a program of the system prints. One that fails has printed what it knew. */
+const said = (program, args) => spawnSync(program, args, { encoding: "utf8" }).stdout ?? "";
+
+/** Whether these are the words of the host that serves `root`, as `ps` prints them. */
+const serves = (command, root) => `${command} `.includes(` serve --root ${root} `);
+
+/** The folder each of these processes of a Mac works in: `lsof` prints `p<number>` and `n<folder>`. */
+function foldersOf(pids) {
+  const found = new Map();
+  if (pids.length === 0) return found;
+  let pid;
+  for (const line of said("lsof", ["-a", "-d", "cwd", "-p", pids.join(","), "-F", "pn"]).split(
+    "\n",
+  ))
+    if (line.startsWith("p")) pid = Number(line.slice(1));
+    else if (line.startsWith("n")) found.set(pid, line.slice(1));
+  return found;
+}
 
 /** Why a play has nothing to run on this system; false where it runs. */
 export const only = {
@@ -45,6 +66,10 @@ export const ready = async () => void (WINDOWS && (await windows.ready()));
 export async function hostOf(root) {
   // One that found the lock of another runs for a moment longer, and began later.
   if (WINDOWS) return (await windows.serving(root))[0] ?? null;
+  if (MAC) {
+    const hosts = windows.table().filter(({ command }) => serves(command, root));
+    return hosts.sort((a, b) => a.made - b.made || a.pid - b.pid)[0]?.pid ?? null;
+  }
   for (const pid of readdirSync("/proc")) {
     if (!/^\d+$/.test(pid)) continue;
     try {
@@ -81,6 +106,17 @@ export async function hostsAndWindows({ root, home, program }) {
       hosts: await windows.serving(root),
       windows: await windows.windowsIn(program, folder),
     };
+  if (MAC) {
+    const all = windows.table();
+    const mains = all.filter(
+      ({ command }) => command.startsWith(program) && !command.includes(" --type="),
+    );
+    const folders = foldersOf(mains.map(({ pid }) => pid));
+    return {
+      hosts: all.filter(({ command }) => serves(command, root)).map(({ pid }) => pid),
+      windows: mains.filter(({ pid }) => folders.get(pid) === folder).map(({ pid }) => pid),
+    };
+  }
   const found = { hosts: [], windows: [] };
   for (const pid of readdirSync("/proc")) {
     if (!/^\d+$/.test(pid)) continue;
@@ -99,12 +135,13 @@ export async function hostsAndWindows({ root, home, program }) {
 /** `first` and all below them. */
 function* below(first) {
   const children = new Map();
-  for (const name of readdirSync("/proc")) {
+  const has = (parent, pid) => children.set(parent, [...(children.get(parent) ?? []), pid]);
+  if (MAC) for (const { pid, parent } of windows.table()) has(parent, pid);
+  for (const name of MAC ? [] : readdirSync("/proc")) {
     if (!/^\d+$/.test(name)) continue;
     try {
       const stat = readFileSync(`/proc/${name}/stat`, "utf8");
-      const parent = Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]);
-      children.set(parent, [...(children.get(parent) ?? []), Number(name)]);
+      has(Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]), Number(name));
     } catch {
       // It ended meanwhile.
     }
@@ -228,10 +265,10 @@ export const COMES_BACK_SLOWLY = WINDOWS;
 
 /** The words before a program that opens windows: Linux has a screen of its own for them. */
 export const onScreen = (program, args) =>
-  WINDOWS ? [program, args] : ["xvfb-run", ["-a", program, ...args]];
+  process.platform === "linux" ? ["xvfb-run", ["-a", program, ...args]] : [program, args];
 
 /** Whether the windows of a test come up before a person, who shall see few of them and none for long. */
-export const ON_A_DESK = WINDOWS;
+export const ON_A_DESK = WINDOWS || MAC;
 
 /**
  * Watches the screen for the windows of a program that was started in `home`. Resolves a function that
@@ -242,9 +279,23 @@ export const watchesScreen = async (program, home) =>
 
 // ---- what they take -----------------------------------------------------------------------------
 
-/** Private memory of a process in KiB, its open files (on Windows its handles) and its threads. */
+/**
+ * Private memory of a process in KiB, its open files (on Windows its handles) and its threads. A Mac
+ * says all the memory that the process has in use, with what it shares.
+ */
 export async function takes(process_) {
   if (WINDOWS) return windows.takes(process_);
+  if (MAC) {
+    const pid = String(process_);
+    // A line for each thread after the head, and a line `f<number>` for each open file.
+    const threads = said("ps", ["-M", "-p", pid]).trim().split("\n").length - 1;
+    const files = said("lsof", ["-p", pid, "-F", "f"]).split("\n");
+    return {
+      memory: Number(said("ps", ["-o", "rss=", "-p", pid]).trim()),
+      files: files.filter((line) => /^f\d+$/.test(line)).length,
+      threads,
+    };
+  }
   const status = readFileSync(`/proc/${process_}/status`, "utf8");
   const of = (name) => Number(status.match(new RegExp(`^${name}:\\s+(\\d+)`, "m"))[1]);
   return {
@@ -301,12 +352,25 @@ function icacls(...args) {
 
 /**
  * Whether new files may be made in some folders, and files removed: by their modes, or by a line in the
- * access list of the first, which holds all others. A host of Linux cannot begin then, because its socket
- * is a new file. One of Windows can as long as it may write the files that are there, so they are closed
- * too; `andFiles: false` leaves them open, as Linux does. What is open stays as it was opened.
+ * access list of the first, which holds all others. A host whose socket lies in its folder cannot begin
+ * then, because the socket is a new file. One of Windows, and one of a folder with a long path, has it
+ * elsewhere and can begin as long as it may write the files that are there, so they are closed too;
+ * `andFiles: false` leaves them open. What is open stays as it was opened.
  */
 export function mayWrite(folders, isAllowed, { andFiles = true } = {}) {
-  if (!WINDOWS) return folders.forEach((folder) => chmodSync(folder, isAllowed ? 0o700 : 0o500));
+  if (!WINDOWS) {
+    for (const folder of folders) {
+      chmodSync(folder, isAllowed ? 0o700 : 0o500);
+      if (!andFiles) continue;
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const file = join(folder, entry.name);
+        const { mode } = statSync(file);
+        chmodSync(file, isAllowed ? mode | 0o200 : mode & ~0o222);
+      }
+    }
+    return;
+  }
   const [root] = folders;
   const denied = andFiles ? `(OI)(CI)${WRITING}` : MAKING;
   if (isAllowed) icacls(root, "/remove:d", EVERYBODY);

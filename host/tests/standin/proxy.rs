@@ -31,10 +31,28 @@ struct Home {
 
 impl Home {
     fn new() -> Home {
-        let dir = tempfile::Builder::new()
-            .prefix("lemon-proxy-")
-            .tempdir()
-            .unwrap();
+        Home::at(
+            tempfile::Builder::new()
+                .prefix("lemon-proxy-")
+                .tempdir()
+                .unwrap(),
+        )
+    }
+
+    /// One with a short path. That of a Unix socket has a limit, 104 bytes on a Mac, and the temporary
+    /// folder of a Mac takes half of it.
+    #[cfg(unix)]
+    fn short() -> Home {
+        let tmp = fs::canonicalize("/tmp").unwrap();
+        Home::at(
+            tempfile::Builder::new()
+                .prefix("lemon-proxy-")
+                .tempdir_in(tmp)
+                .unwrap(),
+        )
+    }
+
+    fn at(dir: tempfile::TempDir) -> Home {
         let codex_home = dir.path().join(".codex");
         let control = codex_home.join("app-server-control");
         fs::create_dir_all(&control).unwrap();
@@ -231,7 +249,7 @@ fn the_stand_in_proxy_without_a_daemon_ends_with_1() {
 #[test]
 fn the_stand_in_proxy_reaches_a_unix_socket() {
     use std::os::unix::net::UnixListener;
-    let home = Home::new();
+    let home = Home::short();
     let listener = UnixListener::bind(&home.socket).unwrap();
     let mut proxy = home.proxy();
     let (mut daemon, _) = listener.accept().unwrap();

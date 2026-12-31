@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
-import { STILL } from "./open.ts";
+import { standStill } from "./open.ts";
 import { openCards } from "./page.ts";
 import { openOf, SCREENS, STATES } from "./table.ts";
 
@@ -26,7 +26,7 @@ for (const [language, theme] of LOOKS)
           const view = await openCards(harness, { ...openOf(state, screen), language, theme });
           try {
             await state.before?.(view);
-            await view.page.waitForTimeout(STILL);
+            await standStill(view.page);
             const within = ".page-side";
             // A button that is off is dimmed on purpose, as the reference has it.
             assert.deepEqual(await measure(view.page, { within, quiet: ":disabled" }), []);

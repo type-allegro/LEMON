@@ -376,13 +376,15 @@ fn a_question_waits_for_a_call_as_long_as_it_may() {
     let (none, took) = rig.timed("plan.carry", ask.clone());
     assert_eq!(none["result"], json!({ "calls": [] }));
     assert!(took >= Duration::from_millis(690), "{took:?}");
-    // It hears of a call at once, and one that names another computer hears nothing of it.
+    // Another computer says that the plan lives there, and this one says it again: the newest word
+    // counts. A call goes where its plan lives when it comes, so both have spoken before it does.
+    let other = json!([{ "repo": repo, "computer": STUDIO, "name": "studio" }]);
+    rig.ok("plan.carry", json!({ "plans": other, "wait": 0 }));
+    rig.ok("plan.carry", json!({ "plans": plans, "wait": 0 }));
+    // It hears of a call at once.
     thread::scope(|scope| {
         let agent =
             scope.spawn(|| rig.tool("claude-code/a", "get_plan", json!({ "feature": "Dates" })));
-        let other = json!([{ "repo": repo, "computer": STUDIO, "name": "studio" }]);
-        // The newest word for where it lives counts, so that one speaks first.
-        rig.ok("plan.carry", json!({ "plans": other, "wait": 0 }));
         let (given, took) = rig.timed("plan.carry", json!({ "plans": plans, "wait": 4000 }));
         let calls = given["result"]["calls"].as_array().unwrap();
         assert_eq!(calls.len(), 1, "{given}");

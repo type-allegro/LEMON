@@ -5,7 +5,7 @@ use crate::{
     app::{
         App,
         callfile::{self, CallFile},
-        store,
+        calls, storage, store,
     },
     approval::asks::{Seen, Told},
     journal::{Journal, Shared, ingest_spool, internal},
@@ -64,6 +64,7 @@ fn read_lines(name: &str, lines: &[&str]) -> Vec<Recorded> {
 struct Called {
     path: PathBuf,
     shared: Shared,
+    app: Arc<App>,
     transcripts: Transcripts,
     _folders: [tempfile::TempDir; 2],
 }
@@ -104,10 +105,12 @@ impl Called {
             ..Options::quiet()
         };
         let transcripts = Transcripts::with_env(root, options, env);
-        transcripts.attend_by_hand(&Arc::new(App::new(true)));
+        let app = Arc::new(App::new(true));
+        transcripts.attend_by_hand(&app);
         Called {
             path,
             shared,
+            app,
             transcripts,
             _folders: folders,
         }
@@ -678,4 +681,46 @@ fn a_file_that_did_not_change_is_not_opened() {
     writeln!(file, "{next}").unwrap();
     host.pass();
     assert!(tail::opened() > before);
+}
+
+/// The window empties a project, and its conversation calls again before the reader looked at the
+/// calls: its records are gone, and with them how far its transcript was read.
+#[test]
+fn a_conversation_that_calls_again_after_its_project_was_emptied_is_read_from_its_first_line() {
+    let now = now_ms();
+    let prompt = json!({"type": "user", "uuid": "u1", "sessionId": "conversation-1",
+        "timestamp": crate::standin::iso(now - 20_000),
+        "message": {"role": "user", "content": "Add a cart"}})
+    .to_string();
+    let asked = |host: &Called| -> Vec<String> {
+        let of = "SELECT json_extract(detail, '$.text') FROM events WHERE kind='prompt'";
+        let all = |j: &mut Journal| {
+            let mut found = j.db().prepare(of).map_err(internal)?;
+            let texts = found.query_map([], |r| r.get(0)).map_err(internal)?;
+            texts.collect::<Result<_, _>>().map_err(internal)
+        };
+        host.shared.with(all).unwrap()
+    };
+    let host = Called::of("claude", &[&prompt]);
+    host.pass();
+    assert_eq!(asked(&host), ["Add a cart"]);
+
+    let project = |j: &mut Journal| {
+        let id = j
+            .db()
+            .query_row("SELECT id FROM workspaces", [], |r| r.get(0));
+        id.map_err(internal)
+    };
+    let project: String = host.shared.with(project).unwrap();
+    let change = json!({"project": project, "change": "empty-1"});
+    storage::empty(&host.app, &host.shared, &project, "empty-1", &change, now).unwrap();
+    assert_eq!(asked(&host), [""; 0]);
+    let again = CallFile {
+        transcript: Some(host.path.to_string_lossy().into_owned()),
+        called: now,
+        ..call_of("claude", &host.path.with_file_name("repo"))
+    };
+    calls::open(&host.shared, &again, now).unwrap();
+    host.pass();
+    assert_eq!(asked(&host), ["Add a cart"]);
 }

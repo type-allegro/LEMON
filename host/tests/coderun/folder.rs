@@ -3,6 +3,7 @@
 //! none of it that its base did not have, and a revert takes none of it away.
 use super::{
     apply::approve_here,
+    slow::SlowGit,
     stopped::tree,
     support::{Client, Rig, two_agents, unreadable, writes},
 };
@@ -277,6 +278,35 @@ fn rn34_a_file_that_became_a_program_or_a_link_is_a_change_of_the_folder() {
     clear(&rig.repo.join("notes.txt"));
     symlink("twin.txt", rig.repo.join("notes.txt")).unwrap();
     refused(&rig, &mut client, &id, "notes.txt", "a link");
+}
+
+/// The folder is compared with the base again when it looks another way than at the last comparison
+/// (section 14.5). What came into it while it was compared is not what that look saw: the answer is
+/// not kept for it, or a folder that looks so once more would have it for ever.
+#[test]
+fn rn34_a_folder_that_changes_while_it_is_compared_is_compared_again() {
+    let mut rig = Rig::new();
+    let git = SlowGit::on(&mut rig);
+    rig.scenario("claude", None, writes(0, &[("a.txt", "from a\n")]));
+    rig.scenario("codex", None, writes(0, &[("b.txt", "from b\n")]));
+    let (mut client, _, id) = verified(&mut rig);
+    let (first, second) = (rig.repo.join("first.txt"), rig.repo.join("second.txt"));
+    fs::write(&first, "mine\n").unwrap();
+    client.wait_run(&id, "a file of the person", |r| {
+        r["stalePaths"] == json!(["first.txt"])
+    });
+    // The folder is at the base again, and the comparison of that waits where it asks for the files
+    // git does not track, while another file comes.
+    git.rules(&["hold ls-files -z --others"]);
+    fs::remove_file(&first).unwrap();
+    git.held("ls-files -z --others", 1);
+    fs::write(&second, "mine\n").unwrap();
+    git.rules(&[]);
+    client.wait_run(&id, "the file that came meanwhile", |r| {
+        r["stalePaths"] == json!(["second.txt"])
+    });
+    fs::remove_file(&second).unwrap();
+    client.wait_run(&id, "a folder at the base", |r| r["stale"] == false);
 }
 
 /// A folder without a file of its own stands where the Run writes a file: git tells of none, a recheck

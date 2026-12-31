@@ -290,6 +290,12 @@ impl Conversation {
             })
             .optional()?;
         self.session = row.as_ref().map(|(id, ..)| *id);
+        // Another session than its transcript was opened for: the records of the conversation went
+        // with their project, and it called again before this thread looked. The journal has nothing
+        // of the transcript then, which is opened again and read from its first line.
+        if self.transcript.as_ref().map(Transcript::session) != self.session {
+            self.transcript = None;
+        }
         self.works = matches!(&row, Some((_, state, ..)) if state == "running");
         let gone = self.call.ended.map(|(at, _)| at);
         self.stage = match row {

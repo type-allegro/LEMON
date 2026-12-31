@@ -8,7 +8,7 @@ import type { Canned } from "../bridge.ts";
 import type { Harness, OpenOptions, View } from "../harness.ts";
 import type { Language, Sample } from "../sample.ts";
 import { storyOf } from "../story/host.ts";
-import { APPROVE, PREVIEW, SCREENS, STILL, type Screen } from "./open.ts";
+import { APPROVE, PREVIEW, SCREENS, standStill, type Screen } from "./open.ts";
 
 type Page = View["page"];
 
@@ -232,7 +232,7 @@ export async function openRest(
   });
   if (on === "rest") await show(view, screen, REST);
   await view.page.locator(screen.view).waitFor();
-  await view.page.waitForTimeout(STILL);
+  await standStill(view.page);
   return view;
 }
 

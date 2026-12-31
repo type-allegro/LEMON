@@ -223,6 +223,33 @@ describe("while its computer is away", { concurrency: 2 }, () => {
     }));
 });
 
+/**
+ * A picture of what the page shows, whatever happened on the way there. The buttons of a card answer
+ * only a moment after it appeared (ui/cards/use.ts), and they are drawn paler until then. And the
+ * browser leaves the edge of a letter as an earlier paint had it, so two pages that show the same can
+ * differ by a pixel there. The page is painted anew once the buttons answer, and its picture is the
+ * one that stays.
+ */
+async function pictureOf(page) {
+  await page.locator("button:enabled", { hasText: "Allow once" }).first().waitFor();
+  const show = (visibility) =>
+    page.evaluate((visibility) => {
+      document.documentElement.style.visibility = visibility;
+    }, visibility);
+  await show("hidden");
+  // A picture needs a frame: this one is of the empty page.
+  await page.screenshot();
+  await show("");
+  let last = await page.screenshot();
+  for (let tries = 0; tries < 20; tries++) {
+    await page.waitForTimeout(150);
+    const next = await page.screenshot();
+    if (next.equals(last)) return next;
+    last = next;
+  }
+  throw new Error("The picture of the page never stays the same");
+}
+
 test("a paired computer without the repository leaves every pixel as it was", async () => {
   const pictures = [];
   for (const change of [
@@ -237,7 +264,7 @@ test("a paired computer without the repository leaves every pixel as it was", as
     },
   ])
     await withBench(harness, { scene: SCENE, change }, async (_, page) => {
-      pictures.push(await page.screenshot());
+      pictures.push(await pictureOf(page));
     });
   assert.ok(pictures[0].equals(pictures[1]));
 });

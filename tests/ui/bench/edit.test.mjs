@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { LINE_END, LINE_START, TEXT_END, UNDO } from "../keys.ts";
 import { measure, measureControls } from "../measure.ts";
 import { storyOf } from "../story/host.ts";
 import { HERE, OTHER, settled, withFiles } from "./open.ts";
@@ -52,7 +53,7 @@ const PRESS_MS = 750;
 async function write(page, text = " // mine") {
   await page.keyboard.press("Control+e");
   await field(page).waitFor();
-  await page.keyboard.press("End");
+  await page.keyboard.press(LINE_END);
   await page.keyboard.type(text);
 }
 
@@ -124,7 +125,7 @@ describe("a file is edited and saved", AT_ONCE, () => {
       await write(page, "");
       await page.keyboard.press("Tab");
       assert.equal(await field(page).inputValue(), "a {\t\n\tb\n}\n");
-      await page.keyboard.press("Control+z");
+      await page.keyboard.press(UNDO);
       assert.equal(await field(page).inputValue(), "a {\n\tb\n}\n");
       assert.equal(await button(page, "en", "time.edit.save").count(), 1);
     }));
@@ -235,7 +236,7 @@ describe("the field takes the place of the lines", AT_ONCE, () => {
       assert.match(await field(page).inputValue(), /\nhere line\(100\);\n/);
 
       // The caret stays in sight, down to the last line.
-      await page.keyboard.press("Control+End");
+      await page.keyboard.press(TEXT_END);
       const { left, height } = await lines(page).evaluate((box) => ({
         left: box.scrollHeight - box.scrollTop - box.clientHeight,
         height: box.clientHeight,
@@ -275,7 +276,7 @@ describe("the field takes the place of the lines", AT_ONCE, () => {
         most: one.scrollWidth - one.clientWidth,
       }));
       assert.ok(box.most > 1000 && box.most - box.left < 100, JSON.stringify(box));
-      await page.keyboard.press("Home");
+      await page.keyboard.press(LINE_START);
       assert.ok((await lines(page).evaluate((one) => one.scrollLeft)) <= 56);
       const inside = await field(page).evaluate((one) => [
         one.scrollWidth - one.clientWidth,
@@ -283,7 +284,7 @@ describe("the field takes the place of the lines", AT_ONCE, () => {
       ]);
       assert.deepEqual(inside, [0, 0]);
       // The lines are seen from their beginning again.
-      await page.keyboard.press("End");
+      await page.keyboard.press(LINE_END);
       await page.keyboard.press("Control+s");
       await field(page).waitFor({ state: "detached" });
       assert.equal(await lines(page).evaluate((one) => one.scrollLeft), 0);
@@ -320,7 +321,7 @@ describe("the host refuses", AT_ONCE, () => {
       assert.equal(await focused(page), "field");
 
       await page.waitForTimeout(PRESS_MS);
-      await page.keyboard.press("Control+End");
+      await page.keyboard.press(TEXT_END);
       await page.keyboard.type("mine");
       await page.keyboard.press("Control+s");
       await field(page).waitFor({ state: "detached" });
@@ -571,7 +572,7 @@ describe("a small window", AT_ONCE, () => {
     inFiles({}, async (page) => {
       await write(page);
       const mine = await field(page).inputValue();
-      await page.keyboard.press("Home");
+      await page.keyboard.press(LINE_START);
       await page.keyboard.press("ArrowDown");
       await page.setViewportSize(PHONE);
       await field(page).waitFor({ state: "detached" });

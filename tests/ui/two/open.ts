@@ -3,12 +3,12 @@
 import assert from "node:assert/strict";
 import type { AppRequest } from "../../../shared/app.ts";
 import type { Harness, OpenOptions, View } from "../harness.ts";
+import { standStill } from "../still.ts";
 import { storyOf } from "../story/host.ts";
 
 export type Page = View["page"];
 
-/** Longer than the 0.42 s in which nothing counts. */
-export const STILL = 480;
+export { standStill };
 /** The second press of a double click counts for nothing: a person who means it is slower. */
 export const PAUSE = 750;
 
@@ -44,7 +44,7 @@ export async function withTwo(
     if (still) {
       // The versions are there, and stood still.
       await view.page.locator(`${VIEWS[scene].root} [data-example]`).first().waitFor();
-      await view.page.waitForTimeout(STILL);
+      await standStill(view.page);
     }
     await run(view, view.page);
     assert.deepEqual(view.problems, []);

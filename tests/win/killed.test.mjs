@@ -79,7 +79,9 @@ test(
     await kill(at.host);
     const killed = performance.now();
     assert.deepEqual(said(await hook.done), SILENT);
-    assert.ok(performance.now() - killed < 2000);
+    // Section 7.11: the hook looks for the next host for 20 s, and none comes here.
+    const waited = performance.now() - killed;
+    assert.ok(waited > 19_000 && waited < 22_500, `${waited} ms`);
     await at.start();
     await at.open();
     const { calls, requests } = await at.client.rpc("app.state");

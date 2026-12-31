@@ -3,7 +3,7 @@
 import type { AppRequest, ApplyDetail, Branches, GitStatus } from "../../../shared/app.ts";
 import type { Computer } from "../../../shared/bridge.ts";
 import type { CodeRun } from "../../../shared/coderun.ts";
-import { answer, APPROVE, PREVIEW, STILL, until } from "../apply/open.ts";
+import { answer, APPROVE, PREVIEW, standStill, until } from "../apply/open.ts";
 import type { Canned } from "../bridge.ts";
 import { answersOf } from "../git/branch-places.ts";
 import {
@@ -124,7 +124,7 @@ export async function approveThere(
   );
   await page.locator(screen.view).waitFor();
   await until(page, screen, true);
-  await page.waitForTimeout(STILL);
+  await standStill(page);
   const at = await page.evaluate(() => Date.now());
   await answer(page, screen).press("Enter");
   const tell = async () => {

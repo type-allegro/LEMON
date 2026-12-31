@@ -255,7 +255,10 @@ describe("the table", () => {
   });
 });
 
-describe("a run", () => {
+// The tool takes its pictures on Linux alone, and says so on another system.
+const ONLY_LINUX = process.platform !== "linux" && "the tool runs on Linux";
+
+describe("a run", { skip: ONLY_LINUX }, () => {
   const tool = (words, env) =>
     spawnSync(process.execPath, [join(root, "scripts", "gallery.mjs"), ...words], {
       ...{ cwd: root, encoding: "utf8", env: { ...process.env, ...env } },

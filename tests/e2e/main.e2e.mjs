@@ -365,15 +365,24 @@ test("the first setup has a window of its own size, which takes the full one aft
     const size = () => inWindow(app, (win) => win.getContentSize());
     const room = await inMain(app, ({ screen }) => screen.getPrimaryDisplay().workAreaSize);
     const fits = (width, height) => [Math.min(width, room.width), Math.min(height, room.height)];
-    assert.deepEqual(await size(), fits(1120, 700));
+    // A size that fills the room of the screen is the system's to lay out: a Mac calls such a window
+    // maximized and gives it the pixels it likes.
+    const fills = (width, height) => width >= room.width && height >= room.height;
+    const has = async (width, height) => {
+      if (fills(width, height) && (await inWindow(app, (win) => win.isMaximized()))) return;
+      assert.deepEqual(await size(), fits(width, height));
+    };
+    await has(1120, 700);
     await done(page, { do: "settings", change: { mode: "pro" } });
-    assert.deepEqual(await size(), fits(1120, 700));
+    await has(1120, 700);
     await done(page, { do: "settings", change: { setup: true } });
     await waitFor(async () => (await size())[0] === fits(1440, 900)[0], "the full size");
-    assert.deepEqual(await size(), fits(1440, 900));
+    await has(1440, 900);
     await close();
     const kept = JSON.parse(readFileSync(join(box.root, "app", "window.json"), "utf8"));
-    assert.deepEqual([kept.width, kept.height], fits(1440, 900));
+    // Such a window is kept as the maximized one it was, with the place the system restores it to.
+    if (!(fills(1440, 900) && kept.maximized))
+      assert.deepEqual([kept.width, kept.height], fits(1440, 900));
   } finally {
     await dispose(box);
   }
@@ -630,6 +639,9 @@ test("the lease says what the person sees", async () => {
     await waitFor(() => host.beat()?.visible === true, "the first beats");
     await done(page, { do: "settings", change: { project: "p-1" } });
     await waitFor(() => host.beat()?.project === "p-1", "the project");
+    // The window appears once its page is drawn. A slow computer is still before that here, and a
+    // window that is hidden before it appears is shown afterwards.
+    await waitFor(() => inWindow(app, (win) => win.isVisible()), "the shown window");
     await inWindow(app, (win) => win.hide());
     await waitFor(() => host.beat()?.visible === false, "the hidden window");
     await inWindow(app, (win) => win.show());

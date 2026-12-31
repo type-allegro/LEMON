@@ -187,8 +187,9 @@ test("a window that meets a newer LEMON says so and touches neither its program 
 test("a host that stands still is named, with what the list of the system's programs calls it", async () => {
   const box = makeBox();
   const { process: child, client } = await serve(box.root, undefined, appEnv(box));
-  const host = await hostOf(box.root);
+  let host = null;
   try {
+    host = await hostOf(box.root);
     await client.close();
     assert.ok(await halts(host));
     const { page, close } = await launch(box, { ready: false });
@@ -208,7 +209,8 @@ test("a host that stands still is named, with what the list of the system's prog
     await page.locator('.window[data-host="ready"]').waitFor({ timeout: 30_000 });
     await close();
   } finally {
-    await goesOn(host);
+    // Whatever failed, the host that was started here ends: the tests would wait for it for ever.
+    if (host !== null) await goesOn(host);
     child.kill("SIGKILL");
     await dispose(box);
   }

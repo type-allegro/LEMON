@@ -5,7 +5,7 @@ import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
 import { LONG_WORDS, offerLong } from "../sample.ts";
-import { button, changed, DEP, isThere, root, sent, STILL, withAsk } from "./open.ts";
+import { button, changed, DEP, isThere, root, sent, standStill, withAsk } from "./open.ts";
 
 let harness;
 before(async () => (harness = await openHarness()));
@@ -122,7 +122,7 @@ for (const [language, theme] of [
           }[language];
           await button(page, always).click();
           await button(page, everywhere).click();
-          await page.waitForTimeout(STILL);
+          await standStill(page);
           const within = ".tl-ask-rules";
           assert.deepEqual(await measure(page, { within }), []);
           assert.deepEqual(await measureControls(page, { within }), []);

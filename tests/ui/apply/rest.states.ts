@@ -12,7 +12,7 @@ import {
   PREVIEW,
   previewsOf,
   SCREENS,
-  STILL,
+  standStill,
   until,
   type Screen,
 } from "./open.ts";
@@ -91,7 +91,7 @@ const press =
   (name: RegExp): NonNullable<State["act"]> =>
   async ({ page }, screen) => {
     await cardOf(page, screen).getByRole("button", { name }).click();
-    await page.waitForTimeout(STILL);
+    await standStill(page);
   };
 
 export const STATES = {
@@ -134,7 +134,7 @@ export async function openState(
     : await openRest(harness, screen, { ...state, ...options });
   const { page } = view;
   await page.locator(screen.view).waitFor();
-  if (isWhole) await page.waitForTimeout(STILL);
+  if (isWhole) await standStill(page);
   await act?.(view, screen, language);
   await page.waitForTimeout(150);
   return view;

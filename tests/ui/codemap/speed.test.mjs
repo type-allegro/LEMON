@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { graphOf, projectOfSize } from "../../../ui/pro/map/calc/graph.fixture.ts";
+import { slowScreen } from "../pace.ts";
 import { file, until, windows } from "./window.mjs";
 
 const inWindow = windows();
@@ -79,28 +80,31 @@ test("ten thousand files", async (t) => {
   await inWindow({ answers, motion: true }, async (view, page) => {
     await page.locator(".map-card").first().waitFor();
 
-    await t.test("the names of all of them move with a transform only", async () => {
+    await t.test("the names of all of them move with a transform only", async (part) => {
       assert.ok((await page.locator(".map-squares > i").count()) >= FILES);
       const moved = await film(page, "near");
       t.diagnostic(`moving the names: ${say(moved)}`);
       assert.ok(moved.places > 100);
       assert.equal(moved.changed, 0);
+      if (slowScreen) return part.skip(slowScreen);
       assert.ok(moved.p95 <= 20, say(moved));
     });
 
-    await t.test("zooming goes through the levels at the pace of the screen", async () => {
+    await t.test("zooming goes through the levels at the pace of the screen", async (part) => {
       const zoomed = await film(page, "zoom");
       t.diagnostic(`zooming: ${say(zoomed)}`);
       assert.equal(zoomed.levels, 3);
+      if (slowScreen) return part.skip(slowScreen);
       assert.ok(zoomed.median <= 20 && zoomed.p95 <= 50, say(zoomed));
     });
 
-    await t.test("so does dragging over many boxes", async () => {
+    await t.test("so does dragging over many boxes", async (part) => {
       await page.getByRole("radio", { name: "Files" }).click();
       await page.locator(".map-row[data-path]").first().waitFor();
       const moved = await film(page, "far");
       t.diagnostic(`dragging far: ${say(moved)}`);
       assert.ok(moved.places > 100);
+      if (slowScreen) return part.skip(slowScreen);
       assert.ok(moved.median <= 20 && moved.p95 <= 50, say(moved));
     });
 

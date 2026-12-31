@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { at } from "../drafts.ts";
+import { COPY } from "../keys.ts";
 import {
   button,
   coded,
@@ -111,6 +112,11 @@ describe("the lines", { concurrency: 4 }, () => {
         await lines(page)
           .locator(".ui-virtual")
           .evaluate((box) => box.scrollTo(0, 60));
+        // The view hears of the scrolling with the next picture, and holds the place it knows.
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
         const before = (await line.boundingBox()).y;
         await folds.first().evaluate((one) => one.click());
         await page.waitForFunction(() => document.querySelector(".ui-virtual").scrollTop > 500);
@@ -135,7 +141,7 @@ describe("the lines", { concurrency: 4 }, () => {
         await page.mouse.down();
         await page.mouse.move(to.x + 300, to.y + 8, { steps: 5 });
         await page.mouse.up();
-        await page.keyboard.press("Control+c");
+        await page.keyboard.press(COPY);
         assert.deepEqual((await page.evaluate(() => window.copied)).split("\n"), [
           ...["const n48 = 48;", "const n49 = 49;", "const n50 = 50;", "fifty();"],
           ...["const n51 = 51;", "const n52 = 52;"],
@@ -153,7 +159,7 @@ describe("the lines", { concurrency: 4 }, () => {
         await page.mouse.move(end.x + 300, end.y + 8, { steps: 5 });
         await page.mouse.up();
         assert.equal(await line("n48 = 48;").count(), 0);
-        await page.keyboard.press("Control+c");
+        await page.keyboard.press(COPY);
         const all = (await page.evaluate(() => window.copied)).split("\n");
         assert.equal(all[0], "const n48 = 48;");
         assert.equal(all.at(-1), "more();");
@@ -177,7 +183,7 @@ describe("the lines", { concurrency: 4 }, () => {
       await page.mouse.down();
       await page.mouse.move(to.x + to.width - 4, to.y + 8, { steps: 5 });
       await page.mouse.up();
-      await page.keyboard.press("Control+c");
+      await page.keyboard.press(COPY);
       const copied = await page.evaluate(() => window.copied);
       assert.match(copied, /await append.*\n.*const left = .*\n.*return console\.log/);
       assert.doesNotMatch(
