@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "../harness.ts";
+import { slowScreen } from "../pace.ts";
 import * as day from "./events.ts";
 import { walker } from "./walker.ts";
 
@@ -234,7 +235,7 @@ describe("with reduced motion nothing moves", { concurrency: 4 }, () => {
 
 describe(`a movement ends within ${MOST_MS} ms`, { concurrency: 4 }, () => {
   for (const one of CHANGES)
-    test(`${one[0]} (${one[1]})`, async () => {
+    test(`${one[0]} (${one[1]})`, { skip: slowScreen }, async () => {
       // A computer that is busy with something else draws a short movement late now and then. One that
       // is too long is so every time.
       let late;

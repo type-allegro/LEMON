@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { dice, invented, plan, step } from "../map/plans.ts";
+import { slowScreen } from "../pace.ts";
 import { block, face, places, PROJECT, rest, timed, windows } from "./window.mjs";
 
 const inWindow = windows();
@@ -351,7 +352,7 @@ timed("another map comes in within the time of a picture", () =>
 );
 
 // Alone: other windows at the same time would be measured with it.
-test("200 steps move with 60 pictures a second and without a layout", () =>
+test("200 steps move with 60 pictures a second and without a layout", (t) =>
   inWindow({ address: "lite:run", motion: true, change: large(200) }, async (_view, page) => {
     await page.locator(".lite-map").focus();
     while ((await kind(page)) === "far") {
@@ -395,8 +396,10 @@ test("200 steps move with 60 pictures a second and without a layout", () =>
       const before = await layouts();
       const gaps = await run(way);
       assert.equal((await layouts()) - before, 0, way);
+      if (slowScreen) continue;
       assert.ok(gaps[60] < 17.5, `${way}: median ${gaps[60]} ms`);
       // Another program of this computer may hold up a picture now and then.
       assert.ok(gaps[108] < 25, `${way}: nine of ten within ${gaps[108]} ms`);
     }
+    if (slowScreen) t.skip(slowScreen);
   }));

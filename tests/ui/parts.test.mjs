@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { openHarness } from "./harness.ts";
+import { slowScreen } from "./pace.ts";
 
 let harness;
 before(async () => (harness = await openHarness()));
@@ -280,7 +281,7 @@ describe("with the mouse and in time", { concurrency: 4 }, () => {
       assert.ok(marked.y >= box.y && marked.y + marked.height <= box.y + box.height + 1);
     }));
 
-  test("a panel slides out, cannot be reached meanwhile, and is gone", () =>
+  test("a panel slides out, cannot be reached meanwhile, and is gone", (t) =>
     withPart("slidePanel", { motion: true }, async (_view, page) => {
       const panel = page.locator(".ui-slide");
       const inside = page.getByRole("button", { name: "Deny" });
@@ -297,6 +298,8 @@ describe("with the mouse and in time", { concurrency: 4 }, () => {
       await panel.waitFor({ state: "detached" });
       await page.getByRole("button", { name: "Slide" }).click();
       await panel.waitFor();
+      // The movement is looked at while it runs: a slow screen shows the panel when it is over.
+      if (slowScreen) return t.skip(slowScreen);
       const moves = await panel.evaluate(async (box) => {
         const all = box.getAnimations();
         await Promise.all(all.map((one) => one.finished));

@@ -223,7 +223,7 @@ LEMON adds its hooks, its MCP server and the skill behind `/lemon`. It keeps a c
 ## Known limits
 
 - LEMON is in beta. The Windows program is not signed, so Windows warns before it starts, and it does not run where Smart App Control is on.
-- There is no package for macOS. The scripts for one are in the repository, but nobody has run them on a Mac.
+- The releases have no package for macOS yet. On a Mac, `node scripts/package.mjs` builds one ([docs/install.md](docs/install.md), "Building the packages"). GitHub's Macs build it, install it and open it, on Apple's processors and on Intel's. It is not signed with a certificate of Apple.
 - Cursor asks for permission itself. In LEMON you can deny one of its commands or pass it on.
 - When an agent runs another command behind its tests, as in `npm test; echo done`, LEMON shows the result of the tests as unknown.
 - When commands of two agents run at almost the same moment, a file that one of them wrote can be recorded for the other.

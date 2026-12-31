@@ -223,7 +223,7 @@ LEMON은 여기에 훅과 MCP 서버, `/lemon`에 쓰는 스킬을 추가합니�
 ## 알려진 제한
 
 - 베타 버전입니다. Windows 프로그램에는 서명이 없어서 처음 실행할 때 Windows가 경고합니다. 스마트 앱 컨트롤이 켜진 PC에서는 실행되지 않습니다.
-- macOS용 패키지는 없습니다. 만드는 스크립트는 저장소에 있지만 Mac에서 실행해 보지는 않았습니다.
+- 릴리스에는 아직 macOS용 패키지가 없습니다. Mac에서 `node scripts/package.mjs`로 직접 만들 수 있습니다([docs/install.md](docs/install.md)의 "Building the packages"). GitHub의 Mac에서 Apple 프로세서용과 Intel 프로세서용을 빌드해 설치와 실행까지 확인했습니다. Apple 인증서로 한 서명은 없습니다.
 - Cursor는 승인을 직접 받습니다. LEMON에서는 Cursor의 명령을 거부하거나 Cursor로 넘기는 것만 할 수 있습니다.
 - 에이전트가 `npm test; echo done`처럼 테스트 뒤에 다른 명령을 붙여 실행하면 테스트 결과를 알 수 없다고 표시합니다.
 - 두 에이전트의 명령이 거의 동시에 실행되면 한쪽이 쓴 파일이 다른 쪽의 변경으로 기록될 수 있습니다.

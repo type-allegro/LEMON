@@ -2,6 +2,7 @@
 // 95 of 100 of them (docs/desktop.md section 17).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { slowScreen } from "../pace.ts";
 import { file, lines, listOf, openSet, textOf, windows } from "./window.mjs";
 
 const inWindow = windows();
@@ -34,12 +35,15 @@ const scrolled = (page, step) =>
         }),
       { step, FRAMES },
     );
-const check = (t, { p95, longest, moved }, atLeast) => {
+const drawnRows = (page) => page.locator(".code-view .ui-diff-line").count();
+/** How far it went and how few rows are drawn, and at the end the time. */
+const check = async (t, page, { p95, longest, moved }, atLeast) => {
   t.diagnostic(`p95 ${p95.toFixed(1)} ms, longest ${longest.toFixed(1)} ms, ${moved} px`);
   assert.ok(moved > atLeast, `it moved ${moved} px`);
+  assert.ok((await drawnRows(page)) < 120);
+  if (slowScreen) return t.skip(slowScreen);
   assert.ok(p95 <= MOST_MS, `p95 is ${p95} ms`);
 };
-const drawnRows = (page) => page.locator(".code-view .ui-diff-line").count();
 
 test("a file of 20,000 lines", (t) => {
   const all = Array.from(
@@ -57,8 +61,7 @@ test("a file of 20,000 lines", (t) => {
     },
     async (view, page) => {
       await openSet(view, "step:budget");
-      check(t, await scrolled(page, 400), 90_000);
-      assert.ok((await drawnRows(page)) < 120);
+      await check(t, page, await scrolled(page, 400), 90_000);
     },
   );
 });
@@ -79,8 +82,7 @@ test("a set of 1,000 files", (t) => {
     },
     async (view, page) => {
       await openSet(view, "step:budget");
-      check(t, await scrolled(page, 120), 25_000);
-      assert.ok((await drawnRows(page)) < 120);
+      await check(t, page, await scrolled(page, 120), 25_000);
     },
   );
 });

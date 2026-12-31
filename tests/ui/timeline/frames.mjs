@@ -7,6 +7,7 @@ import { cpus } from "node:os";
 import { after, before, describe, test } from "node:test";
 import { made, madeProject } from "../../../ui/pro/timeline/calc/madeEvents.ts";
 import { openHarness } from "../harness.ts";
+import { slowScreen } from "../pace.ts";
 
 const OUT = new URL("../../../out/timeline/", import.meta.url);
 const PROJECT = "w-expense-cli";
@@ -101,7 +102,7 @@ describe("50,000 events and 200 tasks", () => {
   });
 
   for (const what of ["drag", "wheel", "zoom", "line", "play"])
-    test(what, async () => {
+    test(what, { skip: slowScreen }, async () => {
       // Another program on this computer must not decide the result: the best of three.
       let best = Infinity;
       for (let round = 0; round < 3 && best > FRAME_MS; round++) {

@@ -2,8 +2,9 @@
 # The jobs `package` build the two disk images, try them and keep them, and `rosetta` opens the app
 # for Intel on Apple's processor. Each other job is one more group of scripts/verify.mjs.
 #
-# A push to the branch runs all of them. GitHub has few Macs with Apple's processors and drops a job
-# that waited long for one, so a job can be started again by itself:
+# A push to the branch macos runs all of them, and on another branch they are started by hand
+# (--ref main). GitHub has few Macs with Apple's processors and drops a job that waited long for one,
+# so a job can also be started again by itself:
 #   gh workflow run macos.yml --ref macos -f only="package-arm64 e2e-arm64"
 # A job of a group can run one command in the place of its group, to try a few tests on a Mac:
 #   gh workflow run macos.yml --ref macos -f only=ui-x64 \

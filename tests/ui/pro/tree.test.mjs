@@ -6,6 +6,7 @@ import { graphOf } from "../../../ui/pro/map/calc/graph.fixture.ts";
 import { at } from "../drafts.ts";
 import { openHarness } from "../harness.ts";
 import { measure, measureControls } from "../measure.ts";
+import { slowScreen } from "../pace.ts";
 import { dayOf } from "./day.ts";
 
 let harness;
@@ -471,7 +472,7 @@ describe("the copies", { concurrency: 4 }, () => {
     }));
 });
 
-test("ten thousand files: only the rows on screen are in the page, and the keys are quick", () => {
+test("ten thousand files: only the rows on screen are in the page, and the keys are quick", (t) => {
   const files = Array.from(
     { length: 10_000 },
     (_, i) => `src/area${Math.floor(i / 500)}/part${Math.floor(i / 50) % 10}/file${i}.ts`,
@@ -496,10 +497,11 @@ test("ten thousand files: only the rows on screen are in the page, and the keys 
       }
       return (performance.now() - began) / 50;
     });
-    assert.ok(took < 50, `${took.toFixed(1)} ms for a key`);
     await view.pro("selectFile", "src/area19/part9/file9999.ts");
     await until(marked(panel), ["file9999.ts"]);
     assert.ok((await panel.getByRole("treeitem").count()) < 60);
+    if (slowScreen) return t.skip(slowScreen);
+    assert.ok(took < 50, `${took.toFixed(1)} ms for a key`);
   });
 });
 

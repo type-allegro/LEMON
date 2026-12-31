@@ -1398,6 +1398,8 @@ On Windows a start alone takes its time: an empty program took 40 ms at the medi
 
 `scripts/measure.mjs` runs what a script can run and writes machine, runs, median, p95 and maximum to a file. With less than the table asks for (fewer runs, an idle time below an hour, a debug host) it says so and passes nothing. What only a real conversation can give stands in the file as a list of its own.
 
+The tests in a browser (`tests/ui`) limit the time between two pictures and the time of a movement on a computer that draws at the pace of the screen. Where 95 of 100 pictures of an empty page come more than 25 ms apart, as on a virtual machine without a graphics card, these tests are skipped and say so (`tests/ui/pace.ts`). The owner of the project decided this on 2026-12-31.
+
 ### 17.1 How it stays quick
 
 The hook program does nothing before its `stat`, opens no database and loads no configuration. The host reads transcripts by offset, answers from memory where a view asks often, and never holds the journal's lock while it runs git or reads a project. The window's own program collects what it holds no more every ten minutes, when nothing came from the host or the person for a minute: its beats leave a little behind each second, which would otherwise stay until its heap is full, for many hours of rest.
